@@ -728,7 +728,7 @@ const isChk = f => !!(f && f.x && f.why && (f.cat||[]).some(k=>!/^[45]/.test(k))
 const isDisc = f => !!(f && f.x && f.why && !isChk(f) && (f.cat||[]).some(k=>/^[45]/.test(k)));
 // 서비스 옵션 칸 — 옵션명 + 금액 할인 사유 (당월 기준, 당월에 없으면 전월)
 // 서비스 옵션 칸 — 옵션명만 (금액 할인 사유는 약국 행 '금액 할인' 칸)
-const svcCell = r => r.option+(r.status==='stop'?' <span class="ctag">해지</span>':'');
+const svcCell = r => r.option;
 // 비고 ① 계약 확인 필요 — 약국 서비스 등록 내용과 실제 결제가 다를 때 (당월 기준, 당월에 없으면 전월). 배지만 표기
 const chkBadge = name => '<b class="ckb">계약 확인 필요</b>';
 const chkNote = r => [r.fc,r.fp].some(isChk) ? chkBadge(r.name) : '';
@@ -841,12 +841,16 @@ const payNoteT = (name, ym) => { const h=payNote(name,ym); return h.startsWith('
 const memoJoin = (cur, prev) => !cur && !prev ? '' : cur===prev || (cur&&prev&&cur.replace(/\d+월/g,'')===prev.replace(/\d+월/g,'')) ? ''
   : (cur?'<span class="mlab">당월</span> '+cur:'')+(cur&&prev?'<br>':'')+(prev?'<span class="mlab">전월</span> '+prev:'');
 // 비고 칸(서비스 행) = ① 계약 확인 필요 + ② 서비스 변경 문구(전월 · 당월이 다를 때만). 항목이 1개인 약국은 결제 상태도 같은 칸에
+// 해지로 빠진 옵션이 있는 약국 — 약국 행 비고에 '서비스 변경' 배지(해지 옵션 행은 목록에 두지 않음)
+const hasStop = name => S.sc!=='first' && (rowsBy(S.month)[name]||[]).some(r=>r.status==='stop');
+const STOP_B = '<span class="chgn"><span class="ctag">서비스 변경</span></span>';
 function memoCell(r, single, g){ const pm=MONTHS[S.month].prev, first=S.sc==='first';
   const pay = single ? memoJoin(payNoteT(r.name,S.month), first?'':payNoteT(r.name,pm)) : '';
-  return '<td class="memo">'+[pay, chgNote(r)].filter(Boolean).join('<br>')+'</td>'; }
+  const ch = chgNote(r), st = single && hasStop(r.name) && ch.indexOf('서비스 변경')<0 ? STOP_B : '';
+  return '<td class="memo">'+[pay, ch+st].filter(Boolean).join('<br>')+'</td>'; }
 // 비고(약국 행) — 원래 화면에서 저장한 결제 상태 · 사유만(조회 전용). '계약 확인 필요' 배지는 결제 예정 금액 칸
 function phMemoCell(g){ const first=S.sc==='first';
-  return '<td class="memo">'+memoJoin(payNoteT(g.name,S.month), first?'':payNoteT(g.name,MONTHS[S.month].prev))+'</td>'; }
+  return '<td class="memo">'+[memoJoin(payNoteT(g.name,S.month), first?'':payNoteT(g.name,MONTHS[S.month].prev)), hasStop(g.name)?STOP_B:''].filter(Boolean).join('<br>')+'</td>'; }
 
 /* ───────── 청구 확인 ─────────
    통계 페이지 = 조회 전용. 서비스 · 결제 수정과 그 기록(서비스 변경 이력 · 결제 사유)은 약국 서비스 수정 · 약국 결제 관리에서
@@ -880,7 +884,7 @@ const PAY_FAILS = (()=>{ const last={};
 const ALL_OPTS = SERVICES.filter(s=>['2026-10','2026-11'].some(m=>ROWS[m][s.code].length)).map(s=>s.code);
 // 청구 예정 = 합계만(목록 없음), 목록은 결제 완료 · 미결제로 나눠 봄. 청구 예정 = 결제 완료 + 미결제
 const TABS = [{k:'bill', t:'청구 예정', fix:1}, {k:'paid', t:'결제 완료'}, {k:'unpaid', t:'미결제'}];
-const CFLAB = {all:'전체', new:'신규', stop:'해지', chg:'금액 변동'};
+const CFLAB = {all:'전체', new:'신규', chg:'금액 변동'};   // 해지 칩 없음(11-30) — 목록은 이번 달 청구분만. 해지로 줄어든 약국은 금액 변동으로 거르고 비고 '서비스 변경' · 계산 내역 전월 · 당월 표로 확인
 function momCell(c,p){
   if(S.sc==='first') return '<span class="flat">−</span>';
   if(p===0 && c===0) return '<span class="flat">−</span>';
@@ -939,8 +943,8 @@ const isKdFree = f => !!(f && (f.vip===1 || (f.opt==='스마트2D (광동)' && !
 const etcMemoR=rows=>[...new Set(rows.map(r=>r.fc&&r.fc.why&&(r.fc.why.match(/금액 할인 사유 `([^`]+)`/)||[])[1]).filter(Boolean))].join(' · ');
 function mkG(name, all, ym, T, first, listRows){ const pm=MONTHS[ym].prev, pv=(r,m)=>first?0:r[m].prev, g={name, rows:(listRows||all).slice()};
   g.rows.sort((a,b)=>Math.abs(b[T].cur-pv(b,T))-Math.abs(a[T].cur-pv(a,T)));
-  // 해지로 빠진 옵션 행은 전월 대비 '해지' 칩에서만 (기본 목록 = 이번 달 청구 옵션)
-  if(S.cf!=='stop' && g.rows.some(r=>r.status!=='stop')) g.rows=g.rows.filter(r=>r.status!=='stop');
+  // 목록 = 이번 달 청구 옵션만 — 해지로 빠진 옵션 행은 두지 않음(약국 행 비고 '서비스 변경', 계산 내역 전월 표에서 확인)
+  if(g.rows.some(r=>r.status!=='stop')) g.rows=g.rows.filter(r=>r.status!=='stop');
   g.vis=g.rows.filter(r=>r.svc!=='DISC'&&r.svc!=='OFF'); if(!g.vis.length) g.vis=g.rows.filter(r=>r.svc!=='DISC'); if(!g.vis.length) g.vis=g.rows;
   // 금액 — 할인 후 요금 · 결제 예정 · 실결제(미결제면 0원). 전월 · 증감 = 결제 완료 탭은 실결제, 미결제 탭은 결제 예정 기준
   g.a=phSum(name, all, ym, 'cur'); g.ap=first?null:phSum(name, all, pm, 'prev'); g.opt=g.a.opt;
@@ -1000,7 +1004,7 @@ const CASE_GROUPS=[
     ['광동 VIP 할인 없음', '굿팜 가입 뒤 VIP로 바뀐 약국(late VIP). 표시만 VIP이고 요금은 일반 약국과 같음 — 지원 서비스도 정가, 결합 할인은 일반 규칙', 'paid', '2026-11', (n,by,s)=>!!(PH.find(p=>p.name===n)||{x:{}}).x.vnd && s.paid>0] ]],
   ['전월 대비', [
     ['신규', '이번 달 처음 요금이 발생. 전월 0원 · 증감 +', 'paid', '2026-11', (n,by,s,ym,pm)=>s.paid>0 && by[n].some(r=>feeIn(r.fc,ym,n)>0 && !feeIn(r.fp,pm,n))],
-    ['해지', '해지 후 이번 달 처음 청구가 중단. 수량 N → 0 · 증감 −', 'paid', '2026-11', (n,by,s,ym,pm)=>by[n].some(r=>feeIn(r.fp,pm,n)>0 && !r.fc && r.qtyPrev) && by[n].some(r=>r.fc)],
+    ['해지', '해지 후 이번 달 처음 청구가 중단. 해지 옵션 행은 목록에 두지 않고 약국 행 비고 `서비스 변경`, 전월 대비 `금액 변동`, 계산 내역 전월 표에서 확인', 'paid', '2026-11', (n,by,s,ym,pm)=>by[n].some(r=>feeIn(r.fp,pm,n)>0 && !r.fc && r.qtyPrev) && by[n].some(r=>r.fc)],
     ['금액 변동', '같은 서비스인데 금액이 바뀜. 비고에 바뀐 내용, 계산 아이콘에서 두 달 계산 내역', 'paid', '2026-11', (n,by,s,ym,pm)=>{ const p=phSum(n,by[n],pm,'prev'); return s.paid>0 && p.paid>0 && s.paid!==p.paid && by[n].every(r=>r.fc&&r.fp) && by[n].some(r=>(r.fc.q||0)!==(r.fp.q||0)||baseAmt(r.fc)!==baseAmt(r.fp)||(r.fc.dsc||0)!==(r.fp.dsc||0)); }] ]],
   ['금액 할인', [
     ['금액 할인', '약국 단위 할인. 금액 할인 칸에 금액 + 사유 태그, 메모 전문은 계산 아이콘(계산 내역 금액 할인 줄). 할인 후 요금 = 결제 예정 금액', 'paid', '2026-11', (n,by,s)=>s.etc>0 && !s.diff && s.paid>0 && !catHas(by[n],'5')],
@@ -1094,7 +1098,7 @@ function renderMain(){
   // 결제 완료 목록 = 기준월 청구분을 결제한 약국 / 미결제 목록 = 기준월 청구분 중 미결제 금액이 있는 약국
   //   같은 약국의 전월 금액 · 0원 이용 옵션 행은 함께 보여 줌 (전월 대비 비교)
   const curPh=new Set(allRows.filter(r=>r[T].cur>0).map(r=>r.name)), unpaidPh=new Set(allRows.filter(r=>r.unpaid.cur>0).map(r=>r.name));
-  const inTab=r=> curPh.has(r.name) && (r[T].cur||pv(r,T)||(T==='paid' && (r.use||(!first&&r.status==='stop'))));   // 해지로 빠진 옵션도 같은 약국 행에(해지 칩에서만 보임)
+  const inTab=r=> curPh.has(r.name) && (r[T].cur||pv(r,T)||(T==='paid' && r.use));
   // 원인 분류 — 서비스 행의 비고 배지(당월 · 전월) 대분류
   // 계약 확인 필요만 보기 (체크박스)
   const chgT=r=>chgNote(r).replace(/<[^>]+>/g,'');
@@ -1116,10 +1120,11 @@ function renderMain(){
   const base=pre0.filter(r=>(S.cause==='all'||MEMO_F[S.cause][1](r)) && (!S.man||manSet.has(r.name)) && (!S.nos||noSet.has(r.name)));
   const feeOf=(f,ym,n)=>f&&!isPre(PH_BY[n],ym)?(f.amt||0)+(f.dsc||0):0;
   const cfOf=r=> feeOf(r.fc,S.month,r.name)>0 && !feeOf(r.fp,M.prev,r.name)?'new' : feeOf(r.fp,M.prev,r.name)>0 && !r.fc?'stop' : r[T].cur!==pv(r,T)?'chg':'';
-  const cfCnt=k=>new Set((k==='all'?base:base.filter(r=>cfOf(r)===k)).map(r=>r.name)).size;
+  const cfHit=(r,k)=>cfOf(r)===k||(k==='chg'&&hasStop(r.name));   // 해지로 금액이 줄어든 약국도 금액 변동
+  const cfCnt=k=>new Set((k==='all'?base:base.filter(r=>cfHit(r,k))).map(r=>r.name)).size;
   // 전월 대비 필터 — 결제 완료 목록에서만 (미결제는 대부분 전월 0원이라 구분 의미 없음)
   const cfOn=!first && T==='paid'; if(!cfOn) S.cf='all';
-  const list=S.cf==='all'?base:base.filter(r=>cfOf(r)===S.cf);
+  const list=S.cf==='all'?base:base.filter(r=>cfHit(r,S.cf));
   // 약국별로 묶기 — 옵션별 금액 · 옵션 총액(표에 남은 옵션의 합) · 금액 할인 · 실결제(미결제) 금액(약국 전체)
   const byPh={}; list.forEach(r=>{ (byPh[r.name]=byPh[r.name]||{name:r.name,rows:[]}).rows.push(r); });
   const rowsOf={}; allRows.forEach(r=>{ (rowsOf[r.name]=rowsOf[r.name]||[]).push(r); });
@@ -1382,7 +1387,7 @@ function renderGuide(){
     ['굿팜 POS 무료','POS는 함께 쓰는 서비스에만 청구','0원 + `굿팜 POS 무료`', r=>r.fc&&r.fc.t==='무료', 'amt'],
     ['스마트 OCR 기본 제공','스마트 OCR을 쓰면 모바일 OCR 0원','0원 + `스마트 OCR 기본 제공`', r=>r.fc&&r.fc.t==='스마트 OCR 기본 제공', 'amt'],
     ['신규','전월에 없던 서비스를 이번 달 시작','비고 `서비스 변경`. 전월 대비 필터 `신규`', r=>r.status==='new', 'q'],
-    ['해지','전월에 쓰던 서비스를 이번 달 해지','해지 칩에서만 `해지` 태그 행 · 비고 `서비스 변경`. 전월 대비 필터 `해지`', r=>r.status==='stop'&&r.qtyPrev, 'q'],
+    ['해지','전월에 쓰던 서비스를 이번 달 해지','약국 행 비고 `서비스 변경` · 전월 대비 필터 `금액 변동` · 계산 내역 전월 표', r=>r.status==='stop'&&r.qtyPrev, 'q'],
     ['여러 항목 약국','한 약국이 서비스 2개 이상','약국 행 = 합계 + `N개 항목`, 눌러서 펼치면 서비스별 행', null, 'multi'] ];
   const svcEx=([, , , f, k])=>{ if(k==='multi') return '<span class="mt">▸ 약국명 · 3개 항목 · 합계 금액</span>';
     const x=find(f); if(!x) return ''; const {m,r}=x;
@@ -1437,7 +1442,7 @@ function renderGuide(){
 
     <div class="panel"><div class="ph"><h3>5. 목록 · 필터</h3></div><div class="tblwrap"><table class="tbl"><tbody>
       <tr><td class="k">기본 정렬</td><td>결제일시(미결제 탭은 결제 시도일시) 최신순 > 미결제 청구월이 오래된 순 > 금액 큰 순. 10건씩 보기가 기본</td></tr>
-      <tr><td class="k">전월 대비 필터</td><td>결제 완료 목록에만. 전체 · 신규 · 해지 · 금액 변동. 해지로 빠진 옵션 행은 해지 칩에서만 <span class="ctag">해지</span> 태그로 표시</td></tr>
+      <tr><td class="k">전월 대비 필터</td><td>결제 완료 목록에만. 전체 · 신규 · 금액 변동. 해지로 금액이 바뀐 약국은 금액 변동에 들어가고 약국 행 비고에 <span class="ctag">서비스 변경</span></td></tr>
       <tr><td class="k">계약 확인 필요만</td><td>체크하면 계약 확인 필요 약국만 보임 (약국 수 함께). 나머지 비고는 배지 없이 내용으로 표시</td></tr>
       <tr><td class="k">수기 결제만</td><td>결제 완료 목록에서 체크하면 기준월 청구분을 수기 결제(관리자 결제)한 약국만 보임 (약국 수 함께). 결제 방식 열이 수기 · 자동 + 수기인 약국</td></tr>
       <tr><td class="k">검색 · 서비스명 · 설치 장비</td><td>약국명 검색, 서비스명 여러 개 선택, 설치 장비(VAN 포함) 선택. 목록은 접힌 상태로, 모두 펼치기 · 약국 행 클릭으로 펼침</td></tr>
