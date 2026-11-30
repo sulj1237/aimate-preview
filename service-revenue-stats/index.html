@@ -850,7 +850,7 @@ const causeTxt = k => '['+CAUSE[k][0]+'] '+CAUSE[k][1];
 const ME = '운영팀 관리자', NOW = TODAY.m+'-'+String(TODAY.d).padStart(2,'0');
 // 예시 메모 2건 — EDB 연동비 누락 · 할인 오입력
 { const pick=k=>PH.find(p=>autoCauses(p.name).includes(k)); const a=pick('1-1'), b=pick('2');
-  if(a) CHK[a.name]={cz:[], memo:'EDB 연동비 서비스 추가 요청 · 영업팀 전달', log:[{at:'11-08 10:12', who:'운영팀 관리자', what:'메모 작성'}]};
+  if(a) CHK[a.name]={cz:[], memo:'EDB 연동비 서비스 추가 요청 · 영업팀 전달', log:[{at:'11-08 10:12', who:'운영팀 관리자', what:'메모 작성'},{at:'11-12 14:30', who:'김운영', what:'메모 수정'}]};
   if(b) CHK[b.name]={cz:[], memo:'계약서 확인, 정가 결제가 맞음. 등록 금액 수정 요청', log:[{at:'11-07 16:40', who:'운영팀 관리자', what:'메모 작성'}]}; }
 // 비고 칸(약국 행) — 모든 약국: 메모 내용(클릭하면 메모 창) · 메모가 없으면 '메모 등록'
 function chkLine(name){ const c=CHK[name], m=c&&c.memo;
@@ -865,7 +865,7 @@ function openChk(name){
   const bg=document.createElement('div'); bg.className='mdl-bg';
   bg.innerHTML=`<div class="mdl" role="dialog" aria-label="메모">
     <div><span class="sid" style="margin:0">${sidLine(name)}</span><h4>${name} · 메모</h4>${c.log.length?'<div class="sub">등록 '+c.log[0].at+' · '+c.log[0].who+(c.log.length>1?' / 최종 수정 '+c.log[c.log.length-1].at+' · '+c.log[c.log.length-1].who:'')+'</div>':''}</div>
-    <div><label class="fl" for="ckM">메모</label><textarea id="ckM" placeholder="확인 내용 · 요청 사항">${c.memo||''}</textarea></div>
+    <div><label class="fl" for="ckM">메모</label><textarea id="ckM" maxlength="200" placeholder="확인 내용 · 요청 사항 (최대 200자)">${c.memo||''}</textarea><div class="memoN" id="ckN" style="text-align:right;font-size:11px;color:#8a9099">${(c.memo||'').length} / 200</div></div>
     <div class="go"><span class="lnk" data-open="payment-admin.html?f=mod" title="약국 상세 › 약국 서비스 수정 열기">서비스 설정 상세 ›</span></div>
     ${c.log.length?'<div class="log"><b>이력</b><br>'+c.log.slice().reverse().map(l=>l.at+' · '+l.who+' · '+l.what).join('<br>')+'</div>':''}
     <div class="acts"><button class="btn" id="ckX">취소</button><button class="btn pri" id="ckS">${c.memo?'수정':'등록'}</button></div></div>`;
@@ -877,6 +877,7 @@ function openChk(name){
     const what=memo!==(c.memo||'')?(c.memo?'메모 수정':'메모 작성'):'';
     CHK[name]={cz:c.cz||[], memo, log:[...c.log, ...(what?[{at:NOW+' '+new Date().toTimeString().slice(0,5), who:ME, what}]:[])]};
     close(); render(); toast('저장했습니다'); };
+  bg.querySelector('#ckM').oninput=e=>{ bg.querySelector('#ckN').textContent=e.target.value.length+' / 200'; };
   bg.querySelector('#ckM').focus(); }
 /* ───────── 상태 ───────── */
 // 설치 장비 — 약국 상세 > 약국 정보 '설치 장비' (프로토타입: 이용 서비스로 만든 가상 값, VAN은 일부 약국)
