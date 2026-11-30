@@ -1260,7 +1260,7 @@ function renderPay(){
   const all=payGroups(), list=all.filter(g=>(F==='all'||g.st===F) && (W==='all'||g.rs.some(x=>(wayOf(x)==='수기'?'man':'auto')===W)));
   const cnt=k=>all.filter(g=>k==='all'||g.st===k).length;
   const SL={all:'전체',paid:'결제 완료',unpaid:'결제 실패',cx:'취소'};
-  // 한 줄 = 약국 × 청구월 1건. 결제가 2건 이상이면 맨 오른쪽 '결제 이력' 열에 '결제 N건 ▾'(1건이면 빈칸) → 그 행 바로 아래 같은 열에 하위 줄로 그 약국 · 청구월 결제 이력(시각순, 11-26)
+  // 한 줄 = 약국 × 청구월 1건. 결제가 2건 이상이면 맨 오른쪽 '결제 이력' 열에 '결제 N건 ▾'(1건이면 빈칸) → 그 행 바로 아래 같은 열에 하위 줄로 그 약국 · 청구월 결제 이력(결제 최신순, 11-30)
   // 약국명 = 위 회색 줄 '(지역 · ID)' + 약국명 링크(약국 상세 › 정기 결제 내역) — 약국 상세 열 대신(11-26)
   const row=g=>{ const pr=person(NAMES.indexOf(g.name)+1000), multi=g.rs.length>1, key=g.name+'|'+g.bm, open=multi&&S.payOpen.has(key);
     const lastOk=g.ok[g.ok.length-1], x=lastOk||g.last, [c,t]=multi?(g.st==='paid'?['ok','결제 완료']:g.st==='cx'?['cx','취소 완료']:['fail','결제 실패']):pSt(x);
@@ -1269,7 +1269,7 @@ function renderPay(){
       <td>${x.ok?rsnH(x.reason):esc(x.fail||'')}${PCX.has(x)?'<div class="rs"><b>취소</b> [과다 청구] 해지 미반영</div>':''}</td><td class="ctr">${multi?`<button class="pgb${open?' on':''}" data-pg="${key}">결제 ${g.rs.length}건 ${open?'▴':'▾'}</button>`:''}</td></tr>`;
     if(!open) return r;
     // 펼친 결제 이력 = 같은 표 같은 열에 하위 줄로(머리글 · 제목 없이) — 왼쪽 색 막대 · 옅은 배경으로 위 약국 행에 딸린 줄임을 표시(11-30 '└ 1/2' 삭제)
-    return r+g.rs.map((y,i)=>{ const [cc,tt]=pSt(y); return `<tr class="pg-sub${i===g.rs.length-1?' last':''}"><td class="pg-tree"></td><td></td><td></td><td>${payDT(y)}</td><td><span class="wy">${wayOf(y)==='수기'?'수기':'정기'}</span></td><td><span class="st ${cc}">${tt}</span></td><td class="num">${fmt(y.amt)}</td><td class="num">${PCX.has(y)?'<span class="red">−'+fmt(y.amt)+'</span>':''}</td><td>${y.ok?rsnH(y.reason):esc(y.fail||'')}</td><td></td></tr>`; }).join(''); };
+    return r+g.rs.slice().reverse().map((y,i)=>{ const [cc,tt]=pSt(y); return `<tr class="pg-sub${i===g.rs.length-1?' last':''}"><td class="pg-tree"></td><td></td><td></td><td>${payDT(y)}</td><td><span class="wy">${wayOf(y)==='수기'?'수기':'정기'}</span></td><td><span class="st ${cc}">${tt}</span></td><td class="num">${fmt(y.amt)}</td><td class="num">${PCX.has(y)?'<span class="red">−'+fmt(y.amt)+'</span>':''}</td><td>${y.ok?rsnH(y.reason):esc(y.fail||'')}</td><td></td></tr>`; }).join(''); };
   const body=list.slice(0,12).map(row).join('');
   document.getElementById('content').innerHTML=`
     <h2 class="pay-h">약국 결제 관리</h2>
