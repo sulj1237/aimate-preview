@@ -188,7 +188,7 @@
   .tbl.pht th:first-child,.tbl.pht td:first-child{padding-left:14px}
   .tbl.pht td.dt{font-size:12px}
   .tbl.pht td.memo{min-width:120px;max-width:180px}
-  .tbl.pht .drs{width:100px;max-width:100px}.tbl.pht .drs .ctag{flex:none;margin-right:4px}
+  .tbl.pht .drs{max-width:110px}.tbl.pht .drs .ctag{flex:none;margin-right:4px}
   .tbl td.memo .pmb{white-space:nowrap}
   .tbl.pht .cbtn{margin-right:4px}
   .pway{display:inline-block;padding:0 4px;border-radius:3px;background:#eef0f3;color:#4b5158;font-size:10.5px;font-weight:700}
@@ -251,7 +251,7 @@
   .ckwrap{margin-top:3px}
   .ckamt{font-size:10.5px;color:#a86f00;margin-top:2px;white-space:nowrap}   /* 계약 확인 필요 — 서로 다른 두 금액 */
   .ctag{display:inline-block;border:0;border-radius:3px;padding:0 6px;margin-right:5px;font-size:10.5px;line-height:17px;color:#4a5058;background:#eceff2;font-weight:600;white-space:nowrap;cursor:default}   /* 사유 카테고리(고른 값) — 메모(직접 쓴 값)는 일반 글자 */
-  .drs{display:flex;justify-content:flex-end;align-items:center;margin-top:3px;font-size:10.5px;color:#5b6168;max-width:170px;margin-left:auto;position:relative;outline:none;font-weight:500}.drs .dm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.drs:hover::after,.drs:focus::after,.drs.tipon::after{content:attr(data-tip);position:absolute;right:0;top:18px;z-index:30;background:#1f2a37;color:#fff;font-size:11.5px;line-height:1.5;padding:5px 8px;border-radius:6px;white-space:normal;width:max-content;max-width:240px;text-align:left}   /* 메모 최대 30자 — 칸이 좁으면 한 줄 말줄임, 마우스 · 키보드 포커스로 전체(줄바꿈) */
+  .drs{display:flex;justify-content:flex-end;align-items:center;margin-top:3px;font-size:10.5px;color:#5b6168;margin-left:auto;font-weight:500}   /* 금액 할인 사유 태그 — 메모 전문은 계산 내역 금액 할인 줄 */
   .chk-ln:first-child{margin-top:0;padding-top:0;border-top:0}
   .chk-ln{margin-top:5px;padding-top:5px;border-top:1px dashed #e3e6ea;color:#1f2328;font-weight:500;white-space:normal}
   .ckb{display:inline-block;padding:0 5px;margin-right:4px;border-radius:3px;background:#fff1d6;color:#a86f00;font-weight:700}
@@ -947,9 +947,9 @@ function phRowHtml(g, c){
   const nm=`<span class="link" data-open="payment-admin.html" title="약국 상세 열기">${g.name}</span>`;
   // 약국 정보 — 사업자번호 · 전화번호를 열로 (약국 관리와 같은 값)
   const pf=pinfo(g.name), info=`<td class="dt">${pf.biz||'−'}</td><td class="dt">${pf.tel||'−'}</td>`;
-  // 금액 할인 = 금액 + 사유(카테고리 태그 + 메모). 계산 내역 '금액 할인' 줄에도 같은 내용
+  // 금액 할인 = 금액 + 사유 태그(목록). 메모 전문은 계산 내역 '금액 할인' 줄
   const e=g.a.etc, ew=e?discWhy(c.all,'cur'):'';
-  const etc=`<td class="num">${e?'<span class="downc">−'+fmt(e)+'</span>'+(ew?'<div class="drs" tabindex="0" data-tip="'+esc(ew)+'"><span class="ctag">'+discCat(ew)+'</span><span class="dm">'+esc(ew)+'</span></div>':''):'<span class="flat">0</span>'}</td>`;
+  const etc=`<td class="num">${e?'<span class="downc">−'+fmt(e)+'</span>'+(ew?'<div class="drs"><span class="ctag">'+discCat(ew)+'</span></div>':''):'<span class="flat">0</span>'}</td>`;
   // 계약 확인 필요 — 결제 예정 금액 칸. 할인 후 요금과 결제 예정 금액이 다르면 결제 예정 금액을 주황색으로
   const chk=c.all.some(r=>isChk(r.fc)||(!first&&isChk(r.fp))), dd=g.a.diff;
   // 서로 다른 두 금액을 배지 아래에 — 할인 후 요금 ≠ 결제 예정 금액, 그 외는 결제 예정 ≠ 실결제
@@ -994,7 +994,7 @@ const CASE_GROUPS=[
     ['해지', '해지 후 이번 달 처음 청구가 중단. 수량 N → 0 · 증감 −', 'paid', '2026-11', (n,by,s,ym,pm)=>by[n].some(r=>feeIn(r.fp,pm,n)>0 && !r.fc && r.qtyPrev) && by[n].some(r=>r.fc)],
     ['금액 변동', '같은 서비스인데 금액이 바뀜. 비고에 바뀐 내용, 계산 아이콘에서 두 달 계산 내역', 'paid', '2026-11', (n,by,s,ym,pm)=>{ const p=phSum(n,by[n],pm,'prev'); return s.paid>0 && p.paid>0 && s.paid!==p.paid && by[n].every(r=>r.fc&&r.fp) && by[n].some(r=>(r.fc.q||0)!==(r.fp.q||0)||baseAmt(r.fc)!==baseAmt(r.fp)||(r.fc.dsc||0)!==(r.fp.dsc||0)); }] ]],
   ['금액 할인', [
-    ['금액 할인', '약국 단위 할인. 금액 할인 칸에 금액 + 사유(카테고리 태그 + 메모), 계산 아이콘에도 같은 사유. 할인 후 요금 = 결제 예정 금액', 'paid', '2026-11', (n,by,s)=>s.etc>0 && !s.diff && s.paid>0 && !catHas(by[n],'5')],
+    ['금액 할인', '약국 단위 할인. 금액 할인 칸에 금액 + 사유 태그, 메모 전문은 계산 아이콘(계산 내역 금액 할인 줄). 할인 후 요금 = 결제 예정 금액', 'paid', '2026-11', (n,by,s)=>s.etc>0 && !s.diff && s.paid>0 && !catHas(by[n],'5')],
     ['금액 할인 사유 없음', '금액 할인 금액만 있고 사유가 비어 있음', 'paid', '2026-11', (n,by,s)=>catHas(by[n],'5') && s.paid>0],
     ['금액 할인 변경', '전월과 금액 할인이 다름. 서비스 행 비고에 금액 할인 변경', 'paid', '2026-11', (n,by)=>by[n].some(r=>!!chgNote(r))] ]],
   ['계약 확인 필요', [
@@ -1592,7 +1592,7 @@ function renderRv(){
     <tr><td>전월 대비</td><td>결제 완료 목록에 필터(전체 · 신규 · 해지 · 금액 변동)</td><td>신규 결제 · 서비스 해지 약국을 바로 추려 봄</td></tr>
     <tr><td>미결제</td><td>그 달 미결제 금액이 있는 약국. 약국 결제 관리로 이동, 뒤로 가기로 보던 위치에 복귀</td><td>재결제 · 승인은 기존 결제 관리에서 처리</td></tr>
     <tr><td>서비스별 청구 현황</td><td>열을 서비스 · 총 사용수 · 유료 · 무료 · VIP · 신규 · 해지 · 금액 · 서비스별 할인 · 서비스 요금 합계로 정리, 총 사용수 많은 순. 신규 = 처음 요금이 발생한 달 · 해지 = 처음 청구가 중단된 달. 서비스 요금 합계 = 금액 − 서비스별 할인(금액 할인 전). 서비스로 나누지 않은 금액은 표 아래 한 줄</td><td>어떤 서비스가 늘고 줄었는지 한눈에</td></tr>
-    <tr><td>금액 할인 · 계약 확인 필요</td><td>금액 할인 = 약국 행 '금액 할인' 칸(금액 + 사유 태그 · 메모), 계산 아이콘에도 같은 사유. 등록 · 계약과 결제가 다르면 비고에 계약 확인 필요 + 비고 필터(전체 · 계약 확인 필요)</td><td>원인 카테고리는 범위가 넓어 운영하면서 보완</td></tr>
+    <tr><td>금액 할인 · 계약 확인 필요</td><td>금액 할인 = 약국 행 '금액 할인' 칸(금액 + 사유 태그), 메모 전문은 계산 아이콘. 등록 · 계약과 결제가 다르면 비고에 계약 확인 필요 + 비고 필터(전체 · 계약 확인 필요)</td><td>원인 카테고리는 범위가 넓어 운영하면서 보완</td></tr>
     <tr><td>수정 위치</td><td>서비스는 서비스 수정 ›(약국 상세), 결제는 약국 결제 관리에서 수정</td><td>수정 규칙 · 권한을 한 곳에서 관리</td></tr>
     <tr><td>용어</td><td>화면의 '계약'을 '서비스'로 변경(예: 서비스 누락 · 서비스 미갱신)</td><td>계약은 계약서를 뜻하므로, 약국에 등록된 서비스와 구분</td></tr>
     <tr><td>케이스별 표기 안내</td><td>프로토타입 안에 상태별 표기 설명 페이지 추가</td><td>예외 케이스를 한 곳에서 확인</td></tr></table></details></div>
