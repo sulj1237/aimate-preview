@@ -365,21 +365,21 @@
   <div class="main">
     <div class="topbar">
       <div class="crumb" id="crumb">통계 &gt; <b>서비스 청구 통계</b></div>
-      <div class="tbr"><div class="demo">데모 시나리오
+      <div class="tbr"><div class="demo" style="display: none;">데모 시나리오
         <button data-sc="cmp" class="on">전월 비교</button>
         <button data-sc="first">첫 달 (전월 없음)</button>
         <button class="gdb" id="gdBtn">케이스별 표기 안내</button>
         <button class="gdb" id="inBtn">약국 상세 시안 ›</button>
-      </div><button class="rvBtn" id="rvBtn">설명 · 확인 사항</button></div>
+      </div><button class="rvBtn" id="rvBtn" style="display: none;">설명 · 확인 사항</button></div>
     </div>
     <div class="content" id="content">
-    <div class="panel filter">
+    <div class="panel filter" style="display: none;">
       <div class="frow">
         <div class="fitem"><span class="flabel">기준월</span><select class="sel" id="fMonth"><option value="2026-11" selected="">2026-11</option><option value="2026-10">2026-10</option></select></div>
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" style="display: none;">
       <div class="ph"><h3>매출 항목별 청구 현황</h3><span class="tip" data-tip="'약국별 청구 보기'를 누르면 아래 약국별 청구에 그 항목 이용 약국만 남아요. 서비스 요금 합계 = 금액 − 서비스별 할인(VAT 포함, 금액 할인 전)">i</span></div>
       <div class="tblwrap"><table class="tbl svct">
         <thead><tr>
@@ -408,9 +408,9 @@
       <div class="foot" id="noFoot">서비스로 나누지 않은 금액 269,500원 · <button class="lnk nlk " type="button" id="noGo">11곳</button> <span class="tip" data-tip="미등록 청구(등록 서비스 없음 · 등록 금액보다 더 결제) · 서비스를 정하지 않은 금액 할인. 약국 수를 누르면 약국별 청구에 이 약국만 남아요">i</span></div>
     </div>
 
-    <div class="panel" id="phPanel">
+    <div class="panel" id="phPanel" style="margin-top: 0px;">
       <div class="ph"><h3>약국별 청구 <span class="tip" data-tip="증감 · 증감률 = 전월 같은 항목 금액 대비 당월. 전월은 한 달 전체 기준 (예: 11월에 보는 10월 결제 완료 = 10월분으로 결제된 모든 건)">i</span></h3></div>
-      <div class="brow"><div class="bcell"><div class="bk">청구 예정</div><div class="bv">35,200,000<small> 원</small></div>
+      <div class="brow" style="display: none;"><div class="bcell"><div class="bk">청구 예정</div><div class="bv">35,200,000<small> 원</small></div>
       <div class="bs">638곳 · <span class="downc">▼ 55,000원 −0.2%</span></div></div><div class="bcell"><div class="bk">결제 완료</div><div class="bv">34,771,000<small> 원</small></div>
       <div class="bs">630곳 · <span class="downc">▼ 363,000원 −1.0%</span></div></div><div class="bcell"><div class="bk">미결제</div><div class="bv">445,500<small> 원</small></div>
       <div class="bs">8곳 · <span class="upc">▲ 324,500원 +268.2%</span></div></div><span class="bsep"></span><div class="bcell dsc"><div class="bk">서비스별 할인</div><div class="bv">−4,499,000<small> 원</small></div>

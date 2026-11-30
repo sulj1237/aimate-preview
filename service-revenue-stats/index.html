@@ -956,7 +956,7 @@ function phRowHtml(g, c){
   // 계약 확인 필요 — 결제 예정 금액 칸. 할인 후 요금과 결제 예정 금액이 다르면 결제 예정 금액을 주황색으로
   const chk=c.all.some(r=>isChk(r.fc)||(!first&&isChk(r.fp))), dd=g.a.diff;
   // 서로 다른 두 금액을 배지 아래에 — 할인 후 요금 ≠ 결제 예정 금액, 그 외는 결제 예정 ≠ 실결제
-  const two=dd?'할인 후 '+fmt(g.a.after)+' ≠ 예정 '+fmt(g.a.plan):(g.a.paid&&g.a.paid!==g.a.plan)?'예정 '+fmt(g.a.plan)+' ≠ 실결제 '+fmt(g.a.paid):'';
+  const two=dd?'할인 후 '+fmt(g.a.after)+'<br>≠ 예정 '+fmt(g.a.plan):(g.a.paid&&g.a.paid!==g.a.plan)?'예정 '+fmt(g.a.plan)+'<br>≠ 실결제 '+fmt(g.a.paid):'';   // 두 줄 — 표가 화면 폭 안에 들어오게
   const ckb=chk||dd?'<div class="ckwrap"><b class="ckb">계약 확인 필요</b>'+(two?'<div class="ckamt">'+two+'</div>':'')+'</div>':'';
   const amt=`<td class="num">${fmt(g.a.after)}</td><td class="num">${calcBtn(c.key)}<b${dd?' class="pdiff"':''}>${fmt(g.a.plan)}</b>${ckb}</td><td class="num"><b>${fmt(g.a.paid)}</b></td><td class="ctr dt">${g.pds.length?g.pds.join('<br>'):(g.pd?'<span class="flat">'+g.pd+'</span>':'<span class="flat">−</span>')}${attN>1?`<div><button class="attb${attOn?' on':''}" type="button" data-att="${g.name}|${c.ym}">결제 이력 ${attN}회 ${attOn?'▴':'▾'}</button></div>`:''}</td>`;
   // 옵션 1개 = 약국 행 한 줄에 바로 표시 (접기 · 펼치기 없음)
