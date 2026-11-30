@@ -342,6 +342,7 @@
   .sbar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 6px;background:#fbfcfd}
   .srow{display:flex;gap:6px;align-items:center}.srow .fsel{height:30px}.srch2{height:30px;width:340px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:12.5px;outline:none}
   .fsel{height:28px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12px;background:#fff;min-width:110px}
+  .pctl .fsel{height:28px;min-width:0}.pctl .fsel.on{border-color:var(--teal);color:var(--teal-d);font-weight:700}
   .btn.pri{background:#16b8a3;border-color:transparent;color:#fff}.sact{margin-left:auto;display:flex;gap:8px;align-items:center}.fcnt{font-size:11.5px;color:#0e9e8c}
   .adv{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}.ag{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12px}.ag>b{width:76px;color:#5b6168;font-size:11.5px}
   .sf{display:inline-flex;gap:6px;align-items:center}.sf span{color:#3d444b}.ag .hint{color:var(--muted);font-size:11px}
@@ -417,7 +418,6 @@
       <div class="bs">13곳 · <span class="flat"> 0원 +0.0%</span></div></div></div>
       <div class="sbar"><div class="srow"><select class="fsel" id="qk"><option value="name" selected="">약국명</option><option value="biz">사업자번호</option><option value="tel">전화번호</option><option value="sid">스토어 ID</option></select>
         <input class="srch2" id="q" type="search" placeholder="약국명 입력 후 Enter 또는 검색" value="중동중앙약국"><button class="btn sm pri" id="qGo">검색</button><button class="btn sm" id="qReset">초기화</button>
-        <span class="flabel" style="margin-left:14px">설치 장비</span><select class="fsel" data-f="equip" id="fEquip"><option value="" selected="">전체</option><option>모바일OCR</option><option>파머시퍼스트</option><option>키오스크</option><option>스캐너</option><option>2D</option><option>VAN</option></select>
         </div>
         </div>
       <div class="ptabs" role="tablist"><button class="ptab on" role="tab" aria-selected="true" data-tab="paid">결제 완료</button><button class="ptab " role="tab" aria-selected="false" data-tab="unpaid">미결제</button></div>
@@ -429,6 +429,7 @@
           <label class="ckf"><input type="checkbox" id="man"> 수기 결제만 (0)</label>
           <div class="msel"><button class="btn sm " id="optBtn">매출 항목 · 전체 ▾</button>
           </div>
+          <select class="fsel " data-f="equip" id="fEquip" title="약국에 설치된 장비(VAN 포함)"><option value="" selected="">설치 장비 · 전체</option><option value="모바일OCR">설치 장비 · 모바일OCR</option><option value="파머시퍼스트">설치 장비 · 파머시퍼스트</option><option value="키오스크">설치 장비 · 키오스크</option><option value="스캐너">설치 장비 · 스캐너</option><option value="2D">설치 장비 · 2D</option><option value="VAN">설치 장비 · VAN</option></select>
           <button class="btn sm" id="expAll">모두 접기</button><select class="sel sm" id="pp"><option value="10" selected="">10건씩 보기</option><option value="30">30건씩 보기</option><option value="50">50건씩 보기</option></select></span></div>
       <div class="pnote" id="splitNote">청구월 기준 <span class="tip" data-tip="9월분 · 10월분을 10월에 함께 결제해도 청구월마다 한 건씩 보이고, 결제일시는 실제 결제한 일시입니다. 옵션별 금액 = 등록 옵션 금액(결합 할인 후) · 결제 예정 금액 = 약국에 등록된 정기 결제 금액 · 실결제 금액 = 그 청구월분으로 결제된 금액(미결제 0원). 서비스 요금 합계 = 금액 − 서비스별 할인(VAT 포함, 금액 할인 전)">i</span></div>
       <div class="tblwrap"><table class="tbl pht">

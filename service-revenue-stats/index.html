@@ -342,6 +342,7 @@
   .sbar{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 6px;background:#fbfcfd}
   .srow{display:flex;gap:6px;align-items:center}.srow .fsel{height:30px}.srch2{height:30px;width:340px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:12.5px;outline:none}
   .fsel{height:28px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12px;background:#fff;min-width:110px}
+  .pctl .fsel{height:28px;min-width:0}.pctl .fsel.on{border-color:var(--teal);color:var(--teal-d);font-weight:700}
   .btn.pri{background:#16b8a3;border-color:transparent;color:#fff}.sact{margin-left:auto;display:flex;gap:8px;align-items:center}.fcnt{font-size:11.5px;color:#0e9e8c}
   .adv{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}.ag{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12px}.ag>b{width:76px;color:#5b6168;font-size:11.5px}
   .sf{display:inline-flex;gap:6px;align-items:center}.sf span{color:#3d444b}.ag .hint{color:var(--muted);font-size:11px}
@@ -1167,7 +1168,6 @@ function renderMain(){
       <div class="brow">${tabHtml}<span class="bsep"></span>${discHtml}</div>
       <div class="sbar"><div class="srow"><select class="fsel" id="qk">${Object.entries(QK).map(([k,t])=>`<option value="${k}" ${S.qk===k?'selected':''}>${t}</option>`).join('')}</select>
         <input class="srch2" id="q" type="search" placeholder="${QK[S.qk]} 입력 후 Enter 또는 검색" value="${S.q.replace(/"/g,'&quot;')}"><button class="btn sm pri" id="qGo">검색</button><button class="btn sm" id="qReset">초기화</button>
-        <span class="flabel" style="margin-left:14px">설치 장비</span><select class="fsel" data-f="equip" id="fEquip"><option value="">전체</option>${EQUIPS.map(e=>`<option ${S.flt.equip===e?'selected':''}>${e}</option>`).join('')}</select>
         </div>
         </div>
       <div class="ptabs" role="tablist">${TABS.filter(x=>!x.fix).map(x=>`<button class="ptab ${T===x.k?'on':''}" role="tab" aria-selected="${T===x.k}" data-tab="${x.k}">${x.t}</button>`).join('')}</div>
@@ -1180,6 +1180,7 @@ function renderMain(){
           <div class="msel"><button class="btn sm ${S.opts.size?'on':''}" id="optBtn">매출 항목 · ${S.opts.size? (S.opts.size===1?SVC_NAME[[...S.opts][0]]:SVC_NAME[[...S.opts][0]]+' 외 '+(S.opts.size-1)) : '전체'} ▾</button>
           ${S.optOpen?`<div class="mpanel">${ALL_OPTS.map(o=>`<label><input type="checkbox" data-opt="${o}" ${S.opts.has(o)?'checked':''}>${SVC_NAME[o]}</label>`).join('')}
             <div class="mfoot"><button class="btn sm" id="optClear">전체 보기</button></div></div>`:''}</div>
+          <select class="fsel ${S.flt.equip?'on':''}" data-f="equip" id="fEquip" title="약국에 설치된 장비(VAN 포함)"><option value="">설치 장비 · 전체</option>${EQUIPS.map(e=>`<option value="${e}" ${S.flt.equip===e?'selected':''}>설치 장비 · ${e}</option>`).join('')}</select>
           <button class="btn sm" id="expAll">${pageAllOpen?'모두 접기':'모두 펼치기'}</button><select class="sel sm" id="pp">${[10,30,50].map(n=>`<option value="${n}" ${S.pp===n?'selected':''}>${n}건씩 보기</option>`).join('')}</select></span></div>
       <div class="pnote" id="splitNote">청구월 기준 <span class="tip" data-tip="9월분 · 10월분을 10월에 함께 결제해도 청구월마다 한 건씩 보이고, 결제일시는 실제 결제한 일시입니다. 옵션별 금액 = 등록 옵션 금액(결합 할인 후) · 결제 예정 금액 = 약국에 등록된 정기 결제 금액 · 실결제 금액 = 그 청구월분으로 결제된 금액(미결제 0원). 서비스 요금 합계 = 금액 − 서비스별 할인(VAT 포함, 금액 할인 전)">i</span></div>
       <div class="tblwrap"><table class="tbl pht">
