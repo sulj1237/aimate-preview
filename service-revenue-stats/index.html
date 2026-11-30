@@ -356,6 +356,7 @@
   .pgb{margin-top:4px;font-size:11px;padding:1px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#3d444b;cursor:pointer;font-weight:600}.pgb.on{background:#eef0fc;border-color:#c7cdf5;color:#3b4bc8}
   .tbl.pay tr.pg-on td{background:#f4f5fd;border-bottom-color:transparent}.tbl.pay tr.pg-on td:first-child{box-shadow:inset 3px 0 0 #6b7bd8}
   .tbl.pay tr.pg-sub td{background:#f4f5fd;font-size:12px;color:#4a5158;padding-top:6px;padding-bottom:6px;border-bottom:1px dashed #dde0f3}.tbl.pay tr.pg-sub td:first-child{box-shadow:inset 3px 0 0 #6b7bd8}.tbl.pay tr.pg-sub.last td{border-bottom:1px solid var(--line)}.tbl.pay td.pg-tree{color:#6b7bd8;font-weight:700;text-align:left;padding-left:22px}
+  .clsb{display:inline-block;font-size:10px;font-weight:800;line-height:15px;border-radius:3px;padding:0 5px;margin-right:5px;vertical-align:1px;white-space:nowrap}.clsb.vip{color:#fff;background:#1fb6a6}.clsb.vnd{color:#0f6f65;background:#e6f7f4;border:1px solid #1fb6a6;line-height:13px}.clsb.drs{color:#fff;background:#7d7a3c}
   .vipb{display:inline-block;font-size:10.5px;font-weight:800;color:#0f6f65;background:#e6f7f4;border:1px solid #1fb6a6;border-radius:3px;padding:0 4px;line-height:15px;vertical-align:1px}   /* 광동 VIP 지원 옵션 배지 */
 </style>
 </head>
@@ -781,6 +782,11 @@ function calcTable(rows, ym, side){ const name=rows[0]&&rows[0].name, p=PH_BY[na
 // 약국 위치(시도 · 시군구) — 프로토타입용 가상 지역
 const REGIONS = ['서울 성동구','서울 강남구','서울 송파구','서울 마포구','서울 노원구','경기 수원시','경기 성남시','경기 화성시','경기 고양시','경기 용인시','인천 미추홀구','인천 남동구','부산 부산진구','부산 해운대구','대구 수성구','대전 서구','광주 북구','울산 남구','강원 춘천시','충북 청주시','충남 천안시','전북 전주시','경남 창원시','경북 포항시','제주 제주시'];
 const regionOf = n => { const i=PH.findIndex(p=>p.name===n); return i<0?'':REGIONS[(i*7+3)%REGIONS.length]; };
+// 약국 분류 배지 — 실서버 약국 관리 목록과 같은 배지를 약국명 앞에 (광동 VIP · 광동 VIP (할인 없음) · 온비타민(DRS))
+const clsBadge = n => { const p=PH_BY[n]||{}, x=p.x||{}, c=(pinfo(n).cls||{}), b=[];
+  if(x.vip) b.push(x.vnd?'<span class="clsb vnd" title="광동 VIP (할인 없음)">VIP 할인 없음</span>':'<span class="clsb vip" title="광동 VIP">VIP</span>');
+  if(c.drs) b.push('<span class="clsb drs" title="온비타민(DRS)">DRS</span>');
+  return b.join(''); };
 const sidLine = n => '('+regionOf(n)+' · ID '+storeId(n)+')';
 // 약국 정보(약국 관리와 같은 항목) — 프로토타입용 가상값. 실서비스는 약국 관리 데이터(사업자번호 · 전화번호 · 유입경로 · 설치 장비 등)를 그대로 연결
 const FUNNELS=['영업','홈페이지','지인 소개','광동','박람회'], PROGS=['유팜','팜IT3000','온누리','PM+20'], OCRS=['지킴','이지다큐'];
@@ -947,7 +953,7 @@ function phRowHtml(g, c){
   const orig=r=>r.fc && !isPre(PH_BY[r.name],c.ym) ? (r.fc.amt||0)+(r.fc.dsc||0) : 0;
   const optCell=r=>(r.svc==='UNALLOC'?'0':fmt(orig(r)))+(isKdFree(r.fc)?'<div class="dsv" style="white-space:nowrap;color:#5b6168;font-weight:500"><span class="vipb">VIP 할인</span> (원가: '+fmt(45000)+')</div>':'')   // 광동 VIP 지원 = 배지 + 원가(11-26);
   const attN=attempts(g.name,c.ym).length, attOn=attN>1&&S.att.has(g.name+'|'+c.ym), attR=attOn?attHtml(g.name,c.ym):'';
-  const nm=`<span class="link" data-open="payment-admin.html" title="약국 상세 열기">${g.name}</span>`;
+  const nm=`${clsBadge(g.name)}<span class="link" data-open="payment-admin.html" title="약국 상세 열기">${g.name}</span>`;
   // 약국 정보 — 사업자번호 · 전화번호를 열로 (약국 관리와 같은 값)
   const pf=pinfo(g.name), info=`<td class="dt">${pf.biz||'−'}</td><td class="dt">${pf.tel||'−'}</td>`;
   // 금액 할인 = 금액 + 사유 태그(목록). 메모 전문은 계산 내역 '금액 할인' 줄
@@ -1258,12 +1264,12 @@ function renderPay(){
   // 약국명 = 위 회색 줄 '(지역 · ID)' + 약국명 링크(약국 상세 › 정기 결제 내역) — 약국 상세 열 대신(11-26)
   const row=g=>{ const pr=person(NAMES.indexOf(g.name)+1000), multi=g.rs.length>1, key=g.name+'|'+g.bm, open=multi&&S.payOpen.has(key);
     const lastOk=g.ok[g.ok.length-1], x=lastOk||g.last, [c,t]=multi?(g.st==='paid'?['ok','결제 완료']:g.st==='cx'?['cx','취소 완료']:['fail','결제 실패']):pSt(x);
-    const r=`<tr${open?' class="pg-on"':''}><td style="text-align:left"><span class="sid" style="margin:0 0 1px">${sidLine(g.name)}</span><span class="link" data-open="payment-admin.html#histPanel" title="약국 상세 › 정기 결제 내역 열기">${g.name}</span></td><td>${pr.biz}</td><td>${g.bm}</td>
+    const r=`<tr${open?' class="pg-on"':''}><td style="text-align:left"><span class="sid" style="margin:0 0 1px">${sidLine(g.name)}</span>${clsBadge(g.name)}<span class="link" data-open="payment-admin.html#histPanel" title="약국 상세 › 정기 결제 내역 열기">${g.name}</span></td><td>${pr.biz}</td><td>${g.bm}</td>
       <td>${payDT(x)}</td><td><span class="wy">${wayOf(x)==='수기'?'수기':'정기'}</span></td><td><span class="st ${c}">${t}</span></td><td class="num">${fmt(x.amt)}</td><td class="num">${PCX.has(x)?'<span class="red">−'+fmt(x.amt)+'</span><div class="hint">'+x.date.slice(5,8)+String(Math.min(28,+x.date.slice(8,10)+1)).padStart(2,'0')+' 11:15</div>':''}</td>
       <td>${x.ok?rsnH(x.reason):esc(x.fail||'')}${PCX.has(x)?'<div class="rs"><b>취소</b> [과다 청구] 해지 미반영</div>':''}</td><td class="ctr">${multi?`<button class="pgb${open?' on':''}" data-pg="${key}">결제 ${g.rs.length}건 ${open?'▴':'▾'}</button>`:''}</td></tr>`;
     if(!open) return r;
-    // 펼친 결제 이력 = 같은 표 같은 열에 하위 줄로(머리글 · 제목 없이) — 왼쪽 색 막대 · 옅은 배경 · '└ 1/2'로 위 약국 행에 딸린 줄임을 표시(11-26)
-    return r+g.rs.map((y,i)=>{ const [cc,tt]=pSt(y); return `<tr class="pg-sub${i===g.rs.length-1?' last':''}"><td class="pg-tree">└ ${i+1}/${g.rs.length}</td><td></td><td></td><td>${payDT(y)}</td><td><span class="wy">${wayOf(y)==='수기'?'수기':'정기'}</span></td><td><span class="st ${cc}">${tt}</span></td><td class="num">${fmt(y.amt)}</td><td class="num">${PCX.has(y)?'<span class="red">−'+fmt(y.amt)+'</span>':''}</td><td>${y.ok?rsnH(y.reason):esc(y.fail||'')}</td><td></td></tr>`; }).join(''); };
+    // 펼친 결제 이력 = 같은 표 같은 열에 하위 줄로(머리글 · 제목 없이) — 왼쪽 색 막대 · 옅은 배경으로 위 약국 행에 딸린 줄임을 표시(11-30 '└ 1/2' 삭제)
+    return r+g.rs.map((y,i)=>{ const [cc,tt]=pSt(y); return `<tr class="pg-sub${i===g.rs.length-1?' last':''}"><td class="pg-tree"></td><td></td><td></td><td>${payDT(y)}</td><td><span class="wy">${wayOf(y)==='수기'?'수기':'정기'}</span></td><td><span class="st ${cc}">${tt}</span></td><td class="num">${fmt(y.amt)}</td><td class="num">${PCX.has(y)?'<span class="red">−'+fmt(y.amt)+'</span>':''}</td><td>${y.ok?rsnH(y.reason):esc(y.fail||'')}</td><td></td></tr>`; }).join(''); };
   const body=list.slice(0,12).map(row).join('');
   document.getElementById('content').innerHTML=`
     <h2 class="pay-h">약국 결제 관리</h2>
@@ -1455,7 +1461,6 @@ function renderInputs(){
         <label class="fl">결제 금액</label><input class="fi" id="ipAmt" value="49,500">
         <label class="fl">청구월</label><select class="fi" id="ipBm"><option>2026-11</option><option>2026-10</option><option>2026-09</option></select><div class="hint" style="font-size:11.5px;color:#8a9099;margin-top:4px">기본값은 이번 달 · 지난 미결제 달은 목록에서 고름 · 두 달 치는 달마다 한 건씩 결제</div>
         <label class="fl">결제 사유</label><select class="fi" id="ipCat">${opt(PAY_CAT,'재시도 결제')}</select>
-        <div class="hint" id="ipHint">${PAY_CAT[0][1]}</div>
         <label class="fl">메모</label><input class="fi" id="ipMemo" placeholder="자유 입력 (예: 11-05 한도 초과 → 카드 변경 후 결제)">
         <div class="pv"><span class="mlab">결제 목록 · 통계 비고에 보이는 내용</span><br><span id="ipPv"></span></div>
         <div class="acts"><button class="btn">취소</button><button class="btn pri" data-toast="시안 — 실제 결제는 진행되지 않습니다">결제</button></div>
@@ -1470,7 +1475,6 @@ function renderInputs(){
         <label class="fl">금액 할인 금액</label><input class="fi" id="idAmt" value="10,000">
         <label class="fl">적용 기간 <span class="hint">(청구월 기준 · 종료월은 선택)</span></label><div style="display:flex;gap:6px;align-items:center"><input class="fi" id="idFrom" type="month" value="2026-12"> ~ <input class="fi" id="idTo" type="month" value=""></div>
         <label class="fl">할인 사유</label><select class="fi" id="idCat">${opt(DISC_CAT,'계약 할인')}</select>
-        <div class="hint" id="idHint">${DISC_CAT[0][1]}</div>
         <label class="fl">메모 <span style="color:var(--up,#e5484d);font-weight:800">*</span></label><input class="fi" id="idMemo" value="풀패키지 포스 비용 할인">
         <div class="pv"><span class="mlab">서비스 청구 통계 계산 내역 '금액 할인' 줄에 보이는 내용</span><br><span id="idPv"></span></div>
         <div class="acts"><button class="btn">취소</button><button class="btn pri" data-toast="시안 — 저장되지 않습니다">저장</button></div>
@@ -1484,9 +1488,9 @@ function renderInputs(){
     </tbody></table></div></div>
   </div>`;
   const $=id=>document.getElementById(id);
-  const upd=()=>{ const c=$('ipCat').value, m=$('ipMemo').value.trim(); $('ipHint').textContent=PAY_CAT.find(x=>x[0]===c)[1];
+  const upd=()=>{ const c=$('ipCat').value, m=$('ipMemo').value.trim(); 
     $('ipPv').innerHTML='<span class="ctag">'+c+'</span>'+(+$('ipBm').value.slice(5))+'월분'+(m?' · '+esc(m):'');
-    const d=$('idCat').value, dm=$('idMemo').value.trim(); $('idHint').textContent=DISC_CAT.find(x=>x[0]===d)[1];
+    const d=$('idCat').value, dm=$('idMemo').value.trim(); 
     $('idPv').innerHTML='<span class="red">−'+esc($('idAmt').value)+'</span> '+'<span class="ctag">'+d+'</span>'+(dm?esc(dm):'<span class="red">메모를 입력하세요</span>')+'<br><span style="color:#5b6168">'+($('idTo').value?'기간: '+$('idFrom').value+' ~ '+$('idTo').value:'시작: '+$('idFrom').value+' ~')+'</span>';
   };
   ['ipCat','ipBm','ipMemo','idCat','idMemo','idAmt','idFrom','idTo'].forEach(id=>{ $(id).oninput=upd; $(id).onchange=upd; }); upd();
