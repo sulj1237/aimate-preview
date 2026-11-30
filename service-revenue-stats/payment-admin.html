@@ -262,7 +262,7 @@ function subPanel(){
 // 계약 · 설치 일정 — 보기: 현재 회차 값 + [수정] / 수정: 현재 값을 그대로 가져온 새 일정 입력 · 옵션 등록 · 삭제
 function schBlock(){
   const cur=SCH[SCH.length-1], prev=SCH[SCH.length-2];
-  const vals=S.sedit?`<div class="dgrid">${DATE_K.map((k,j)=>`<div${j===6?' class="w2"':''}><label>${k}</label>${j===6?`<input class="fi" value="${cur.v[j]}" placeholder="해지할 때 입력">`:`<input class="fi" type="date" value="${cur.v[j]}">`}</div>`).join('')}<div class="w2"><label>변경 메모</label><input class="fi" placeholder="예: 옵션 추가 · 재설치"></div></div>`
+  const vals=S.sedit?`<div class="dgrid">${DATE_K.map((k,j)=>`<div${j===6?' class="w2"':''}><label>${k}</label>${j===6?`<select class="fi">${['','폐업','양도양수','타사 이전','기타'].map(x=>`<option value="${x}" ${x===cur.v[j]?'selected':''}>${x||'해지할 때 선택'}</option>`).join('')}</select>`:`<input class="fi" type="date" value="${cur.v[j]}">`}</div>`).join('')}<div class="w2"><label>변경 메모</label><input class="fi" placeholder="예: 옵션 추가 · 재설치"></div></div>`
     :`<div class="hint">옵션마다 적용된 회차의 일정은 아래 옵션 표에 보여요. 새로 설치 · 재설치 · 옵션 추가 · 해지가 생기면 [수정]으로 새 일정을 등록해요</div>`;
   const hist=`<table class="tbl sch" id="schHist"><thead><tr><th>회차</th><th>등록</th><th>적용 옵션</th>${DATE_K.map(k=>`<th>${k}</th>`).join('')}<th>메모</th></tr></thead><tbody>${[...SCH].reverse().map(r=>{ const pv=SCH.find(x=>x.no===r.no-1);
     return `<tr><td>${r.no}회차${r===cur?' <span class="st ok">현재</span>':''}</td><td>${r.who}<div class="hint">${r.at}</div></td><td>${r.opt}</td>${r.v.map((x,j)=>`<td${pv&&pv.v[j]!==x?' class="chg"':''}>${x||'−'}</td>`).join('')}<td>${r.memo}</td></tr>`; }).join('')}</tbody></table>`;
@@ -388,6 +388,8 @@ function bindAll(){
    이력은 서비스 변경 이력에 한 번 저장 → 수정 모달에는 같은 기록 중 일정 관련 건만 '일정 변경 이력 N건 ▾'
    [개발] 지금 서버는 마지막 수정 시각만 남음 → 변경 건별 일시 · 선택한 등록자 · 실제 저장한 관리자 · 적용 옵션 · 항목 · 변경 전 · 변경 후 · 적용 시작월 · 메모 저장 필요 */
 const FK=['신청일','설치 예정일','계약일','설치일','과금 시작일','해지일'];
+// 해지 사유 — 해지일을 넣을 때 함께 고름(11-30). 기타는 메모 필수. 양도양수의 양수자 등록 방식은 확인 중(Q26)
+const END_CAT=['','폐업','양도양수','타사 이전','기타'];
 let F;
 function fInit(){
   F={common:{'신청일':'2026-11-20','설치 예정일':'2026-12-05','계약일':'2026-11-24','설치일':null,'과금 시작일':'2026-12-05','해지일':null},
@@ -437,6 +439,7 @@ function fEdit(){
   return `<div class="fr" id="fEditRow"><span class="fl">일정 수정</span><div style="border:1px solid #1fb6a6;border-radius:8px;padding:10px 12px;background:#f3fbfa">
    <div style="margin-bottom:8px;font-size:12.5px">적용 대상 <label style="margin:0 12px 0 8px"><input type="radio" name="fsc" value="common" ${F.scope==='common'?'checked':''}> 공통 일정 수정</label><label><input type="radio" name="fsc" value="opt" ${F.scope==='opt'?'checked':''}> 선택한 옵션만 수정</label></div>
    ${body}
+   <div style="display:flex;gap:8px;align-items:center;margin-top:8px;white-space:nowrap" id="fEndRow"><span style="font-size:12px;color:#5b6168">해지 사유</span><select class="fi" style="width:150px;height:30px" id="fEndR">${END_CAT.map(x=>`<option value="${x}" ${x===(F.endR||'')?'selected':''}>${x||'해지할 때 선택'}</option>`).join('')}</select><input class="fi" style="height:30px;width:220px" id="fEndM" maxlength="30" placeholder="${F.endR==='기타'?'기타 사유를 입력하세요':'사유 메모'}" value="${esc(F.endM||'')}"></div>
    <div style="display:flex;gap:8px;align-items:center;margin-top:8px;white-space:nowrap"><span style="font-size:12px;color:#5b6168">메모</span><input class="fi" style="height:30px;flex:1" id="fMemo" value="${esc(F.memo)}" placeholder="예: POS 장비 입고 지연"><button class="btn sm" style="flex:none" data-fcancel>수정 취소</button><button class="btn sm pri" style="flex:none" data-fsave>저장</button></div></div></div>`;
 }
 function fChanges(){
@@ -520,6 +523,7 @@ function renderFlow(){
   q('input[name=fsc]').forEach(x=>x.onchange=()=>{F.scope=x.value;render();});
   q('[data-fsel]').forEach(x=>x.onchange=()=>{x.checked?F.sel.add(x.dataset.fsel):F.sel.delete(x.dataset.fsel);render();});
   q('[data-fm]').forEach(x=>x.onchange=()=>{const k=x.dataset.fm;F.form[k]={m:x.value,v:(F.form[k]||{}).v};render();});
+  if($('fEndR')){ $('fEndR').onchange=()=>{ const m=$('fMemo'); if(m) F.memo=m.value; F.endM=$('fEndM').value; F.endR=$('fEndR').value; render(); }; $('fEndM').oninput=()=>{ F.endM=$('fEndM').value; }; }
   q('[data-fv]').forEach(x=>x.onchange=()=>{F.form[x.dataset.fv].v=x.value;});
   q('[data-frev]').forEach(b=>b.onclick=()=>{F.form[b.dataset.frev]={m:'c'};render();});
   q('[data-fc]').forEach(x=>x.onchange=()=>{F.cform[x.dataset.fc]=x.value;});
