@@ -282,7 +282,7 @@ function dashHead(){
 }
 const C3=['#2a78d6','#eb6834','#8b5cf6','#1baf7a'], L3=['이용료','VAN','광동 VIP','기타 판매'];
 function dashTrend(){
-  const R=perRows(TREND3), n=R.length, W=560,H=200,L=56,B=26,T=10, mx=Math.max(...R.map(r=>r[1]+r[2]+r[3]+r[4]))*1.1, bw=Math.min(56,(W-L-20)/n*0.62), gap=(W-L-20-bw*n)/(n-1);
+  const R=perRows(TREND3), n=R.length, W=1160,H=220,L=56,B=26,T=10, mx=Math.max(...R.map(r=>r[1]+r[2]+r[3]+r[4]))*1.1, bw=Math.min(56,(W-L-20)/n*0.62), gap=(W-L-20-bw*n)/(n-1);
   const y=v=>T+(H-T-B)*(1-v/mx), ticks=[0,20e6,40e6,60e6];
   const bars=R.map((r,i)=>{ const x=L+10+i*(bw+gap), tot=r[1]+r[2]+r[3]+r[4]; let base=0;
     const segs=[1,2,3,4].map((k,j)=>{ const y0=y(base), y1=y(base+r[k]); base+=r[k]; return `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0,y0-y1-(j?2:0))}" ${j===3?'rx="3"':''} fill="${C3[j]}"/>`; }).join('');
@@ -500,7 +500,7 @@ function errModal(){
 function render(){
   side();
   document.querySelectorAll('.demo button').forEach(b=>b.classList.toggle('on',b.dataset.go===S.page));
-  const base = area()==='kd' ? kdHead()+kdList() : area()==='dash' ? dashHead()+`<div style="display:flex;gap:14px">${S.tv?trend():dashTrend()}${dashShare()}</div>`+statList() : mgmtHead()+mgmtList()+hist();
+  const base = area()==='kd' ? kdHead()+kdList() : area()==='dash' ? (S.tv?trend():dashTrend())+dashHead()+dashShare()+statList() : mgmtHead()+mgmtList()+hist();
   const mdl = S.page==='err'?errModal():'';
   $('content').innerHTML = base + mdl;
   bind();
