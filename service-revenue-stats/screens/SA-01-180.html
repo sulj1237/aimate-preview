@@ -62,6 +62,10 @@
   .rs{font-size:11px;color:#5b6168;margin-top:2px;white-space:normal;max-width:260px}
   .rs b{color:var(--ink)}
   .red{color:var(--up);font-weight:700}
+  .phsum{display:flex;gap:40px;align-items:flex-start;padding:16px 18px 10px;font-size:13px}.phsum b{margin-right:6px}.phsum .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#1fb6a6;margin-right:5px;vertical-align:2px}
+  .pgrid{display:grid;grid-template-columns:130px 1fr 130px 1fr 130px 1fr;row-gap:12px;padding:6px 18px 14px;font-size:12.5px}.pgrid .pk{color:#4b5158;font-weight:600}.pgrid .pv{color:#1f2328}.pck input{margin:0}
+  .empty{text-align:center;color:#8a9099;font-size:12px;padding:14px 0 18px}
+  .clsb{display:inline-block;font-size:10px;font-weight:800;line-height:15px;border-radius:3px;padding:0 5px;vertical-align:1px}.clsb.vip{color:#fff;background:#1fb6a6}.clsb.vnd{color:#0f6f65;background:#e6f7f4;border:1px solid #1fb6a6;line-height:13px}
   .kvg{display:grid;grid-template-columns:120px 1fr 120px 1fr;border-top:1px solid var(--line);margin:0 18px 16px}
   .kvg>div{padding:9px 12px;border-bottom:1px solid #eff1f3;font-size:12.5px}
   .kvg .k{background:#f8f9fa;color:#5b6168;font-weight:700;font-size:12px}
@@ -125,11 +129,21 @@
         <button data-go="manual">수기 결제</button>
       </div>
     </div>
-    <div class="content" id="content"><div class="panel"><div class="ph"><h3>새봄약국</h3><span class="sub">스토어 ID 2026112xxxx · 흐름도 3번 예시(신규 계약)</span></div></div>
+    <div class="content" id="content"><div class="panel" id="phHead"><div class="phsum"><div><b>약국명</b> <span class="hint">(서울 성동구)</span> 새봄약국 </div><div><b>OCR 엔진</b> 지킴</div><div><b>서비스명</b> <span class="dot"></span>굿팜 솔루션 (NEW) 스마트 OCR · 굿팜 POS · 스마트2D</div></div><div style="text-align:center;padding:0 0 12px"><button class="btn sm pri">상세 정보 닫기</button></div></div>
+  <div class="panel" id="phInfo"><div class="ph"><h3>약국 정보</h3><div class="right"><button class="btn sm pri">수정</button></div></div>
+    <div class="pgrid"><div class="pk">스토어 아이디</div><div class="pv">2024047xxxx</div><div class="pk">약국명</div><div class="pv">샘플약국</div><div class="pk">사업자번호</div><div class="pv">123-45-6xxxx</div><div class="pk">요양기관번호</div><div class="pv">1234xxxx</div><div class="pk">전화번호</div><div class="pv">02-000-0000</div><div class="pk">주소</div><div class="pv">서울특별시 성동구 ○○로 00</div><div class="pk">상세주소</div><div class="pv">1층</div><div class="pk">청구 프로그램</div><div class="pv">PM+20</div><div class="pk">처방전</div><div class="pv">UB</div><div class="pk">설치 장비</div><div class="pv">키오스크 · 스캐너</div><div class="pk">면허 번호</div><div class="pv">0000x</div><div class="pk">굿팜오더등록번호</div><div class="pv"></div><div class="pk">PayApp 계약 여부</div><div class="pv">계약 완료</div><div class="pk">굿팜 담당자</div><div class="pv">김운영</div><div class="pk">광동 담당자</div><div class="pv"></div></div>
+    <div class="pgrid" id="phCls"><div class="pk">광동 VIP</div><div class="pv"><label class="pck"><input type="checkbox" data-vipc="1"></label></div><div class="pk">광동 VIP (할인 없음)</div><div class="pv"><label class="pck" id="vipDc"><input type="checkbox" data-vipc="2"></label></div><div class="pk">CS 업체 (광동제약)</div><div class="pv"><label class="pck"><input type="checkbox"></label></div><div class="pk">DRS</div><div class="pv"><label class="pck"><input type="checkbox"></label></div><div class="pk">비고</div><div class="pv"></div></div>
+    
+    <div class="ph" style="border-top:1px solid var(--line);margin:0 18px;padding:14px 0 10px"><h3>약사 정보</h3></div>
+    <div class="pgrid"><div class="pk">대표명</div><div class="pv">홍길동</div><div class="pk">핸드폰 번호</div><div class="pv">010-0000-0000</div><div class="pk">E-mail</div><div class="pv">sample@example.com</div><div class="pk">생년월일</div><div class="pv"></div></div></div>
+  <div class="panel"><div class="ph"><h3>A/S 내역</h3><div class="right"><button class="btn sm pri">A/S 등록</button></div></div><div class="empty">데이터가 존재하지 않습니다.</div></div>
+  <div class="panel"><div class="ph"><h3>메모</h3><div class="right"><button class="btn sm pri">등록하기</button></div></div><div class="empty">등록된 메모가 없습니다.</div></div>
+
   <div class="panel" id="fSvcPanel"><div class="ph"><h3>약국 서비스 목록</h3><div class="right"><button class="btn sm">서비스등록</button></div></div>
     <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금시작일</th><th class="num">과금액</th><th>서비스상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
     <tbody><tr id="fSvcRow" style="cursor:pointer"><td><b>굿팜 솔루션 (NEW)</b></td><td>2026-11-20</td><td>2026-11-24</td><td>미정</td><td>2026-12-05</td><td class="num">66,000</td><td>설치 예정</td><td>서명 완료</td><td>이영업 · 2026-11-24</td></tr></tbody></table>
-    <div class="opt"><div class="chips" id="fChips"><span class="chip" data-fmod="1">스마트 OCR</span><span class="chip" data-fmod="1">굿팜 POS<span class="s" style="background:#fff1e6;color:#c2410c">개별 일정</span></span><span class="chip" data-fmod="1">스마트2D</span></div><div class="chips-lg">옵션 3개 · 12월 청구 예정 <b style="color:#2b2f33">66,000</b> (VAT 포함 · 데모 옵션 0원) · 칩을 누르면 약국 서비스 수정</div></div>
+    <div class="opt" style="display:flex;gap:8px;align-items:center"><span style="font-size:12.5px;color:#5b6168;font-weight:600">옵션:</span><div class="chips" id="fChips"><span class="chip" data-fmod="1">스마트 OCR</span><span class="chip" data-fmod="1">굿팜 POS<span class="s" style="background:#fff1e6;color:#c2410c">개별 일정</span></span><span class="chip" data-fmod="1">스마트2D</span></div></div>
+    <div class="kvg" style="grid-template-columns:120px 1fr 120px 1fr 120px 1fr"><div class="k">서비스 수</div><div>1</div><div class="k">정기 과금액</div><div>66,000</div><div class="k">결제일</div><div>5일</div></div>
     <div class="opt" id="fLog"><b style="color:#1f2328">서비스 변경 이력</b> <span class="fflt"><span class="on" data-fflt="전체">전체</span><span class="" data-fflt="서비스">서비스</span><span class="" data-fflt="옵션">옵션</span><span class="" data-fflt="일정">일정</span></span><table class="tbl" id="fLogTbl" style="margin-top:6px"><thead><tr><th>일시</th><th>등록자</th><th>내용</th><th>변경 전</th><th>변경 후</th><th>적용 시작월</th></tr></thead><tbody><tr><td>2026-11-26 10:30</td><td>김운영</td><td><b>일정 변경 · 굿팜 POS</b><div class="hint">메모: POS 장비 입고 지연</div></td><td style="color:#8a9099">설치 예정일 2026-12-05 (공통)</td><td style="color:#c2410c;font-weight:700">설치 예정일 2026-12-08 (직접 지정)</td><td>—</td></tr><tr><td>2026-11-24 10:05</td><td>이영업</td><td><b>서비스 등록 · 굿팜 솔루션 (NEW)</b></td><td style="color:#8a9099">없음</td><td style="color:#c2410c;font-weight:700">옵션 스마트 OCR · 굿팜 POS · 스마트2D<br>월 청구액 66,000</td><td>2026년 12월 청구분</td></tr></tbody></table></div>
   </div></div>
   </div>
