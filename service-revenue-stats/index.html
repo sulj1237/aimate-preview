@@ -404,9 +404,7 @@ const SVC_NAME = Object.fromEntries(SERVICES.map(s=>[s.code,s.name]));
 
 // 요금표 (VAT 별도) — 서비스 비용 · 장비임대료. 결합 할인은 서비스 비용에만, 가장 높은 가격(임대료 포함) 1개 정상가 · 나머지 50%
 const FEE = {KIOSK:[30000,15000], SMART_OCR:[30000,15000], PHARMACY_FIRST:[40000,0], SMART2D:[30000,0], MOBILE_OCR:[15000,0]};
-// 스마트 OCR(굿팜 스캐너) 요금 인상 — 2027-01 첫 정기 결제부터 월 45,000 → 55,000(VAT 별도). 장비임대료 15,000 → 25,000, 서비스 비용 30,000 그대로(결합 할인 대상 금액 변동 없음)
-const FEE_NEW = {SMART_OCR:[30000,25000]};
-const FE = i => (i.np && FEE_NEW[i.c]) || FEE[i.c];
+const FE = i => FEE[i.c];   // 스마트 OCR 요금 변경(2027-01 55,000)은 추후 반영 — 지금은 이전 요금(12-01)
 const FEE_ORDER = ['KIOSK','SMART_OCR','PHARMACY_FIRST','SMART2D','MOBILE_OCR'];
 const FIXED = {FULL_PACKAGE:100000, ESL:180000, EDB:20000, SMART2D_KD:45000};   // 정액 · 할인 불가 · 제휴가
 
@@ -461,7 +459,7 @@ const ctag = (cat, memo) => '<span class="ctag">'+cat+'</span>'+esc(memo||'');
 const rsnH = t => { const m=/^\[([^\]]+)\]\s*(.*)$/.exec(t||''); return m?ctag(m[1],m[2]):esc(t||''); };
 const LIST = i => i.c==='POS'||i.fp ? 0 : i.c==='FULL_PACKAGE' ? FIXED.FULL_PACKAGE : i.c==='ESL'||i.c==='EDB' ? FIXED[i.c] : i.kd ? FIXED.SMART2D_KD : (FE(i)[0]+FE(i)[1])*(i.q||1);
 function billX(p, bm){
-  const x=(bm==='2027-01'&&p.x27)||p.x, sub=p.sub[bm], canon=bill(sub), out={}, w=fmt, B=t=>'<b class="xb">'+t+'</b>';
+  const x=p.x, sub=p.sub[bm], canon=bill(sub), out={}, w=fmt, B=t=>'<b class="xb">'+t+'</b>';
   const ct = x.ct.slice(), ct0 = x.ct.slice(), note = sub.map(()=>[]), cat = sub.map(()=>[]);
   // 계약 금액 할인 — 사유에 적힌 옵션에만 (옵션을 특정하지 않으면 금액 할인 행)
   let discEtc=0, discWhy='';
@@ -623,10 +621,6 @@ setSub(byIdx(0,50), ['2027-01'], [{c:'KIOSK',q:2}]);                            
 setSub(byIdx(7,0), ['2027-01'], [O,MO]);                                           // 모바일 OCR → 스마트 OCR 가입 (모바일 OCR 기본 제공 0원)
 [[0,60],[1,60],[7,5]].forEach(([m,i])=>setSub(byIdx(m,i), ['2027-01'], []));       // 해지 3곳
 setSub(byIdx(2,10), ['2027-01'], [K]);                                             // 파머시 퍼스트만 해지
-// 2027-01 청구분 = 스마트 OCR 새 요금(장비임대료 25,000). 계약 금액이 있는 약국은 스마트 OCR 계약 금액 +10,000 · 정기 결제 금액 +11,000(VAT 포함)씩
-PH.forEach(p=>{ const s=p.sub['2027-01']; if(!s) return; p.sub['2027-01']=s.map(i=>i.c==='SMART_OCR'?{...i,np:1}:i);
-  if(p.x){ const L=p.sub['2027-01']; let add=0; const ct=p.x.ct.map((c,n)=>{ const i=L[n]; if(i&&i.c==='SMART_OCR'&&c>0){ const d=10000*(i.q||1); add+=d; return c+d; } return c; });
-    if(add) p.x27={...p.x, ct, billed:p.x.billed+VAT(add)}; } });
 
 // ───────── 결제 (약국 결제 관리 결제 행) ─────────
 // 결제 1건 = 약국 × 청구월, 금액 = 그 달 이용 서비스 합계. 정기 결제 = 매월 5일
