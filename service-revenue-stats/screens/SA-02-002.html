@@ -7,7 +7,7 @@
 <!--
   슈퍼어드민 시안 — 서비스 청구 통계 스토리보드 SA-02-001 ~ 004에서 iframe으로 사용
   화면(오류 err = 연결 안 되는 행이 있어 반영하지 않음): dash 통계 > 경영 요약(약국별 총수익 포함, stats는 dash로 연결) / kd 통계 > 광동 VIP 정산 / mgmt 약국관리 > VAN 정산 관리(정산 내역 · 업로드 이력) / upload 업로드 결과(정산 내역 위 한 줄) / map 약국 연결 창
-  금액 · 단말기 구성은 2026-11 정산 파일 기준, 약국명 · 사업자번호 · 스토어 ID · TID는 가상값
+  금액 · 단말기 구성은 2027-01 정산 파일 기준, 약국명 · 사업자번호 · 스토어 ID · TID는 가상값
 -->
 <style>
   :root{
@@ -163,11 +163,11 @@
       </div>
     </div>
     <div class="content" id="content"><div class="panel" id="mSum"><div class="ph"><h3>VAN 정산 관리</h3><span class="qi" data-tip="매달 VAN 정산 파일을 올려 반영해요. 사업자번호로 굿팜 약국에 자동 연결해요.">?</span>
-    <div class="right"><select class="fi" id="mMonth" style="width:150px;height:32px"><option selected="">2026-11</option><option>2026-10</option><option>2026-09</option><option>2026-08</option></select></div></div>
+    <div class="right"><select class="fi" id="mMonth" style="width:150px;height:32px"><option selected="">2027-01</option><option>2026-12</option><option>2026-11</option><option>2026-10</option></select></div></div>
   <div class="cards" style="grid-template-columns:repeat(3,1fr)">
     <div class="kc" id="mTot"><div class="l">반영 금액</div><div class="v">5,688,069</div><div class="s">파일 총액 5,693,316 · <b style="color:var(--up)">약국 알 수 없음 1곳 5,247</b></div></div>
     <div class="kc" id="mOk"><div class="l">약국 · 단말기</div><div class="v">151곳</div><div class="s">TID 258대 · 승인 317,187건</div></div>
-    <div class="kc" id="mFile"><div class="l">반영 파일</div><div class="v" style="font-size:14px">11월 헬스포트.xlsx</div><div class="s">반영 2026-11-10 16:02 · 김운영</div></div>
+    <div class="kc" id="mFile"><div class="l">반영 파일</div><div class="v" style="font-size:14px">1월 헬스포트.xlsx</div><div class="s">반영 2027-01-10 16:02 · 김운영</div></div>
   </div></div><div class="panel" id="mList"><div class="ph"><h3>정산 내역</h3><span class="qi" data-tip="파일 한 행 = 약국 × TID(단말기) → 사업자번호로 약국 단위 합산. 금액은 정산금액(VAT 포함)">?</span>
     <div class="right" id="upBtns"><button class="btn" id="tplBtn">파일 양식 다운로드</button><button class="btn pri" id="upBtn">정산 파일 업로드</button></div></div>
   
@@ -484,7 +484,7 @@
       <td>578-95-93735</td><td>세움누리약국<div class="sub2">경기 성남시 · 18787</div></td>
       <td class="num">1</td><td class="num">18원</td><td class="num">2</td><td class="num">40</td></tr><tr class="tot" id="allRow"><td colspan="6">반영 금액 (연결된 행 합계)</td><td class="num">5,688,069</td></tr><tr id="ngRow"><td colspan="6" style="color:var(--up)">약국 알 수 없음 1건 — 약국 관리의 사업자번호를 고친 뒤 같은 파일을 다시 올리면 반영(이전 파일은 대체됨)</td><td class="num" style="color:var(--up)">5,247</td></tr></tbody></table></div></div><div class="panel" id="histPanel"><div class="ph"><h3>업로드 이력</h3><span class="qi" data-tip="같은 월 파일을 다시 올리면 이전 파일은 대체됨으로 남아요">?</span></div>
   <div class="tblwrap"><table class="tbl" id="hTbl"><thead><tr><th>집계 월</th><th>파일명</th><th>업로드 일시</th><th>확정자</th><th>확정 일시</th><th class="num">행 수</th><th class="num">반영 금액</th><th class="ctr">상태</th></tr></thead><tbody>
-  <tr><td>2026-11</td><td>11월 헬스포트.xlsx</td><td>2026-11-10 15:28</td><td>김운영</td><td>2026-11-10 16:02</td><td class="num">258</td><td class="num">5,688,069</td><td class="ctr"><span class="ms ok" style="">반영 중</span></td></tr><tr><td>2026-10</td><td>10월 헬스포트.xlsx</td><td>2026-10-26 14:09</td><td>김운영</td><td>2026-10-26 14:40</td><td class="num">249</td><td class="num">5,793,588</td><td class="ctr"><span class="ms ok" style="">반영 중</span></td></tr><tr><td>2026-10</td><td>10월 헬스포트(수정 전).xlsx</td><td>2026-10-24 11:12</td><td>김운영</td><td>2026-10-24 11:30</td><td class="num">249</td><td class="num">5,791,210</td><td class="ctr"><span class="ms " style="background:#eef0f3;color:#5b6168">대체됨</span></td></tr><tr><td>2026-09</td><td>9월 헬스포트.xlsx</td><td>2026-10-26 14:09</td><td>김운영</td><td>2026-10-26 14:35</td><td class="num">247</td><td class="num">5,672,394</td><td class="ctr"><span class="ms ok" style="">반영 중</span></td></tr><tr><td>2026-08</td><td>헬스포트_8월.xlsx</td><td>2026-10-26 14:21</td><td>김운영</td><td>2026-10-26 14:33</td><td class="num">246</td><td class="num">5,344,936</td><td class="ctr"><span class="ms ok" style="">반영 중</span></td></tr>
+  <tr><td>2027-01</td><td>1월 헬스포트.xlsx</td><td>2027-01-10 15:28</td><td>김운영</td><td>2027-01-10 16:02</td><td class="num">258</td><td class="num">5,688,069</td><td class="ctr"><span class="ms ok" style="">반영 중</span></td></tr><tr><td>2026-12</td><td>12월 헬스포트.xlsx</td><td>2026-12-26 14:09</td><td>김운영</td><td>2026-12-26 14:40</td><td class="num">249</td><td class="num">5,793,588</td><td class="ctr"><span class="ms ok" style="">반영 중</span></td></tr><tr><td>2026-12</td><td>12월 헬스포트(수정 전).xlsx</td><td>2026-12-24 11:12</td><td>김운영</td><td>2026-12-24 11:30</td><td class="num">249</td><td class="num">5,791,210</td><td class="ctr"><span class="ms " style="background:#eef0f3;color:#5b6168">대체됨</span></td></tr><tr><td>2026-11</td><td>11월 헬스포트.xlsx</td><td>2026-12-26 14:09</td><td>김운영</td><td>2026-12-26 14:35</td><td class="num">247</td><td class="num">5,672,394</td><td class="ctr"><span class="ms ok" style="">반영 중</span></td></tr><tr><td>2026-10</td><td>헬스포트_10월.xlsx</td><td>2026-12-26 14:21</td><td>김운영</td><td>2026-12-26 14:33</td><td class="num">246</td><td class="num">5,344,936</td><td class="ctr"><span class="ms ok" style="">반영 중</span></td></tr>
   </tbody></table></div></div></div>
   </div>
 </div>

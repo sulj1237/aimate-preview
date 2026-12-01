@@ -362,43 +362,18 @@
 </head>
 <body>
 <div class="wrap">
-  <aside class="side" id="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">약국관리</div><div class="side-item">약국 관리</div><div class="side-item">신규 약국 관리</div><div class="side-item">약국 A/S</div><div class="side-item on">약국 결제 관리</div><div class="side-item">태블릿 관리</div></aside>
+  <aside class="side" id="side"></aside>
   <div class="main">
     <div class="topbar">
-      <div class="crumb" id="crumb">약국관리 &gt; <b>약국 결제 관리</b><a class="back" id="back">‹ 서비스 청구 통계</a></div>
-      <div class="tbr"><div class="demo" style="display: none;">데모 시나리오
+      <div class="crumb" id="crumb"></div>
+      <div class="tbr"><div class="demo">데모 시나리오
         <button data-sc="cmp" class="on">전월 비교</button>
         <button data-sc="first">첫 달 (전월 없음)</button>
         <button class="gdb" id="gdBtn">케이스별 표기 안내</button>
         <button class="gdb" id="inBtn">약국 상세 시안 ›</button>
       </div><button class="rvBtn" id="rvBtn">설명 · 확인 사항</button></div>
     </div>
-    <div class="content" id="content">
-    <h2 class="pay-h" style="display: none;">약국 결제 관리</h2>
-    <div class="panel pay-f" style="display: none;">
-      <div class="frow">
-        <span class="flabel">기간</span><span class="din" id="pFrom">2026-10-09</span>~<span class="din">2026-11-23</span>
-        <button class="qbtn " data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">당일</button><button class="qbtn " data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">1주일</button><button class="qbtn on" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">1개월</button><button class="qbtn " data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">3개월</button><button class="qbtn " data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">6개월</button>
-        <span class="gap"></span><span class="flabel" style="width:auto">결제 상태</span>
-        <span id="pRes"><span class="rad on" data-pf="all"><i></i>전체 <b class="pc">677</b></span><span class="rad " data-pf="paid"><i></i>결제 완료 <b class="pc">666</b></span><span class="rad " data-pf="unpaid"><i></i>결제 실패 <b class="pc">8</b></span><span class="rad " data-pf="cx"><i></i>취소 <b class="pc">3</b></span></span>
-      </div>
-      <div class="frow">
-        <span class="flabel">검색</span><select class="sel"><option selected="">약국명</option><option>사업자번호</option></select><input class="din" style="width:140px" value="소망메디약국">
-        <span class="gap"></span><span class="flabel" style="width:auto">결제 방식</span><select class="sel" id="pWay"><option value="all" selected="">전체</option><option value="auto">정기</option><option value="man">수기</option></select>
-        <span class="gap"></span><span class="flabel">업체명</span><select class="sel"><option selected="">전체</option></select>
-      </div>
-      <div class="acts"><button class="btn" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">초기화</button><button class="btn pri" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">검색</button></div>
-    </div>
-    
-    <div class="pay-top"><span>전체 <span class="cnt">1건</span> <span style="color:#8a929a;font-size:12px">약국 × 청구월</span></span>
-      <span class="r"><button class="btn pri" data-toast="데모 — 약국 결제 관리 기존 기능">엑셀 내보내기</button><select class="sel"><option selected="">10개 씩</option></select></span></div>
-    <div class="panel"><table class="tbl pay" id="pTbl">
-      <thead><tr><th>약국명</th><th>사업자 번호</th><th>청구월</th><th>결제 일시</th><th>결제 방식</th><th>결제상태</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 실패 · 취소 사유</th><th class="ctr">결제 이력</th></tr></thead>
-      <tbody><tr class="pg-on"><td style="text-align:left"><span class="sid" style="margin:0 0 1px">(부산 부산진구 · ID 20263)</span><span class="link" data-open="payment-admin.html#histPanel" title="약국 상세 › 정기 결제 내역 열기">소망메디약국</span></td><td>875-13-20908</td><td>2026-11</td>
-      <td>26-11-20 16:28</td><td><span class="wy">수기</span></td><td><span class="st ok">결제 완료</span></td><td class="num">49,500</td><td class="num"></td>
-      <td><span class="ctag">재시도 결제</span>11월분</td><td class="ctr"><button class="pgb on" data-pg="소망메디약국|2026-11">결제 2건 ▴</button></td></tr><tr class="pg-sub"><td class="pg-tree"></td><td></td><td></td><td>26-11-20 16:28</td><td><span class="wy">수기</span></td><td><span class="st ok">결제 완료</span></td><td class="num">49,500</td><td class="num"></td><td><span class="ctag">재시도 결제</span>11월분</td><td></td></tr><tr class="pg-sub last"><td class="pg-tree"></td><td></td><td></td><td>26-11-05 09:09</td><td><span class="wy">정기</span></td><td><span class="st fail">결제 실패</span></td><td class="num">49,500</td><td class="num"></td><td>기타오류(8324 : 거래 정지 카드)</td><td></td></tr></tbody>
-    </table>
-    <div class="pager"><button class="on">1</button></div></div></div>
+    <div class="content" id="content"></div>
   </div>
 </div>
 <aside class="rv" id="rv" aria-label="설명 · 확인 사항"></aside>

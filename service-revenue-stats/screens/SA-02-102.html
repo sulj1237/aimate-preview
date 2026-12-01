@@ -7,7 +7,7 @@
 <!--
   슈퍼어드민 시안 — 서비스 청구 통계 스토리보드 SA-02-001 ~ 004에서 iframe으로 사용
   화면(오류 err = 연결 안 되는 행이 있어 반영하지 않음): dash 통계 > 경영 요약(약국별 총수익 포함, stats는 dash로 연결) / kd 통계 > 광동 VIP 정산 / mgmt 약국관리 > VAN 정산 관리(정산 내역 · 업로드 이력) / upload 업로드 결과(정산 내역 위 한 줄) / map 약국 연결 창
-  금액 · 단말기 구성은 2026-11 정산 파일 기준, 약국명 · 사업자번호 · 스토어 ID · TID는 가상값
+  금액 · 단말기 구성은 2027-01 정산 파일 기준, 약국명 · 사업자번호 · 스토어 ID · TID는 가상값
 -->
 <style>
   :root{
@@ -168,7 +168,7 @@
   <input class="srch2" id="qv" type="search" placeholder="약국명 입력 후 Enter 또는 검색" value=""><button class="btn sm pri" id="qGo">검색</button><button class="btn sm" id="qReset">초기화</button>
   </div>
   </div>
-  <div class="tblwrap"><table class="tbl" id="sTbl"><thead><tr><th>약국명</th><th>지역</th><th>스토어 ID</th><th>사업자번호</th><th>전화번호</th><th class="num sort " data-ss="tot">총수익<span class="ar">↕</span></th><th class="num sort on" data-ss="fee">이용료<span class="ar">▲</span></th><th class="num sort " data-ss="van">VAN Fee<span class="ar">↕</span></th><th class="num sort " data-ss="etc">기타 판매<span class="ar">↕</span></th><th class="num sort " data-ss="ocr">OCR 건수<span class="ar">↕</span></th><th class="num">OCR 원가<span class="qi" data-tip="약국 OCR 건수 × 건당 원가. 건당 원가 = 그 달 지킴 비용 ÷ 지킴 전체 건수 — 11월 600만 원(기본 400만 + 3개월 연속 60만 건 초과 200만) ÷ 약 60.5만 건 ≈ 9.9원. 이지다큐 원가는 확인 필요">?</span></th><th class="num sort " data-ss="net">예상 순수익<span class="ar">↕</span></th><th></th></tr></thead>
+  <div class="tblwrap"><table class="tbl" id="sTbl"><thead><tr><th>약국명</th><th>지역</th><th>스토어 ID</th><th>사업자번호</th><th>전화번호</th><th class="num sort " data-ss="tot">총수익<span class="ar">↕</span></th><th class="num sort on" data-ss="fee">이용료<span class="ar">▲</span></th><th class="num sort " data-ss="van">VAN Fee<span class="ar">↕</span></th><th class="num sort " data-ss="etc">기타 판매<span class="ar">↕</span></th><th class="num sort " data-ss="ocr">OCR 건수<span class="ar">↕</span></th><th class="num">OCR 원가<span class="qi" data-tip="약국 OCR 건수 × 건당 원가. 건당 원가 = 그 달 지킴 비용 ÷ 지킴 전체 건수 — 1월 600만 원(기본 400만 + 3개월 연속 60만 건 초과 200만) ÷ 약 60.5만 건 ≈ 9.9원. 이지다큐 원가는 확인 필요">?</span></th><th class="num sort " data-ss="net">예상 순수익<span class="ar">↕</span></th><th></th></tr></thead>
   <tbody><tr><td><button class="tog" data-tog="702-40-78646">▸</button>하늘들약국<span class="tg ">무료</span></td><td class="sub2c">대구 수성구</td><td class="sub2c">71854</td><td class="sub2c">702-40-78646</td><td class="sub2c">053-693-5623</td>
     <td class="num"><b>236,174</b></td><td class="num">0</td><td class="num">16,174</td><td class="num">220,000</td><td class="num">2,177</td><td class="num"><span class="downc">−21,590</span></td><td class="num"><b>214,584</b></td><td></td></tr><tr><td><button class="tog" data-tog="498-64-69346">▸</button>제일길약국<span class="tg ">해지</span></td><td class="sub2c">경기 수원시</td><td class="sub2c">48276</td><td class="sub2c">498-64-69346</td><td class="sub2c">031-343-2488</td>
     <td class="num"><b>235,915</b></td><td class="num">0</td><td class="num">59,915</td><td class="num">176,000</td><td class="num">1,334</td><td class="num"><span class="downc">−13,230</span></td><td class="num"><b>222,685</b></td><td></td></tr><tr><td><button class="tog" data-tog="579-20-98119">▸</button>늘약국<span class="tg vip">VIP</span></td><td class="sub2c">부산 해운대구</td><td class="sub2c">86891</td><td class="sub2c">579-20-98119</td><td class="sub2c">051-938-8265</td>
