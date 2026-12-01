@@ -1104,7 +1104,7 @@ function renderMain(){
 
   // 서비스별 청구 현황 — 총 사용수(이용 약국) 많은 순
   // 미등록 청구(등록 서비스 없음 · 등록 금액보다 더 결제) · 금액 할인 = 서비스로 나누지 않은 금액 → 표 아래 안내 한 줄
-  // 서비스 금액 = 금액(할인 전) → 서비스별 할인 → 서비스 요금 합계(서비스별 할인 후 · 금액 할인 전), VAT 포함. 금액 할인은 약국 단위 한 건이라 서비스로 나누지 않음
+  // 서비스 금액 = 금액(옵션 정가 × 수량) − 서비스별 할인(결합 · 개별) = 서비스 요금 합계, VAT 포함. 금액 할인은 약국 단위 한 건이라 서비스로 나누지 않음
   const NOSVC=['OFF','DISC','UNALLOC'], noRows=NOSVC.flatMap(c=>R[c]).filter(r=>!(r.fc&&r.fc.etc));
   const orig=r=>r.fc && !isPre(PH_BY[r.name],S.month) ? (r.fc.amt||0)+(r.fc.dsc||0) : 0;
   const grossOf=r=>{ const o=orig(r); return r.fc && !isPre(PH_BY[r.name],S.month) ? Math.max(o, r.fc.gross==null?o:r.fc.gross) : 0; };
@@ -1113,7 +1113,7 @@ function renderMain(){
     // 신규 = 처음 요금이 발생한 달(전월 요금 0원 · 없음 → 당월 요금 있음), 해지 = 해지 후 처음 청구가 중단된 달(전월 요금 있음 → 당월 서비스 없음)
     const pm=MONTHS[S.month].prev, fee=(f,ym,n)=>f&&!isPre(PH_BY[n],ym)?(f.amt||0)+(f.dsc||0):0;
     const ph=st=>new Set(rs.filter(r=> st==='new' ? fee(r.fc,S.month,r.name)>0 && !fee(r.fp,pm,r.name) : fee(r.fp,pm,r.name)>0 && !r.fc).map(r=>r.name)).size;
-    // 사용처수 — 유료 = 옵션 금액(서비스별 할인 후, 금액 할인 전) > 0 · 무료 = 0원(광동 VIP 지원 제외) · VIP = 광동 VIP 지원으로 0원 · 총 사용수 = 이용 약국
+    // 사용처수 — 유료 = 옵션 금액(서비스별 할인 후) > 0 · 무료 = 0원(광동 VIP 지원 제외) · VIP = 광동 VIP 지원으로 0원 · 총 사용수 = 이용 약국
     const reg=r=>r.fc.reg!=null?r.fc.reg:(r.fc.amt||0)+(r.fc.dsc||0), ns=f=>new Set(rs.filter(r=>r.fc&&f(r)).map(r=>r.name)).size;
     return {s, use:ns(()=>true), pay:ns(r=>reg(r)>0), free:ns(r=>reg(r)===0 && !isKdFree(r.fc)), vip:ns(r=>reg(r)===0 && isKdFree(r.fc)), nw:ph('new'), stop:ph('stop'), gross:rs.reduce((a,r)=>a+grossOf(r),0), bill:rs.reduce((a,r)=>a+(r.fc && !isPre(PH_BY[r.name],S.month) ? r.fc.amt||0 : 0),0)}; })
     .filter(x=>x.use||x.bill||x.stop).sort((a,b)=>b.use-a.use || b.bill-a.bill);
@@ -1187,7 +1187,7 @@ function renderMain(){
     </div>
 
     <div class="panel">
-      <div class="ph"><h3>매출 항목별 청구 현황</h3><span class="tip" data-tip="'약국별 청구 보기'를 누르면 아래 약국별 청구에 그 항목 이용 약국만 남아요. 서비스 요금 합계 = 금액 − 서비스별 할인(VAT 포함, 금액 할인 전)">i</span></div>
+      <div class="ph"><h3>매출 항목별 청구 현황</h3><span class="tip" data-tip="'약국별 청구 보기'를 누르면 아래 약국별 청구에 그 항목 이용 약국만 남아요. 서비스 요금 합계 = 금액 − 서비스별 할인(VAT 포함)">i</span></div>
       <div class="tblwrap"><table class="tbl svct">
         <thead><tr>
           <th>매출 항목</th>
@@ -1197,9 +1197,9 @@ function renderMain(){
           <th class="num">VIP<span class="tip" data-tip="광동 VIP 지원으로 약국 결제 0원인 약국">i</span></th>
           <th class="num">신규<span class="tip" data-tip="이번 달 처음 요금이 발생한 약국 수">i</span></th>
           <th class="num">해지<span class="tip" data-tip="해지 후 이번 달 처음 청구가 중단된 약국 수">i</span></th>
-          <th class="num">금액<span class="tip" data-tip="유료 서비스 금액의 합계 · 할인 전 · 옵션 금액 × 수량">i</span></th>
+          <th class="num">금액<span class="tip" data-tip="옵션 정가 × 수량의 합계">i</span></th>
           <th class="num">서비스별 할인<span class="tip" data-tip="결합 할인 + 개별 할인">i</span></th>
-          <th class="num">서비스 요금 합계<span class="tip" data-tip="서비스별 할인(결합 · 개별) 후 금액 합계 · 약국 단위 금액 할인 전">i</span></th>
+          <th class="num">서비스 요금 합계<span class="tip" data-tip="금액 − 서비스별 할인(결합 할인 · 개별 할인)">i</span></th>
           <th class="ctr">약국별 청구</th></tr></thead>
         <tbody>${stats.map(rowHtml).join('')}</tbody></table></div>
       ${noPh?`<div class="foot" id="noFoot">서비스로 나누지 않은 금액 ${fmt(noAmt)}원 · <button class="lnk nlk ${S.nos?'on':''}" type="button" id="noGo">${S.nos?'✓ ':''}${fmt(noPh)}곳</button> <span class="tip" data-tip="미등록 청구(등록 서비스 없음 · 등록 금액보다 더 결제) · 서비스를 정하지 않은 금액 할인. 약국 수를 누르면 약국별 청구에 이 약국만 남아요">i</span></div>`:''}
@@ -1224,7 +1224,7 @@ function renderMain(){
             <div class="mfoot"><button class="btn sm" id="optClear">전체 보기</button></div></div>`:''}</div>
           <select class="fsel ${S.flt.equip?'on':''}" data-f="equip" id="fEquip" title="약국에 설치된 장비(VAN 포함)"><option value="">설치 장비 · 전체</option>${EQUIPS.map(e=>`<option value="${e}" ${S.flt.equip===e?'selected':''}>설치 장비 · ${e}</option>`).join('')}</select>
           <button class="btn sm" id="expAll">${pageAllOpen?'모두 접기':'모두 펼치기'}</button><select class="sel sm" id="pp">${[10,30,50].map(n=>`<option value="${n}" ${S.pp===n?'selected':''}>${n}건씩 보기</option>`).join('')}</select></span></div>
-      <div class="pnote" id="splitNote">청구월 기준 <span class="tip" data-tip="11월분 · 12월분을 12월에 함께 결제해도 청구월마다 한 건씩 보이고, 결제일시는 실제 결제한 일시입니다. 옵션별 금액 = 등록 옵션 금액(결합 할인 후) · 결제 예정 금액 = 약국에 등록된 정기 결제 금액 · 실결제 금액 = 그 청구월분으로 결제된 금액(미결제 0원). 서비스 요금 합계 = 금액 − 서비스별 할인(VAT 포함, 금액 할인 전)">i</span></div>
+      <div class="pnote" id="splitNote">청구월 기준 <span class="tip" data-tip="11월분 · 12월분을 12월에 함께 결제해도 청구월마다 한 건씩 보이고, 결제일시는 실제 결제한 일시입니다. 옵션별 금액 = 등록 옵션 금액(결합 할인 후) · 결제 예정 금액 = 약국에 등록된 정기 결제 금액 · 실결제 금액 = 그 청구월분으로 결제된 금액(미결제 0원). 서비스 요금 합계 = 금액 − 서비스별 할인(VAT 포함)">i</span></div>
       <div class="tblwrap"><table class="tbl pht">
         ${PH_HEAD(T,sh)}
         <tbody>${phPage.length?'':'<tr><td colspan="13" class="empty">조건에 맞는 약국이 없습니다.</td></tr>'}${phPage.map(g=>phRowHtml(g,{ym:S.month, all:rowsOf[g.name]||g.rows, first, open:isOpen(g), tog:1, key:g.name, unp:unpM[g.name]})).join('')}</tbody></table></div>
@@ -1638,7 +1638,7 @@ function renderRv(){
     <tr><td>결제 완료 목록</td><td>기준월 청구분을 결제한 약국. 미결제 배지는 보이지 않음</td><td>결제 완료 목록에 미결제 약국이 섞이지 않도록</td></tr>
     <tr><td>전월 대비</td><td>결제 완료 목록에 필터(전체 · 신규 · 해지 · 금액 변동)</td><td>신규 결제 · 서비스 해지 약국을 바로 추려 봄</td></tr>
     <tr><td>미결제</td><td>그 달 미결제 금액이 있는 약국. 약국 결제 관리로 이동, 뒤로 가기로 보던 위치에 복귀</td><td>재결제 · 승인은 기존 결제 관리에서 처리</td></tr>
-    <tr><td>서비스별 청구 현황</td><td>열을 서비스 · 총 사용수 · 유료 · 무료 · VIP · 신규 · 해지 · 금액 · 서비스별 할인 · 서비스 요금 합계로 정리, 총 사용수 많은 순. 신규 = 처음 요금이 발생한 달 · 해지 = 처음 청구가 중단된 달. 서비스 요금 합계 = 금액 − 서비스별 할인(금액 할인 전). 서비스로 나누지 않은 금액은 표 아래 한 줄</td><td>어떤 서비스가 늘고 줄었는지 한눈에</td></tr>
+    <tr><td>서비스별 청구 현황</td><td>열을 서비스 · 총 사용수 · 유료 · 무료 · VIP · 신규 · 해지 · 금액 · 서비스별 할인 · 서비스 요금 합계로 정리, 총 사용수 많은 순. 신규 = 처음 요금이 발생한 달 · 해지 = 처음 청구가 중단된 달. 서비스 요금 합계 = 금액 − 서비스별 할인. 서비스로 나누지 않은 금액은 표 아래 한 줄</td><td>어떤 서비스가 늘고 줄었는지 한눈에</td></tr>
     <tr><td>금액 할인 · 계약 확인 필요</td><td>금액 할인 = 약국 행 '금액 할인' 칸(금액 + 사유 태그), 메모 전문은 계산 아이콘. 등록 · 계약과 결제가 다르면 비고에 계약 확인 필요 + 비고 필터(전체 · 계약 확인 필요)</td><td>원인 카테고리는 범위가 넓어 운영하면서 보완</td></tr>
     <tr><td>수정 위치</td><td>서비스는 서비스 수정 ›(약국 상세), 결제는 약국 결제 관리에서 수정</td><td>수정 규칙 · 권한을 한 곳에서 관리</td></tr>
     <tr><td>용어</td><td>화면의 '계약'을 '서비스'로 변경(예: 서비스 누락 · 서비스 미갱신)</td><td>계약은 계약서를 뜻하므로, 약국에 등록된 서비스와 구분</td></tr>
