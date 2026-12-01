@@ -700,11 +700,11 @@ function splitPay(x){
 const cxOut=x=>x.cx==='done'||x.cx==='man'||x.cx==='req';   // 결제 완료에서 빠지는 취소(취소 실패는 결제 완료 그대로)
 const PCX=new Set(); (()=>{ const ok=PAYS.filter(x=>x.ok && x.date>='2026-12-09' && x.date<=TODAY_S && x.bm==='2027-01' && +x.date.slice(8)===5 && +x.date.slice(5,7)===+x.bm.slice(5) && !PAYS.some(y=>y!==x&&y.name===x.name&&y.bm===x.bm)), at=k=>ok[k];
   const set=(x,o)=>{ if(x){ Object.assign(x,o); PCX.add(x); } };
-  set(at(3),{cx:'done',cxD:'01-06 11:15',cxWhy:'[결제 오류] 법인 카드로 결제 · 약국 요청'});   // 취소 후 재결제 전 → 미결제
+  set(at(3),{cx:'done',cxD:'01-06 11:15',cxWhy:'[카드 변경] 법인 카드로 결제 · 약국 요청'});   // 취소 후 재결제 전 → 미결제
   { const x=at(7); if(x){ const d={...x, tm:'09:34'}; PAYS.push(d); set(d,{cx:'req',cxD:'01-20 14:02',cxWhy:'[중복 결제] 같은 날 두 번 결제'}); } }   // 중복 결제 — 두 번째 결제만 취소, 첫 결제는 결제 완료
   set(at(11),{cx:'fail',cxD:'01-21 10:40',cxWhy:'카드 취소 가능 기간 경과'});
-  set(at(15),{cx:'man',cxD:'01-17',cxWhy:'[폐업 · 양도] 취소 불가 건으로 인한 취소금 입금'});
-  const r=at(19); set(r,{cx:'done',cxD:'01-12 16:30',cxWhy:'[결제 오류] 등록 카드 아닌 카드로 결제'});
+  set(at(15),{cx:'man',cxD:'01-17',cxWhy:'[카드 변경] 카드 해지로 페이앱 취소 불가 · 계좌 입금'});
+  const r=at(19); set(r,{cx:'done',cxD:'01-12 16:30',cxWhy:'[카드 변경] 등록 카드 아닌 카드로 결제'});
   if(r) PAYS.push({name:r.name,bm:r.bm,amt:r.amt,reason:'[취소 후 재결제] 1월분 · 약국 요청 카드로 다시 결제',ok:true,date:'2027-01-12',fail:'',tm:'16:42'}); })();
 // 금액 — 청구 예정(그 청구월 결제 예정 금액, 청구 전 제외) · 결제 완료(그 청구월분으로 결제된 금액, 조회일까지) · 미결제(청구 예정 − 결제 완료)
 const MS = ['bill','paid','unpaid'];
