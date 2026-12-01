@@ -88,6 +88,7 @@
   .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .sum div{background:#f8f9fa;border-radius:6px;padding:8px 10px;font-size:11.5px;color:var(--muted)}
   .sum b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .anote{font-size:11.5px;color:#8a9099;margin-top:8px;line-height:1.5}   /* 꼭 필요한 안내만 섹션 아래 '* 안내문구'로 통일(11-30) */
   .note{font-size:11.5px;color:#5b6168;background:#f3f7ff;border:1px solid #d7e3fb;border-radius:6px;padding:9px 12px;line-height:1.6}
   .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
   code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#eef2f6;border-radius:4px;padding:0 4px}
@@ -164,11 +165,11 @@
   <div class="mb">
     <div class="fr"><span class="fl">결제 카드</span><div class="ro">신한카드 · 뒤 4자리 ****</div></div>
     <div class="fr" id="mpBmRow"><span class="fl">청구월</span><div><select class="fi" id="mpBm"><option value="2026-11" selected="">2026-11</option><optgroup label="미결제 청구월"><option value="2026-07">2026-07 (미결제)</option></optgroup></select></div></div>
-    <div class="fr" id="mpLinkRow"><span class="fl">결제 실패 월</span><div class="ro" id="mpLink"><span class="hint">이 청구월은 미결제 건 없음 — 새 결제로 저장</span></div></div>
+    <div class="fr" id="mpLinkRow"><span class="fl">결제 실패 월</span><div class="ro" id="mpLink"><span class="anote">* 이 청구월은 미결제 건이 없어 새 결제로 저장돼요</span></div></div>
     <div class="fr" id="mpCatRow"><span class="fl">결제 사유</span><div><select class="fi" id="mpCat"><option value="재시도 결제">재시도 결제</option><option value="누락분 결제">누락분 결제</option><option value="취소 후 재결제">취소 후 재결제</option><option value="요금제 변경">요금제 변경</option><option value="개국">개국</option><option value="서비스 외 결제" selected="">서비스 외 결제</option><option value="기타">기타</option></select></div></div>
     <div class="fr" id="mpAmtRow"><span class="fl">금액</span><div><input class="fi" id="mpAmt" value="33,000"></div></div>
     <div class="fr" id="mpMemoRow"><span class="fl">메모<span class="req" id="mpReq">*</span></span><div><input class="fi" id="mpMemo" value="라벨지 2박스" placeholder="기타 사유를 입력하세요"></div></div>
-    <div class="fr" id="mpWhoRow"><span class="fl">등록자</span><div class="ro">김운영 <span class="hint">(로그인한 관리자 · 자동 기록)</span></div></div>
+    <div class="fr" id="mpWhoRow"><span class="fl">등록자</span><div class="ro">김운영</div></div>
   </div>
   <div class="mf"><button class="btn" data-close="">취소</button><button class="btn pri" data-toast="시안 — 실제 결제는 진행되지 않습니다">결제</button></div></div></div>
   </div>

@@ -88,6 +88,7 @@
   .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .sum div{background:#f8f9fa;border-radius:6px;padding:8px 10px;font-size:11.5px;color:var(--muted)}
   .sum b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .anote{font-size:11.5px;color:#8a9099;margin-top:8px;line-height:1.5}   /* 꼭 필요한 안내만 섹션 아래 '* 안내문구'로 통일(11-30) */
   .note{font-size:11.5px;color:#5b6168;background:#f3f7ff;border:1px solid #d7e3fb;border-radius:6px;padding:9px 12px;line-height:1.6}
   .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
   code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#eef2f6;border-radius:4px;padding:0 4px}
@@ -163,8 +164,8 @@
     <div class="fr" id="cxAmtRow"><span class="fl">취소 금액</span><div class="ro"><b class="red">71,500원</b> (결제액 전액)</div></div>
     <div class="fr" id="cxCatRow"><span class="fl">취소 사유</span><div><select class="fi" id="cxCat"><option value="해지">해지</option><option value="폐업 · 양도">폐업 · 양도</option><option value="과다 청구" selected="">과다 청구</option><option value="중복 결제">중복 결제</option><option value="카드 변경">카드 변경</option><option value="기타">기타</option></select></div></div>
     <div class="fr" id="cxMemoRow"><span class="fl">메모<span class="req" id="cxReq">*</span></span><div><input class="fi" id="cxMemo" value="파머시 퍼스트 10월 해지 미반영" placeholder="기타 사유를 입력하세요"></div></div>
-    <div class="fr" id="cxWhoRow"><span class="fl">등록자</span><div class="ro">김운영 <span class="hint">(로그인한 관리자 · 자동 기록)</span></div></div>
-    <div class="note" id="cxNote">결제 취소를 누르면 페이앱으로 취소를 요청하고, 페이앱 응답에 따라 나뉩니다.<br>· 정산 전(보통 결제 후 영업일 3~5일 이내) → 바로 <b>취소 완료</b><br>· 정산 후 → <b>취소 요청 중</b> — 페이앱이 알려 준 반환금을 운영팀이 수기 입금하면 카드 취소 후 취소 완료<br>· 다시 받을 금액이 있으면 취소 후 <b>수기 결제</b>(사유 <b>취소 후 재결제</b>) — 예: 71,500 취소 → 49,500 재결제</div>
+    <div class="fr" id="cxWhoRow"><span class="fl">등록자</span><div class="ro">김운영</div></div>
+    <div class="anote" id="cxNote">* 정산 후 결제는 페이앱이 알려 준 계좌로 반환금을 입금해야 취소 완료돼요</div>
   </div>
   <div class="mf"><button class="btn" data-close="">닫기</button><button class="btn pri" id="cxGo">결제 취소</button></div></div></div>
   </div>
