@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI OCR 입고장 작성 스토리보드</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+:root{--teal:#2f9d90;--teal-soft:#e8f6f4;--ink:#28303a;--sub:#4b5560;--muted:#7b8794;--line:#e6e9ee;--bg:#f3f5f8;--org:#FF5A1F}
+*{box-sizing:border-box}body{margin:0;font-family:'Pretendard',-apple-system,sans-serif;color:var(--ink);background:var(--bg);font-size:13px;line-height:1.6}
+.wrap{max-width:1320px;margin:0 auto;padding:16px}
+.top h1{font-size:20px;margin:0 0 4px}.top p{margin:0;color:var(--sub);font-size:12.5px}
+.top a{color:var(--teal);font-weight:700}
+.excl{margin:10px 0 12px;background:#fff;border:1px dashed #c5ccd4;border-radius:10px;padding:9px 12px;font-size:12px;color:var(--sub)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:10px}.legend b{color:var(--org)}
+.tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.ptabs{display:flex;gap:6px;margin-bottom:6px;align-items:center}.pt{font:inherit;font-size:14px;font-weight:800;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);padding:6px 10px;cursor:pointer}.pt small{font-size:11px;margin-left:5px;color:var(--muted)}.pt.on{color:var(--ink);border-bottom-color:var(--teal)}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap}.subtabs[hidden]{display:none}
+.ft{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:7px 14px;cursor:pointer}
+.ft.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.edbar{margin-left:auto;display:inline-flex;gap:6px}.edbar+.tgl{margin-left:8px}.tgl2{height:30px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer}.tgl2.edx{display:none}body.editing .tgl2.edx{display:inline-block}body.editing #edTgl{background:#FFD43B;border-color:#E8B600;color:#3d2e00}body.editing [data-ek]{outline:1px dashed #E8B600;outline-offset:2px;border-radius:3px;background:#fffbea;cursor:text}[data-ek].edited{box-shadow:inset 3px 0 0 #E8B600}.edmsg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#212529;color:#fff;font-size:13px;padding:10px 16px;border-radius:10px;z-index:100}
+.tgl{margin-left:auto;height:30px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tgl i{width:28px;height:16px;border-radius:9px;background:var(--teal);position:relative;display:inline-block}
+.tgl i::after{content:'';position:absolute;top:2px;left:14px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
+body.nodesc .tgl i{background:#c3c9d0}body.nodesc .tgl i::after{left:2px}
+.fh{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:6px 0 14px}
+.fh .pf{font-size:11.5px;font-weight:800;color:var(--teal)}.fh h2{margin:2px 0 10px;font-size:19px}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px}.ab>div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.ab .k{display:inline-block;font-size:10.5px;font-weight:800;border-radius:4px;padding:0 6px;margin-right:6px}.ab .as{background:#e3e7ec;color:#4f5963}.ab .tb{background:var(--teal-soft);color:var(--teal)}
+.sbback{position:fixed;right:22px;bottom:22px;z-index:50;border:0;border-radius:999px;background:#1f2a37;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer}.sbback b{color:#7ee0d6;margin-left:4px}.sbback em{font-style:normal;margin-left:6px;background:#fff;color:#1f2a37;border-radius:9px;padding:0 6px;font-size:11px}.sbback[hidden]{display:none}.gchain{margin-top:12px;display:flex;flex-direction:column;gap:8px}.grow{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:start;font-size:12px}.grow>b{padding-top:4px;font-size:12.5px}.grow>b span{color:#8a8170;font-weight:600;margin-left:2px}.grow>div{display:flex;flex-wrap:wrap;gap:4px}.grow a{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-weight:700;color:inherit;text-decoration:none}.grow a:hover{border-color:#33c3b4}.ghead{grid-column:1/-1;margin:22px 0 4px;padding:6px 12px;border-left:4px solid #33c3b4;background:#fff;border-radius:6px;font-weight:800;font-size:15px}.chain .alt{display:inline-flex;align-items:center;gap:4px;padding:2px 4px;border:1px dashed var(--line);border-radius:8px}.chain .alt em{font-style:normal;font-size:11px;color:#8a8170;font-weight:700}.chain{margin-top:10px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.chain a{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-weight:700;color:inherit;text-decoration:none}.chain a:hover{border-color:var(--teal);color:#08837E}.chain i{font-style:normal;color:#9aa4af}
+.flowp{display:grid;grid-template-columns:repeat(auto-fill,minmax(620px,1fr));gap:14px;align-items:start;margin-bottom:14px}
+.flowp[hidden]{display:none}
+.flowp>.fh,.flowp>.step.cl{grid-column:1/-1}
+.flowp>.fh{margin:6px 0 0}
+.flowp>.step{margin-bottom:0;height:100%}
+.step.ap .exc td.ec{width:130px}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;scroll-margin-top:110px}
+.step.flash{animation:sbflash 1.6s ease-out}@keyframes sbflash{0%{box-shadow:0 0 0 4px #F2B705}100%{box-shadow:0 0 0 0 rgba(242,183,5,0)}}
+.sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sid{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:800;color:var(--teal);background:var(--teal-soft);border-radius:6px;padding:2px 8px}
+.nm{font-size:15px;font-weight:800}
+.tg{font-size:10.5px;font-weight:800;border-radius:4px;padding:1px 7px}.tg.new{background:#eef0fc;color:#5a6bd8}.tg.chg{background:#fdf4e1;color:#c98a12}.tg.sdk{background:#e8f0fe;color:#1a73e8}.tg.prop{background:#fdf4e1;color:#c98a12}.tg.adv{background:#FFD43B;color:#3d2e00;box-shadow:0 0 0 1px #E8B600}
+.sh .pf{margin-left:auto;font-size:11.5px;color:#9aa4af;font-weight:700}
+.sg{display:flex;gap:18px;align-items:flex-start}
+.shot{flex:none;overflow:hidden;border-radius:12px;background:#dfe2e6;position:relative}.shot iframe{border:0;transform-origin:0 0;display:block;background:#fff;pointer-events:none}
+.marks{position:absolute;inset:0;pointer-events:none}
+.mk{position:absolute;pointer-events:auto;cursor:pointer;width:22px;height:22px;border-radius:50%;background:var(--org);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px -1px rgba(0,0,0,.4);z-index:3}
+.bx{position:absolute;border:2px solid var(--org);border-radius:5px;pointer-events:none;z-index:2}
+.bx.active{background:rgba(255,90,31,.12);box-shadow:0 0 0 3px rgba(255,90,31,.25)}
+.mk.active{transform:scale(1.2);box-shadow:0 0 0 3px rgba(255,90,31,.3)}
+.desc{flex:1;min-width:0}.desc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.desc li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--sub);border-radius:8px;padding:2px 4px;margin:-2px -4px;cursor:default}.desc li b{color:var(--ink)}
+.desc li.active{background:#fff1ea}
+.desc .sl{display:block;padding-left:2px}
+.desc .sl::before,.exc .sl::before{content:'· ';color:#9aa4af}
+.exc .sl{display:block}
+.desc .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--org);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:1px}
+.desc q,.exc q{quotes:none;display:inline;background:#f1f4f7;border-radius:4px;padding:1px 5px;color:#1f2328}
+.ent{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:7px 10px;background:#f6f8fa;border-radius:8px;font-size:12px;color:var(--sub)}
+.ent>span{flex:none;font-size:10.5px;font-weight:800;color:#fff;background:#7b8794;border-radius:4px;padding:1px 6px;margin-top:2px}
+.ent .sl{display:block}
+.ent a{color:#08837E;font-weight:700}
+.nx{margin-top:12px;font-size:12px;font-weight:700;color:var(--teal)}.nx a,.exc a{color:inherit}
+.exc{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}.exh{font-size:12px;font-weight:800;color:#5c636b;margin-bottom:6px}
+.exc table{width:100%;border-collapse:collapse;font-size:12px}.exc td{padding:6px 8px;border-bottom:1px solid #eef0f2;vertical-align:top;color:#3d444b;line-height:1.5}.exc td.ec{width:220px;font-weight:700;color:#1f2328}
+.advk{display:inline-block;font-size:10.5px;font-weight:800;color:#3d2e00;background:#FFD43B;border-radius:4px;padding:0 6px;margin-right:4px}
+.ask{display:inline-block;font-size:10.5px;font-weight:800;color:#c98a12;background:#fdf4e1;border-radius:4px;padding:0 6px;margin-right:4px}
+body.nodesc .marks,body.nodesc .desc{display:none}
+@media (max-width:900px){.sg{flex-direction:column}.ab{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="top"><h1>AI OCR 입고장 작성 · 화면설계서(스토리보드)</h1><p>흐름별로 화면을 <b>케이스마다 정적 화면</b>으로 담았다. 바뀌는 곳에 <b style="color:var(--org)">주황 번호</b>를 달았고, 번호나 설명에 마우스를 올리면 화면 위치가 표시된다. 실제로 눌러 보는 동작은 <a href="ocr.html" target="_blank">프로토타입</a>에서 확인한다.</p></div>
+<div class="excl">클라이언트 화면은 실제 재고운영 창(1024 × 940) 규격 · 레이아웃 · 색을 따른다. 약사앱 촬영은 처방전 스캔과 같은 ML Kit 문서 스캐너(SDK 화면)를 쓰고, 나머지는 약사님용앱 디자인 시스템(상품관리 · 실재고 관리) 기준이다.</div>
+<div class="legend"><span><b>①</b> 번호 = 오른쪽 설명 번호</span><span>신규 = 새로 생긴 화면 · 변경 = 기존 화면이 바뀜 · SDK = 문서 스캐너가 그리는 화면</span><span><span class="ask">확인 필요</span>정할 것</span></div>
+<div class="tabs"><div class="ptabs" id="ptabs"></div><div id="subs"></div></div>
+<div id="flows"></div>
+</div>
+<script>
+/* 화면에 토스트 · 로딩을 고정해서 보여 주는 도우미(정적 화면) */
+function sbAppModal(d,title,desc,b1,b2){ var r=d.__sbRoot, sc=(r.querySelector&&r.querySelector('.screen'))||d.body; var m=d.createElement('div'); m.className='phmask on sbmodal'; m.style.position='absolute'; m.innerHTML='<div class="phsheet"><div class="t">'+title+'</div><div class="d">'+desc+'</div><div class="bb">'+(b1?'<button>'+b1+'</button>':'')+'<button>'+b2+'</button></div></div>'; sc.appendChild(m); }
+function sbSdkDialog(d,title,desc,b1,b2){ var r=d.__sbRoot, sc=r.querySelector('.screen')||r; var m=d.createElement('div'); m.className='sbsdk'; m.style.cssText='position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:24px'; m.innerHTML='<div style="background:#2b2d31;color:#e8eaed;border-radius:24px;padding:22px 20px 14px;width:100%"><div class="st" style="font-size:16px;margin-bottom:10px">'+title+'</div><div class="sd" style="font-size:13px;color:#c4c7cc;margin-bottom:18px;line-height:1.5">'+desc+'</div><div class="sb2" style="display:flex;justify-content:flex-end;gap:18px;font-size:13.5px;color:#a8c7fa"><span>'+b1+'</span><span>'+b2+'</span></div></div>'; sc.appendChild(m); }
+function sbAppToast(d,txt,bottom){ var r=d.__sbRoot, sc=r.querySelector('.screen')||r; var t=d.createElement('div'); t.className='sbtoast'; t.textContent=txt; t.style.cssText='position:absolute;left:16px;right:16px;bottom:'+(bottom||110)+'px;background:rgba(33,37,41,.92);color:#fff;font-size:12.5px;font-weight:600;border-radius:10px;padding:11px 14px;text-align:center;z-index:9;line-height:1.45'; sc.appendChild(t); }
+// 클라이언트에는 토스트가 없어 안내 모달(확인 버튼)로 보여 준다
+/* [반영] 케이스용 — 빈 칸을 채워 실제로 반영되게 맞춘다 */
+function sbReady(w){ var el=w.document.getElementById('sWorker'); if(el&&!String(el.value).trim()&&el.options&&el.options.length) el.value=el.options[el.options.length-1].value; w.items.forEach(function(x){ if(x.qty==null) x.qty=x.pq||4; if(x.st==='chk'){ x.code='642105480'; x.name='트루셋정 40/5/12.5mg'; x.mk='유한양행'; x.st='picked'; } if(!x.exp) x.exp='2028-06-30'; if(!x.lot) x.lot='LT'+String(x.code||'0').slice(-4); if(x.vat==null||x.vat==='') x.vat='포함'; if(x.price==null) x.price=1000; }); w.render(); }
+function sbCToast(d,txt){ var p=txt.split(' · '), b=d.getElementById('msgBody'); if(!b) return; b.innerHTML='<b>'+p[0]+'</b>'+(p.length>1?'<br>'+p.slice(1).join('<br>'):''); d.getElementById('msgPop').classList.add('on'); }
+function sbSpin(d,el,txt){ if(!el) return; if(!d.getElementById('sbspin')){ var st=d.createElement('style'); st.id='sbspin'; st.textContent='.sbsp{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;margin-right:7px;vertical-align:-2px}'; d.head.appendChild(st); } el.innerHTML='<span class="sbsp"></span>'+txt; el.style.opacity='.8'; el.style.pointerEvents='none'; }
+var APP=[
+{id:'APP-01-001',nm:'홈 · AI 입고장 작성',tg:'new',src:'design/home.html',
+ marks:['.ai-in'],
+ d:[['AI 입고장 작성 카드','매장관리 섹션 상품 관리 · 실재고 관리 아래 가로 전체 카드. 입고는 매장 재고 업무라 같은 섹션에 둔다. 누르면 문서 스캐너가 바로 열린다.']],
+ nx:'카드 → APP-01-002'},
+
+{id:'APP-01-002',nm:'문서 스캐너 · 촬영',tg:'sdk',cap:'①',
+ marks:['.scn-top .cls','.scn-top .fl','.scn-msg','.scn-doc .edge','.scn-bot .gal','.scn-bot .shoot','.scn-bot .cntw','.scn-mode','.scn-foot'],
+ d:[['[✕]','스캐너를 닫고 들어온 화면(홈 · 거래명세표 목록 · 촬영사진 검수)으로 돌아간다.<span class=sl>찍은 장 없음 : 바로 닫힌다(APP-03-011)</span><span class=sl>찍은 장 있음 : 확인 창(APP-03-012)</span>'],
+    ['플래시','켜기 · 끄기.'],
+    ['안내 문구','<span class=sl>명세표를 못 잡음 : <q>문서가 프레임 안에 들어오게 합니다.</q></span><span class=sl>명세표를 잡음 : <q>스캔 중... 움직이지 마세요.</q></span>'],
+    ['테두리 자동 인식','명세표 네 모서리를 잡아 파란 영역으로 보여 준다. 찍은 사진은 테두리 안만 반듯하게 편 이미지로 저장된다.'],
+    ['갤러리','휴대폰 갤러리에서 사진을 골라 등록한다(APP-01-003, 최대 10장) — 촬영 대신 갤러리에서 고른 사진이 촬영 확인으로 넘어간다.'],
+    ['셔터','누르면 한 장 찍고 촬영 확인(APP-01-004)으로 간다.'],
+    ['찍은 장','이미 찍은 사진(마지막 장)이 동그란 미리보기로 보이고, 장수 배지가 붙는다. 누르면 촬영 확인.'],
+    ['수동 · 자동 캡처','<span class=sl>수동 : 셔터 버튼으로 찍는다</span><span class=sl>자동 캡처 : 명세표가 안정되게 잡히면 저절로 찍는다</span>'],
+    ['하단 안내','SDK 고정 문구 <q>굿팜 약사님용 앱은 내가 스캔한 이미지에만 액세스할 수 있습니다</q> · ⓘ.']],
+ nx:'갤러리 → APP-01-003 · 셔터 · 찍은 장 → APP-01-004',
+ pol:[['스캐너 모듈','처방전 OCR 스캔과 같은 ML Kit 문서 스캐너를 같은 설정으로 쓴다. 화면 구성 · 문구 · 아이콘은 SDK가 그리고, 앱은 여는 일과 [다음] 결과(이미지 목록) 받기만 한다. 스토리보드는 Android 화면 기준이다.<span class=sl>Android : Google ML Kit Document Scanner</span><span class=sl>iOS : Apple VisionKit 문서 스캐너(VNDocumentCameraViewController) — 화면 모양이 다르고 갤러리 가져오기가 없다</span>'],
+      ['찍은 장','찍은 순서대로 촬영사진 검수에 한 장씩 넘긴다. 올린 사진 한 장이 명세표 1건으로 클라이언트 AI 입고에 내려간다(Q10). 여러 장을 같은 명세표로 묶는 기능은 추후 고도화(APP-01-005 상세 정책).'],
+      ['갤러리 가져오기','쓴다 — 처방전 스캔과 같은 설정. 이미 찍어 둔 명세표 사진도 올릴 수 있다.'],
+      ['한 번에 찍는 장수','스캔 · 갤러리 모두 한 번에 최대 10장(Android pageLimit 10, 갤러리 APP-01-003). <span class="ask">확인 필요</span>iOS 스캐너는 장수 제한 설정이 없어 10장을 넘게 찍었을 때 처리 방식을 정해야 한다.'],]},
+
+{id:'APP-01-003',nm:'갤러리 선택',tg:'sdk',cap:'①-0',
+ marks:['.gph p','.gpx','.gtab.on','#gpGrid .gpt.on','.gpv','#gpAdd'],
+ d:[['안내',"OS 기본 문구 <q>앱은 사용자가 선택한 사진에만 액세스할 수 있습니다.</q>"],
+    ['[✕]','고른 사진이 있어도 확인 없이 무시하고 닫는다 — 스캐너로 돌아가고, 고른 사진은 넘어가지 않는다.<span class=sl>다시 열 때 : 체크가 모두 풀린 처음 상태로 열린다</span>'],
+    ['사진 · 앨범','최근 사진 또는 앨범별로 본다.'],
+    ['선택','사진을 누르면 초록 체크. 한 번에 최대 10장까지 고를 수 있다.'],
+    ['선택 항목 보기','고른 사진만 모아 본다.'],
+    ['[추가(n)]','고른 장수. 누르면 고른 사진이 촬영 확인(APP-01-004)으로 넘어간다.']],
+ nx:'[추가(n)] → APP-01-004 · [✕] → APP-01-002',
+ pol:[['최대 장수','한 번에 최대 10개 항목까지 첨부할 수 있다. 10장을 고른 뒤 더 누르면 선택되지 않는다.'],
+      ['닫기 · 다시 열기','[✕] · Android 뒤로가기로 닫으면 고른 사진은 버린다. 다시 열면 체크가 풀린 처음 상태 — Android 사진 선택기가 이전 선택을 기억하지 않는 OS 기본 동작이라 따로 설계하지 않는다.'],
+      ['화면 · 문구','Android 시스템 사진 선택기 그대로 쓴다 — 버튼 · 문구는 앱에서 바꿀 수 없다.']]},
+
+{id:'APP-01-004',nm:'촬영 확인',tg:'sdk',cap:'①-1',
+ marks:['.sca .sca-top .bk','.sca-img','.sca-tools .rt','.sca-tools .dl','.sca-crop span','.sca-strip .th','.sca-strip .addp','.sca-bot .sdel','.sca-bot .snx'],
+ d:[['[←]','촬영 화면으로 돌아간다.'],
+    ['찍은 사진','테두리를 잡아 반듯하게 편 이미지 — 이 이미지가 그대로 올라간다.'],
+    ['다시 찍기 아이콘','이 장만 다시 찍어 같은 자리에 넣는다.'],
+    ['삭제 아이콘','이 장을 뺀다.'],
+    ['[자르기 및 회전]','영역을 다시 맞추고 돌린다.'],
+    ['썸네일','찍은 장과 순서 번호. 누르면 그 장을 크게 본다.'],
+    ['페이지 추가 아이콘','촬영 화면으로 가서 다음 명세표를 찍는다(사진 한 장 = 명세표 1건). 10장을 찍으면 사라진다(APP-03-013).'],
+    ['[스캔 삭제]','찍은 장을 모두 지운다 — 확인 창(APP-03-014).'],
+    ['[다음]','찍은 장을 앱으로 넘긴다 → 촬영사진 검수.']],
+ nx:'[←] · 페이지 추가 → APP-01-002 · [다음] → APP-01-005',
+ pol:[['상황','촬영 화면에서 한 장 찍을 때마다 · 갤러리에서 사진을 고른 뒤 · 찍은 장을 누를 때.'],
+      ['화면 · 문구','SDK 기본 화면 그대로 쓴다 — 버튼 · 문구는 앱에서 바꿀 수 없다.']]},
+
+{id:'APP-01-005',nm:'촬영사진 검수',tg:'new',cap:'②',setup:function(w,d){ var g=d.getElementById('phGrid'); [].forEach.call(g.children,function(c){ c.style.transform='translateX(calc(-100% - 12px))'; }); d.getElementById('phCur').textContent='2'; },
+ marks:['.rvh .hico','.rvx','.rvbody','.rvtrack .sthumb:nth-child(2) .rvdel','.rvpg','#phRe','.rvbar .rvnx','#phUp'],
+ d:[['이력 아이콘','<span class="advk">추후 고도화</span>거래명세표 목록(2차)으로 간다(실재고 스캔의 제출 이력 아이콘과 같은 모양). 처방전 스캔의 촬영사진 검수와 같은 검은 화면이고, 왼쪽 위 뒤로가기는 두지 않는다.'],
+    ['[✕]','올리지 않고 나가기 확인 창(APP-01-006).'],
+    ['사진','찍은 순서대로 한 장씩 크게, 옆으로 밀어 넘긴다. 다음 장이 오른쪽에 살짝 보인다. 마지막 장 화면은 APP-03-003.'],
+    ['휴지통','사진 오른쪽 위. 누르면 삭제 확인 창(APP-03-020) → [삭제]하면 그 장만 빠진다(APP-03-004) — 흐리거나 잘못 찍은 장을 빼고 올릴 때.'],
+    ['n / N','지금 장 / 전체 장수.'],
+    ['[다시 찍기]','보고 있는 장만 스캐너로 다시 찍어 같은 자리에 넣는다.'],
+    ['[＋ 명세표 추가]','스캐너를 다시 열고, [다음]하면 찍은 장이 뒤에 더해진다.'],
+    ['[N장 올리기]','전체 장수를 버튼에 보여 준다. 누르면 올리고, 끝나면 완료 모달.']],
+ nx:'[✕] → APP-01-006 · [N장 올리기] → APP-01-007 · 실패 → APP-03-001 · 이력 아이콘 → APP-02-001(2차)',
+ pol:[['여러 장 · 여러 명세표','이 화면에서는 찍은 사진이 한 장씩 따로 보이고, 그대로 올린다 — 처방전 스캔(Android)과 같은 방식. 1차 : 사진 한 장 = 명세표 1건으로 클라이언트 AI 입고에 내려간다(Q10).'],
+      ['같은 명세표 기준','<span class="advk">추후 고도화</span>여러 장짜리 명세표를 1건으로 묶는 기준(정책서 §7~§15).<span class=sl>자동 묶기 : 한 번에 올린 사진 중 공급자(사업자번호, 못 읽으면 상호) · 거래명세표 번호 · 거래일자가 모두 같고 서로 충돌이 없는 장</span><span class=sl>장 순서 : 인쇄된 페이지 표기(1/2 · 2/2) 순서, 표기가 없으면 올린 순서</span><span class=sl>근거가 부족한 장 : 번호가 없거나 일부만 읽힘 · 공급자 · 거래일자만 같음 → 자동으로 묶지 않고 따로 둔다 — 약사가 원본을 보고 [장 옮기기]로 합친다</span><span class=sl>묶는 범위 : 한 번에 올린 사진 안에서만 — 따로 올린 사진끼리는 합치지 않고, 클라이언트 [장 옮기기]로 합친다</span>'],
+      ['올리기','[N장 올리기]를 누르면 바로 올리고, 끝나면 완료 모달(APP-01-007)이 뜬다. 올리지 못하면 APP-03-001.'],
+      ['올리기 실패','사진을 그대로 두고 <q>올리지 못했어요. 다시 시도해 주세요.</q> 토스트, 버튼은 다시 누를 수 있다(APP-03-001 · Q59).'],
+      ['촬영 후 확인','찍자마자 올리지 않고 이 화면에서 확인한 뒤 올린다 — 제대로 찍혔는지 보고 올리고, 촬영 완료와 업로드 완료를 완료 모달로 구분한다(Q57).'],
+      ['사진 보관','찍은 사진은 앱 임시 공간에만 둔다. 올린 뒤 · 나가기 뒤에 지운다.']]},
+
+{id:'APP-01-006',nm:'올리지 않고 나가기 확인',tg:'new',cap:'②',setup:function(w){ w.leavePh(); },
+ marks:['#phLeave .t','#phLeave .bb button:first-child','#phLeave .bb button:last-child'],
+ d:[['문구',"<span class=sl>제목 : <q>사진을 올리지 않고 나갈까요?</q></span><span class=sl>내용 : <q>찍은 사진 n장은 앱에서 지워져요.</q></span>"],
+    ['[나가기]','사진을 지우고 들어온 화면으로 돌아간다.'],
+    ['[계속 올리기]','창을 닫고 촬영사진 검수에 머문다.']]},
+
+{id:'APP-01-007',nm:'올리기 완료 모달',tg:'new',cap:'③',
+ marks:['.dmodal h4','.dmodal p','.m-path','.m-note','.m-list','.m-ok'],
+ d:[['제목',"<q>거래명세표 n장을 올렸어요</q> — 실재고 제출 완료 모달과 같은 형식."],
+    ['안내',"<q>PC(클라이언트 3.0)에서 검수·반영 처리를 진행해 주세요.</q>"],
+    ['반영 경로 칩','클라이언트 3.0 › 재고운영 › [AI 입고]'],
+    ['소요 시간',"<q>*검수 시간 최대 5분 소요</q> — AI OCR 검수가 끝나야 클라이언트에서 검수할 수 있다."],
+    ['[목록 보기]','<span class="advk">추후 고도화</span>거래명세표 목록(2차)으로 간다. 1차는 [확인]만 쓴다.'],
+    ['[확인]','모달을 닫고 홈(APP-01-001)으로 돌아간다(2차에는 들어온 화면 — 홈 · 거래명세표 목록).']],
+ nx:'[확인] → APP-01-001 · [목록 보기] → APP-02-001(2차)'},
+
+{id:'APP-02-001',nm:'거래명세표 목록',tg:'adv',cap:'④',
+ marks:['.mhead','.mcnt','.chips','.lcard.wipc','.lcard:not(.wipc) .r1','.lcard:not(.wipc) .r2','.lcard:not(.wipc) .r5','.lcard .st.done','.abar .abtn'],
+ d:[['월별 조회','년 · 월 선택(최근 12개월). 처음엔 이번 달. 올린 일시 기준.'],
+    ['전체 n건','고른 달 · 상태 칩 기준 건수.'],
+    ['상태 칩','전체 · 작성 전 · 작성 완료와 각 건수.'],
+    ['AI 검수중 카드','<span class=sl>1줄 : <q>AI 검수중(최대 5분 소요)</q> — 거래처는 분석이 끝나야 알 수 있어 제목 없이 보인다</span><span class=sl>2줄 : 올린 일시</span><span class=sl>누르면 : 상세 · AI 검수중(APP-02-004)</span>'],
+    ['1줄 거래처 · 상태','명세표 공급자 이름 + 상태 칩<span class=sl>작성 전 : 회색</span><span class=sl>인식 오류 : 칩 없이 2줄에 빨간 글씨 한 줄 <q>인식 오류 — 이유</q>(APP-03-021)</span><span class=sl>작성 완료 : 초록</span>'],
+    ['2줄 품목 · 합계',"<q>대표 품목 외 n품목</q> · 합계금액 — 종이 명세표와 바로 맞춰 보도록."],
+    ['3줄 올린 일시','YYYY-MM-DD HH:MM'],
+    ['작성 완료 카드','클라이언트에서 반영한 건. 4줄에 입고 반영 일시. 조회용 카드라 화살표 없이 보여 준다.'],
+    ['[거래명세표 촬영]','문서 스캐너를 연다.']],
+ nx:'작성 전 카드 → APP-02-002 · AI 검수중 카드 → APP-02-004 · 인식 오류 카드 → APP-03-022 · [거래명세표 촬영] → APP-01-002',
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['목록에 나오는 때','올리자마자 맨 위에 AI 검수중 카드로 나온다. 분석이 끝나면 거래처 · 품목 · 합계가 채워져 작성 전으로 바뀐다. 읽지 못한 건은 인식 오류로 바뀐다(APP-03-021).'],
+      ['정렬','올린 일시 최신순. 분석이 끝나도 카드 자리는 그대로이고 상태만 바뀐다 — 새로 올린 건은 늘 맨 위라 AI 검수중 카드가 자연히 위에 모인다.'],
+      ['조회 기간','최근 12개월까지 월을 고를 수 있다. 그 이전 입고 내역은 클라이언트 사입 관리에서 본다(Q62).'],
+      ['삭제','AI 검수중 · 작성 전 · 인식 오류 건은 앱 상세 [삭제](APP-02-005)나 클라이언트 AI 입고 화면 [삭제]로 지운다. 어느 쪽에서 지워도 양쪽 목록에서 빠진다(Q21 · Q63).'],
+      ['대표 품목 · n','명세표 첫 줄 품목 이름, n = 품목 수 − 1.'],
+      ['장 옮기기 뒤','<span class="advk">추후 고도화</span>클라이언트에서 [장 옮기기]하면 장이 바뀐 명세표 카드는 다시 AI 검수중으로 바뀐다(CNT-03-016).<span class=sl>명세표 전체 → 다른 명세표 : 옮긴 명세표 카드는 빠지고, 합쳐진 명세표 카드가 AI 검수중으로 바뀐다</span><span class=sl>일부 장 → 다른 명세표 : 두 카드 모두 AI 검수중으로 바뀐다</span><span class=sl>일부 장 → 새 명세표 : 원래 카드는 AI 검수중으로 바뀌고, 새 카드가 AI 검수중으로 하나 더 생긴다</span>'],
+      ['합계금액','<span class=sl>작성 전 : AI가 읽은 품목 합계</span><span class=sl>작성 완료 : 클라이언트에서 반영한 합계</span>'],
+      ['상태 바뀜','앱 목록 상태는 AI 검수가 끝날 때와 클라이언트 [반영] · [삭제]로 바뀐다.<span class=sl>AI 검수 끝 : 작성 전 또는 인식 오류</span><span class=sl>클라이언트 [반영] : 작성 완료</span><span class=sl>클라이언트 [삭제] : 목록에서 지움</span>'],
+      ['갱신','거래명세표 목록 화면에 들어올 때 새로 불러온다(Q61).']]},
+
+{id:'APP-02-002',nm:'상세 · 작성 전',tg:'adv',cap:'⑤',
+ marks:['#dDel','.dsum','.dbody .kv','.hintb','#aTh1'],
+ d:[['[삭제]','잘못 올린 명세표를 지운다 — 삭제 확인(APP-02-005).'],
+    ['품목 · 합계','목록 카드와 같은 요약 — <q>대표 품목 외 n품목</q> · 합계금액(AI가 읽은 품목 합계).'],
+    ['올린 일시','YYYY-MM-DD HH:MM. 제목은 거래처 · 월/일.'],
+    ['검수 안내',"<q>클라이언트 재고운영 [AI 입고]에서 검수·반영해 주세요.</q> — 앱은 진행 상태 확인용, 입고 값은 클라이언트에서 본다."],
+    ['원본 썸네일','올린 사진 한 장. 누르면 원본 보기(APP-02-003).']],
+ nx:'썸네일 → APP-02-003 · [삭제] → APP-02-005',
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.']]},
+
+{id:'APP-02-004',nm:'상세 · AI 검수중',tg:'adv',cap:'⑤',setup:function(w,d){ var r=d.__sbRoot; r.querySelector('#dDel').previousSibling.textContent='거래명세표 · 11/05'; r.querySelector('.dbody').classList.add('wipd'); r.querySelector('.dbody .kv .v').textContent='2026-11-05 15:40'; r.querySelector('.hintb').innerHTML='AI가 거래처 · 품목을 읽고 있어요. 최대 5분 정도 걸려요.'; },
+ marks:['#dDel','.dbody .kv','.hintb','.dsec .stit'],
+ d:[['[삭제]','AI 검수중에도 지울 수 있다 — 삭제 확인(APP-02-005).'],
+    ['올린 일시','YYYY-MM-DD HH:MM. 제목은 거래명세표 · 월/일(거래처는 분석이 끝나야 알 수 있다).'],
+    ['안내','<q>AI가 거래처 · 품목을 읽고 있어요. 최대 5분 정도 걸려요.</q> — 품목 · 합계 요약은 분석이 끝나면 보인다.'],
+    ['원본','올린 사진. 누르면 원본 보기(APP-02-003).']],
+ nx:'썸네일 → APP-02-003 · [삭제] → APP-02-005',
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.']]},
+{id:'APP-02-005',nm:'삭제 확인',tg:'adv',cap:'⑤',setup:function(w,d){ d.getElementById('dDelAsk').classList.add('on'); },
+ marks:['#dDelAsk .t','#dDelAsk .d','#dDelAsk .bb button:first-child','#dDelAsk .bb button:last-child'],
+ d:[['제목',"<q>거래명세표를 삭제할까요?</q>"],
+    ['내용',"<q>클라이언트 AI 입고에서도 삭제되고, 되돌릴 수 없어요.</q>"],
+    ['[취소]','창을 닫고 상세에 머문다.'],
+    ['[삭제]','명세표 데이터(원본 · OCR 결과 · 입고장 초안)를 지우고 거래명세표 목록으로 돌아간다. 클라이언트 AI 입고 목록 · 배지에서도 빠진다.']],
+ nx:'[삭제] → APP-02-006 · 실패 → APP-03-008 · APP-03-009 · APP-03-010',
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['지울 수 있는 건','AI 검수중 · 작성 전 · 인식 오류. 작성 완료(반영한 건)는 사입 관리 거래라 클라이언트 사입 관리에서 수정 · 거래취소로 처리한다.'],
+      ['클라이언트에서 검수하던 건','CNT-03-017 — 클라이언트에 <q>약사앱에서 삭제한 명세표입니다.</q> 모달이 뜨고 목록에서 빠진다.']]},
+
+{id:'APP-02-006',nm:'삭제 후 목록',tg:'adv',cap:'④',setup:function(w,d){ var r=d.__sbRoot, c=r.querySelectorAll('.lcard')[1]; if(c) c.remove(); var m=r.querySelector('.mcnt b'); if(m) m.textContent='6'; [].forEach.call(r.querySelectorAll('.chips span'),function(x){ x.textContent=x.textContent.replace('전체 7','전체 6').replace('작성 전 5','작성 전 4'); });
+  var t=d.createElement('div'); t.className='sbtoast'; t.textContent='거래명세표를 삭제했어요'; t.style.cssText='position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(33,37,41,.92);color:#fff;font-size:13px;padding:10px 16px;border-radius:10px;white-space:nowrap;z-index:9'; var sc=r.querySelector('.screen'); (sc||r).appendChild(t); },
+ marks:['.sbtoast','.mcnt','.chips'],
+ d:[['토스트',"<q>거래명세표를 삭제했어요</q> — 2초 뒤 사라진다."],
+    ['전체 n건','지운 만큼 줄어든다(7 → 6).'],
+    ['상태 칩','지운 건의 상태 칩 건수도 줄어든다(작성 전 5 → 4).']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['삭제 뒤 이동','삭제 확인 창(APP-02-005) [삭제] → 바로 지우고 거래명세표 목록으로 돌아가 토스트를 띄운다(로딩 화면 없음). 목록은 새로 불러오고, 지운 카드는 빠져 있다.'],
+      ['실패','<span class=sl>네트워크 · 서버 오류 : 상세에 머물고 토스트 <q>삭제하지 못했어요. 다시 시도해 주세요.</q></span><span class=sl>그 사이 클라이언트에서 반영함 : 토스트 <q>이미 입고 반영된 명세표라 삭제할 수 없어요.</q> 뒤 목록으로 돌아가고 그 건은 작성 완료 카드로 보인다</span><span class=sl>그 사이 클라이언트에서 이미 삭제함 : 토스트 <q>이미 삭제된 명세표예요.</q> 뒤 목록으로 돌아간다</span>'],
+      ['클라이언트','다음 폴링(30초 ~ 1분)에 AI 입고 목록 · 탭 배지에서 빠진다. 그 명세표를 열어 두고 있었으면 CNT-03-017.']]},
+
+{id:'APP-02-003',nm:'원본 보기 (전체 화면)',tg:'adv',cap:'⑥',setup:function(w){ w.vSet(1); },
+ marks:['.viewer .vh','.viewer .vf'],
+ d:[['원본 · [✕]','올린 사진 한 장. 두 손가락으로 확대한다. [✕]는 상세로.'],
+    ['올린 정보','올린 일시.']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['여러 장 넘김','<span class="advk">추후 고도화</span>여러 장짜리 명세표(같은 명세표 묶기)일 때 ‹ › · 장 표시 점 · 작은 사진 줄로 넘긴다.']],
+ nx:'[✕] → APP-02-002 · APP-02-004 · APP-03-022'},
+{id:'APP-03-003',nm:'촬영사진 검수 — 마지막 장',tg:'new',cap:'②',setup:function(w,d){ w.phRender(); var g=d.getElementById('phGrid'); [].forEach.call(g.children,function(c){ c.style.transform='translateX(calc(-200% - 24px))'; }); d.getElementById('phCur').textContent='3'; },
+ marks:['.rvtrack .sthumb:nth-child(3)','.rvpg','#phUp'],
+ d:[['마지막 사진','맨 끝 장 — 더 넘어가지 않는다.'],
+    ['n / N','3 / 3.'],
+    ['[3장 올리기]','모두 확인했으면 올린다. 더 찍을 명세표가 있으면 [명세표 추가].']],
+ nx:'[3장 올리기] → APP-01-007',
+ pol:[['상황','촬영사진 검수에서 사진을 옆으로 넘겨 마지막 장에 닿았을 때.']]},
+
+{id:'APP-03-020',nm:'촬영사진 검수 — 장 삭제 확인',tg:'new',cap:'②',setup:function(w,d){ d.getElementById('phDelAsk').classList.add('on'); },
+ marks:['#phDelAsk .t','#phDelAsk .d','#phDelAsk .bb button:first-child','#phDelAsk .bb button:last-child'],
+ d:[['제목',"<q>이 사진을 삭제할까요?</q>"],
+    ['내용',"<q>삭제한 사진은 되돌릴 수 없어요.</q>"],
+    ['[취소]','창을 닫고 사진은 그대로.'],
+    ['[삭제]','그 장만 빼고 토스트 <q>1장을 지웠어요</q>(APP-03-004). 마지막 한 장이면 빈 화면(APP-03-016).']],
+ nx:'[삭제] → APP-03-004 · APP-03-016',
+ pol:[['상황','촬영사진 검수에서 사진 오른쪽 위 휴지통을 눌렀을 때.']]},
+
+{id:'APP-03-004',nm:'촬영사진 검수 — 장 하나 지움',tg:'new',cap:'②',setup:function(w,d){ w.phRender(); w.phDel(1); w.phDelOk(); },
+ marks:['.rvpg','#phUp','#phToast'],
+ d:[['n / N','전체 장수가 1 줄어든다(3 → 2).'],
+    ['올리기 버튼','<span class=sl>지우기 전 : 3장 올리기</span><span class=sl>지운 뒤 : 2장 올리기</span>'],
+    ['토스트',"<q>1장을 지웠어요</q>"]],
+ pol:[['상황','휴지통 → 삭제 확인 창(APP-03-020)에서 [삭제]했을 때.']]},
+
+{id:'APP-03-005',nm:'거래명세표 목록 — 한 번에 올린 사진이 2건으로 나뉨',tg:'adv',cap:'④',setup:function(w,d){ var r=d.__sbRoot, c=r.querySelector('.lcard.wipc'); if(!c) return; var chev=c.querySelector('.chev').outerHTML;
+  var card=function(nm,it,amt){ return '<div class="lcard sbsplit"><div class="r1"><span class="nm">'+nm+'</span><span class="st chk">작성 전</span></div>'+chev+'<div class="r2"><span class="it">'+it+'</span><b>'+amt+'</b></div><div class="r5"><span>올린 일시</span><span>2026-11-05 15:40</span></div></div>'; };
+  c.outerHTML=card('○○약품(주)','크레젯정(병) 외 1품목','499,020원')+card('☆☆약품','다비듀오정 외 2품목','227,540원'); },
+ marks:['.lcard.sbsplit','.lcard.sbsplit + .lcard.sbsplit','.lcard.sbsplit .r5'],
+ d:[['○○약품(주) 카드','한 번에 올린 사진 3장 중 ○○약품 명세표 2장이 명세표 1건으로 합쳐진 것.'],
+    ['☆☆약품 카드','나머지 1장 — 다른 거래처 명세표라 따로 1건으로 나뉜 것.'],
+    ['올린 일시','두 카드 모두 같은 올린 일시 — 한 번에 올린 사진에서 나온 건이다.']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>1차는 사진 한 장 = 명세표 1건이라 이 화면은 같은 명세표 묶기를 넣을 때 쓴다.'],
+      ['상황','한 번에 올린 사진의 AI OCR 분석이 끝났을 때, 서버가 사진들을 명세표 여러 건으로 나눈 경우. 올릴 때는 <q>거래명세표 3장</q> AI 검수중 카드 1장이었다가, 분석이 끝나면 명세표마다 작성 전 카드로 바뀐다(Q10).'],
+      ['같은 명세표 기준','서버가 아래 기준으로 묶는다(Q10 · 정책서 §7~§11). 잘못 묶였으면 클라이언트에서 장을 옮긴다(CNT-03-015).<span class=sl>자동 묶기 : 한 번에 올린 사진 중 공급자(사업자번호, 못 읽으면 상호) · 거래명세표 번호 · 거래일자가 모두 같고 서로 충돌이 없는 장</span><span class=sl>장 순서 : 인쇄된 페이지 표기(1/2 · 2/2) 순서, 표기가 없으면 올린 순서</span><span class=sl>근거가 부족한 장 : 번호가 없거나 일부만 읽힘 · 공급자 · 거래일자만 같음 → 자동으로 묶지 않고 따로 둔다 — 약사가 원본을 보고 [장 옮기기]로 합친다</span><span class=sl>묶는 범위 : 한 번에 올린 사진 안에서만 — 따로 올린 사진끼리는 합치지 않고, 클라이언트 [장 옮기기]로 합친다</span>'],
+      ['원본','각 카드의 상세 · 원본 보기에는 그 명세표의 장만 보인다.']]},
+
+{id:'APP-03-007',nm:'갤러리 — 10장을 넘게 고름',tg:'new',cap:'①-0',setup:function(w,d){ [].forEach.call(d.querySelectorAll('#gpGrid .gpt:not(.on)'),function(t){ w.gpPick(t); }); d.getElementById('gpAdd').textContent='추가(10)'; sbAppToast(d,'최대 10개 항목까지 첨부할 수 있어요',70); },
+ marks:['#gpGrid .gpt.on','#gpAdd','.sbtoast'],
+ d:[['선택','이미 10장을 고른 상태.'],
+    ['[추가(10)]','고른 장수 10.'],
+    ['토스트',"11번째 사진을 누르면 <q>최대 10개 항목까지 첨부할 수 있어요</q> — 선택되지 않는다."]],
+ pol:[['상황','갤러리에서 10장을 고른 상태로 11번째 사진을 눌렀을 때.'],
+      ['문구','<span class="ask">확인 필요</span>Android 사진 선택기가 직접 띄우는 안내면 OS 문구 그대로 쓴다.']]},
+
+{id:'APP-03-021',nm:'거래명세표 목록 — 인식 오류',tg:'adv',cap:'④',setup:function(w,d){ var r=d.__sbRoot, c=r.querySelector('.lcard.wipc'); if(!c) return; var chev=c.querySelector('.chev').outerHTML;
+  var card=function(cl,nm,why){ return '<div class="lcard '+cl+'"><div class="r1"><span class="nm">'+nm+'</span></div>'+chev+'<div class="r2"><span class="it" style="color:#D9480F;font-weight:700">인식 오류 — '+why+'</span></div><div class="r5"><span>올린 일시</span><span>2026-11-05 15:40</span></div></div>'; };
+  c.outerHTML=card('sbre1','거래처 미확인','거래명세표를 읽지 못했어요')+card('sbre2','○○약품(주)','한 사진에 명세표가 2장 찍혀 있어요'); },
+ marks:['.sbre1 .r2','.sbre1 .nm'],
+ d:[['2줄 인식 오류','AI 검수가 끝났을 때 서버가 다시 찍어야 하는 건으로 판단하면 상태 칩 자리 대신 2줄에 빨간 글씨 한 줄로 <q>인식 오류 — 이유</q>를 보여 준다.<span class=sl>명세표를 읽지 못함 : <q>거래명세표를 읽지 못했어요</q></span><span class=sl>한 사진에 여러 장 : <q>한 사진에 명세표가 2장 찍혀 있어요</q></span>'],
+    ['1줄 거래처','거래처를 읽었으면 그 이름, 못 읽었으면 <q>거래처 미확인</q>.']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['상황','서버 AI 검수가 끝났을 때 — 읽은 품목 0개 · 한 사진에 명세표 여러 장(엔진이 찾아낼 수 있을 때, Q29). 여러 장 중 일부 장 실패는 같은 명세표 묶기와 함께 추후 고도화. 클라이언트 동작 없이 자동으로 바뀐다.'],
+      ['상태 칩 건수','작성 전 칩 건수에 함께 센다 — 아직 반영 전인 건이라서.'],
+      ['클라이언트','AI 입고 목록에는 그대로 보이고, 같은 이유를 화면 안내로 보여 준다(CNT-03-006 · 033).'],
+      ['누르면','상세 · 인식 오류(APP-03-022).']],
+ nx:'카드 → APP-03-022'},
+{id:'APP-03-022',nm:'상세 · 인식 오류',tg:'adv',cap:'⑤',setup:function(w,d){ var r=d.__sbRoot; var hd=r.querySelector('.apph'); if(hd){ for(var i=0;i<hd.childNodes.length;i++){ var n=hd.childNodes[i]; if(n.nodeType===3&&n.textContent.trim()){ n.textContent='거래처 미확인 · 11/05'; break; } } }
+  var sm=r.querySelector('.dsum'); if(sm) sm.outerHTML='<div class="dsum sbwhy" style="color:#D9480F;font-weight:800">거래명세표를 읽지 못했어요</div>'; var h=r.querySelector('.hintb'); if(h){ h.innerHTML='사진이 흐리거나 잘렸어요. <b>[다시 찍기]</b>로 다시 찍어 올려 주세요.'; h.style.background='#FDECEA'; h.style.color='#8a2c0d'; }
+  ['aTh1'].forEach(function(id){ var t=r.querySelector('#'+id); if(t){ t.style.position='relative'; t.style.overflow='hidden'; t.style.backgroundImage='none'; var keep=t.querySelector('span,b,em'); t.innerHTML='<div style=\'position:absolute;inset:0;background:linear-gradient(160deg,#6d6a63,#3f3c37 55%,#8b8478);filter:blur(1.5px)\'></div><div style=\'position:absolute;left:16%;top:20%;width:66%;height:60%;background:#e9e4d8;transform:rotate(-14deg);filter:blur(4px);opacity:.85;border-radius:3px\'></div><div style=\'position:absolute;left:28%;top:38%;width:34%;height:5px;background:#9c968a;transform:rotate(-14deg);filter:blur(3px)\'></div><div style=\'position:absolute;left:26%;top:52%;width:44%;height:5px;background:#9c968a;transform:rotate(-14deg);filter:blur(3px)\'></div>'+(keep?keep.outerHTML:''); } });
+  var sc=r.querySelector('.screen')||r; var b=d.createElement('div'); b.className='abar sbreb'; b.innerHTML='<button class="abtn">다시 찍기</button>'; sc.appendChild(b); },
+ marks:['.sbwhy','.hintb','#aTh1','.sbreb .abtn','#dDel'],
+ d:[['이유','목록 카드 2줄과 같은 문구.'],
+    ['안내',"<q>사진이 흐리거나 잘렸어요. [다시 찍기]로 다시 찍어 올려 주세요.</q>"],
+    ['원본 썸네일','올린 사진 그대로 — 흐리거나 잘린 사진을 원본으로 확인한다.'],
+    ['[다시 찍기]','<span class="ask">확인 필요</span>안 : 이 건을 지우고 문서 스캐너(APP-01-002)를 연다 — 다시 올리면 새 건으로 올라간다.'],
+    ['[삭제]','다시 찍지 않고 지울 때 — 삭제 확인(APP-02-005).']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['상황','거래명세표 목록에서 인식 오류 카드를 눌렀을 때.'],
+      ['처리','다시 찍어 올린다. 여러 장 명세표에서 못 읽은 장만 다시 올려 합치기는 추후 고도화(정책서 §14).']],
+ nx:'썸네일 → APP-02-003 · [다시 찍기] → APP-01-002 · [삭제] → APP-02-005'},
+
+{id:'APP-03-008',nm:'삭제 실패 — 네트워크',tg:'adv',cap:'⑤',setup:function(w,d){ sbAppToast(d,'삭제하지 못했어요. 다시 시도해 주세요.',40); },
+ marks:['.sbtoast','#dDel'],
+ d:[['토스트',"<q>삭제하지 못했어요. 다시 시도해 주세요.</q> — 2초 뒤 사라진다."],
+    ['[삭제]','상세에 그대로 머물고 다시 누를 수 있다.']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['상황','상세 [삭제] → 삭제 확인 [삭제]를 눌렀는데 네트워크 · 서버 오류로 지우지 못했을 때.']]},
+
+{id:'APP-03-009',nm:'삭제 안 됨 — 이미 입고 반영됨',tg:'adv',cap:'⑤',setup:function(w,d){ var b=d.getElementById('dDel'); if(b) b.style.display='none'; sbAppToast(d,'이미 입고 반영된 명세표라 삭제할 수 없어요.',40); },
+ marks:['.sbtoast'],
+ d:[['토스트',"<q>이미 입고 반영된 명세표라 삭제할 수 없어요.</q>"],
+    ['목록','클라이언트에서 그 사이 반영한 건 — 토스트 뒤 거래명세표 목록으로 돌아가고, 그 건은 작성 완료 카드로 보인다.']],
+ nx:'토스트 뒤 → APP-02-001',
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['상황','앱에서 작성 전 상세를 보고 있는 사이 클라이언트에서 그 명세표를 [반영]했고, 그 뒤 앱에서 [삭제]를 눌렀을 때.']]},
+
+{id:'APP-03-010',nm:'삭제 안 됨 — 이미 삭제됨',tg:'adv',cap:'④',setup:function(w,d){ var r=d.__sbRoot, c=r.querySelectorAll('.lcard')[1]; if(c) c.remove(); sbAppToast(d,'이미 삭제된 명세표예요.',96); },
+ marks:['.sbtoast'],
+ d:[['토스트',"<q>이미 삭제된 명세표예요.</q>"],
+    ['목록','클라이언트에서 그 사이 지운 건 — 목록으로 돌아오고 그 카드는 빠져 있다.']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['상황','앱에서 상세를 보고 있는 사이 클라이언트에서 그 명세표를 [삭제]했고, 그 뒤 앱에서 [삭제]를 눌렀을 때.']]},
+
+{id:'APP-03-011',nm:'스캐너 — 아직 안 찍음',tg:'sdk',cap:'①',setup:function(w,d){ var r=d.__sbRoot; r.querySelector('.scn-msg').textContent='문서가 프레임 안에 들어오게 합니다.'; var dc=r.querySelector('.scn-doc'); if(dc) dc.style.visibility='hidden'; var c=r.querySelector('.cntw'); if(c) c.style.visibility='hidden'; },
+ marks:['.scn-msg','.scn-bot .shoot','.scn-top .cls'],
+ d:[['안내 문구',"<q>문서가 프레임 안에 들어오게 합니다.</q> — 명세표를 아직 못 잡은 상태."],
+    ['셔터','자동 캡처면 명세표를 잡을 때 저절로 찍히고, 수동이면 눌러 찍는다.'],
+    ['[✕]','찍은 장이 없어 확인 없이 바로 닫히고 들어온 화면으로 돌아간다.']],
+ pol:[['상황','홈 카드나 [거래명세표 촬영]으로 스캐너를 연 직후, 아직 한 장도 찍지 않았을 때.'],
+      ['찍은 장','0장이라 오른쪽 아래 찍은 장 미리보기 · 배지가 없다.']]},
+
+{id:'APP-03-012',nm:'스캐너 — 찍은 뒤 [✕]',tg:'prop',cap:'①',setup:function(w,d){ sbSdkDialog(d,'스캔을 삭제할까요?','찍은 사진 2장이 삭제됩니다.','취소','삭제'); },
+ marks:['.sbsdk .st','.sbsdk .sb2 span:first-child','.sbsdk .sb2 span:last-child'],
+ d:[['확인 창','SDK 기본 확인 창 — 찍은 장이 있을 때 [✕]를 누르면 뜬다.'],
+    ['[취소]','창을 닫고 스캐너에 머문다. 찍은 장은 그대로.'],
+    ['[삭제]','찍은 장을 지우고 스캐너를 닫아 홈(APP-01-001)으로 이동한다.']],
+ pol:[['상황','스캐너에서 한 장 이상 찍은 뒤 [✕]를 눌렀을 때.'],
+      ['문구','<span class="ask">확인 필요</span>SDK가 띄우는 창이라 실기기 문구로 바꾼다(이 화면 문구는 자리표시).'],
+      ['Android 뒤로가기','[✕]와 같다.']]},
+
+{id:'APP-03-013',nm:'촬영 확인 — 10장을 다 찍음',tg:'sdk',cap:'①-1',setup:function(w,d){ var r=d.__sbRoot, st=r.querySelector('.sca-strip'), th=r.querySelector('.sca-strip .th'); var a=r.querySelector('.sca-strip .addp'); if(a) a.remove(); if(st&&th){ st.style.justifyContent='flex-end'; st.style.gap='6px'; st.style.overflow='hidden'; for(var i=1;i<=10;i++){ var c=th.cloneNode(true); c.removeAttribute('id'); [].forEach.call(c.querySelectorAll('[id]'),function(x){x.removeAttribute('id');}); var em=c.querySelector('em'); em.textContent=i; c.style.flex='none'; if(i<10){ c.style.borderColor='transparent'; em.style.background='#1f1f1f'; em.style.color='#fff'; } else { c.className+=' sbsel'; } st.appendChild(c); } th.remove(); } },
+ marks:['.sca-strip .th.sbsel','.sca-bot .snx'],
+ d:[['썸네일 줄','찍은 장 10장이 번호(1~10)와 함께 가로로 보인다. 보고 있는 장은 파란 테두리 · 파란 번호, 넘치는 앞 장은 옆으로 밀어 본다.'],
+    ['[다음]','10장을 앱으로 넘긴다. 더 올릴 명세표는 촬영사진 검수의 [명세표 추가]로 찍는다.']],
+ pol:[['상황','스캐너에서 10장째를 찍었을 때 — 한 번에 최대 10장.'],
+      ['페이지 추가 아이콘','10장을 찍으면 사라진다 — 더 찍을 명세표는 촬영사진 검수의 [명세표 추가]로 찍는다.']]},
+
+{id:'APP-03-014',nm:'촬영 확인 — [스캔 삭제]',tg:'prop',cap:'①-1',setup:function(w,d){ sbSdkDialog(d,'스캔을 삭제할까요?','찍은 사진이 모두 삭제됩니다.','취소','삭제'); },
+ marks:['.sbsdk .st','.sbsdk .sb2 span:first-child','.sbsdk .sb2 span:last-child'],
+ d:[['확인 창','SDK 기본 확인 창.'],
+    ['[취소]','창을 닫고 촬영 확인에 머문다.'],
+    ['[삭제]','찍은 장을 모두 지우고 스캐너를 닫아 홈(APP-01-001)으로 이동한다.']],
+ pol:[['상황','촬영 확인에서 [스캔 삭제]를 눌렀을 때.'],
+      ['문구','<span class="ask">확인 필요</span>실기기에서 확인 창 문구를 확인한다.']]},
+
+{id:'APP-03-015',nm:'갤러리 — 아무것도 안 고름',tg:'sdk',cap:'①-0',setup:function(w,d){ [].forEach.call(d.querySelectorAll('#gpGrid .gpt.on'),function(t){ w.gpPick(t); }); },
+ marks:['#gpGrid','.gpx'],
+ d:[['사진','아직 아무것도 고르지 않은 상태.'],
+        ['[✕]','확인 없이 닫고 스캐너로 돌아간다.']],
+ pol:[['상황','갤러리를 열고 사진을 하나도 고르지 않았을 때.'],
+      ['아래 줄','선택 항목 보기 · [추가] 줄은 사진을 한 장 이상 고르면 나타난다 — Android 사진 선택기 기본 동작.']]},
+
+{id:'APP-03-016',nm:'촬영사진 검수 — 모든 장을 지움',tg:'prop',cap:'②',setup:function(w,d){ w.PH=[]; w.phRender(); var b=d.querySelector('.rvbody'); b.innerHTML='<div class="sbempty" style="width:100%;text-align:center;color:#adb5bd;font-size:14px;line-height:1.7"><b style="display:block;color:#fff;font-size:15px;margin-bottom:4px">올릴 사진이 없어요</b>[명세표 추가]로 다시 찍어 주세요.</div>'; var u=d.getElementById('phUp'); u.textContent='올리기'; u.style.opacity='.35'; var re=d.getElementById('phRe'); if(re) re.style.opacity='.35'; },
+ marks:['.sbempty','.rvbar .rvnx','#phUp','#phRe'],
+ d:[['빈 상태',"<span class=sl>제목 : <q>올릴 사진이 없어요</q></span><span class=sl>내용 : <q>[명세표 추가]로 다시 찍어 주세요.</q></span>"],
+    ['[명세표 추가]','스캐너를 다시 연다.'],
+    ['[올리기]','올릴 사진이 없어 누를 수 없다.'],
+    ['[다시 찍기]','보고 있는 장이 없어 누를 수 없다.']],
+ pol:[['상황','촬영사진 검수에서 마지막 남은 장까지 휴지통으로 지웠을 때.'],
+      ['제안','<span class="ask">확인 필요</span>안 1 : 이 빈 화면 / 안 2 : 스캐너를 바로 다시 연다. 이 화면은 안 1.'],
+      ['[✕]','찍은 사진이 없어 확인 창 없이 바로 나간다.']]},
+
+{id:'APP-03-017',nm:'거래명세표 목록 — 고른 상태에 건이 없음',tg:'adv',cap:'④',setup:function(w,d){ var ph=d.__sbRoot, ab=ph.querySelector('.abody'); ph.querySelectorAll('.lcard').forEach(function(c){ c.remove(); }); ph.querySelector('.mcnt').innerHTML='전체 <b>0</b>건'; ph.querySelector('.chips').innerHTML='<span>전체 7</span><span>작성 전 5</span><span class=\'on\'>작성 완료 0</span>'; ab.insertAdjacentHTML('beforeend','<div class=\'aempty\'><b>작성 완료된 거래명세표가 없어요</b></div>'); },
+ marks:['.chips span.on','.aempty'],
+ d:[['상태 칩','작성 완료를 골랐는데 이 달에 해당 건이 없다.'],
+    ['빈 상태',"<q>작성 완료된 거래명세표가 없어요</q> — 고른 칩 이름을 넣어 보여 준다(작성 전 · 작성 완료)."]],
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['상황','거래명세표 목록에서 상태 칩(작성 전 · 작성 완료)을 골랐는데, 고른 달에 그 상태의 건이 없을 때.']]},
+
+{id:'APP-03-018',nm:'거래명세표 목록 — 불러오기 실패',tg:'adv',cap:'④',setup:function(w,d){ var ph=d.__sbRoot, ab=ph.querySelector('.abody'); ph.querySelectorAll('.lcard').forEach(function(c){ c.remove(); }); ph.querySelector('.mcnt').innerHTML='전체 <b>-</b>건'; ab.insertAdjacentHTML('beforeend','<div class=\'aempty\'><b>목록을 불러오지 못했어요</b>네트워크를 확인하고 다시 시도해 주세요.<button class=\'sbretry\' style=\'margin-top:6px;border:1px solid #dee2e6;background:#fff;border-radius:8px;padding:8px 16px;font:inherit;font-size:13px\'>다시 시도</button></div>'); },
+ marks:['.aempty b','.sbretry'],
+ d:[['안내',"<span class=sl>제목 : <q>목록을 불러오지 못했어요</q></span><span class=sl>내용 : <q>네트워크를 확인하고 다시 시도해 주세요.</q></span>"],
+    ['[다시 시도]','목록을 다시 불러온다.']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['상황','거래명세표 목록에 들어올 때 네트워크 · 서버 오류로 목록을 받지 못했을 때.']]},
+
+{id:'APP-03-001',nm:'올리기 실패 (네트워크)',tg:'new',cap:'②',setup:function(w,d){ var t=d.getElementById('phToast'); t.textContent='올리지 못했어요. 다시 시도해 주세요.'; t.classList.add('on'); },
+ marks:['#phToast','#phUp'],
+ d:[['토스트','<q>올리지 못했어요. 다시 시도해 주세요.</q> — 2초 뒤 사라진다.'],
+    ['[N장 올리기]','찍은 사진은 그대로 두고 다시 누를 수 있다.']],
+ pol:[['상황','네트워크가 끊기거나 서버 오류로 올리지 못한 경우(Q59). 사진은 앱 임시 공간에 남는다.']]},
+{id:'APP-03-002',nm:'거래명세표 목록 — 올린 건 없음',tg:'adv',cap:'④',setup:function(w,d){ var b=d.getElementById('aTh1')?null:null; var ph=d.__sbRoot; var ab=ph.querySelector('.abody'); ph.querySelectorAll('.lcard').forEach(function(c){ c.remove(); }); ph.querySelector('.mcnt').innerHTML='전체 <b>0</b>건'; ph.querySelector('.chips').innerHTML='<span class=\'on\'>전체 0</span><span>작성 전 0</span><span>작성 완료 0</span>'; ab.insertAdjacentHTML('beforeend','<div class=\'aempty\'><b>올린 거래명세표가 없어요</b>거래명세표를 찍어 올리면 여기에 보여요.</div>'); },
+ marks:['.aempty','.abar .abtn'],
+ d:[['빈 상태','<span class=sl>제목 : <q>올린 거래명세표가 없어요</q></span><span class=sl>내용 : <q>거래명세표를 찍어 올리면 여기에 보여요.</q></span>'],
+    ['[거래명세표 촬영]','문서 스캐너를 연다.']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['상황','고른 달에 올린 명세표가 없을 때 · 처음 쓸 때.']]}
+];
+
+var CNT=[
+{id:'CNT-01-001',nm:'재고운영 · [AI 입고 n] 탭',tg:'chg',crop:['.ctb','.tx-tabs','#aiPop .pinfo','#aiPop .col-list .pane-h'],setup:function(w){ w.openPop(); w.pickDoc('A'); },
+ 
+ marks:['#aiTab@bp'],
+ d:[['[AI 입고 n] 탭','재고운영 탭 줄에서 숨긴 [자동 입고] 탭 자리. 선택하면 탭 아래에 AI 입고 화면(CNT-01-003)이 열린다.<span class=sl>배지 n : 아직 검수하지 않은 명세표 수 — AI 검수가 끝나 반영 전인 건만 센다. AI 입고 화면에 들어와도 그대로 남는다</span><span class=sl>AI 검수중 : 배지에 세지 않는다(끝나면 더해진다)</span><span class=sl>반영 · 삭제 : 그만큼 줄어든다 · 모두 끝나면 0(CNT-03-004)</span><span class=sl>ⓘ : 마우스를 올리면 도움말 툴팁(CNT-01-002)</span>']],
+ nx:'[AI 입고] 탭 → CNT-01-003 · ⓘ hover → CNT-01-002',
+ pol:[['메뉴 위치','기존 [자동 입고] 탭은 사용률이 낮아 숨기고, 그 자리를 [AI 입고] 탭으로 대체한다(Q55 · Q60).'],
+      ['n이 0일 때','<span class="ask">확인 필요</span><span class=sl>안 1 : 배지 없이 탭만 보인다(CNT-03-004)</span><span class=sl>안 2 : 0 배지 표시</span>'],
+      ['n 갱신','30초 ~ 1분마다 서버에서 다시 불러온다(폴링) — AI 검수가 끝난 건이 n에 더해진다.'],
+      ['화면에 들어왔을 때','배지는 읽음 표시가 아니다 — AI 입고 화면을 열어도 없어지지 않고, 그 안에서 반영 · 삭제할 때마다 줄어 미검수 건수만 보여 준다.']]},
+
+{id:'CNT-01-002',nm:'AI 입고 도움말 (ⓘ hover)',tg:'new',crop:['.tx-tabs','#aiTip .iictip'],setup:function(w,d){ d.getElementById('aiTip').classList.add('on'); },
+ marks:['#aiTip','#aiTip .iictip'],
+ d:[['ⓘ','[AI 입고 n] 탭 이름 옆 도움말 아이콘. 마우스를 올리면 툴팁이 뜨고, 떼면 닫힌다.'],
+    ['툴팁',"<span class=sl>내용 : <q>약사앱 > 거래명세표 스캔에서 올린 거래명세표를 OCR과 AI 검수해 입고장을 작성합니다.</q></span><span class=sl>배지 : <q>검수가 필요한 명세표 수가 배지로 표시됩니다.</q></span>"]],
+ pol:[['숫자','배지 n = 검수가 필요한 명세표 수(AI 검수가 끝나 반영 전인 건).']]},
+
+{id:'CNT-01-003',nm:'AI 입고 화면 · 전체 구성',tg:'new',wide:1,setup:function(w){ w.openPop(); w.pickDoc('A'); },
+ marks:['.col-list','.rfbtn','#lSort','.bf-three','.bf-notes','.col-thumb','.bf-items','.bf-foot .del','.bf-foot .cls','.bf-foot .ok'],
+ d:[['명세표 목록','1줄 올린 일시(YYYY-MM-DD HH:MM) · 2줄 거래처 — 자리가 좁아 올린 일시를 거래처 위에 둔다. 누르면 오른쪽이 그 명세표로 바뀐다.<span class=sl>반영전 : 붉은 점 · 진한 글씨</span><span class=sl>AI OCR 검수중 : 회색 · 최대 5분 소요</span><span class=sl>반영한 건 : 회색 ✓</span>'],
+    ['[↻ 새로고침]','서버에서 최신 OCR 처리 상태를 불러온다 — 검수중이 끝난 건은 반영전으로.'],
+    ['정렬','올린 시각 순(최신순 · 오래된순). 상태가 바뀌어도 자리는 그대로라 검수하는 동안 목록이 움직이지 않는다.'],
+    ['거래처 · 일자 · 작업자','<span class=sl>거래처 : OCR로 읽은 거래처가 거래처 관리에 등록돼 있으면 그 거래처가 선택된 상태로 보인다(기본값). 다른 거래처는 옆 [찾기]로 거래처를 검색해 적용한다</span><span class=sl>일자 : 오늘 날짜로 채워진다. 캘린더로 바꾼다</span><span class=sl>작업자 : 로그인 사용자로 채워진다. 사입 관리와 같은 작업자 목록에서 바꾼다</span>'],
+    ['메모 · 특이사항','각 500자.<span class=sl>메모 : 이 거래(사입 관리 거래 메모)에 저장</span><span class=sl>특이사항 : 거래처에 저장되어 같은 거래처의 다음 명세표에도 보인다</span>'],
+    ['원본 미리보기','올린 사진 한 장. 누르면 원본 보기 팝업(CNT-01-006).'],
+    ['거래 상세정보 (품목 표)','CNT-01-004'],
+    ['[삭제]','삭제 확인 창(CNT-02-003) → [삭제]하면 삭제 완료(CNT-02-004).'],
+    ['[닫기]','사입 관리 탭으로 돌아간다. 다른 탭을 눌러도 같다.<span class=sl>고친 내용 없음 : 바로 이동</span><span class=sl>고친 내용 있음 : 나가기 확인 창(CNT-02-002)</span>'],
+    ['[반영]','반영 활성화 기준(CNT-01-004)을 모두 만족하면 켜진다.<span class=sl>평균 차이가 남음 : 누르면 반영 확인 창(CNT-02-001)</span><span class=sl>그 밖 : 바로 반영</span>']],
+ nx:'원본 → CNT-01-006 · [삭제] → CNT-02-003 · [반영] → CNT-02-001',
+ pol:[['입력 규칙','<span class=sl>거래처 : 글자 — AI가 읽은 값이 들어 있고, [찾기]로 거래처 관리의 거래처와 연결한다</span><span class=sl>일자 : 날짜 — 캘린더로 고른다(YYYY-MM-DD)</span><span class=sl>작업자 : 목록에서 고른다(사입 관리 작업자 목록)</span><span class=sl>메모 · 특이사항 : 글자 — 각 500자까지</span>'],
+      ['처음 열리는 명세표','목록 정렬 순서상 첫 번째 반영전 건.'],
+      ['반영 · 삭제 뒤','AI 입고 화면에 머문 채 목록 순서상 다음 반영전 명세표를 연다(Q32).<span class=sl>아래에 반영전 건이 있음 : 바로 아래 건</span><span class=sl>목록 끝까지 갔음 : 맨 위로 돌아가 첫 반영전 건 — 그사이 AI 검수가 끝난 위쪽 건이 여기서 이어진다</span><span class=sl>남은 반영전 건이 없음 : 사입 관리 탭으로 돌아간다. 다시 [AI 입고] 탭을 누르면 빈 화면 안내(CNT-03-005)</span>'],
+      ['[반영] 결과','사입 관리에 거래 1건(입고일자 = 일자 · 분류 입고 · 검수한 거래처 · 건수 · 금액)으로 등록된다.<span class=sl>사입가 : 검수한 단가</span><span class=sl>재고 : 검수한 수량</span><span class=sl>함께 남김 : 재고 반영 이력(수량 · 반영한 사람 · 반영 일시) · 원본 이미지</span><span class=sl>바로잡기 : 사입 관리에서 수정 · 거래취소</span><span class=sl>약사앱 : 작성 완료 + 입고 반영 일시(앱 목록은 2차)</span>'],
+      ['반영한 건 목록 표시','AI 입고 화면을 떠날 때까지 회색 ✓로 제자리에 남는다(누르면 읽기 전용 CNT-01-009). AI 입고 화면에 다시 들어오면 목록에서 빠진다 — 지금 할 일만 남기고, 입고 내역은 사입 관리 목록에서 본다.'],
+      ['거래처 채우기','AI가 읽은 거래처명 · 사업자번호로 거래처 관리에서 찾는다.<span class=sl>둘 다 일치 : 자동 연결</span><span class=sl>하나만 일치 : 붉은 칸 · [찾기]에 후보(CNT-03-009)</span><span class=sl>못 찾음 : 붉은 칸 · [찾기] → [신규 등록](CNT-03-010)</span>조회 순서 : 거래처명 + 사업자번호 → 거래처명 → 사업자번호 → 신규 등록(Q16).'],
+      ['일자 · 작업자','<span class=sl>일자 : 오늘(캘린더로 변경)</span><span class=sl>작업자 기본값 : 로그인 사용자 — 다른 작업자로 바꿀 수 있다</span>']]},
+
+{id:'CNT-01-004',nm:'AI 입고 화면 · 품목 표',tg:'new',wide:1,setup:function(w,d){ w.openPop(); w.pickDoc('A'); var t=d.querySelector('.bf-items'); if(t) t.scrollIntoView(); },
+ marks:['#itHead th[data-c="vat"]','.tipwrap#tipWrap','#vatAll','.bf-total','#rows tr.need td.c-chk','#itHead th[data-c="name"]','#rows tr:first-child .trash'],
+ d:[['부가세 열','품목마다 포함 · 별도 · 비과세 선택. 머리글 (?)에 부가세별 사입가 계산 설명.'],
+    ['(?) 색 도움말','<span class=sl>붉은색 : 확인 필요 — 못 읽은 값 / 평균과 차이가 큰 단가 · 수량 / 찾지 못한 상품 · 거래처 / 판별하지 못한 부가세</span><span class=sl>파란색 : 명세표에 VAT가 없어 계산으로 채운 공급가 · VAT</span>'],
+    ['[부가세 일괄 적용]','모든 품목 부가세를 한 번에 바꾼다.'],
+    ['합계','품목 합계(부가세 반영). 품목을 고치거나 지우면 다시 계산.'],
+    ['붉은 칸','확인이 필요한 칸 — 원본을 보고 직접 고친다.<span class=sl>빈 붉은 칸 : 읽지 못한 값</span><span class=sl>고친 칸 : 붉은색이 없어진다</span><span class=sl>연한 붉은 칸(—) : 붉은 칸을 고치면 채워지는 칸 — 상품을 연결하면 약품코드 · 바코드 · 유형 · 제조사, 수량을 넣으면 금액 · 공급가 · VAT</span>'],
+    ['상품명','돋보기 또는 입력 후 Enter → 입고 상품 검색(CNT-01-007).'],
+    ['휴지통','품목 삭제 확인 창(CNT-03-032) → [삭제]하면 그 품목을 뺀다(CNT-03-023). 원본 보기는 처음 읽은 그대로.']],
+ pol:[['입력 규칙','<span class=sl>부가세 : 목록에서 고른다(포함 · 별도 · 비과세)</span><span class=sl>상품명 : 글자 입력 후 Enter 또는 돋보기로 입고 상품 검색 → 약국 상품과 연결</span><span class=sl>약품코드 · 바코드 · 유형 · 단위 · 제조사 : 상품을 연결하면 채워진다(직접 입력 없음)</span><span class=sl>단가 : 숫자 — 원 단위 정수, 천 단위 쉼표로 보인다</span><span class=sl>수량 : 숫자 — 1 이상 정수</span><span class=sl>금액 · 공급가 · VAT : 계산으로 채워진다(금액 = 단가 × 수량, 공급가 · VAT는 부가세 기준)</span><span class=sl>유효기간 : 날짜 — YYYY-MM-DD</span><span class=sl>LOT : 글자 — 영문 · 숫자</span>'],
+      ['열 순서','부가세 · 약품코드 · 바코드 · 상품명 · 유형 · 단위 · 단가 · 수량 · 금액 · 공급가 · VAT · 제조사 · 유효기간 · LOT · 휴지통. 단위~VAT는 사입 관리 상품목록과 같은 순서.'],
+      ['약품코드 · 바코드','두 열을 함께 보여 준다.<span class=sl>약품코드 : 사입 관리 상품의 약품코드 — 조제약은 보험코드, 판매약은 약국 약품코드(예: DA00012345)</span><span class=sl>바코드 : 상품 바코드</span>'],
+      ['부가세 기본값','<span class=sl>별도 : 품목 금액 합 = 인쇄 공급가액</span><span class=sl>포함 : 품목 금액 합 = 인쇄 합계, 또는 세액 표기 없음</span><span class=sl>판별 못 함 : 어느 쪽과도 맞지 않음 → 비워 두고 붉은 칸, 약사가 고른다(CNT-03-013)</span><span class=sl>비과세 : 품목 세액 칸에 0원이 찍힌 품목은 AI가 비과세로 미리 고른다</span>'],
+      ['부가세 계산','<span class=sl>포함 : VAT = 금액 ÷ 11(원 미만 버림), 공급가 = 금액 − VAT</span><span class=sl>별도 : 공급가 = 금액, VAT = 금액 × 10%(원 미만 버림)</span><span class=sl>비과세 : VAT 0</span>'],
+      ['붉은 칸 조건','<span class=sl>읽지 못한 값 : AI가 읽지 못한 칸</span><span class=sl>수량 · 단가 차이 : 이전 입고 평균과 차이가 기준 이상 — 기준 <span class="ask">확인 필요</span>검토값 30%(Q9)</span><span class=sl>미등록 상품 : 약국 상품과 연결되지 않은 상품명</span><span class=sl>부가세 : 판별하지 못함</span>'],
+      ['반영 활성화 기준','아래를 모두 만족하면 [반영]이 켜진다(Q58).<span class=sl>빈 값 없음 : 메모 · 특이사항을 뺀 모든 칸이 채워짐</span><span class=sl>부가세 : 모든 품목에 포함 · 별도 · 비과세 중 하나가 골라짐</span><span class=sl>상품 : 모든 품목이 약국 상품과 연결됨</span><span class=sl>거래처 : 거래처 관리의 거래처와 연결됨(후보는 [찾기]에서 확인)</span><span class=sl>평균 차이 : [반영]은 켜지고, 누르면 반영 확인 창(CNT-02-001)으로 한 번 묻는다</span>'],
+      ['파란 칸','명세표에 VAT가 없을 때 — 고른 부가세 기준(정책서 §3)으로 공급가 · VAT를 계산해 채운다. 부가세를 바꾸면 다시 계산된다.'],
+      ['유효기간 · LOT','명세표에 적혀 있으면 AI가 읽어 채우고, 약사가 입력 · 수정한다(YYYY-MM-DD).']]},
+
+{id:'CNT-01-005',nm:'거래처 찾기',tg:'chg',setup:function(w,d){ w.openPop(); w.pickDoc('E'); w.openVend(); var tr=d.querySelector('#vendRows tr'); if(tr) w.vendPick(tr,w.DOCS.E.name); },
+ marks:['#vendQ','#vendRows tr.sel','.vw .foot .btn.gray:first-child','.vw .foot .btn.gray:nth-child(2)','#vendReg'],
+ d:[['검색','열면 거래처 칸에 들어 있는 값(AI가 읽은 거래처명)으로 먼저 검색해, 거래처명 · 사업자번호가 맞는 거래처를 보여 준다. 거래처 칸이 비어 있으면 전체 목록이 보이고, 거래처명 또는 사업자번호를 입력해 [검색] 또는 Enter로 찾는다.'],
+    ['거래처 목록','<span class=sl>거래처 코드 · 거래처명 · 사업자번호 · 분류</span><span class=sl>행을 누르면 선택(민트)</span><span class=sl>명세표와 일부만 맞는 거래처 : 맨 위에 선택된 상태로 후보(CNT-03-009)</span>'],
+    ['[신규 등록]','찾는 거래처가 없을 때 — 거래처 등록 창(CNT-03-010).'],
+    ['[취소]','창을 닫는다.'],
+    ['[등록]','고른 거래처로 연결 — 붉은 거래처 칸이 풀리고 그 거래처 특이사항을 불러온다. 행을 골라야 누를 수 있다.']],
+ nx:'[등록] → CNT-01-003 · [신규 등록] → CNT-03-010',
+ pol:[['여는 때','거래처 칸 옆 [찾기]. 거래처를 찾지 못했거나 후보만 있으면 거래처 칸이 붉게 표시된다.'],
+      ['자동 선택','거래처명과 사업자번호가 서로 다른 거래처를 가리키면 자동으로 고르지 않고 후보로만 보여 준다.']]},
+
+{id:'CNT-01-006',nm:'원본 보기 팝업',tg:'new',wide:1,setup:function(w,d){ w.openPop(); w.pickDoc('A'); w.openSrc(); var b=d.getElementById('pgMvBtn'); if(b) b.style.display='none'; },
+ marks:['#srcPop .zoom'],
+ d:[['확대 · 축소','60~160%, 20%씩.']],
+ pol:[['‹ 1 / 2 ›','<span class="advk">추후 고도화</span>여러 장짜리 명세표일 때 장을 넘긴다. 키보드 ← → 도 된다. 1차는 사진 한 장 = 명세표 1건.'],
+    ['[장 옮기기]','<span class="advk">추후 고도화</span>서버가 장을 잘못 묶었을 때 지금 보는 장을 다른 명세표로 옮긴다(CNT-03-015). 같은 명세표 묶기와 함께 넣는다.'],
+      ['보여 주는 이미지','앱에서 올린 그대로(스캐너가 편 이미지). 약사가 품목을 고치거나 지워도 원본은 바뀌지 않는다.']]},
+
+{id:'CNT-01-007',nm:'입고 상품 검색',tg:'chg',setup:function(w,d){ w.openPop(); w.pickDoc('A'); d.getElementById('srchQ'); w.openSrch(2,'박카스'); var tr=d.querySelector('#srchRows tr'); if(tr) w.sxPick(2,tr); },
+ marks:['#srchQ','#sxUse','#srchRows tr.sel','.sxf .t:first-child','.sxf .note','.sxf .g','#sxReg'],
+ d:[['검색','상품명을 입력하고 [검색] 또는 Enter. 처음에는 그 품목에서 읽은 상품명이 들어 있다.'],
+    ['사용 약품만 조회','체크하면 약국에서 쓰는 약품만 보인다.'],
+    ['약품 목록','약품코드 · 상품명 · 제조사 · 분류 · 상세분류 · 재고 · 단가 · 재고상태. 행을 누르면 선택(민트).'],
+    ['[상품 등록]','찾는 상품이 없을 때 상품 등록 폼을 연다.'],
+    ['안내',"<q>※ 조제약품 등록은 해당 청구프로그램에서 등록해 주세요.</q>"],
+    ['[취소]','창을 닫는다.'],
+    ['[등록]','고른 약품을 이 품목 행에 연결하고 닫는다 — 상품명 · 약품코드 · 바코드 · 제조사가 채워지고 붉은 칸이 풀린다. 약품을 골라야 누를 수 있다.']],
+ nx:'[등록] · [취소] → CNT-01-004'},
+
+{id:'CNT-01-008',nm:'AI OCR 검수중 명세표',tg:'new',wide:1,setup:function(w){ w.openPop(); w.pickDoc('C'); },
+ marks:['.li.wipi','#rows .wipcell','.wiprf','.rfbtn'],
+ d:[['검수중 행',"<q>AI OCR 검수중</q> · 올린 시각 · 최대 5분."],
+    ['안내 박스',"입력 칸 · [삭제] · [반영]은 잠긴다.<span class=sl>제목 : <q>AI OCR 검수 중입니다.</q></span><span class=sl>내용 : <q>최대 5분 정도 소요될 수 있으며, [새로고침]을 클릭하면 최신 처리 상태를 불러옵니다.</q></span>"],
+    ['[↻ 새로고침] (안내 박스)','안내 박스 안 버튼 — 목록 위 [↻ 새로고침]과 같다.'],
+    ['[↻ 새로고침] (목록 위)','처리가 끝났으면 반영전으로 바뀌고 품목 표가 나온다.']]},
+
+{id:'CNT-01-009',nm:'반영한 명세표 (읽기 전용)',tg:'new',wide:1,setup:function(w,d){ w.openPop(); w.DOCS.D.gone=false; w.pickDoc('D'); var li=d.querySelector('.li.done'); if(li) li.scrollIntoView({block:'nearest'}); },
+ marks:['.li.done'],
+ d:[['반영한 건','회색 ✓. AI 입고 화면을 떠날 때까지 제자리에 남고, 누르면 반영한 내용이 읽기 전용으로 보인다.']]},
+
+{id:'CNT-02-001',nm:'반영 확인 창 (확인 필요 남음)',tg:'new',setup:function(w){ w.openPop(); w.pickDoc('A'); w.items.forEach(function(x){ if(x.qty==null) x.qty=x.pq||4; if(x.st==='chk'){ x.code='642105480'; x.name='트루셋정 40/5/12.5mg'; x.mk='유한양행'; x.st='picked'; } }); w.render(); w.approve(); },
+ marks:['#forcePop .sb','#forcePop .btn.gray','#forcePop .foot .btn:not(.gray)'],
+ d:[['문구',"<span class=sl>내용 : <q>확인이 필요한 내용이 n건 있어요.</q></span><span class=sl>질문 : <q>지금 값 그대로 반영할까요?</q></span><span class=sl>안내 : <q>반영하면 사입 관리에 등록되고 사입가 · 재고가 바뀌어요.</q></span>"],
+    ['[계속 검수]','창을 닫고 AI 입고 화면에 머문다.'],
+    ['[반영]','지금 값 그대로 반영(Q14) — 사입 관리에 거래 1건으로 등록된다.']],
+ pol:[['상황','알림 유형(평균과 차이가 큰 단가 · 수량)만 남은 상태에서 [반영]을 눌렀을 때. 막는 유형(빈 값 · 부가세 판별 실패 · 상품 · 거래처 미연결)이 남아 있으면 [반영]이 비활성이거나 안내 모달가 뜬다.'],
+      ['n','평균과 차이가 큰 단가 · 수량이 있는 품목 수.'],['반영 막힘','거래처가 연결되지 않으면 창 대신 <q>거래처 관리에 없는 공급자예요 · [찾기]에서 연결하거나 신규 등록하면 반영할 수 있어요</q> 안내 모달(CNT-03-018).']]},
+
+{id:'CNT-02-002',nm:'나가기 확인 창 (고친 내용 있음)',tg:'new',setup:function(w){ w.openPop(); w.pickDoc('A'); w.markDirty(); w.listPick('B'); },
+ marks:['#leavePop .sb','#leavePop .btn.gray','#leavePop .foot .btn:not(.gray)'],
+ d:[['문구',"<span class=sl>내용 : <q>페이지를 벗어나면 입력한 정보는 저장되지 않습니다.</q></span><span class=sl>질문 : <q>페이지를 이탈하시겠습니까?</q></span>"],
+    ['[나가기]','고친 내용을 버리고 고른 명세표로 가거나 사입 관리 탭으로 돌아간다(Q23).'],
+    ['[계속 검수]','창을 닫고 지금 명세표에 머문다.']],
+ pol:[['상황','고친 내용이 있는 반영전 명세표에서 — 목록의 다른 명세표 누르기 · [닫기] · 다른 탭.']]},
+
+{id:'CNT-02-003',nm:'삭제 확인 창',tg:'new',setup:function(w){ w.openPop(); w.pickDoc('A'); w.rejAsk(); },
+ marks:['#rejPop .sb','#rejPop .btn.gray','#rejPop .foot .btn:not(.gray)'],
+ d:[['문구',"<span class=sl>질문 : <q>작성중인 입고장을 삭제하시겠습니까?</q></span><span class=sl>안내 : <q>삭제된 내용은 복구할 수 없습니다.</q></span>"],
+    ['[취소]','창을 닫는다.'],
+    ['[삭제]','명세표 · 원본 · 읽은 값을 지우고 삭제 완료 모달(CNT-02-004).']],
+ pol:[['상황','AI 입고 화면에서 반영전 명세표의 [삭제]를 눌렀을 때.'],
+      ['쓰는 때','명세표가 아닌 사진 · 한 사진에 명세표 여러 장(CNT-03-033) · 같은 명세표를 두 번 올린 경우. 반영전 명세표만 삭제할 수 있다.']]},
+
+{id:'CNT-02-004',nm:'삭제 완료',tg:'new',setup:function(w){ w.openPop(); w.pickDoc('A'); w.rejAsk(); w.rejOk(); },
+ marks:['#delDone .sb b','#delDone .foot .btn'],
+ d:[['문구',"<q>삭제가 완료되었습니다.</q>"],
+    ['[확인]','모달을 닫고 목록 순서상 다음 반영전 명세표를 연다. 남은 반영전 건이 없으면 사입 관리 탭으로 돌아간다.']],
+ pol:[['상황','삭제 확인 창에서 [삭제]를 눌렀을 때.']]},
+
+{id:'CNT-02-005',nm:'반영 완료 — 다음 명세표로',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('A'); sbReady(w); w.approve(true); },
+ marks:['#msgBody','#liBox .li.done','#liBox .li.on'],
+ d:[['안내 모달',"<q>반영 완료했습니다.</q><br><q>다음 명세표(거래처)로 넘어왔습니다.</q>"],
+    ['반영한 건','목록에 회색 ✓로 남는다(AI 입고 화면을 떠날 때까지).'],
+    ['다음 명세표','목록 순서상 다음 반영전 명세표가 열린다(Q32).']],
+ pol:[['상황','반영전 명세표가 더 남은 상태에서 [반영]이 끝났을 때.'],
+      ['반영 중','[반영] 버튼에 로딩을 보여 주고 다시 누를 수 없게 한다(Q39).']]},
+
+{id:'CNT-02-008',nm:'반영 완료 — 마지막 명세표 완료 안내',tg:'new',setup:function(w,d){ w.openPop(); Object.keys(w.DOCS).forEach(function(k){ if(k!=='E'&&w.DOCS[k].st==='chk'){ w.DOCS[k].st='done'; } }); w.pickDoc('E'); sbReady(w); w.approve(true); },
+ marks:['#msgBody','#msgPop .foot .btn'],
+ d:[['안내 모달',"<q>반영 완료했습니다.</q><br><q>사입 관리 탭에서 반영한 내용을 확인하실 수 있습니다.</q>"],
+    ['[확인]','모달과 AI 입고 화면을 닫고 사입 관리 탭으로 돌아간다(CNT-02-006).<span class=sl>[✕] : [확인]과 같다</span>']],
+ pol:[['상황','마지막 반영전 명세표를 [반영]했을 때 — 남은 반영전 명세표가 없어 AI 입고 화면에서 완료를 알린다(Q32).']]},
+
+{id:'CNT-02-006',nm:'반영 완료 — 사입 관리 탭으로 돌아옴',tg:'new',crop:['.ctb','.tx-tabs','#txRows tr:nth-child(3)'],setup:function(w,d){ w.openPop(); Object.keys(w.DOCS).forEach(function(k){ if(k!=='E'&&w.DOCS[k].st==='chk'){ w.DOCS[k].st='done'; } }); w.pickDoc('E'); sbReady(w); w.approve(true); w.msgClose(); },
+ marks:['#txTab'],
+ d:[['사입 관리 탭','AI 입고 화면이 닫히고 사입 관리 탭으로 돌아온다 — 방금 반영한 입고장을 이 탭에서 확인한다(Q32).']],
+ pol:[['상황','CNT-02-008 완료 안내 모달에서 [확인] · [✕]를 눌렀을 때.']]},
+
+{id:'CNT-02-007',nm:'고친 뒤 나가기 — 반영하지 않고 나옴',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('A'); w.markDirty(); w.listPick('E'); w.leaveGo(); sbCToast(d,'수정 사항을 반영하지 않고 나왔어요 · 검수 대기로 남아 있어요'); },
+ marks:['#msgBody','#liBox .li.on'],
+ d:[['안내 모달',"<q>수정 사항을 반영하지 않고 나왔어요 · 검수 대기로 남아 있어요</q>"],
+    ['목록','고른 명세표가 열린다. 나온 명세표는 고치기 전 값으로 반영전에 남는다.']],
+ pol:[['상황','고친 내용이 있는 명세표에서 다른 명세표 · 다른 탭을 눌러 나가기 확인 창이 뜨고, [나가기]를 골랐을 때.']]},
+
+{id:'CNT-03-001',nm:'VAT 칸 없는 명세표',tg:'new',setup:function(w){ w.openPop(); w.pickDoc('B'); },
+ marks:['#rows td.c-calc','.bf-total'],
+ d:[['파란 칸','명세표에 VAT가 없어 고른 부가세로 계산해 채운 공급가 · VAT. 부가세를 바꾸면 다시 계산된다.<span class=sl>포함 : VAT = 금액 ÷ 11(원 미만 버림), 공급가 = 금액 − VAT</span><span class=sl>별도 : 공급가 = 금액, VAT = 금액 × 10%(원 미만 버림)</span><span class=sl>비과세 : 공급가 = 금액, VAT = 0</span><span class=sl>금액 = 단가 × 수량</span>'],
+    ['합계','품목 합계(부가세 반영).']],
+ pol:[['상황','명세표에 품목별 VAT가 적혀 있지 않을 때(VAT 칸 없는 명세표).']]},
+{id:'CNT-03-002',nm:'처음 거래하는 거래처',tg:'new',setup:function(w){ w.openPop(); w.pickDoc('F'); },
+ marks:['#sVendor','.bfmini.vend','#okBtn'],
+ d:[['거래처 칸','거래처 관리에 없는 공급자 — 붉은 칸으로 표시된다.'],
+    ['[찾기]','거래처 찾기(CNT-01-005)에서 골라 연결하거나, 없으면 [신규 등록](CNT-03-010).'],
+    ['[반영]','<span class=sl>거래처 연결 전 : 누르면 안내 모달 <q>거래처 관리에 없는 공급자예요 · [찾기]에서 연결하거나 신규 등록하면 반영할 수 있어요</q></span><span class=sl>거래처 연결 후 : 반영할 수 있다</span>']],
+ pol:[['상황','OCR로 읽은 공급자와 거래처명 · 사업자번호 중 하나라도 맞는 거래처가 거래처 관리에 없을 때(하나만 맞으면 후보, CNT-03-009).']]},
+{id:'CNT-03-003',nm:'빈 값 있음 — [반영] 비활성',tg:'new',setup:function(w){ w.openPop(); w.pickDoc('A'); },
+ marks:['#rows input.empty','#okBtn'],
+ d:[['빈 붉은 칸','AI가 읽지 못한 값. 원본을 보고 직접 입력한다.'],
+    ['[반영]','<span class=sl>빈 값 있음(메모 · 특이사항 제외) : 비활성(회색)</span><span class=sl>모두 채움 : 누를 수 있다</span>']],
+ pol:[['상황','AI가 읽지 못한 칸이 하나라도 남아 있을 때(메모 · 특이사항 제외).']]},
+{id:'CNT-03-017',nm:'약사앱에서 삭제한 명세표',tg:'adv',setup:function(w){ w.openPop(); w.pickDoc('A'); w.showMsg('<b>약사앱에서 삭제한 명세표입니다.</b><br>목록에서 뺄게요. 고친 내용은 저장되지 않아요.'); },
+ marks:['#msgBody','#msgPop .foot .btn'],
+ d:[['문구',"<span class=sl>제목 : <q>약사앱에서 삭제한 명세표입니다.</q></span><span class=sl>내용 : <q>목록에서 뺄게요. 고친 내용은 저장되지 않아요.</q></span>"],
+    ['[확인]','모달을 닫고 그 명세표를 목록에서 뺀 뒤, 목록 순서상 다음 반영전 명세표를 연다. 남은 건이 없으면 사입 관리 탭으로 돌아간다.']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
+      ['상황','지금 열어 둔 명세표가 약사앱에서 삭제됐을 때 — 폴링 · [새로고침] · [반영] · [삭제]를 누를 때 서버 응답으로 안다.'],
+      ['열어 두지 않은 건','모달 없이 다음 폴링에 목록 · 탭 배지에서 조용히 빠진다.'],
+      ['고친 내용','저장되지 않는다(명세표가 없어져 반영할 곳이 없다).']]},
+
+{id:'CNT-03-018',nm:'반영 막힘 — 거래처 미연결',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('F'); sbCToast(d,'거래처 관리에 없는 공급자예요 · [찾기]에서 연결하거나 신규 등록하면 반영할 수 있어요'); },
+ marks:['#msgBody','#sVendor'],
+ d:[['안내 모달',"<q>거래처 관리에 없는 공급자예요 · [찾기]에서 연결하거나 신규 등록하면 반영할 수 있어요</q>"],
+    ['거래처 칸','붉은 칸 그대로 — [찾기]로 연결하거나 [신규 등록].']],
+ pol:[['상황','거래처가 연결되지 않은 상태(붉은 칸)에서 [반영]을 눌렀을 때.']]},
+
+{id:'CNT-03-019',nm:'반영 막힘 — 후보 거래처 확인 전',tg:'new',setup:function(w,d){ w.openPop(); var D=w.DOCS.E; D.name='☆☆약품(본점)'; w.matchVend(D); D.name0=D.name; D.cand0=D.cand; w.pickDoc('E'); sbCToast(d,'거래처를 확인해 주세요 · [찾기]에서 후보를 골라 연결하면 반영할 수 있어요'); },
+ marks:['#msgBody','#sVendor'],
+ d:[['안내 모달',"<q>거래처를 확인해 주세요 · [찾기]에서 후보를 골라 연결하면 반영할 수 있어요</q>"],
+    ['거래처 칸','붉은 칸 — [찾기]에서 후보(CNT-03-009)를 확인하고 [등록].']],
+ pol:[['상황','후보 거래처(거래처명 · 사업자번호 중 하나만 일치)가 선택된 채 [찾기]에서 확인하지 않은 상태로 [반영]을 눌렀을 때.']]},
+
+{id:'CNT-03-020',nm:'거래처 연결 완료',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('F'); w.pickVend('◇◇약품(주)'); },
+ marks:['#sVendor','#vNote'],
+ d:[['거래처 칸','붉은색이 풀리고 고른 거래처가 들어간다.'],
+    ['특이사항','그 거래처에 저장된 특이사항을 불러온다.']],
+ pol:[['상황','거래처 찾기에서 거래처를 고르고 [등록]을 눌렀을 때.']]},
+
+{id:'CNT-03-021',nm:'신규 거래처 등록 완료',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('F'); w.openVend(); w.openVendNew(); w.vnSave(); },
+ marks:['#sVendor'],
+ d:[['거래처 칸','등록한 거래처가 들어가고 붉은색이 풀린다. 거래처 관리 목록에도 더해진다.']],
+ pol:[['상황','신규 거래처 등록 창에서 [등록]이 끝났을 때.']]},
+
+{id:'CNT-03-022',nm:'상품 연결 완료',tg:'new',wide:1,setup:function(w,d){ w.openPop(); w.pickDoc('A'); var i=w.items.findIndex(function(x){return x.st==='chk';}); w.openSrch(i,'트루셋'); var tr=d.querySelector('#srchRows tr'); if(tr) w.sxPick(0,tr); w.sxRegister(); var t=d.querySelector('.bf-items'); if(t) t.scrollIntoView(); },
+ marks:[],
+ d:[['품목 행','상품명 · 약품코드 · 바코드 · 유형 · 제조사가 채워지고 붉은 칸이 풀린다.']],
+ pol:[['상황','입고 상품 검색에서 상품을 고르고 [등록]을 눌렀을 때.']]},
+
+{id:'CNT-03-032',nm:'품목 삭제 확인',tg:'new',wide:1,setup:function(w,d){ w.openPop(); w.pickDoc('A'); w.delRow(w.items.length-1); },
+ marks:['#rowDelPop .sb b','#rowDelNm','#rowDelPop .foot .btn.gray','#rowDelPop .foot .btn:not(.gray)'],
+ d:[['제목',"<q>이 품목을 삭제할까요?</q>"],
+    ['품목명','지울 품목의 상품명.'],
+    ['[취소]','창을 닫고 품목은 그대로.'],
+    ['[삭제]','그 품목을 빼고 합계를 다시 계산한다 — 안내 모달 <q>상품명 품목을 지웠어요 · [반영]하면 입고장에서 빠져요</q>(CNT-03-023).']],
+ nx:'[삭제] → CNT-03-023',
+ pol:[['상황','품목 줄 끝 휴지통을 눌렀을 때.'],
+      ['문구 내용',"<q>[반영]하면 입고장에서 빠져요. 원본 보기는 그대로예요.</q> — 반영 전까지는 저장되지 않는다는 것과, 원본은 바뀌지 않는다는 것을 알린다."]]},
+
+{id:'CNT-03-023',nm:'품목 삭제',tg:'new',wide:1,setup:function(w,d){ w.openPop(); w.pickDoc('A'); var nm=w.items[w.items.length-1].name; w.delRow(w.items.length-1); w.rowDelOk(); var t=d.querySelector('.bf-items'); if(t) t.scrollIntoView(); },
+ marks:['#cnt'],
+ d:[['거래 상세정보 n개','지운 만큼 줄어든다. 합계도 다시 계산.']],
+ pol:[['상황','품목 휴지통 → 품목 삭제 확인 창(CNT-03-032)에서 [삭제]했을 때.'],['되돌리기','[반영] 전에는 [닫기]로 나가면(고친 내용 버림) 되돌아간다. 원본 보기는 처음 읽은 그대로라 대조할 수 있다.']]},
+
+{id:'CNT-03-024',nm:'부가세 일괄 적용',tg:'new',wide:1,setup:function(w,d){ w.openPop(); w.pickDoc('A'); w.vatAllSet('별도'); var t=d.querySelector('.bf-items'); if(t) t.scrollIntoView(); },
+ marks:['#vatAll','.bf-total'],
+ d:[['[부가세 일괄 적용]','다시 안내 문구로 돌아간다.'],
+    ['합계','공급가 · VAT · 합계를 바로 다시 계산한다.']],
+ pol:[['상황','[부가세 일괄 적용]에서 포함 · 별도 · 비과세 중 하나를 골랐을 때.']]},
+
+{id:'CNT-03-025',nm:'새로고침 — 반영전으로 바뀜',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('A'); w.refreshOcr(); sbCToast(d,'최신 OCR 처리 상태를 불러왔어요 · 1건이 반영전으로 바뀌었어요'); },
+ marks:['#msgBody','.rfbtn'],
+ d:[['안내 모달',"<q>최신 OCR 처리 상태를 불러왔어요 · n건이 반영전으로 바뀌었어요</q>"],
+    ['목록','AI OCR 검수중이던 건이 반영전(붉은 점)으로 바뀐다.']],
+ pol:[['상황','[새로고침]을 눌렀을 때, AI OCR 검수중이던 건 중 검수가 끝난 건이 있을 때.']]},
+
+{id:'CNT-03-027',nm:'거래처 찾기 — 검색 결과 없음',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('F'); w.openVend(); d.getElementById('vendQ').value='★★메디칼'; w.runVend(); },
+ marks:['#vendQ','#vendRows td','.vw .foot .btn.gray:first-child'],
+ d:[['검색어','거래처명 또는 사업자번호.'],
+    ['결과 없음',"<q>검색 결과가 없어요 · [신규 등록]으로 거래처를 등록해 주세요</q>"],
+    ['[신규 등록]','신규 거래처 등록(CNT-03-010).']],
+ pol:[['상황','거래처 찾기에서 검색어와 맞는 거래처가 없을 때.']]},
+
+{id:'CNT-03-028',nm:'입고 상품 검색 — 검색 결과 없음',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('A'); var i=w.items.findIndex(function(x){return x.st==='chk';}); w.openSrch(i,'없는상품'); },
+ marks:['#srchQ','#srchRows td','.sxf .t:first-child','#sxReg'],
+ d:[['검색어','상품명 또는 약품코드.'],
+    ['결과 없음',"<q>검색 결과가 없습니다 · [상품 등록]으로 등록해 주세요</q>"],
+    ['[상품 등록]','상품 등록 폼을 연다(조제약품은 청구프로그램에서 등록).'],
+    ['[등록]','약품을 고르면 켜진다.']],
+ pol:[['상황','입고 상품 검색에서 검색어와 맞는 상품이 없을 때.']]},
+
+{id:'CNT-03-029',nm:'입고 상품 검색 — 고르기 전',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('A'); var i=w.items.findIndex(function(x){return x.st==='chk';}); w.openSrch(i,'트루셋'); },
+ marks:['#srchRows tr','#sxReg'],
+ d:[['약품 목록','검색 결과 — 아직 고르지 않았다.'],
+    ['[등록]','행을 누르면 켜진다.']],
+ pol:[['상황','상품명 돋보기를 눌러 입고 상품 검색을 열고, 아직 상품을 고르지 않았을 때.']]},
+
+{id:'CNT-03-031',nm:'AI 입고 화면 — 새로 불러오기 실패',tg:'prop',setup:function(w,d){ w.openPop(); w.pickDoc('A'); sbCToast(d,'목록을 새로 불러오지 못했어요. · [확인]을 누르면 다시 불러옵니다.'); },
+ marks:['#msgBody','#msgPop .foot .btn'],
+ d:[['안내 모달',"<q>목록을 새로 불러오지 못했어요.</q><br><q>[확인]을 누르면 다시 불러옵니다.</q>"],
+    ['[확인]','모달을 닫고 목록을 바로 다시 불러온다 — 버튼 하나로 다시 시도하게 해 [새로고침]을 찾아 누르는 단계를 줄인다. 다시 실패하면 이 모달이 다시 뜬다.<span class=sl>[✕] : 모달만 닫고 지금 목록 그대로 검수를 이어 간다</span>'],
+    ['목록 · 검수 화면','이미 받은 명세표 목록과 지금 검수 중인 명세표는 그대로 보인다 — 고치던 값도 유지되어 이어서 검수 · [반영]할 수 있다.']],
+ pol:[['상황','[새로고침]으로 목록을 다시 받을 때 서버 · 네트워크 오류가 난 경우. 목록은 들어올 때와 [새로고침]으로만 갱신한다(탭 배지는 30초 ~ 1분 폴링, Q28).']]},
+
+{id:'CNT-03-004',nm:'[AI 입고] 검수할 건 없음 (n = 0)',tg:'prop',crop:['.tx-tabs'],setup:function(w,d){ var c=d.getElementById('aiCnt'); c.style.display='none'; },
+ marks:['#aiTab@bp'],
+ d:[['[AI 입고] 탭','빨간 배지 없이 탭 이름만 보인다. 누르면 빈 AI 입고 화면(CNT-03-005).']],
+ pol:[['상황','검수할 반영전 명세표가 0건일 때 — 재고운영 탭 줄에서.'],
+      ['제안','<span class="ask">확인 필요</span>안 1 : 배지 없이 탭 유지(이 화면) / 안 2 : 0 배지 표시.']]},
+{id:'CNT-03-005',nm:'검수할 명세표 없음 (빈 AI 입고 화면)',tg:'new',setup:function(w,d){ w.openPop(); d.getElementById('liBox').innerHTML='<div class=\'cempty\'>검수할 명세표가<br>없습니다.</div>'; d.getElementById('waitCnt').textContent='0'; var g=d.querySelector('.gbody.bf'); g.classList.add('ro'); d.getElementById('rows').innerHTML='<tr><td class=\'cempty\' colspan=\'16\'><b>검수할 거래명세표가 없습니다.</b>약사앱 > 거래명세표 스캔 메뉴에서 사진을 업로드해 주세요.</td></tr>'; ['sVendor','sDate','aiMemo','vNote'].forEach(function(id){ var e=d.getElementById(id); e.value=''; e.disabled=true; }); d.getElementById('thumbPaper').innerHTML=''; },
+ marks:['#liBox .cempty','#rows .cempty'],
+ d:[['명세표 목록','<q>검수할 명세표가 없습니다.</q>'],
+    ['품목 표 자리','<span class=sl>제목 : <q>검수할 거래명세표가 없습니다.</q></span><span class=sl>내용 : <q>약사앱 > 거래명세표 스캔 메뉴에서 사진을 업로드해 주세요.</q></span>']],
+ pol:[['상황','검수할 반영전 명세표가 없을 때 [AI 입고] 탭을 누르면 — 마지막 건을 반영 · 삭제해 사입 관리 탭으로 돌아간 뒤 다시 누른 경우 포함. 모달 없이 탭 화면으로 들어온다.'],
+      ['화면','입력 칸 · [삭제] · [반영]은 잠긴다. [새로고침]은 쓸 수 있다 — 그사이 앱에서 올린 건이 있으면 바로 불러온다.'],
+      ['AI 검수중인 건이 있을 때','목록에 AI OCR 검수중 건은 그대로 보인다 — 이 안내는 반영전 · 검수중 모두 없을 때만.']]},
+{id:'CNT-03-006',nm:'인식할 수 없는 사진 (명세표가 아님 · 너무 흐림)',tg:'new',setup:function(w,d){ w.openPop(); var D=w.DOCS.A; D.name=''; D.memo=''; D.cand=null; D.newVendor=false; D.items.length=0; w.pickDoc('A'); d.getElementById('sVendor').classList.add('c-chk-in'); d.getElementById('vNote').value=''; w.render(); var li=d.querySelector('#liA .t span'); if(li) li.innerHTML='<i class=\'wdot\'></i>—'; var tb=d.getElementById('thumbPg'); if(tb) tb.style.display='none'; var pp=d.getElementById('thumbPaper'); pp.innerHTML='<div style=\'position:absolute;inset:0;background:linear-gradient(160deg,#6d6a63,#3f3c37 55%,#8b8478);filter:blur(1.5px)\'></div><div style=\'position:absolute;left:18%;top:22%;width:64%;height:58%;background:#e9e4d8;transform:rotate(-14deg);filter:blur(4px);opacity:.85;border-radius:3px\'></div><div style=\'position:absolute;left:30%;top:36%;width:30%;height:6px;background:#9c968a;transform:rotate(-14deg);filter:blur(3px)\'></div><div style=\'position:absolute;left:28%;top:48%;width:40%;height:6px;background:#9c968a;transform:rotate(-14deg);filter:blur(3px)\'></div>'; pp.style.position='relative'; pp.style.overflow='hidden'; pp.style.height='118px'; d.getElementById('rows').innerHTML='<tr><td class=\'cempty\' colspan=\'16\'><b>거래명세표를 읽지 못했어요.</b>원본을 확인하고 [삭제]한 뒤 약사앱에서 다시 찍어 올려 주세요.</td></tr>'; },
+ marks:['#rows .cempty','#sVendor','.col-thumb','.bf-foot .del','.bf-foot .ok'],
+ d:[['품목 표 자리','<span class=sl>제목 : <q>거래명세표를 읽지 못했어요.</q></span><span class=sl>내용 : <q>원본을 확인하고 [삭제]한 뒤 약사앱에서 다시 찍어 올려 주세요.</q></span>'],
+    ['거래처','읽은 값이 없어 빈 칸(붉은 칸)으로 보인다. 메모 · 특이사항도 비어 있다. 일자(오늘) · 작업자(로그인 사용자)는 기본값으로 채워진다. 목록에는 거래처 대신 —로 보인다.'],
+    ['원본','처방전 · 다른 문서 · 너무 흐린 사진인지 원본으로 확인한다.'],
+    ['[삭제]','삭제 확인 창(CNT-02-003)으로 지운다.'],
+    ['[반영]','읽은 품목이 없어 비활성.']],
+ pol:[['상황','OCR 결과 읽은 품목이 0개일 때 — 명세표가 아닌 사진 · 너무 흐리거나 잘린 사진. 일부만 못 읽은 경우는 붉은 칸으로 보여 주고 약사가 채운다(CNT-01-004).'],
+      ['처리','앱에서는 미리 걸러 내지 않는다 — 앱은 사진이 명세표인지 판단하지 않고 올리고, 클라이언트에서 원본을 보고 지운다(Q20 · Q40).'],
+      ['약사앱','<span class="advk">추후 고도화</span>앱 목록 · 인식 오류 카드(APP-03-021)는 2차.']]},
+
+{id:'CNT-03-033',nm:'한 사진에 명세표가 여러 장',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('A'); var t=d.querySelector('.bf-items'); if(t){ t.insertAdjacentHTML('afterbegin','<div class=\'sbmulti\' style=\'margin:0 0 8px;padding:9px 12px;background:#FFF4D6;border:1px solid #C9971A;border-radius:4px;font-size:12.5px;color:#5c4300;line-height:1.55\'><b>한 사진에 거래명세표가 2장 찍혀 있어요.</b> 품목이 섞였을 수 있어요 — [삭제]한 뒤 약사앱에서 한 장씩 다시 올려 주세요.</div>'); t.scrollIntoView(); } },
+ marks:['.sbmulti','.col-thumb','.bf-foot .del'],
+ d:[['안내 줄',"<q>한 사진에 거래명세표가 2장 찍혀 있어요. 품목이 섞였을 수 있어요 — [삭제]한 뒤 약사앱에서 한 장씩 다시 올려 주세요.</q> — 품목 표 위에 노란 줄로 보인다."],
+    ['원본','두 명세표가 함께 찍힌 사진인지 확인한다.'],
+    ['[삭제]','삭제 확인 창(CNT-02-003) → 지우고 약사앱에서 한 장씩 다시 찍어 올린다.']],
+ pol:[['상황','서버 AI OCR이 한 사진에서 공급자 · 거래명세표 번호를 두 개 이상 읽었을 때. <span class="ask">확인 필요</span>엔진이 이 경우를 찾아낼 수 있는지(Q29).'],
+      ['처리','[삭제]한 뒤 약사앱에서 한 장씩 다시 찍어 올리도록 안내한다(Q40). <span class="ask">확인 필요</span>이 상태에서 [반영]을 막을지.'],
+      ['판정 시점','AI OCR 검수가 끝난 뒤 인식할 수 없는 사진으로 판정한다(Q40).'],
+      ['약사앱','<span class="advk">추후 고도화</span>앱 목록 · 인식 오류 카드(APP-03-021)는 2차.']]},
+
+{id:'CNT-03-034',nm:'여러 장 중 일부를 읽지 못함 — 다시 찍기 안내',tg:'adv',setup:function(w,d){ w.SPER=8; w.DOCS.A.pages=2; w.openPop(); w.pickDoc('A'); var t=d.querySelector('.bf-items'); if(t){ t.insertAdjacentHTML('afterbegin','<div class=\'sbpart\' style=\'margin:0 0 8px;padding:9px 12px;background:#FFF4D6;border:1px solid #C9971A;border-radius:4px;font-size:12.5px;color:#5c4300;line-height:1.55\'><b>거래명세표를 읽지 못했어요.</b> [삭제]한 뒤 약사앱에서 이 명세표를 다시 찍어 올려 주세요.</div>'); } },
+ marks:['.sbpart','.col-thumb','.bf-foot .del'],
+ d:[['안내 줄',"<q>거래명세표를 읽지 못했어요. [삭제]한 뒤 약사앱에서 이 명세표를 다시 찍어 올려 주세요.</q> — 품목 표 위에 노란 줄로 보인다. 읽은 장의 품목은 그대로 보인다."],
+    ['원본','원본 보기(CNT-01-006)에서 어느 장을 못 읽었는지 확인한다.'],
+    ['[삭제]','삭제 확인 창(CNT-02-003) → 지우고 약사앱에서 명세표 전체를 다시 찍어 올린다.']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>1차는 사진 한 장 = 명세표 1건이라 같은 명세표 묶기와 함께 추후 고도화 때 넣는다(정책서 §7~§15).'],
+      ['상황','2장 이상인 명세표에서 한 장이라도 읽지 못했을 때(명세표가 아닌 사진 · 너무 흐림 · 잘림).'],
+      ['처리','명세표 전체를 다시 찍어 올리도록 안내한다. 못 읽은 장만 다시 올려 합치기 · 앱 촬영 때 흐림 경고는 추후 고도화(정책서 §14).'],
+      ['한 장짜리 명세표','전체를 못 읽은 경우와 같다(CNT-03-006).'],
+      ['약사앱','<span class="advk">추후 고도화</span>앱 목록 · 인식 오류 카드(APP-03-021)는 2차.']]},
+
+{id:'CNT-03-007',nm:'반영 실패 (서버 오류)',tg:'prop',setup:function(w){ w.openPop(); w.pickDoc('A'); w.showMsg('<b>반영하지 못했습니다.</b><br>잠시 후 다시 시도해 주세요.'); },
+ marks:['#msgBody','#msgPop .foot .btn'],
+ d:[['문구','<span class=sl>제목 : <q>반영하지 못했습니다.</q></span><span class=sl>내용 : <q>잠시 후 다시 시도해 주세요.</q></span>'],
+    ['[확인]','모달을 닫는다. 검수한 값은 그대로 남아 다시 [반영]할 수 있다.']],
+ pol:[['상황','<span class="ask">확인 필요</span>[반영] 중 서버 · 네트워크 오류. 사입 관리 · 재고에는 아무 것도 등록되지 않는다.']]},
+{id:'CNT-03-008',nm:'다른 PC에서 먼저 반영함',tg:'adv',setup:function(w){ w.openPop(); w.pickDoc('A'); w.showMsg('<b>다른 PC에서 이미 반영한 명세표입니다.</b><br>사입 관리에서 반영 내역을 확인해 주세요.'); },
+ marks:['#msgBody','#msgPop .foot .btn'],
+ d:[['문구','<span class=sl>제목 : <q>다른 PC에서 이미 반영한 명세표입니다.</q></span><span class=sl>내용 : <q>사입 관리에서 반영 내역을 확인해 주세요.</q></span>'],
+    ['[확인]','모달을 닫고 그 명세표는 반영한 건(회색 ✓, 읽기 전용)으로 바뀐다. 이 PC에서 고친 값은 반영되지 않는다.']],
+ pol:[['고도화','<span class="advk">추후 고도화</span>여러 PC 동시 검수(Q24)와 함께 넣는다.'],
+      ['상황','두 PC가 같은 명세표를 검수하다 한쪽이 먼저 [반영]한 뒤 다른 쪽이 [반영]할 때(T-ETC-02).']]},
+
+{id:'CNT-03-009',nm:'거래처 후보 — 하나만 일치',tg:'new',setup:function(w,d){ w.openPop(); var D=w.DOCS.E; D.name='☆☆약품(본점)'; w.matchVend(D); D.name0=D.name; D.cand0=D.cand; w.pickDoc('E'); w.openVend(); },
+ marks:['#vendQ','#vendRows tr.sel','#vendReg'],
+ d:[['검색어','AI가 읽은 거래처명으로 먼저 검색된 상태로 열린다.'],
+    ['후보 거래처','거래처명으로 찾은 결과 중 명세표와 거래처명 · 사업자번호 중 하나만 맞는 거래처 — 맨 위에 선택된 상태(민트)로 보여 준다.'],
+    ['[등록]','약사가 확인하고 누르면 연결된다. 다른 거래처면 다른 행을 고르거나 [신규 등록].']],
+ nx:'[등록] → CNT-01-003',
+ pol:[['상황','거래처명 · 사업자번호 중 하나만 거래처 관리와 일치할 때. 거래처 칸이 붉고, [찾기]에서 후보를 골라 연결하면 [반영]할 수 있다(누르면 안내 모달 <q>거래처를 확인해 주세요 · [찾기]에서 후보를 골라 연결하면 반영할 수 있어요</q>).'],
+      ['자동 연결 안 함','후보는 선택만 해 두고, 약사가 [등록]해야 연결된다. 거래처명과 사업자번호가 서로 다른 거래처를 가리키면 둘 다 위에 두고 첫 후보를 선택해 둔다.']]},
+
+{id:'CNT-03-010',nm:'신규 거래처 등록',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('F'); w.openVend(); w.openVendNew(); },
+ marks:['#vnName','#vnBiz','#vnCls','#vnCeo','#vnInd','#vnBt','#vnTel','#vnFax','#vnNote','#vendNewPop .vnf .c','#vnOk'],
+ d:[['거래처명 *','명세표에서 읽은 공급자 이름이 채워져 있다. 고칠 수 있다. 비우고 [등록]하면 칸 테두리가 붉게 바뀐다.'],
+    ['사업자번호 *','명세표에서 읽은 번호가 채워져 있다. 고칠 수 있다.'],
+    ['분류 *','플랫폼 · 제조사 · 도매상 · 약국 · 기타. 처음 값은 도매상.'],
+    ['대표명','명세표에서 읽은 성명이 채워져 있다.'],
+    ['업종','직접 입력(선택).'],
+    ['업태','직접 입력(선택).'],
+    ['연락처','부가정보 · 직접 입력(선택).'],
+    ['FAX','부가정보 · 직접 입력(선택).'],
+    ['특이사항','부가정보 · 직접 입력(선택). 거래처에 저장되어 AI 입고 화면 특이사항에 보인다.'],
+    ['[취소]','창을 닫고 거래처 찾기로 돌아간다.'],
+    ['[등록]','번호 검증 · 중복 확인을 통과하면 거래처 관리에 등록하고 이 명세표에 연결한다. 통과하지 못하면 CNT-03-011.']],
+ nx:'[등록] → CNT-01-003 / CNT-03-011',
+ pol:[['상황','거래처 찾기에서 [신규 등록]을 눌렀을 때.'],
+      ['여는 때','거래처 찾기 [신규 등록]. 찾지 못했다는 이유만으로 확인 없이 등록하지 않는다 — 중복 거래처를 막는다.'],
+      ['필수 값','거래처명 · 사업자번호 · 분류(*).'],
+      ['번호 검증','형식(10자리)과 체크섬. <span class="ask">확인 필요</span>국세청 사업자 상태조회로 휴 · 폐업까지 볼지(Q16).']]},
+
+{id:'CNT-03-011',nm:'거래처 등록 안 됨 — 번호 오류 · 중복',tg:'new',setup:function(w,d){ w.openPop(); w.pickDoc('F'); w.openVend(); w.openVendNew(); d.getElementById('vnBiz').value='456-78-90123'; w.vnSave(); },
+ marks:['#vnBiz','#vnMsg'],
+ d:[['사업자번호','한 자리를 잘못 읽은 번호 — 칸 테두리가 붉게 바뀐다.'],
+    ['안내',"입력 칸 아래 붉은 글씨.<span class=sl>번호 오류 : <q>사업자번호가 올바르지 않아요. 원본을 보고 고쳐 주세요.</q></span><span class=sl>이미 있음 : <q>이미 등록된 거래처예요 — 거래처명 (사업자번호). 거래처 찾기에서 골라 연결해 주세요.</q></span>"]],
+ pol:[['상황','신규 거래처 등록에서 [등록]을 눌렀는데 사업자번호 검증에 실패하거나 같은 거래처가 이미 있을 때.'],
+      ['중복 기준','같은 사업자번호 또는 같은 거래처명이 거래처 관리에 있을 때.']]},
+
+{id:'CNT-03-013',nm:'부가세 판별 실패',tg:'new',wide:1,setup:function(w,d){ w.openPop(); w.DOCS.B.items.forEach(function(x){ x.vat=null; }); w.pickDoc('B'); var t=d.querySelector('.bf-items'); if(t) t.scrollIntoView(); },
+ marks:['#rows tr:first-child td:first-child','#vatAll','.bf-foot .ok'],
+ d:[['부가세 칸','<q>선택</q>으로 비어 있고 붉다 — 공급가 · VAT는 고를 때까지 비어 있다.'],
+    ['[부가세 일괄 적용]','포함 · 별도 · 비과세를 한 번에 고른다.'],
+    ['[반영]','부가세를 고르기 전에는 비활성(빈 값과 같다).']],
+ pol:[['상황','품목 금액 합이 명세표에 인쇄된 공급가액 · 합계 어느 쪽과도 맞지 않을 때(Q54).'],
+      ['반영 활성화','부가세를 고르거나 [부가세 일괄 적용]으로 채우면 [반영]이 켜진다(반영 활성화 기준, CNT-01-004).']]},
+
+{id:'CNT-03-015',nm:'장 옮기기 — 잘못 묶인 장 바로잡기',tg:'adv',setup:function(w,d){ w.SPER=8; w.DOCS.A.pages=2; w.openPop(); w.pickDoc('A'); w.openSrc(); w.srcGo(1); w.openPgMove(); },
+ marks:['#pgmCur','#pgMovePop input[value=one]','#pgMovePop input[value=rest]','#pgMovePop input[value=all]','#pgmTo','#pgMovePop .pgmn','#pgmOk'],
+ d:[['지금 보는 장','원본 보기에서 넘겨 보던 장(예: 2 / 2).'],
+    ['이 장만','보는 장 한 장만 옮긴다.'],
+    ['이 장부터 끝까지','보는 장부터 마지막 장까지 옮긴다 — 뒤쪽이 다른 명세표일 때.'],
+    ['명세표 전체','모든 장을 다른 명세표에 합친다 — 한 명세표가 두 건으로 나뉘어 올라왔을 때. 이 명세표는 목록에서 빠진다.'],
+    ['옮길 곳','반영전 다른 명세표(거래처 · 월/일 · 장수) 또는 <q>새 명세표로 나누기</q>. 명세표 전체 + 새 명세표는 고를 수 없다.'],
+    ['안내',"<q>옮기면 두 명세표 모두 AI가 다시 읽어요(최대 5분). 고친 내용은 지워져요.</q>"],
+    ['[옮기기]','옮기고 두 명세표를 AI OCR 검수중으로 바꾼다(CNT-03-016).']],
+ nx:'[옮기기] → CNT-03-016',
+ pol:[['고도화','<span class="advk">추후 고도화</span>1차는 사진 한 장 = 명세표 1건이라 같은 명세표 묶기와 함께 추후 고도화 때 넣는다(정책서 §7~§15).'],
+      ['상황','반영전 명세표의 원본 보기에서 [장 옮기기]를 눌렀을 때.'],
+      ['여는 때','원본 보기 머리줄 [장 옮기기] — 반영전 명세표에서만 보인다.'],
+      ['다시 읽기','장이 바뀌면 품목 · 합계 · 거래처를 서버 AI OCR이 다시 읽는다. 고친 내용이 있으면 지워진다.'],
+      ['앱','앱 거래명세표 목록도 같은 결과로 바뀐다(카드가 합쳐지거나 나뉜다).']]},
+
+{id:'CNT-03-016',nm:'장 옮긴 뒤 — 두 명세표 다시 AI 검수',tg:'adv',setup:function(w,d){ w.SPER=8; w.DOCS.A.pages=2; w.openPop(); w.pickDoc('A'); w.openSrc(); w.srcGo(1); w.openPgMove(); d.getElementById('pgmTo').value='E'; w.doPgMove(); sbCToast(d,'1장을 옮겼어요 · 두 명세표를 AI가 다시 읽어요(최대 5분)'); },
+ marks:['#liBox .li.wipi','#msgBody'],
+ d:[['목록','옮긴 두 명세표가 AI OCR 검수중으로 바뀐다 — 반영전 건수 · 탭 배지가 그만큼 줄었다가, 다시 읽기가 끝나면 반영전으로 돌아온다.'],
+    ['안내 모달',"<q>n장을 옮겼어요 · 두 명세표를 AI가 다시 읽어요(최대 5분)</q>"]],
+ pol:[['고도화','<span class="advk">추후 고도화</span>1차는 사진 한 장 = 명세표 1건이라 같은 명세표 묶기와 함께 추후 고도화 때 넣는다(정책서 §7~§15).'],
+      ['상황','장 옮기기 창에서 [옮기기]를 눌렀을 때.'],
+      ['명세표 전체를 옮겼을 때','이 명세표는 목록에서 빠지고 옮긴 곳 한 건만 남는다.'],
+      ['약사앱 카드','장이 바뀐 명세표는 모두 다시 읽어야 품목 · 합계가 맞으므로 앱 카드도 AI 검수중으로 바뀐다. 카드 자리는 처음 올린 일시 그대로.<span class=sl>명세표 전체 → 다른 명세표 : 옮긴 명세표 카드는 빠지고, 합쳐진 명세표 카드가 AI 검수중으로 바뀐다</span><span class=sl>일부 장 → 다른 명세표 : 두 카드 모두 AI 검수중으로 바뀐다</span><span class=sl>일부 장 → 새 명세표 : 원래 카드는 AI 검수중으로 바뀌고, 새 카드가 AI 검수중으로 하나 더 생긴다</span>']]},
+
+{id:'CNT-04-001',nm:'탭 건수 시안 1 — 괄호 숫자',tg:'prop',crop:['#txTab','.tx-tabs span:nth-child(7)','#aiPop .pinfo i'],setup:function(w,d){ w.tabVar(1); w.openPop(); },
+ marks:['#aiTab@bp','#aiPop .pinfo i'],
+ d:[['[AI 입고 (5)]','탭 이름 뒤 괄호에 검수가 필요한 명세표 수 — 숫자만 민트 굵은 글씨. 회의 요청 예시 <q>AI 입고 (6)</q>와 같은 표기.'],
+    ['안내 줄','탭의 ⓘ를 빼고, 화면 위 안내 줄로 설명한다.']],
+ pol:[['장점','탭 줄이 차분하다 — 빨간 원은 오류 · 경고로 읽히기 쉽다. 숫자가 바로 보인다.'],
+      ['단점','빨간 배지보다 눈에 덜 띈다.']]},
+
+{id:'CNT-04-002',nm:'탭 건수 시안 2 — 민트 배지',tg:'prop',crop:['#txTab','.tx-tabs span:nth-child(7)'],setup:function(w,d){ w.tabVar(2); w.openPop(); },
+ marks:['#aiCnt','#aiTip@r'],
+ d:[['민트 배지','지금 배지 모양 그대로, 색만 굿팜 민트로 — 오류가 아닌 \'할 일\'로 읽힌다.'],
+    ['ⓘ','지금처럼 탭 이름 옆에 두고 마우스를 올리면 도움말.']],
+ pol:[['장점','눈에 띄면서 경고 느낌이 덜하다.'],
+      ['단점','탭 안에 배지 · ⓘ가 함께 있어 탭 줄이 복잡하다.']]},
+
+{id:'CNT-04-003',nm:'탭 건수 시안 3 — 점 표시',tg:'prop',crop:['#txTab','.tx-tabs span:nth-child(7)','#aiPop .col-list .pane-h .lh'],setup:function(w,d){ w.tabVar(3); w.openPop(); },
+ marks:['#aiCnt@r','#aiPop .col-list .pane-h .lh'],
+ d:[['점','검수할 명세표가 있을 때만 탭 이름 오른쪽 위에 작은 빨간 점.'],
+    ['검수 대기 n건','건수는 AI 입고 화면 안 목록 위에서 본다.']],
+ pol:[['장점','탭 줄이 가장 깔끔하다.'],
+      ['단점','탭을 열기 전에는 몇 건인지 모른다.']]}
+];
+
+
+
+
+/* 진입 — 다른 화면의 '다음 화면'에서 자동으로 모으고, 그 밖의 진입은 여기 적는다 */
+var FROM={
+ 'APP-01-001':['약사앱 홈 (앱 실행)'],
+ 'APP-03-001':['APP-01-005 [N장 올리기] — 올리지 못했을 때'],
+ 'APP-03-003':['APP-01-005 사진을 끝까지 넘김'],
+ 'APP-03-020':['APP-01-005 사진 오른쪽 위 휴지통'],
+ 'APP-03-005':['APP-01-007 [목록 보기] · 목록에 들어옴 — AI 검수가 끝난 뒤'],
+ 'APP-03-007':['APP-01-003 — 10장을 고른 뒤 11번째 사진을 누름'],
+ 'APP-03-011':['APP-01-001 카드 · APP-02-001 [거래명세표 촬영] · APP-01-005 [명세표 추가] · APP-03-022 [다시 찍기] — 아직 찍기 전'],
+ 'APP-03-012':['APP-01-002 [✕] — 찍은 장이 있을 때'],
+ 'APP-03-013':['APP-01-002 셔터 — 10장째를 찍었을 때'],
+ 'APP-03-014':['APP-01-004 [스캔 삭제]'],
+ 'APP-03-015':['APP-01-002 갤러리'],
+ 'APP-03-016':['APP-03-020 [삭제] — 마지막 한 장'],
+ 'APP-03-017':['APP-02-001 상태 칩 — 해당 건이 없을 때'],
+ 'APP-03-018':['APP-02-001 — 목록을 불러오지 못했을 때'],
+ 'APP-03-002':['APP-01-005 이력 아이콘 — 올린 명세표가 없을 때'],
+ 'CNT-01-001':['클라이언트 3.0 재고운영 › 사입 관리 탭'],
+ 'CNT-01-004':['CNT-01-003 아래쪽 품목 표 (같은 화면)'],
+ 'CNT-01-005':['CNT-01-003 거래처 옆 [찾기]'],
+ 'CNT-01-007':['CNT-01-004 상품명 돋보기 · 입력 후 Enter'],
+ 'CNT-01-008':['CNT-01-003 목록에서 AI OCR 검수중 건 누르기'],
+ 'CNT-01-009':['CNT-01-003 목록에서 반영한 건(회색 ✓) 누르기'],
+ 'CNT-02-002':['CNT-01-003 고친 뒤 [닫기] · 다른 탭 · 목록의 다른 명세표 누르기'],
+ 'CNT-02-004':['CNT-02-003 [삭제]'],
+ 'CNT-03-001':['CNT-01-003 목록에서 VAT 칸 없는 명세표 누르기'],
+ 'CNT-03-002':['CNT-01-003 목록에서 처음 거래하는 거래처 명세표 누르기'],
+ 'CNT-03-003':['CNT-01-003 빈 값이 있는 명세표 열기'],
+ 'CNT-03-004':['CNT-01-001 — 검수할 명세표가 0건일 때'],
+ 'CNT-03-005':['CNT-01-001 [AI 입고] 탭 — 검수할 명세표가 없을 때 · CNT-02-006 뒤 다시 [AI 입고] 탭'],
+ 'CNT-03-033':['CNT-01-003 — 한 사진에 명세표가 여러 장 찍힌 건 열기'],
+ 'APP-03-021':['APP-02-001 — AI 검수가 끝나 인식 오류 건이 있을 때'],
+ 'APP-03-022':['APP-03-021 — 인식 오류 카드 누르기'],
+ 'CNT-03-015':['CNT-01-006 [장 옮기기] — 추후 고도화'],
+ 'CNT-03-034':['CNT-01-003 — 일부 장을 읽지 못한 여러 장 명세표 열기'],
+ 'CNT-03-006':['CNT-01-003 목록에서 품목을 하나도 읽지 못한 명세표 누르기'],
+ 'CNT-03-007':['CNT-01-003 [반영] — 서버 · 네트워크 오류'],
+ 'CNT-03-008':['CNT-01-003 [반영] — 다른 PC가 먼저 반영했을 때'],
+ 'CNT-03-018':['CNT-01-003 [반영] — 거래처가 연결되지 않았을 때'],
+ 'CNT-03-019':['CNT-01-003 [반영] — 후보 거래처를 확인하기 전'],
+ 'CNT-03-020':['CNT-01-005 [등록]'],
+ 'CNT-03-021':['CNT-03-010 [등록] — 검증 통과'],
+ 'CNT-03-022':['CNT-01-007 [등록]'],
+ 'CNT-03-023':['CNT-03-032 [삭제]'],
+ 'CNT-03-032':['CNT-01-004 휴지통'],
+ 'CNT-03-024':['CNT-01-004 [부가세 일괄 적용]'],
+ 'CNT-03-025':['CNT-01-003 [새로고침] — 처리가 끝난 건이 있을 때'],
+ 'CNT-02-005':['CNT-02-001 [반영] · CNT-01-003 [반영] — 다음 반영전 명세표가 있을 때'],
+ 'CNT-02-008':['CNT-01-003 [반영] — 마지막 반영전 명세표였을 때'],
+ 'CNT-02-006':['CNT-02-008 [확인] · [✕]'],
+ 'CNT-02-007':['CNT-02-002 [나가기]'],
+ 'CNT-03-027':['CNT-01-005 [검색] — 결과가 없을 때'],
+ 'CNT-03-028':['CNT-01-007 [검색] — 결과가 없을 때'],
+ 'CNT-03-029':['CNT-01-004 상품명 돋보기'],
+ 'CNT-03-031':['CNT-01-003 [새로고침] — 불러오기 실패'],
+ 'CNT-03-017':['APP-02-005 [삭제] — 클라이언트에서 그 명세표를 열어 두고 있을 때'],
+ 'CNT-03-009':['CNT-01-003 거래처 [찾기] — 거래처명 · 사업자번호 중 하나만 일치할 때'],
+ 'CNT-03-011':['CNT-03-010 [등록] — 번호 오류 · 중복일 때'],
+ 'CNT-03-013':['CNT-01-003 — 부가세를 판별하지 못한 명세표 열기']
+};
+var INC={};
+APP.concat(CNT).forEach(function(sc){ if(!sc.nx) return; sc.nx.split(' · ').forEach(function(part){ var m=part.split(' → '); if(m.length<2) return; var lab=m[0]; (m.slice(1).join(' → ').match(/(APP|CNT)-\d\d-\d\d\d/g)||[]).forEach(function(id){ (INC[id]=INC[id]||[]).push(sc.id+' '+lab); }); }); });
+function entryOf(id){ return (INC[id]||[]).concat(FROM[id]||[]); }
+var TGN={new:'신규',sdk:'SDK',chg:'변경',prop:'제안 · 확인 필요',adv:'추후 고도화'};
+var FLOWS=[
+ {p:'app',f:'up',t:'올리기',pf:'약사앱 · 매장관리 › AI 입고장 작성',ids:['APP-01-001','APP-01-002','APP-01-003','APP-01-004','APP-01-005','APP-01-006','APP-01-007'],
+  chain:['APP-01-001',['APP-01-002','APP-01-003'],'APP-01-004','APP-01-005',['APP-01-007','APP-01-006']],
+  as:'거래명세표를 보고 클라이언트 사입 관리에서 품목을 한 줄씩 직접 입력',
+  tb:'약사앱 홈에서 문서 스캐너로 명세표를 찍어 올리면 AI가 입고장을 작성해 클라이언트로 내려 준다'},
+ {p:'app',f:'view',t:'조회 (추후 고도화)',pf:'약사앱 · 거래명세표 목록 — 2차(고도화) 개발',ids:['APP-02-001','APP-02-002','APP-02-004','APP-02-005','APP-02-006','APP-02-003'],
+  as:'올린 뒤 진행 상태를 앱에서 보는 화면은 신규',
+  tb:'올린 명세표의 상태(작성 전 · 작성 완료) · 원본을 앱에서 확인 — 검수 · 반영은 클라이언트'},
+ {p:'app',f:'aexc',t:'예외 케이스',pf:'약사앱 · AI 입고장 작성',ids:['APP-03-011','APP-03-012','APP-03-013','APP-03-014','APP-03-015','APP-03-007','APP-03-003','APP-03-020','APP-03-004','APP-03-016','APP-03-001','APP-03-021','APP-03-022','APP-03-002','APP-03-017','APP-03-018','APP-03-008','APP-03-009','APP-03-010','APP-03-005'],
+  groups:[{t:'스캐너 · 갤러리',ids:['APP-03-011','APP-03-012','APP-03-013','APP-03-014','APP-03-015','APP-03-007']},{t:'촬영사진 검수 · 올리기',ids:['APP-03-003','APP-03-020','APP-03-004','APP-03-016','APP-03-001']},{t:'추후 고도화 — 목록 · 상세 · 삭제 (2차)',ids:['APP-03-021','APP-03-022','APP-03-002','APP-03-017','APP-03-018','APP-03-008','APP-03-009','APP-03-010']},{t:'추후 고도화 — 같은 명세표 묶기',ids:['APP-03-005']}],
+  as:'정상 흐름 화면만 있음',
+  tb:'예외마다 화면을 따로 둔다. 노란 \'제안 · 확인 필요\' 화면은 처리 방식 확정 전 제안'},
+ {p:'cnt',f:'chk',t:'검수',pf:'클라이언트 3.0 · 재고운영 › AI 입고',ids:['CNT-01-001','CNT-01-002','CNT-01-003','CNT-01-004','CNT-01-005','CNT-01-006','CNT-01-007','CNT-01-008','CNT-01-009'],
+  as:'사입 관리 [신규] 후 상품명 검색으로 품목을 한 줄씩 입력',
+  tb:'[AI 입고 n] 탭에서 AI가 채운 입고장을 원본과 대조해 고치고 [반영]'},
+ {p:'cnt',f:'ref',t:'반영 · 확인 창',pf:'클라이언트 3.0 · 재고운영 › AI 입고',ids:['CNT-02-001','CNT-02-005','CNT-02-008','CNT-02-006','CNT-02-002','CNT-02-007','CNT-02-003','CNT-02-004'],
+  as:'[저장]하면 사입 관리 거래 등록',
+  tb:'[반영] 한 번으로 사입 관리 거래 등록 · 사입가 · 재고 반영. 확인이 필요한 칸 · 고친 내용 · 삭제는 확인 창으로 한 번 묻는다'},
+ {p:'cnt',f:'cexc',t:'예외 케이스',pf:'클라이언트 3.0 · 재고운영 › AI 입고',ids:['CNT-03-004','CNT-03-005','CNT-03-025','CNT-03-031','CNT-03-006','CNT-03-033','CNT-03-002','CNT-03-009','CNT-03-027','CNT-03-010','CNT-03-011','CNT-03-020','CNT-03-021','CNT-03-018','CNT-03-019','CNT-03-001','CNT-03-003','CNT-03-013','CNT-03-024','CNT-03-029','CNT-03-028','CNT-03-022','CNT-03-032','CNT-03-023','CNT-03-007','CNT-03-034','CNT-03-015','CNT-03-016','CNT-03-008','CNT-03-017'],
+  groups:[{t:'목록 · 불러오기',ids:['CNT-03-004','CNT-03-005','CNT-03-025','CNT-03-031']},{t:'명세표 · 사진',ids:['CNT-03-006','CNT-03-033']},{t:'거래처',ids:['CNT-03-002','CNT-03-009','CNT-03-027','CNT-03-010','CNT-03-011','CNT-03-020','CNT-03-021','CNT-03-018','CNT-03-019']},{t:'품목 · 금액 · 부가세',ids:['CNT-03-001','CNT-03-003','CNT-03-013','CNT-03-024','CNT-03-029','CNT-03-028','CNT-03-022','CNT-03-032','CNT-03-023']},{t:'반영',ids:['CNT-03-007']},{t:'추후 고도화',ids:['CNT-03-034','CNT-03-015','CNT-03-016','CNT-03-008','CNT-03-017']}],
+  as:'정상 흐름 화면에서 일부 칸 상태로만 보임',
+  tb:'예외마다 화면을 따로 둔다. 노란 \'제안 · 확인 필요\' 화면은 처리 방식 확정 전 제안'},
+ {p:'cnt',f:'tabv',t:'탭 건수 시안',pf:'클라이언트 3.0 · 재고운영 › AI 입고 탭',ids:['CNT-04-001','CNT-04-002','CNT-04-003'],
+  as:'빨간 원 배지 + ⓘ',
+  tb:'건수 표시 방식 세 가지 시안 — 고른 뒤 CNT-01-001에 반영'}
+];
+var PT={app:'약사앱',cnt:'클라이언트 3.0'};
+var BY={}; APP.concat(CNT).forEach(function(x){ BY[x.id]=x; });
+function link(t){ return t.replace(/(APP|CNT)-\d\d-\d\d\d/g,function(m){ return '<a href="#'+m+'">'+m+'</a>'; }); }
+
+/* 탭 */
+var ptabs=document.getElementById('ptabs'), subs=document.getElementById('subs'), flows=document.getElementById('flows');
+['app','cnt'].forEach(function(p){ var n=FLOWS.filter(function(f){return f.p===p;}).reduce(function(a,f){return a+f.ids.length;},0);
+  ptabs.insertAdjacentHTML('beforeend','<button class="pt" data-p="'+p+'">'+PT[p]+'<small>'+n+'</small></button>');
+  subs.insertAdjacentHTML('beforeend','<div class="subtabs" data-p="'+p+'" hidden>'+FLOWS.filter(function(f){return f.p===p;}).map(function(f){ return '<button class="ft" data-f="'+f.f+'">'+f.t+'</button>'; }).join('')+'</div>'); });
+ptabs.insertAdjacentHTML('beforeend','<span class="edbar"><button class="tgl2" id="edTgl" type="button">설명 편집</button><button class="tgl2 edx" id="edCopy" type="button">편집 내용 복사</button><button class="tgl2 edx" id="edReset" type="button">편집 되돌리기</button></span><button class="tgl" id="tgl" type="button"><i></i><span>디스크립션 숨기기</span></button>');
+
+/* 흐름 · 화면 */
+FLOWS.forEach(function(f){
+  var w=document.createElement('div'); w.className='flowp'; w.dataset.f=f.f; w.hidden=true;
+  w.innerHTML='<div class="fh"><div class="pf">'+f.pf+'</div><h2>'+f.t+'</h2><div class="ab"><div><span class="k as">지금</span>'+f.as+'</div><div><span class="k tb">바뀜</span>'+f.tb+'</div></div>'
+   +(f.groups?'<div class="gchain">'+f.groups.map(function(g){ return '<div class="grow"><b>'+g.t+' <span>'+g.ids.length+'</span></b><div>'+g.ids.map(function(id){ return '<a href="#'+id+'">'+BY[id].nm+' '+id+'</a>'; }).join('')+'</div></div>'; }).join('')+'</div></div>':
+    '<div class="chain">'+(f.chain||f.ids).map(function(st){ var lk=function(id){ return '<a href="#'+id+'">'+BY[id].nm+' '+id+'</a>'; }; return Array.isArray(st)?'<span class="alt">'+st.map(lk).join('<em>또는</em>')+'</span>':lk(st); }).join(' <i>→</i> ')+'</div></div>');
+  if(f.groups) f.groups.forEach(function(g){ var h=document.createElement('div'); h.className='ghead'; h.textContent=g.t; w.appendChild(h); g.ids.forEach(function(id){ w.appendChild(step(BY[id],f.p)); }); });
+  else f.ids.forEach(function(id){ w.appendChild(step(BY[id],f.p)); });
+  flows.appendChild(w);
+});
+function step(sc,kind){
+  var app=kind==='app', W=app?320:1060, H=app?640:980, k=app?0.92:0.6;
+  var s=document.createElement('section'); s.className='step '+(app?'ap':'cl'); s.id=sc.id;
+  s.innerHTML='<div class="sh"><span class="sid">'+sc.id+'</span><span class="nm">'+sc.nm+'</span><span class="tg '+sc.tg+'">'+TGN[sc.tg]+'</span></div>'
+   +'<div class="sg"><div class="shot" style="width:'+Math.round(W*k)+'px;height:'+Math.round(H*k)+'px"><iframe tabindex="-1" scrolling="no" title="'+sc.id+'" style="width:'+W+'px;height:'+H+'px;transform:scale('+k+')"></iframe><div class="marks"></div></div>'
+   +'<div class="desc">'+(entryOf(sc.id).length?'<div class="ent"><span>진입</span><div>'+entryOf(sc.id).map(function(x){ return '<span class=sl>'+link(x)+'</span>'; }).join('')+'</div></div>':'')+'<ol>'+sc.d.map(function(x,i){ return '<li data-n="'+(i+1)+'"><span class="n">'+(i+1)+'</span><div><b>'+x[0]+'</b> — <span class="ed" data-ek="'+sc.id+'|설명|'+x[0]+'">'+link(x[1])+'</span></div></li>'; }).join('')+'</ol>'
+   +(sc.nx?'<div class="nx">→ '+link(sc.nx)+'</div>':'')+'</div></div>'
+   +(sc.pol?'<div class="exc"><div class="exh">예외 · 상세 정책</div><table>'+sc.pol.map(function(p){ return '<tr><td class="ec">'+p[0]+'</td><td class="ed" data-ek="'+sc.id+'|정책|'+p[0]+'">'+link(p[1])+'</td></tr>'; }).join('')+'</table></div>':'');
+  s._c={sc:sc,app:app,k:k};
+  return s;
+}
+/* iframe 안 — 케이스 상태로 맞추고 조작은 막는다(정적) */
+function prep(w,d,sc,app){
+  w.toast=function(){};
+  var st=d.createElement('style'); st.textContent='.toast{display:none!important}.sb-hl{outline:3px solid #FF5A1F!important;outline-offset:1px}*{transition:none!important;animation:none!important}'; d.head.appendChild(st);
+  d.__sbRoot=d;
+  if(sc.src){ /* 디자인 파일이 ?sb= 로 열리면 스스로 위치를 맞춘다 */ }
+  else if(app){ w.setView('A'); isoPhone(d,sc.cap); }
+  else w.setView('G');
+  if(sc.setup) sc.setup(w,d);
+  if(!app&&!sc.src) isoEl(d,d.querySelector('.txwin'));
+}
+function isoPhone(d,cap){
+  var pc=[].filter.call(d.querySelectorAll('.pcap'),function(x){ return x.textContent.trim().indexOf(cap+' ')===0; })[0];
+  var ph=pc.parentNode.querySelector('.phone'), box=d.createElement('div'); box.id='viewA';
+  box.style.cssText='position:fixed;inset:0;z-index:40;background:#dfe2e6;display:flex;align-items:center;justify-content:center';
+  box.appendChild(ph); d.body.appendChild(box); d.__sbRoot=box;
+}
+function isoEl(d,el){ if(!el) return; var box=d.createElement('div'); box.style.cssText='position:fixed;inset:0;z-index:45;background:#dfe2e6;padding:18px;overflow:hidden'; box.appendChild(el); d.body.appendChild(box); d.__sbRoot=box; }
+function mount(sec){
+  var c=sec._c, sc=c.sc, ifr=sec.querySelector('iframe'), box=sec.querySelector('.marks'), items=[];
+  function set(n,on){ sec.querySelectorAll('[data-n="'+n+'"]').forEach(function(el){ el.classList.toggle('active',on); }); items.forEach(function(it){ if(it.n==n&&it.el) it.el.classList.toggle('sb-hl',on); }); }
+  function bind(el){ var n=el.getAttribute('data-n'); el.addEventListener('mouseenter',function(){ set(n,true); }); el.addEventListener('mouseleave',function(){ set(n,false); }); }
+  function place(){
+    var d=ifr.contentDocument, root=d.__sbRoot||d; box.innerHTML=''; items=[]; var ox=0, oy=0;
+    if(sc.crop){ var L=1e9,T=1e9,Rr=0,B=0; sc.crop.forEach(function(q){ var e=d.querySelector(q); if(!e) return; var r=e.getBoundingClientRect(); L=Math.min(L,r.left);T=Math.min(T,r.top);Rr=Math.max(Rr,r.right);B=Math.max(B,r.bottom); });
+      if(Rr>0){ L-=16;T-=14;Rr+=16;B+=16; var sw=Math.min(620,sec.querySelector('.sg').clientWidth*0.55); c.k=sw/(Rr-L); ox=L; oy=T;
+        var shot=sec.querySelector('.shot'); shot.style.width=sw+'px'; shot.style.height=Math.round((B-T)*c.k)+'px';
+        ifr.style.transform='translate('+(-L*c.k)+'px,'+(-T*c.k)+'px) scale('+c.k+')'; } }
+    (sc.marks||[]).forEach(function(sel,i){ var n=i+1, fl=(sel.split('@')[1]||''), rt=fl.indexOf('r')>=0, bt=fl.indexOf('b')>=0, pd=fl.indexOf('p')>=0?10:0; sel=sel.split('@')[0]; var el=root.querySelector(sel)||d.querySelector(sel); if(!el) return; var r=el.getBoundingClientRect(); if(!r.width&&!r.height) return;
+      var bx=document.createElement('div'); bx.className='bx'; bx.setAttribute('data-n',n); bx.style.left=((r.left-ox-pd)*c.k-2)+'px'; bx.style.top=((r.top-oy-pd)*c.k-2)+'px'; bx.style.width=((r.width+pd)*c.k+4)+'px'; bx.style.height=((r.height+pd)*c.k+4)+'px'; box.appendChild(bx);
+      var mk=document.createElement('span'); mk.className='mk'; mk.textContent=n; mk.setAttribute('data-n',n);
+      mk.style.left=Math.max(2,((rt?r.right:r.left)-ox)*c.k-11)+'px'; mk.style.top=Math.max(2,((bt?r.bottom:r.top)-oy)*c.k-11)+'px'; box.appendChild(mk); bind(mk); items.push({n:n,el:el}); });
+  }
+  sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
+  ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
+  ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id;
+  sec.querySelectorAll('.desc li[data-n]').forEach(bind);
+}
+document.querySelectorAll('.step').forEach(mount);
+window.addEventListener('resize',function(){ document.querySelectorAll('.flowp:not([hidden]) .step').forEach(function(x){ if(x._place) x._place(); }); });
+
+/* 탭 전환 */
+function showP(p,f){
+  document.querySelectorAll('.pt').forEach(function(b){ b.classList.toggle('on',b.dataset.p===p); });
+  document.querySelectorAll('.subtabs').forEach(function(x){ x.hidden=x.dataset.p!==p; });
+  f=f||FLOWS.filter(function(x){return x.p===p;})[0].f;
+  document.querySelectorAll('.ft').forEach(function(b){ b.classList.toggle('on',b.dataset.f===f); });
+  document.querySelectorAll('.flowp').forEach(function(x){ x.hidden=x.dataset.f!==f; });
+  // 숨어 있던 탭은 위치를 못 잡으므로, 탭을 열 때 번호 · 네모칸 위치를 다시 잡는다
+  setTimeout(function(){ document.querySelectorAll('.flowp:not([hidden]) .step').forEach(function(x){ if(x._place) x._place(); }); },60);
+}
+document.querySelectorAll('.pt').forEach(function(b){ b.onclick=function(){ showP(b.dataset.p); }; });
+document.querySelectorAll('.ft').forEach(function(b){ b.onclick=function(){ showP(b.closest('.subtabs').dataset.p,b.dataset.f); }; });
+
+/* 설명 편집 — 디스크립션 · 상세 정책 문구를 화면에서 바로 고친다. 고친 내용은 이 브라우저에 저장되고, [편집 내용 복사]로 모아서 전달하면 원본에 반영한다 */
+(function(){
+  var EK='sb-edits:stock-inbound-entry', E={};
+  try{ E=JSON.parse(localStorage.getItem(EK)||'{}')||{}; }catch(e){ E={}; }
+  function save(){ try{ localStorage.setItem(EK,JSON.stringify(E)); }catch(e){} }
+  var els=[].slice.call(document.querySelectorAll('[data-ek]'));
+  els.forEach(function(el){ el.dataset.orig=el.innerHTML; var v=E[el.dataset.ek]; if(v!=null){ el.innerHTML=v; el.classList.add('edited'); }
+    el.addEventListener('input',function(){ E[el.dataset.ek]=el.innerHTML; el.classList.add('edited'); save(); });
+    el.addEventListener('click',function(e){ if(document.body.classList.contains('editing')&&e.target.closest('a')) e.preventDefault(); }); });
+  var tg=document.getElementById('edTgl');
+  tg.onclick=function(){ var on=document.body.classList.toggle('editing'); els.forEach(function(el){ el.contentEditable=on?'true':'false'; }); tg.textContent=on?'편집 끝내기':'설명 편집'; };
+  function plain(h){ var t=document.createElement('div'); t.innerHTML=h.replace(/<span class=["']?sl["']?>/g,'\n · '); return t.textContent.trim(); }
+  document.getElementById('edCopy').onclick=function(){
+    var keys=Object.keys(E); if(!keys.length){ alertBox('고친 내용이 없어요.'); return; }
+    var txt=keys.map(function(k){ var p=k.split('|'); return '['+p[0]+'] '+p[1]+' · '+p[2]+'\n'+plain(E[k]); }).join('\n\n');
+    var done=function(){ alertBox('고친 내용 '+keys.length+'건을 복사했어요.'); };
+    try{ navigator.clipboard.writeText(txt).then(done,function(){ fallback(txt); }); }catch(e){ fallback(txt); } };
+  function fallback(txt){ var ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;height:40vh;z-index:99'; document.body.appendChild(ta); ta.select(); alertBox('아래 칸의 내용을 복사해 주세요. 바깥을 누르면 닫혀요.'); setTimeout(function(){ document.addEventListener('click',function rm(e){ if(e.target!==ta){ ta.remove(); document.removeEventListener('click',rm); } }); },0); }
+  document.getElementById('edReset').onclick=function(){ els.forEach(function(el){ el.innerHTML=el.dataset.orig; el.classList.remove('edited'); }); E={}; save(); alertBox('고친 내용을 모두 되돌렸어요.'); };
+  function alertBox(m){ var b=document.createElement('div'); b.className='edmsg'; b.textContent=m; document.body.appendChild(b); setTimeout(function(){ b.remove(); },2200); }
+})();
+
+document.getElementById('tgl').onclick=function(){ var on=document.body.classList.toggle('nodesc'); this.querySelector('span').textContent=on?'디스크립션 보기':'디스크립션 숨기기'; };
+function go(){ var id=location.hash.slice(1), fl=FLOWS.filter(function(f){ return f.ids.indexOf(id)>=0; })[0];
+  if(!fl){ showP('app'); return; } showP(fl.p,fl.f); var el=document.getElementById(id);
+  setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'start'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); },60); }
+window.addEventListener('hashchange',go); go();
+/* 화면 번호 링크로 이동한 뒤 '보던 화면으로' 돌아가기 — 이동할 때마다 출발 화면을 쌓아 두고, 버튼으로 하나씩 되돌아간다 */
+var BACK=[];
+var backBtn=document.createElement('button'); backBtn.type='button'; backBtn.className='sbback'; backBtn.hidden=true; document.body.appendChild(backBtn);
+function backLabel(){ var t=BACK[BACK.length-1]; backBtn.hidden=!t; if(t) backBtn.innerHTML='← 보던 화면으로 <b>'+t.id+'</b>'+(BACK.length>1?' <em>'+BACK.length+'</em>':''); }
+document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a) return;
+  var to=a.getAttribute('href').slice(1); if(!BY[to]) return;
+  var from=a.closest('.step'), fp=document.querySelector('.pt.on'), ff=document.querySelector('.ft.on');
+  var id=from?from.id:null; if(!id){ var vis=[].filter.call(document.querySelectorAll('.flowp:not([hidden]) .step'),function(x){ var r=x.getBoundingClientRect(); return r.bottom>80; })[0]; id=vis?vis.id:null; }
+  if(id&&id!==to){ BACK.push({id:id}); backLabel(); } },true);
+backBtn.onclick=function(){ var t=BACK.pop(); backLabel(); if(!t) return; var fl=FLOWS.filter(function(f){ return f.ids.indexOf(t.id)>=0; })[0]; if(fl) showP(fl.p,fl.f);
+  history.replaceState(null,'','#'+t.id); var el=document.getElementById(t.id); if(el) setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'start'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); },60); };
+/* 문서(화면설계서 탭)에 iframe으로 들어갈 때 높이를 알려 잘리지 않게 한다 */
+(function(){ function post(){ if(window.parent===window) return; setTimeout(function(){ var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight); window.parent.postMessage({type:'embed-height',height:h},'*'); },40); }
+  addEventListener('load',post); if(window.ResizeObserver) new ResizeObserver(post).observe(document.body); })();
+</script>
+</body></html>

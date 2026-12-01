@@ -1,0 +1,1704 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI OCR 입고장 작성 · 프로토타입</title>
+<style>
+  :root{
+    --teal:#16b8a3; --teal-d:#0e9e8c; --teal-soft:#e6f7f4; --teal-line:#bfe8e1;
+    --ink:#28303a; --muted:#7b8794; --faint:#9aa4af; --line:#e6e9ee; --bg:#f1f3f6;
+    --amber:#b07508; --amber-soft:#fdf4e2; --amber-line:#f0d9a8; --danger:#d8453a; --danger-soft:#fdecea;
+    --new:#2f9e57; --new-soft:#e9f6ee; --new-line:#c2e5cf;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
+    color:var(--ink);background:#eef1f4;font-size:13px;line-height:1.5;padding:16px}
+  .doc{max-width:1360px;margin:0 auto}
+  .doc-head h1{font-size:19px;font-weight:800;margin:0 0 4px}
+  .doc-head p{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+  .vtabs{display:flex;gap:6px;margin-bottom:12px}
+  .vtab{border:1px solid var(--teal-line);background:#fff;color:var(--teal-d);font-weight:800;font-size:13px;border-radius:8px;padding:8px 16px;cursor:pointer;font-family:inherit}
+  .vtab.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .hintbar{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 13px;margin-bottom:14px}
+  .hintbar b{color:var(--teal-d)}
+
+  .btn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:7px;padding:6px 12px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:#fff;color:var(--teal-d)}
+  .btn.gray{background:#fff;color:var(--muted);border-color:var(--line)}
+  .btn.sm{padding:4px 9px;font-size:12px}
+
+  /* 클라이언트 창 */
+  .win{background:#fff;border:1px solid #d4d9e0;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px -18px rgba(0,0,0,.3)}
+  .titlebar{display:flex;align-items:center;gap:8px;background:#f6f8fa;border-bottom:1px solid var(--line);padding:8px 12px;font-weight:800;font-size:13px}
+  .titlebar .dot{width:20px;height:20px;border-radius:5px;background:var(--teal);display:inline-block}
+  .titlebar .crumb{color:var(--muted);font-weight:700;font-size:12px}
+  .titlebar .sp{margin-left:auto;display:flex;gap:6px}
+  .gbody{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1.05fr);min-height:640px}
+  .pane-h{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12px;font-weight:800;color:#556}
+  .col-list{border-right:1px solid var(--line);background:#fcfdfe}
+  .li{padding:10px 12px;border-bottom:1px solid #f0f2f5;cursor:pointer}
+  .li.on{background:var(--teal-soft);box-shadow:inset 3px 0 0 var(--teal)}
+  .li .t{display:flex;justify-content:space-between;gap:6px;font-weight:800;font-size:12.5px}
+  .li .s{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted);margin-top:2px}
+  .st{font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 6px;border:1px solid}
+  .st.chk{color:var(--danger);background:var(--danger-soft);border-color:#f5c9c4}
+  .st.read{color:var(--teal-d);background:var(--teal-soft);border-color:var(--teal-line)}
+    .st.done{color:#5b6672;background:#f1f3f5;border-color:#e2e6ea}
+
+  .col-src{border-right:1px solid var(--line);background:#e9ecef;display:flex;flex-direction:column}
+  .zoom{display:flex;gap:4px;align-items:center;font-weight:700;color:var(--muted)}
+  .zoom button{border:1px solid var(--line);background:#fff;border-radius:5px;width:24px;height:22px;cursor:pointer;font-family:inherit}
+  .paper-wrap{flex:1;overflow:auto;padding:18px;display:flex;justify-content:center;align-items:flex-start}
+  .paper{background:#fff;width:560px;padding:18px 18px 22px;box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:10.5px;color:#333;transform-origin:top center}
+  .paper h3{margin:0 0 6px;text-align:center;color:#3b55a5;letter-spacing:.4em;font-size:20px}
+  .paper .meta{display:flex;justify-content:space-between;border:1px solid #888;padding:4px 6px;margin-bottom:6px}
+  .paper table{width:100%;border-collapse:collapse}
+  .paper td,.paper th{border:1px solid #999;padding:3px 4px;white-space:nowrap}
+  .paper th{background:#f3f4f8;font-weight:700}
+  .paper .party{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .paper .party div{border:1px solid #999;padding:4px 6px;line-height:1.6}
+  .paper tr.hl td{background:#fff6c2}
+  .paper .tot{display:flex;justify-content:flex-end;margin-top:6px}
+  .paper .tot table{width:220px}
+
+  .col-val{display:flex;flex-direction:column;min-width:0}
+  .vscroll{flex:1;overflow:auto;padding:12px 14px}
+  .sum-alert{display:flex;align-items:center;gap:8px;background:var(--danger-soft);border:1px solid #f5c9c4;color:#a8352c;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;margin-bottom:10px}
+  .sec{font-size:11.5px;font-weight:800;color:var(--muted);margin:12px 0 6px}
+  .party2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .party2 > div{padding:9px 11px;font-size:12px;line-height:1.55}
+  .party2 > div + div{border-left:1px solid var(--line)}
+  .party2 .k{font-size:10.5px;color:var(--faint);font-weight:700}
+  .kv{display:grid;grid-template-columns:1fr auto;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .kv > div{padding:7px 11px;border-top:1px solid #f0f2f5;font-size:12.5px}
+  .kv > div:nth-child(-n+2){border-top:none}
+  .kv .v{text-align:right;font-weight:700}
+  table.items{width:100%;border-collapse:collapse;font-size:12px}
+  table.items th{background:#f6f8fa;border-bottom:1px solid var(--line);padding:6px 6px;font-weight:800;color:#556;text-align:left;white-space:nowrap}
+  table.items td{border-bottom:1px solid #f0f2f5;padding:5px 6px;vertical-align:top}
+  table.items td.n{text-align:right;font-variant-numeric:tabular-nums}
+  table.items input{width:100%;border:1px solid transparent;border-radius:5px;padding:3px 5px;font:inherit;background:transparent;color:inherit}
+  table.items input:hover{border-color:var(--line);background:#fff}
+  table.items input:focus{outline:none;border-color:var(--teal);background:#fff}
+  table.items input.num{text-align:right}
+  table.items input.edited{background:var(--new-soft);border-color:var(--new-line)}
+  .match{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px;font-size:10.5px;color:var(--muted)}
+  .tag{font-size:10px;font-weight:800;border-radius:4px;padding:1px 6px;border:1px solid}
+  .calcp{margin-top:3px;font-size:10.5px;font-weight:700;color:#3b5bab}
+  table.items input.calc{background:#eef4ff;border-color:#bcd0f5}
+  .tag.ok{color:var(--teal-d);background:var(--teal-soft);border-color:var(--teal-line)}
+  .tag.mem{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line);cursor:help}
+  .tag.chk{color:var(--danger);background:var(--danger-soft);border-color:#f5c9c4}
+  .tag.edit{color:var(--new);background:var(--new-soft);border-color:var(--new-line)}
+  .linkbtn{border:none;background:none;color:var(--teal-d);font-weight:800;font-size:10.5px;cursor:pointer;padding:0;font-family:inherit;text-decoration:underline}
+  .totals{border:1px solid var(--line);border-radius:8px;margin-top:8px;overflow:hidden}
+  .totals > div{display:flex;justify-content:space-between;padding:6px 11px;font-size:12.5px;border-top:1px solid #f0f2f5}
+  .totals > div:first-child{border-top:none}
+  .totals .diff{color:var(--danger);font-weight:800}
+  .footbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 14px;background:#fafbfc}
+  .footbar label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#3a424c}
+  .footbar .sp{margin-left:auto;display:flex;gap:6px}
+
+  /* 모달 */
+  .overlay{position:fixed;inset:0;background:rgba(20,28,36,.42);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .overlay.on{display:flex}
+  #srchPop{z-index:60}
+  .srchwin{width:min(560px,100%);background:#fff;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}
+  .srchwin .sb{padding:12px 14px}
+  .srchwin .q{display:flex;gap:6px}
+  .srchwin .q input{flex:1;border:1px solid var(--line,#d6dbe0);border-radius:6px;padding:7px 9px;font:inherit;font-size:13px}
+  .srchwin .raw{font-size:11px;color:var(--muted);margin:6px 0 8px}
+  .srchwin table{width:100%;border-collapse:collapse;font-size:12px}
+  .srchwin th{background:#f4f6f8;text-align:left;padding:6px 8px;font-size:11px}
+  .srchwin td{padding:7px 8px;border-top:1px solid #eef0f2;cursor:pointer}
+  .srchwin tbody tr:hover{background:#eefaf8}
+  .srchwin .foot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid #eef0f2;font-size:11.5px;color:var(--muted)}
+  .nmwrap{display:flex;gap:4px}
+  .nmwrap input{flex:1;min-width:0}
+  .sbtn{border:1px solid var(--teal-line);background:var(--teal-soft);color:var(--teal-d);border-radius:5px;font-size:11px;font-weight:800;padding:0 6px;cursor:pointer;white-space:nowrap}
+  .modal{background:#fff;border-radius:12px;width:min(760px,100%);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .mh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:800;font-size:14px}
+  .mb{padding:12px 16px;overflow:auto}
+  .mb p{margin:0 0 10px;font-size:12px;color:var(--muted)}
+  .mf{display:flex;justify-content:flex-end;gap:6px;padding:10px 16px;border-top:1px solid var(--line)}
+  .x{border:none;background:none;font-size:18px;color:var(--faint);cursor:pointer}
+  table.rules{width:100%;border-collapse:collapse;font-size:12px}
+  table.rules th{background:#f6f8fa;border:1px solid var(--line);padding:6px 7px;text-align:left;font-weight:800;color:#556}
+  table.rules td{border:1px solid var(--line);padding:6px 7px;vertical-align:top}
+  table.rules code{font-family:inherit;background:#f3f4f6;border-radius:4px;padding:1px 5px;color:#5b6672}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#28303a;color:#fff;font-size:12.5px;font-weight:700;border-radius:9px;padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1}
+
+  /* 앱 */
+  .phones{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+  .pcol{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .pcap{font-size:12px;font-weight:800;color:#556}
+  .phone{width:300px;height:620px;border-radius:34px;background:#111;padding:10px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45)}
+  .screen{width:100%;height:100%;border-radius:26px;background:#f6f8fa;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .apph{display:flex;align-items:center;gap:8px;padding:16px 16px 10px;background:#fff;border-bottom:1px solid var(--line);font-weight:800;font-size:15px}
+  .apph .bk{color:var(--faint);font-size:18px}
+  .apph .hlist{margin-left:auto;border:1px solid var(--teal-line);background:var(--teal-soft);color:var(--teal-d);border-radius:14px;padding:5px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+  .apph .hlist b{margin-left:2px}
+  .cam{flex:1;background:#2b2f33;position:relative;display:flex;align-items:center;justify-content:center}
+  .cam .frame{width:78%;height:62%;border:2px dashed rgba(255,255,255,.7);border-radius:10px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85);font-size:12.5px;font-weight:700;text-align:center;padding:10px;background:rgba(255,255,255,.04)}
+  .cam .shoot{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:64px;height:64px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box}
+  .cam .opt{position:absolute;bottom:40px;left:22px;color:#fff;font-size:11.5px;font-weight:700}
+  .cam .pages{position:absolute;bottom:40px;right:20px;color:#fff;font-size:11.5px;font-weight:700}
+  .abody{flex:1;overflow:auto;padding:12px}
+  .acard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px}
+  .acard .r{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+  .acard .r + .r{margin-top:4px}
+  .acard .nm{font-weight:800;font-size:13px}
+  .acard .sub{font-size:11.5px;color:var(--muted)}
+  .acard.warn{border-color:#f5c9c4;background:#fffafa}
+  .acard.mem{border-color:var(--amber-line)}
+  .abar{padding:10px 12px 16px;background:#fff;border-top:1px solid var(--line)}
+  .abtn{display:block;width:100%;border:none;border-radius:11px;background:var(--teal);color:#fff;font-weight:800;font-size:14px;padding:13px;font-family:inherit;cursor:pointer}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:14px 14px 18px}
+  .sheet .grab{width:38px;height:4px;border-radius:2px;background:#d7dce1;margin:0 auto 10px}
+  .fld{margin-bottom:9px}
+  .fld .l{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:3px}
+  .fld .i{border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13px;background:#fff}
+  .fld .i.edited{border-color:var(--new-line);background:var(--new-soft)}
+  .orig{font-size:11px;color:var(--faint);margin-top:3px}
+  .tgl{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700;color:#7a5306;margin:4px 0 12px}
+  .sw{width:38px;height:22px;border-radius:11px;background:var(--teal);position:relative;flex:none}
+  .sw::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .dim{position:absolute;inset:0;background:rgba(20,28,36,.35)}
+  .mhead{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 6px}
+  .mhead b{font-size:15px;color:#1f2a37}
+  .mpick{font-size:12.5px;font-weight:700;color:#3a424c;cursor:pointer}
+  .mcnt{font-size:11.5px;color:#6b7480;margin:0 2px 8px}
+  .mcnt b{color:var(--teal-d)}
+  .lcard{background:#fff;border:1px solid #e6e9ee;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+  .lcard .r1{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#3a424c;padding-bottom:8px;border-bottom:1px solid #eef0f3}
+  .lcard .r1 .nm{font-weight:800;color:#1f2a37}
+  .lcard .r1 i{width:1px;height:10px;background:#d5d9df}
+  .lcard .r1 span{white-space:nowrap}
+  .lcard .r1 i{flex:none}
+  .lcard .r1 .st{margin-left:auto;white-space:nowrap;flex:none}
+  .lcard .r1{font-size:12px;gap:5px}
+  .lcard .r2{display:flex;justify-content:space-between;font-size:12px;margin-top:8px;color:#1f2a37}
+  .lcard .r2 span:first-child{color:#7a838e}
+  .lcard .r3{margin-top:4px}
+  .lcard .r1{padding-bottom:0;border-bottom:none}
+  .lcard .r2{align-items:baseline;margin-top:5px;padding-bottom:7px;border-bottom:1px solid #eef0f3}
+  .lcard .r2 .it{color:#3a424c!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
+  .lcard .r2 b{white-space:nowrap;font-size:12.5px}
+  .lcard .r4{font-size:11px;color:#3a424c;margin-top:7px}
+  .lcard .r5{display:flex;justify-content:space-between;font-size:11px;color:#7a838e;margin-top:3px}
+  .lcard .r5 span:last-child{color:#3a424c}
+  /* 약사앱 홈 · 목록 · 상세 */
+  .homeh{display:flex;align-items:center;gap:6px;padding:18px 16px 8px;background:#f6f8fa}
+  .homeh .logo{font-weight:900;font-size:19px;color:var(--teal)}
+  .homeh .logotag{font-size:10.5px;font-weight:800;color:#fff;background:var(--teal);border-radius:5px;padding:2px 6px}
+  .hsec-faint{font-size:11px;color:var(--faint);font-weight:700;margin:2px 2px 10px}
+  .hsec{font-weight:900;font-size:16px;margin:4px 2px 10px}
+  .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .hcard{background:#fff;border-radius:14px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.05);position:relative}
+  .hcard.full{grid-column:span 2}
+  .hcard.new{border:2px solid var(--teal);cursor:pointer}
+  .hic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#7b8794}
+  .newb{position:absolute;top:8px;right:10px;font-size:9.5px;font-weight:900;color:#fff;background:var(--danger);border-radius:6px;padding:1px 5px}
+  .tabbar{display:flex;justify-content:space-around;padding:10px 6px 14px;background:#fff;border-top:1px solid var(--line);font-size:10.5px;font-weight:700;color:var(--faint)}
+  .tabbar .on{color:var(--teal-d)}
+  .ainfo{font-size:11.5px;color:#55606b;background:var(--teal-soft);border:1px solid var(--teal-line);border-radius:10px;padding:8px 10px;margin-bottom:9px;line-height:1.5}
+  .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+  .chips span{font-size:11px;font-weight:800;border:1px solid var(--line);background:#fff;border-radius:14px;padding:3px 9px;color:var(--muted)}
+  .chips span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .litem{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+  .litem .th{width:40px;height:52px;border-radius:6px;flex:none;border:1px solid var(--line);background-image:repeating-linear-gradient(0deg,#f3f4f6 0 4px,#fff 4px 9px)}
+  .litem .lb{flex:1;min-width:0}
+  .litem .r{display:flex;justify-content:space-between;gap:6px;align-items:center}
+  .litem .nm{font-weight:800;font-size:13px}
+  .done-body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .bigchk{width:56px;height:56px;border-radius:50%;background:var(--teal);color:#fff;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .sumchips{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+  .sumchips span{font-size:10.5px;font-weight:800;border-radius:5px;padding:2px 6px;border:1px solid}
+  .tag.learn{color:#6b3fb0;background:#f3edfc;border-color:#d9c8f3}
+  .c-hist{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line)}
+  .c-edit{color:var(--new);background:var(--new-soft);border-color:var(--new-line)}
+  .c-same{color:var(--teal-d);background:var(--teal-soft);border-color:var(--teal-line)}
+  .chg{font-size:11.5px;color:#55606b;margin:4px 0;word-break:break-all}
+  @media (max-width:1100px){.gbody{grid-template-columns:1fr}.col-list,.col-src{border-right:none;border-bottom:1px solid var(--line)}.paper-wrap{max-height:520px}}
+  .avgwarn{display:flex;align-items:flex-start;gap:5px;margin-top:3px;font-size:10.5px;font-weight:700;color:var(--amber)}
+  table.items input.warn{background:var(--amber-soft);border-color:var(--amber-line)}
+  .misslbl{margin-top:3px;font-size:10.5px;font-weight:700;color:var(--danger)}
+  table.items input.empty{border-color:#f5c9c4;background:#fffafa}
+  /* 거래 관리(현행 화면) + AI 입고장 팝업 */
+  .txwin{max-width:1024px}
+  .tx-tabs{display:flex;align-items:flex-end;gap:22px;padding:8px 16px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
+  .tx-tabs span{padding:6px 0 8px}
+  .tx-tabs span.on{color:var(--ink);border-bottom:3px solid var(--teal)}
+  .txbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;padding:12px 14px 16px}
+  .txf{display:flex;gap:6px;align-items:center;margin-bottom:8px;font-size:12px}
+  .txf .in{border:1px solid var(--line);border-radius:5px;padding:4px 8px;color:var(--muted);background:#fff}
+  .txtot{font-weight:800;margin:6px 0}
+  .txtot b{color:var(--teal-d);font-size:15px}
+  table.tx{width:100%;border-collapse:collapse;font-size:12px}
+  table.tx th{background:#f6f8fa;border:1px solid var(--line);padding:5px 6px;font-weight:800;color:#556;text-align:center}
+  table.tx td{border:1px solid #eef0f3;padding:5px 6px;white-space:nowrap}
+  table.tx td.n{text-align:right;font-variant-numeric:tabular-nums}
+  table.tx tr.sel td{background:#d9f5f0}
+  table.tx tr.new td{background:#d9f5f0;font-weight:800}
+  .txf .cal{font-size:15px;line-height:1}
+  .txbtn.g{background:#f3f5f7;font-weight:600}
+  .txbtn.srch{background:var(--teal);border-color:var(--teal);color:#fff;padding:4px 14px}
+  .txtot{display:flex;align-items:center;gap:6px}
+  .txtot .sp{flex:1}
+  .txsel{border:1px solid var(--line);border-radius:5px;padding:3px 6px;font:inherit;font-size:12px;font-weight:600;background:#fff;color:#3a424c}
+  .txhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .txhead h4{margin:0;font-size:14px}
+  .txhead .bs{display:flex;gap:5px;flex-wrap:wrap}
+  .txbtn{border:1px solid #cfd5dc;background:#fff;border-radius:5px;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .aibtn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:5px;padding:4px 10px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+  .aibtn .cnt{background:#fff;color:var(--teal-d);border-radius:9px;padding:0 6px;font-size:11px}
+  .aibtn.pulse{box-shadow:0 0 0 3px rgba(22,184,163,.25)}
+  .txform{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:70px 1fr 70px 1fr;gap:7px 8px;font-size:12px;align-items:center}
+  .txform .k{color:var(--muted);font-weight:700}
+  .popwin{width:min(1360px,100%);height:min(92vh,860px);display:flex;flex-direction:column}
+  .popwin .gbody{flex:1;min-height:0}
+  .popwin .col-list,.popwin .col-src,.popwin .col-val{min-height:0;overflow:auto}
+  .popwin .titlebar .x{margin-left:auto}
+  .orig-line{font-size:10.5px;color:var(--faint);margin-top:2px}
+  .chk-sum{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .wipbox{display:none;margin:40px 24px;padding:28px;border:1px dashed var(--teal-line);border-radius:10px;background:var(--teal-soft);text-align:center;color:#3a424c;font-size:13px;line-height:1.7}
+  .wipbox b{display:block;font-size:15px;color:var(--teal-d);margin-bottom:4px}
+  .gbody.bf.wip .bfbtn,.gbody.bf.ro .bfbtn{display:none}
+  .gbody.bf.ro table.items input{pointer-events:none;color:#3a424c}
+  .gbody.bf.ro .sbtn{display:none}
+  .bf-done{flex:1;text-align:center;font-size:12px;color:var(--muted);line-height:1.6}
+  .bf-done b{color:#2b3138}
+  .bf-in input:disabled,.bf-memo textarea:disabled{background:#f6f8fa;color:#3a424c}
+  .bf-in input.c-chk-in{background:#fdecea;border-color:#e8837a;box-shadow:inset 0 0 0 1px #e8837a;color:#b3261e;font-weight:800}
+  .bf-sec{display:flex;align-items:center;gap:4px;position:relative}
+  .tipwrap{position:relative;display:inline-flex;margin-left:4px}
+  .hlp2{width:18px;height:18px;border-radius:50%;border:1px solid #b9c0c8;background:#fff;color:#6b7480;font-size:11px;font-weight:800;line-height:16px;padding:0;cursor:pointer}
+  .tipwrap.on .hlp2{background:#2b3138;border-color:#2b3138;color:#fff}
+  .tipbox{display:none;position:absolute;left:0;top:26px;z-index:20;width:440px;margin:0 !important;background:#fff !important;box-shadow:0 10px 24px rgba(20,28,36,.18);font-weight:400}
+  .tipwrap.on .tipbox{display:block}
+  .vtw{vertical-align:middle}
+  .vtw .hlp2{width:16px;height:16px;line-height:14px;font-size:10px}
+  .vtb{width:330px;padding:12px 14px;border:1px solid #e1e5ea;border-radius:8px;text-align:left;font-size:12px;color:#3a424c;line-height:1.55;white-space:normal}
+  .vtb>b{display:block;margin-bottom:6px;color:#1f2a37}
+  .vtb .vr{display:flex;gap:8px;margin-top:5px}
+  .vtb .vr em{font-style:normal;font-weight:800;min-width:42px;color:var(--teal-d)}
+  .vtb small{color:#7a838e}
+  .lgd{border:1px solid var(--line);border-radius:8px;padding:8px 11px;margin-bottom:10px;background:#fcfdfe}
+  .lgd .lg{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.7;color:#4a525c}
+  .lgd .lg b{white-space:nowrap;color:#2b3138}
+  .lgd .lg.note{font-size:11px;color:var(--faint)}
+  .lgd .lgsw{flex:0 0 14px;width:14px;height:14px;border-radius:3px;display:block;margin-top:3px;box-sizing:border-box}
+  .lgd .lgsw.r{background:#fdecea;border:2px solid #e8837a}
+  .lgd .lgsw.rl{background:#fdf3f2;border:1px solid #f2d3d0}
+  .lgd .lgsw.b{background:#eaf1ff;border:2px solid #8eaae6}
+  .chk-sum span{font-size:11.5px;font-weight:800;border-radius:6px;padding:4px 9px;border:1px solid}
+  .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ptool{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;font-size:12px;font-weight:800}
+  .ptool .del{border:1px solid #f5c9c4;background:#fff;color:var(--danger);border-radius:6px;font-size:11.5px;font-weight:800;padding:3px 9px;cursor:pointer}
+  .ptool .del:disabled{opacity:.4;cursor:default}
+  .thumb{position:relative;cursor:pointer}
+  .thumb .ck{position:absolute;top:6px;left:6px;width:18px;height:18px;border-radius:50%;border:2px solid #c7cdd3;background:#fff;font-size:11px;line-height:14px;text-align:center;color:#fff}
+  .thumb.sel{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft)}
+  .thumb.sel .ck{background:var(--teal);border-color:var(--teal)}
+  .thumb .src{position:absolute;top:6px;right:6px;font-size:9.5px;background:rgba(0,0,0,.55);color:#fff;border-radius:4px;padding:1px 5px}
+  .phmask{position:absolute;inset:0;background:rgba(15,20,25,.45);display:none;align-items:flex-end;z-index:5}
+  .phmask.on{display:flex}
+  .phsheet{background:#fff;width:100%;border-radius:16px 16px 0 0;padding:18px 16px 14px}
+  .phsheet .t{font-size:15px;font-weight:800;margin-bottom:6px}
+  .phsheet .d{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px}
+  .phsheet .bb{display:flex;gap:8px}
+  .phsheet .bb button{flex:1;border-radius:10px;padding:11px 0;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+  .viewer{background:#111;color:#fff}
+  .viewer .vh{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px;font-size:13px;font-weight:800}
+  .viewer .vh .x{font-size:18px;cursor:pointer}
+  .viewer .vbody{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden}
+  .vpaper{background:#fbfaf6;color:#222;width:100%;border-radius:2px;padding:10px 8px;font-size:7.5px;transform:rotate(-1deg);box-shadow:0 4px 20px rgba(0,0,0,.5)}
+  .vpaper h5{text-align:center;font-size:11px;margin:0 0 4px;letter-spacing:2px}
+  .vpaper table{width:100%;border-collapse:collapse}
+  .vpaper th,.vpaper td{border:1px solid #bbb;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60px}
+  .viewer .dots{display:flex;justify-content:center;gap:6px;padding:6px 0}
+  .viewer .dots i{width:6px;height:6px;border-radius:50%;background:#555;display:block}
+  .viewer .dots i.on{background:#fff}
+  .viewer .vf{padding:8px 14px 18px;font-size:11px;color:#aaa;text-align:center;line-height:1.6}
+  .viewer .vbody{position:relative}
+  .viewer .vnav{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:none;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;padding:0}
+  .viewer .vnav.l{left:6px} .viewer .vnav.r{right:6px}
+  .viewer .vnav:disabled{opacity:.25;cursor:default}
+  .viewer .dots i{cursor:pointer}
+  .viewer .vstrip{display:flex;justify-content:center;gap:6px;padding:2px 0 4px}
+  .viewer .vstrip .sthumb{width:34px;border-radius:4px;border:2px solid transparent;opacity:.55;cursor:pointer}
+  .viewer .vstrip .sthumb.on{border-color:#fff;opacity:1}
+  .viewer .vstrip .sthumb .stp{zoom:.085}
+  .sthumb.tap{cursor:pointer}
+  .pgr{display:inline-flex;align-items:center;gap:6px;margin-left:14px;font-weight:700;color:var(--muted)}
+  .pgr button{border:1px solid var(--line);background:#fff;border-radius:5px;width:24px;height:22px;cursor:pointer;font-family:inherit}
+  .pgr button:disabled{opacity:.35;cursor:default}
+  .paper .cont{text-align:right;color:#888;margin-top:6px}
+  .tbadge{position:absolute;right:14px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:800;border-radius:9px;padding:2px 8px;z-index:2}
+  /* ① · ①-1 문서 스캐너(ML Kit, Android 기본 화면) — 처방전 스캔과 같은 모듈 */
+  .pcap .sdk{font-size:10px;font-weight:800;color:#1a73e8;background:#e8f0fe;border-radius:6px;padding:1px 6px;margin-left:4px}
+  #viewA .screen.scn{background:#000;color:#fff;position:relative}
+  #viewA .screen.scn .sbar{background:transparent;color:#fff}
+  .scn-top{display:flex;justify-content:space-between;align-items:center;padding:4px 12px;position:relative;z-index:2}
+  .scn-top .rb{width:34px;height:34px;display:grid;place-items:center;cursor:pointer;color:#fff}
+  .scn-cam{position:absolute;left:0;right:0;top:78px;bottom:150px;background:linear-gradient(170deg,#7a7d82,#4a4d52);overflow:hidden}
+  .scn-doc{position:absolute;left:26px;right:26px;top:46px;height:250px;display:flex;align-items:center;justify-content:center}
+  .scn-doc .sthumb{width:100%;height:100%;background:transparent;transform:rotate(-4deg) skewX(-3deg)}
+  .scn-doc .sthumb .stp{zoom:.52}
+  .scn-doc .edge{position:absolute;inset:6px 0 18px;border:2px solid #1f5fe0;background:rgba(80,130,240,.18);transform:rotate(-4deg) skewX(-3deg)}
+  .scn-msg{position:absolute;left:50%;top:10px;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.7);font-size:12px;border-radius:14px;padding:5px 12px;z-index:2}
+  .scn-bot{position:absolute;left:0;right:0;bottom:92px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 30px}
+  .scn-bot .gal{width:40px;height:40px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;cursor:pointer}
+  .scn-bot .shoot{width:56px;height:56px;border-radius:50%;background:#eee;box-shadow:0 0 0 3px #000,0 0 0 6px #fff;cursor:pointer}
+  /* ①-0 갤러리 선택(Android 시스템 사진 선택기) — 최대 10장 */
+  #viewA .screen.gp{background:#eef0f4;color:#222;position:relative}
+  #viewA .screen.gp .sbar{background:#eef0f4;color:#222}
+  .gph{padding:4px 12px 0;text-align:center}
+  .gph>i{display:block;width:34px;height:4px;border-radius:2px;background:#c4c7cc;margin:0 auto 10px}
+  .gph p{margin:0 0 10px;font-size:11.5px;color:#333}
+  .gpt2{position:relative;display:flex;justify-content:center;gap:10px;align-items:center}
+  .gpx{position:absolute;left:4px;font-size:16px;cursor:pointer}
+  .gtab{font-size:13px;padding:5px 16px;border-radius:16px;color:#333}
+  .gtab.on{background:#d6dcf2;color:#2a3a7a}
+  .gpsec{font-size:13px;padding:14px 14px 8px;background:#eef0f4}
+  .gpg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#fff}
+  .gpt{position:relative;aspect-ratio:1;background:linear-gradient(160deg,#9aa0a8,#4b5057);overflow:hidden;cursor:pointer}
+  .gpt .sthumb{width:100%;background:#fff}
+  .gpt .sthumb .stp{zoom:.16}
+  .gpt i{position:absolute;left:6px;top:6px;width:18px;height:18px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;box-sizing:border-box}
+  .gpt.on i{background:#1e7a55;border-color:#1e7a55}
+  .gpb{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 16px;background:#eef0f4}
+  .gpv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#333}
+  .gpadd{background:#1e6b4d;color:#fff;font-size:13px;padding:8px 16px;border-radius:4px;cursor:pointer}
+  /* 찍은 장 — 마지막으로 찍은 사진을 동그란 미리보기로 보여 주고 장수 배지를 단다 */
+  .scn-bot .cnt{display:block;position:relative;width:42px;height:42px;border-radius:50%;border:2px solid #fff;overflow:hidden;background:#fff;cursor:pointer}
+  .scn-bot .cnt .sthumb{display:block;width:100%;height:100%;background:#fff;aspect-ratio:auto;border-radius:0}
+  .scn-bot .cnt .sthumb .stp{zoom:.1}
+  .scn-bot .cntw{justify-self:center;position:relative;display:block;width:42px;height:42px}
+  .scn-bot .cntw em{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:#4f9fe0;color:#0b2a4f;font-style:normal;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+  .scn-mode{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);display:flex;background:#1e1f22;border-radius:18px;font-size:12px}
+  .scn-mode span{padding:7px 14px;border-radius:18px;color:#ddd}
+  .scn-mode span.on{background:#d9d9d9;color:#222}
+  .scn-foot{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:center;gap:6px;font-size:9.5px;color:#ddd;line-height:1.35}
+  .scn-foot i{flex:none;width:15px;height:15px;border:1.3px solid #ddd;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:700}
+  /* ①-1 촬영 확인(Android ML Kit) — [←] · 다시 찍기 · 삭제 · [자르기 및 회전] · 썸네일 · 페이지 추가 · [스캔 삭제] · [다음] */
+  #viewA .screen.sca{background:#000}
+  .sca .sca-top{display:flex;align-items:center;padding:4px 12px;height:40px}
+  .sca .sca-top .bk{width:34px;height:34px;display:grid;place-items:center;color:#fff;cursor:pointer}
+  .sca-img{margin:6px 0 0;height:210px;background:#2a2b2e;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .sca-img .sthumb{width:96%;background:transparent}
+  .sca-img .sthumb .stp{zoom:.62}
+  .sca-tools{display:flex;justify-content:flex-end;gap:8px;padding:12px 14px 0}
+  .sca-tools span{width:36px;height:36px;border-radius:50%;background:#26272a;display:grid;place-items:center;color:#fff;cursor:pointer}
+  .sca-crop{padding:22px 14px 0}
+  .sca-crop span{display:inline-flex;align-items:center;gap:6px;background:#26272a;border-radius:18px;padding:8px 14px;font-size:12.5px;color:#e6e6e6;cursor:pointer}
+  .sca-strip{display:flex;justify-content:space-between;align-items:center;padding:16px 14px 0}
+  .sca-strip .th{position:relative;width:46px;height:58px;border:2px solid #9cc3f5;border-radius:4px;overflow:hidden;background:#fff}
+  .sca-strip .th .sthumb{width:100%;background:#fff}
+  .sca-strip .th .sthumb .stp{zoom:.12}
+  .sca-strip .th em{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);min-width:16px;height:16px;border-radius:8px;background:#9cc3f5;color:#0b2a4f;font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center}
+  .sca-strip .addp{width:46px;height:52px;border-radius:16px;background:#3d5a96;display:grid;place-items:center;color:#fff;cursor:pointer}
+  .sca-bot{position:absolute;left:14px;right:14px;bottom:26px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sca-bot span{height:40px;border-radius:20px;display:grid;place-items:center;font-size:13px;cursor:pointer}
+  .sca-bot .sdel{border:1px solid #55575c;color:#d6dbe6}
+  .sca-bot .snx{background:#a8bff0;color:#0b1f45}
+  .thumb.addpg{align-items:center;flex-direction:column;justify-content:center;gap:4px;background-image:none;color:var(--teal-d);cursor:pointer}
+  .thumb.addpg b{font-size:22px;line-height:1}
+  /* ===== 약사앱 — 굿팜 약사님용앱 디자인 시스템(상품관리 · 실재고 관리, ds.css) 기준 ===== */
+  #viewA .screen{font-family:"Pretendard",-apple-system,system-ui,sans-serif;background:#F8F9FA;letter-spacing:-0.003em;color:#212529}
+  #viewA .sbar{height:28px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;background:#fff;flex:none}
+  #viewA .sbar .sbi{display:flex;gap:4px;align-items:center}
+  #viewA .viewer .sbar{background:transparent;color:#fff}
+  #viewA .apph{height:46px;padding:0 6px;gap:2px;border-bottom:1px solid #F1F3F5;font-size:15px;font-weight:700;letter-spacing:-0.014em;flex:none}
+  #viewA .apph .bk{width:36px;height:36px;display:grid;place-items:center;color:#212529;cursor:pointer;font-size:0}
+  #viewA .apph .hdel{margin-left:auto;margin-right:8px;border:0;background:none;color:#f04438;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  #viewA .apph .hico{margin-left:auto;width:36px;height:36px;border:0;border-radius:99px;background:transparent;display:grid;place-items:center;cursor:pointer;color:#212529}
+  #viewA .abody{padding:14px}
+  #viewA .abar{padding:10px 14px 14px;border-top:1px solid #F1F3F5;flex:none}
+  #viewA .abtn{height:46px;border-radius:10px;background:#0AB4AD;font-size:15px;font-weight:600;padding:0}
+  #viewA .cam{background:#0d2422}
+  #viewA .cam .frame{border:0;border-radius:0;background:
+    linear-gradient(#23C5BE,#23C5BE) top left/22px 3px no-repeat,linear-gradient(#23C5BE,#23C5BE) top left/3px 22px no-repeat,
+    linear-gradient(#23C5BE,#23C5BE) top right/22px 3px no-repeat,linear-gradient(#23C5BE,#23C5BE) top right/3px 22px no-repeat,
+    linear-gradient(#23C5BE,#23C5BE) bottom left/22px 3px no-repeat,linear-gradient(#23C5BE,#23C5BE) bottom left/3px 22px no-repeat,
+    linear-gradient(#23C5BE,#23C5BE) bottom right/22px 3px no-repeat,linear-gradient(#23C5BE,#23C5BE) bottom right/3px 22px no-repeat;
+    font-weight:500;font-size:12px}
+  /* 확인 창 — 가운데 모달(DS 이탈 확인 · 삭제 확인과 같은 형식) */
+  #viewA .phmask{align-items:center;justify-content:center;padding:22px;background:rgba(16,24,40,.45)}
+  #viewA .phsheet{border-radius:16px;padding:22px 18px 16px;text-align:center;box-shadow:0 20px 50px -12px rgba(0,0,0,.35)}
+  #viewA .phsheet .t{font-size:16px;font-weight:700;margin-bottom:8px}
+  #viewA .phsheet .d{font-size:12.5px;color:#868E96;line-height:1.55;margin-bottom:16px}
+  #viewA .phsheet .bb button{height:44px;padding:0;font-size:14px;font-weight:700}
+  #viewA .phsheet .bb button:first-child{background:#F1F3F5!important;border:0!important;color:#495057!important}
+  #viewA .phsheet .bb button:last-child{background:#0AB4AD!important}
+  /* 올리기 완료 모달 — DS 제출 완료 모달 + 반영 경로 안내 */
+  #viewA .dmask{position:absolute;inset:0;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:6}
+  #viewA .dmodal{width:100%;background:#fff;border-radius:16px;padding:24px 18px 16px;text-align:center;box-shadow:0 20px 50px -12px rgba(0,0,0,.35)}
+  #viewA .dmodal .okic{width:48px;height:48px;border-radius:99px;background:#22C55E;display:grid;place-items:center;margin:0 auto 14px}
+  #viewA .dmodal h4{font-size:17px;font-weight:700;margin:0 0 8px;letter-spacing:-0.014em}
+  #viewA .dmodal p{font-size:13px;color:#868E96;line-height:1.5;margin:0}
+  #viewA .dmodal .m-path{margin-top:12px;padding:10px 8px;letter-spacing:-0.02em;border-radius:10px;background:#E7FBFA;color:#08837E;font-size:11.5px;font-weight:700;line-height:1.4}
+  #viewA .dmodal .m-note{font-size:11.5px;color:#ADB5BD;margin-top:8px}
+  #viewA .dmodal .m-bb{display:flex;gap:8px;margin-top:16px}
+  #viewA .dmodal .m-bb button{flex:1;margin-top:0 !important}
+  #viewA .dmodal .m-list{height:44px;border:0;border-radius:10px;background:#F1F3F5;color:#495057;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  #viewA .dmodal .m-ok{width:100%;height:44px;margin-top:16px;border:0;border-radius:10px;background:#0AB4AD;color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  /* 목록 — DS 제출 이력 카드 */
+  #viewA .mhead b{font-size:15px;font-weight:700}
+  #viewA .chips span{border-radius:99px;font-size:11.5px;font-weight:600;padding:4px 11px;border-color:#DEE2E6;color:#495057}
+  #viewA .chips span.on{background:#E7FBFA;border-color:#78E1DC;color:#08837E}
+  #viewA .lcard{position:relative;border:1px solid #E9ECEF;border-radius:14px;padding:14px 14px 13px;margin-bottom:10px}
+  #viewA .lcard .r1 .nm{font-size:15px;font-weight:700;color:#212529}
+  #viewA .lcard .st{border:0;border-radius:99px;font-size:11px;font-weight:700;padding:3px 10px}
+  #viewA .lcard .st.chk{background:#F1F3F5;color:#868E96}
+  #viewA .lcard .st.done{background:#e2f3ee;color:#1d8a76}
+  #viewA .lcard .chev{position:absolute;right:8px;bottom:12px;color:#CED4DA;display:grid}
+  #viewA .lcard .r2,#viewA .lcard .r4,#viewA .lcard .r5{padding-right:18px}
+  #viewA .lcard .r2{border-bottom-color:#F1F3F5}
+  #viewA .lcard .r2 .it{color:#495057!important;font-size:12.5px}
+  #viewA .lcard .r4,#viewA .lcard .r5 span:last-child{color:#495057}
+  #viewA .lcard .r5{color:#ADB5BD}
+  /* 작성 전 상세 — DS 섹션 · KV · 힌트 */
+  #viewA .abody.dbody{padding:0}
+  #viewA .dsec{background:#fff;padding:16px 16px 18px;border-bottom:8px solid #F1F3F5}
+  #viewA .dsec .kv{border:0;border-radius:0;background:none;margin:0;box-shadow:none;display:flex;justify-content:space-between;align-items:center;padding:4px 2px 14px;border-bottom:1px solid #F1F3F5!important}
+  #viewA .dsec .kv .k{font-size:13px;color:#868E96;font-weight:500}
+  #viewA .dsec .kv .v{font-size:14px;font-weight:600}
+  #viewA .dsec .hintb{margin-top:14px;font-size:12.5px;line-height:1.6;color:#08837E;background:#E7FBFA;border-radius:10px;padding:12px 13px;font-weight:600}
+  #viewA .dsec .stit{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;margin-bottom:12px}
+  #viewA .dsec .stit i{width:4px;height:16px;border-radius:99px;background:#0AB4AD}
+  #viewA .dsec .stit .cap{font-size:11.5px;font-weight:500;color:#ADB5BD;margin-left:2px}
+  #viewA .viewer{background:#111;color:#fff}
+
+  /* 거래명세표 사진(예시) — 올린 원본이 이렇게 보인다 */
+  .stp{width:400px;background:#fcfbf6;color:#222;font-size:8px;line-height:1.35;padding:12px 10px 14px;box-shadow:0 3px 14px rgba(0,0,0,.45);position:relative}
+  .stp::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%,rgba(0,0,0,.06));pointer-events:none}
+  .stp .hd{display:flex;align-items:flex-end;justify-content:space-between;color:#2a3f8f;margin-bottom:4px}
+  .stp h6{font-size:16px;letter-spacing:8px;margin:0;color:#2a3f8f;text-decoration:underline;text-underline-offset:3px}
+  .stp .bx{border:1px solid #9aa3b5;padding:1px 4px;border-radius:2px}
+  .stp .pt i{font-style:normal;writing-mode:vertical-rl;letter-spacing:3px;color:#2a3f8f;font-weight:700;border-right:1px solid #9aa3b5;padding-right:3px;margin-right:4px}
+  .stp .pt div{display:flex}
+  .stp .pt p{margin:0}
+  .stp td.c{text-align:center;color:#2a3f8f}
+  .stp td.pn{max-width:92px;overflow:hidden;text-overflow:ellipsis}
+  .stp .pen{display:inline-block;border:1.5px solid #3c4a8a;border-radius:50%;padding:0 3px;transform:rotate(-8deg)}
+  .stp .scrib{position:relative;display:inline-block}
+  .stp .scrib::after{content:"";position:absolute;left:-5px;right:-5px;top:-3px;bottom:-3px;border:1.5px solid #3c4a8a;border-radius:45% 55% 50% 40%;background:repeating-linear-gradient(35deg,rgba(60,74,138,.75) 0 1.5px,transparent 1.5px 3px)}
+  .stp .ftw{display:flex;gap:4px;margin-top:4px}
+  .stp .bigo{flex:1;border:1px solid #a9b0bf;padding:3px;color:#2a3f8f}
+  .stp .rcv{width:56px;border:1px solid #a9b0bf;padding:3px;color:#2a3f8f;text-align:center;position:relative}
+  .stp .sig{display:block;font-size:20px;color:#3c4a8a;transform:rotate(-10deg)}
+  .stp .cc{margin-top:5px;color:#2a3f8f}
+  .stp .mt{display:flex;gap:4px;align-items:center;justify-content:space-between;margin-bottom:4px;color:#2a3f8f}
+  .stp .pt{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:5px}
+  .stp .pt div{border:1px solid #9aa3b5;padding:3px 4px;line-height:1.45}
+  .stp .pt b{color:#2a3f8f}
+  .stp table{width:100%;border-collapse:collapse}
+  .stp th,.stp td{border:1px solid #a9b0bf;padding:2px 2px;white-space:nowrap;font-size:7px}
+  .stp th{background:#eef0f7;color:#2a3f8f;font-weight:700}
+  .stp td.n{text-align:right}
+  .stp .smg{display:inline-block;width:14px;height:8px;border-radius:4px;background:radial-gradient(#8f897b 35%,transparent 75%)}
+  .stp .ft{width:150px;margin:0}
+  .stp .stamp{color:#c8463b;border:1px solid #c8463b;border-radius:50%;padding:2px 3px;font-size:7px;transform:rotate(-12deg);display:inline-block}
+  .sthumb{aspect-ratio:3/4;border-radius:10px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#7b7f86,#45484d)}
+  .sthumb .stp{zoom:.29;transform:rotate(-1.5deg)}
+  .sthumb.p2 .stp{transform:rotate(1.2deg)}
+  .sthumb .pg{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-weight:800;border-radius:8px;padding:1px 6px}
+  #vPaper .stp{zoom:.65;transform:rotate(-1deg)}
+  .autodel{font-size:11px;color:var(--muted);background:#f6f7f9;border-radius:8px;padding:8px 10px;margin-top:10px;line-height:1.55}
+  .thumb{aspect-ratio:3/4;background:#fff;border:1px solid var(--line);border-radius:10px;display:flex;align-items:flex-end;justify-content:center;padding:8px;font-size:11px;font-weight:700;color:var(--muted);background-image:repeating-linear-gradient(0deg,#f3f4f6 0 6px,#fff 6px 14px)}
+  .steps{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+  .step{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:12.5px;font-weight:700}
+  .step + .step{border-top:1px solid #f0f2f5}
+  .step .ic{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none}
+  .step.done .ic{background:var(--teal);color:#fff}
+  .step.now .ic{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line)}
+  .step.next{color:var(--faint)} .step.next .ic{background:#f1f3f5;color:var(--faint)}
+  /* 검수 팝업 — 바코드프리(스마트 OCR) 화면 구성: 왼쪽 입력 · 품목 표, 오른쪽 원본 */
+  .gbody.bf{grid-template-columns:220px minmax(0,1fr) 300px;grid-template-rows:226px minmax(0,1fr) auto}
+  .gbody.bf .col-list{grid-column:1;grid-row:1}
+  .gbody.bf .bf-items{grid-column:1/-1;overflow:auto;padding:12px 14px;border-top:1px solid var(--line);min-height:0}
+  .gbody.bf .bf-footrow{grid-column:1/-1}
+  .wipthumb{width:560px;height:620px;display:flex;align-items:center;justify-content:center;text-align:center;background:repeating-linear-gradient(0deg,#f3f5f7 0 18px,#e9edf1 18px 20px);color:#7a838e;font-size:30px;font-weight:700;line-height:1.6}
+  .gbody.bf.wip .vatall,.gbody.bf.wip .bfmini.vend,.gbody.bf.wip .vtw,.gbody.bf.wip #tipWrap{display:none}
+  .wipcell{text-align:center;padding:48px 16px !important;color:#3a424c;font-size:13px;line-height:1.8;background:#f7faf9}
+  .wipcell b{display:block;font-size:15px;color:var(--teal-d)}
+  .gbody.bf .col-list .li .t{align-items:center;font-size:12px}
+  .gbody.bf .col-list .li .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gbody.bf .col-list .li.done{background:#fafbfc}
+  .gbody.bf .col-list .li .lt,#aiPop .li .lt{font-size:10.5px;color:var(--faint);font-weight:600;margin-bottom:2px}
+  .gbody.bf .col-list .li .ld{font-size:11px;color:var(--faint);font-weight:700;flex:none}
+  .gbody.bf .col-list .li.wait .t{color:#1f2a37;font-weight:800}
+  .gbody.bf .col-list .li.done .t{color:var(--teal-d);font-weight:700}
+  .dchk{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--teal);color:#fff;font-size:9px;font-weight:900;font-style:normal;margin-right:6px;vertical-align:1px}
+  .wdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--danger);margin-right:6px;vertical-align:1px}
+  .col-list .pane-h{gap:4px;padding:9px 8px 9px 12px}
+  .col-list .pane-h .lh{white-space:nowrap}
+  .rfbtn{margin-left:auto;white-space:nowrap;border:1px solid var(--line);border-radius:5px;padding:2px 5px;font:inherit;font-size:11px;background:#fff;color:#3a424c;cursor:pointer}
+  .rfbtn:hover{border-color:var(--teal-line);color:var(--teal-d)}
+  .li .ls{font-size:11px;color:var(--faint);margin-top:3px;font-weight:600}
+  .li.wipi .t{color:var(--faint);font-weight:700}
+  .lsel{border:1px solid var(--line);border-radius:5px;padding:2px 4px;font:inherit;font-size:11.5px;background:#fff;color:#3a424c}
+  .gbody.bf .col-val{border-right:1px solid var(--line)}
+  .gbody.bf .col-thumb{grid-column:3;grid-row:1;background:#e9ecef;cursor:zoom-in;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+  .col-thumb .thint{font-size:11px;color:var(--muted);font-weight:600;margin-left:6px}
+  .thumbwrap{flex:1;overflow:hidden;padding:8px 10px;position:relative}
+  #thumbPaper{transform:scale(.47);transform-origin:top left;position:absolute;left:10px;top:8px;pointer-events:none}
+  .gbody.bf.varB{grid-template-columns:220px minmax(0,1fr)}
+  .gbody.bf.varB .col-thumb{display:none}
+  .gbody.bf.varB .col-val{border-right:none}
+  .gbody.bf:not(.varB) #srcBtn{display:none}
+  .vsw{margin-left:14px;display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .vsw button{border:none;background:#fff;font:inherit;font-size:11.5px;font-weight:700;padding:3px 10px;cursor:pointer;color:var(--muted)}
+  .vsw button.on{background:#2b3138;color:#fff}
+  .vatall{border:1px solid #c9ced4;border-radius:3px;font:inherit;font-size:12px;padding:3px 4px;background:#fff}
+  .gbody.bf.ro .vatall{display:none}
+  .bf-three{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.8fr);gap:12px}
+  .bf-in select,.bf-in input[type=date]{flex:1;min-width:0;border:1px solid #c9ced4;border-radius:3px;padding:5px 8px;font:inherit;font-size:13px;background:#fff}
+  .bf-in select:disabled,.bf-in input[type=date]:disabled{background:#f6f8fa;color:#3a424c}
+  .bfmini{flex:none;border:1px solid #c9ced4;background:#fff;border-radius:3px;padding:0 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:#2b3138}
+  .bfmini:hover{border-color:var(--teal);color:var(--teal-d)}
+  .gbody.bf.ro .bfmini.vend{display:none}
+  .bf-notes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .bf-notes .bf-memo{display:block;margin-bottom:10px}
+  .bf-notes .bf-memo label{display:block;padding-top:0;margin-bottom:5px}
+  .bf-notes .bf-memo textarea{min-height:64px}
+  .bf-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:700}
+  .bf-total{font-size:13px;color:#2b3138}
+  .bf-total b{font-size:15px;font-weight:800;margin-left:4px}
+  table.items.bfgrid th[draggable]{cursor:move;user-select:none}
+  table.items.bfgrid th.dragover{box-shadow:inset 3px 0 0 var(--teal)}
+  table.items.bfgrid select{border:1px solid #d5dae0;border-radius:3px;font:inherit;font-size:12px;padding:3px 2px;background:#fff;width:100%}
+  .trash{border:none;background:none;color:#9aa3ad;cursor:pointer;padding:2px;line-height:0}
+  .trash:hover{color:var(--danger)}
+  .gbody.bf.ro .trash{display:none}
+  .gbody.bf.ro table.items select{pointer-events:none;color:#3a424c;background:#f6f8fa}
+  #srcPop .srchwin{width:min(760px,96vw)}
+  #srcPop .paper-wrap{max-height:72vh;overflow:auto;background:#e9ecef}
+  .vlist{max-height:300px;overflow:auto}
+  .vlist div{padding:8px 10px;border-bottom:1px solid #eef0f3;cursor:pointer;font-size:13px}
+  .vlist div:hover{background:var(--teal-soft)}
+  .vlist div span{color:var(--muted);font-size:11.5px;margin-left:6px}
+  .bf-sum{background:#fff;border-bottom:1px solid var(--line);margin:-12px -14px 12px;padding:12px 14px 2px}
+  .gbody.bf .col-val{border-right:1px solid var(--line)}
+  .gbody.bf .col-src{border-right:none}
+  .bf-pick{display:flex;align-items:stretch;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:#fcfdfe;overflow-x:auto}
+  .bf-pick .bf-pk{align-self:center;font-size:12px;font-weight:800;color:#556;white-space:nowrap;margin-right:4px}
+  .bf-pick .li{border:1px solid var(--line);border-radius:7px;padding:6px 10px;min-width:170px;border-bottom:1px solid var(--line)}
+  .bf-pick .li.on{box-shadow:inset 0 -3px 0 var(--teal);border-color:var(--teal-line)}
+  .bf-f{margin-bottom:10px}
+  .bf-f > label{display:block;font-size:12.5px;font-weight:800;color:#2b3138;margin-bottom:5px}
+  .bf-in{display:flex;gap:6px}
+  .bf-in input{flex:1;min-width:0;border:1px solid #c9ced4;border-radius:3px;padding:6px 8px;font:inherit;font-size:13px;text-align:center;background:#fff}
+  .bf-in input.num{text-align:right}
+  .bf-in input.edited{background:var(--new-soft);border-color:var(--new-line)}
+  .bf-in input:focus{outline:none;border-color:var(--teal)}
+  .bf-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+  table.items.bfgrid{border:1px solid #c9ced4}
+  table.items.bfgrid th{border:1px solid #c9ced4;text-align:center;background:#f3f5f7;padding:8px 6px}
+  table.items.bfgrid td{border:1px solid #dfe3e7}
+  table.items.bfgrid td.code{font-variant-numeric:tabular-nums;color:#3a424c;white-space:nowrap}
+  table.items.bfgrid tbody tr:focus-within td{background:#e8eefc}
+  .bf-foot{justify-content:space-between;flex-wrap:nowrap;padding:12px 14px}
+  .bf-foot .bf-msg{flex:1;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .bf-foot .bf-msg #stepMsg{font-size:12px;font-weight:800;color:#2b3138}
+  /* 표시 정책이 다른 칸은 셀 색으로 알린다 — 확인 필요 = 붉은색, 계산한 공급가 · VAT = 파란색 */
+  /* 붉은 칸을 고치면 채워지는 칸 — 연한 붉은 배경만(테두리 없음) */
+  table.items.bfgrid td.c-dep{background:#fdf3f2 !important;color:#c98a85}
+  table.items.bfgrid td.c-chk{background:#fdecea !important;box-shadow:inset 0 0 0 2px #e8837a}
+  table.items.bfgrid td.c-calc{background:#eaf1ff !important;box-shadow:inset 0 0 0 2px #8eaae6}
+  table.items.bfgrid td.c-chk input,table.items.bfgrid td.c-calc input{background:transparent;border-color:transparent;font-weight:800}
+  table.items.bfgrid td.c-chk input{color:#b3261e}
+  table.items.bfgrid td.c-calc input{color:#2f4fa0}
+  .bf-memo{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start;margin-bottom:12px}
+  .bf-memo label{font-size:12.5px;font-weight:800;color:#2b3138;padding-top:8px}
+  .bf-memo textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;border:1px solid #c9ced4;border-radius:3px;padding:8px 10px;font:inherit;font-size:13px;line-height:1.5;background:#fff}
+  .bf-memo textarea:focus{outline:none;border-color:var(--teal)}
+  .sbtn.ico{display:inline-flex;align-items:center;justify-content:center;width:26px;padding:0}
+  .bfbtn{border:none;border-radius:8px;color:#fff;font-weight:800;font-size:15px;padding:14px 0;width:130px;cursor:pointer;font-family:inherit}
+  .bfbtn.del{background:#f04b4b}
+  .bfbtn.ok{background:var(--teal)}
+  .bfbtn.cls{background:#fff;color:#3a424c;border:1px solid #c9ced4}
+  .bf-r{display:flex;gap:8px}
+  .gbody.bf.wip .bfbtn.cls,.gbody.bf.ro .bfbtn.cls{display:inline-block}
+
+  /* ===== 클라이언트 3.0 테마 — 실제 재고운영 창(1024×940) 규격 · 레이아웃 · 색 기준 ===== */
+  .cwin,#aiPop .popwin,.overlay .srchwin{font-family:'Noto Sans KR','Pretendard',sans-serif;color:#222;border-radius:0 !important;border:1px solid #8c8c8c;box-shadow:0 8px 28px rgba(0,0,0,.28);letter-spacing:-.01em}
+  .cwin{width:1024px;max-width:none;height:940px;display:flex;flex-direction:column;overflow:hidden}
+  .ctb{height:36px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;background:#fff}
+  .capp{width:24px;height:24px;border-radius:6px;background:#1c2530;display:grid;place-items:center;flex:none}
+  .capp i{width:13px;height:12px;background:linear-gradient(120deg,#3fd0bf 0 40%,#f6b73c 40% 70%,#5b8ff7 70%);clip-path:polygon(50% 0,100% 100%,62% 100%,50% 70%,38% 100%,0 100%)}
+  .ctb b{font-size:15.5px;font-weight:700}
+  .cbtns{margin-left:auto;display:flex;gap:6px}
+  .cbtns span{width:26px;height:26px;border:1px solid #6f6f6f;border-radius:3px;display:grid;place-items:center;font-size:13px;color:#222;cursor:default}
+  .cpt{font-size:15.5px;font-weight:700;padding:2px 16px 0;flex:none}
+  .cwin .tx-tabs{gap:0;padding:4px 8px 0;border-bottom:0;font-size:14px;font-weight:400;color:#555;flex:none}
+  .cwin .tx-tabs span{padding:6px 16px 5px}
+  .cwin .tx-tabs span.on{color:#111;font-weight:700;border-bottom:3px solid #2bbfb1}
+  .cwin .txbody{flex:1;min-height:0;display:grid;grid-template-columns:392px 22px minmax(0,1fr);gap:0;padding:12px 8px 10px 14px}
+  .txl,.txr{display:flex;flex-direction:column;min-height:0}
+  .txsplit{position:relative}.txsplit::after{content:'';position:absolute;left:9px;top:48%;width:2px;height:28px;border-left:1px solid #8a8a8a;border-right:1px solid #8a8a8a}
+  .cwin .txf{gap:5px;margin-bottom:8px;font-size:13px}
+  .cwin .txf .in{border:1px solid #9a9a9a;border-radius:0;padding:2px 6px;color:#222;background:#fff;font-size:13px;width:94px;height:26px;display:flex;align-items:center}
+  .cwin .txf .dash{margin:0 4px}
+  .cwin .in.ph,.fin.ph{color:#9a9a9a}
+  .calic{flex:none;margin:0 6px 0 2px}
+  .cwin .txbtn{border:1px solid #c6c6c6;background:#f3f3f3;border-radius:2px;padding:0 9px;height:26px;font-size:12.5px;font-weight:400;color:#222;font-family:inherit}
+  .cwin .txbtn.srch{background:#33c3b4;border-color:#33c3b4;color:#fff;font-weight:700;padding:0 13px}
+  .cwin .txbtn.ic{background:#fff;border-color:#8a8a8a;font-size:12.5px;padding:0 7px}
+  .cwin .txtot{font-size:15.5px;font-weight:700;margin:14px 0 8px;gap:6px}
+  .cwin .txtot b{color:#21b2a4;font-size:16px;margin:0 5px}
+  .cwin .txsel{border:1px solid #9a9a9a;border-radius:0;font-weight:400;color:#8a8a8a;width:98px;height:26px;padding:0 4px;font-family:inherit;font-size:12.5px}
+  .cwin .aibtn{border-radius:2px;height:26px;background:#33c3b4;border-color:#33c3b4;font-weight:700;font-family:inherit;font-size:12.5px}
+  .cwin .aibtn.pulse{box-shadow:0 0 0 3px rgba(51,195,180,.25)}
+  .txtw{flex:1;min-height:0;overflow:hidden;border:1px solid #cfcfcf;background:#fff}
+  .cwin table.tx{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto}
+  .cwin table.tx th{background:#f2f2f2;font-weight:400;color:#333;border:1px solid #d9d9d9;height:34px;padding:0 6px;text-align:center}
+  .cwin table.tx td{border:1px solid #e2e2e2;height:30px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+  .cwin table.tx td.n{text-align:right}.cwin table.tx td.c{text-align:center}
+  .cwin table.tx tr.sel td{background:#b8f1e9}
+  .cwin .txhead{margin-bottom:8px}.cwin .txhead h4{font-size:15.5px;font-weight:700}
+  .cwin .txhead .bs{gap:5px;align-items:center}
+  .cwin .txform{border:1px solid #d4d4d4;border-radius:0;padding:12px 14px;grid-template-columns:58px minmax(0,1fr) 66px minmax(0,1fr);gap:8px 10px;font-size:13px;background:#fff}
+  .cwin .txform .k{color:#333;font-weight:400}
+  .fwrap{display:flex;gap:6px;align-items:center;min-width:0}
+  .fin{border:1px solid #a9a9a9;padding:0 7px;height:26px;flex:1;min-width:0;background:#fff;display:flex;align-items:center;font-size:13px;white-space:nowrap;overflow:hidden}
+  .fin.sel{justify-content:space-between}.fin em{font-style:normal;color:#666}
+  .fin.memo{height:auto;min-height:40px;align-items:flex-start;padding:5px 7px;white-space:normal}
+  .rd{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#333}
+  .rd i{width:15px;height:15px;border-radius:50%;border:1px solid #b4b4b4;display:inline-block;margin-left:8px;background:#e9e9e9}
+  .rd i:first-child{margin-left:0}.rd i.on{border:4px solid #26b9ab;background:#fff}
+  .txtw.t2{flex:1.15;margin-bottom:6px}.txtw.t3{flex:.85}
+  /* AI 입고장 팝업 · 확인 창 — 같은 창 테두리 · 제목줄 */
+  #aiPop .popwin{width:1280px;height:820px;max-height:none}
+  #aiPop .titlebar,.overlay .srchwin .titlebar{background:#fff;border-bottom:1px solid #e1e1e1;height:38px;padding:0 8px 0 10px;font-size:15px;font-weight:700}
+  #aiPop .titlebar .dot,.overlay .srchwin .titlebar .dot{width:22px;height:22px;border-radius:6px;background:#1c2530 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5l7 13h-4l-3-5-3 5H5z' fill='%233fd0bf'/%3E%3C/svg%3E") center/14px no-repeat}
+  #aiPop .titlebar .crumb{font-weight:400;color:#777;font-size:13px}
+  #aiPop .titlebar .x,.overlay .srchwin .titlebar .x{width:26px;height:26px;border:1px solid #6f6f6f;border-radius:3px;font-size:13px;color:#222;line-height:1;display:grid;place-items:center;padding:0}
+  #aiPop .gbody,.overlay .srchwin .sb,.overlay .srchwin .foot{font-family:inherit}
+  #aiPop .pane-h{background:#fff;color:#222;font-size:13.5px;font-weight:700;border-bottom:1px solid #e1e1e1}
+  #aiPop .col-list{background:#fff;border-right:1px solid #d9d9d9}
+  #aiPop .li{border-bottom:1px solid #e9e9e9;padding:9px 12px}
+  #aiPop .li.on{background:#b8f1e9;box-shadow:none}
+  #aiPop .gbody.bf .col-list .li.done{background:#f7f7f7}
+  #aiPop .rfbtn,#aiPop .lsel,#aiPop .vatall,#aiPop .bfmini,#aiPop .bf-in input,#aiPop .bf-in select,#aiPop .bf-memo textarea,#aiPop table.items.bfgrid select{border-radius:0;border-color:#a9a9a9;font-family:inherit}
+  #aiPop .bfmini.vend,#aiPop #srcBtn{background:#33c3b4;border-color:#33c3b4;color:#fff;font-weight:700}
+  #aiPop .bf-f > label,#aiPop .bf-memo label{font-weight:400;color:#333;font-size:13px}
+  #aiPop .bf-sec{font-size:15px;font-weight:700;color:#222}
+  #aiPop table.items.bfgrid{border:1px solid #cfcfcf;font-size:13px}
+  #aiPop table.items.bfgrid th{background:#f2f2f2;font-weight:400;color:#333;border:1px solid #d9d9d9;height:34px;padding:0 6px}
+  #aiPop table.items.bfgrid td{border:1px solid #e2e2e2;height:32px;padding:2px 5px;vertical-align:middle}
+  #aiPop .gbody.bf .bf-items,#aiPop .col-val,#aiPop .vscroll{background:#fff}
+  #aiPop .gbody.bf .col-thumb{background:#f2f2f2;border-left:1px solid #d9d9d9}
+  #aiPop .footbar{background:#fff;border-top:1px solid #e1e1e1}
+  #aiPop .bfbtn{border-radius:2px;font-size:14px;font-weight:700;padding:0;height:36px;width:96px;font-family:inherit}
+  #aiPop .bfbtn.del{background:#fff;color:#e5484d;border:1px solid #e5484d}
+  #aiPop .bfbtn.ok{background:#33c3b4}
+  #aiPop .bfbtn.cls{background:#f3f3f3;border:1px solid #c6c6c6;color:#222}
+  .overlay .srchwin{border-radius:0}
+  .overlay .srchwin .btn{border-radius:2px;background:#33c3b4;border-color:#33c3b4;font-family:inherit;font-weight:700}
+  .overlay .srchwin .btn.gray{background:#f3f3f3;border-color:#c6c6c6;color:#222;font-weight:400}
+  .overlay .srchwin .q input,.overlay .srchwin .inp{border-radius:0;border-color:#a9a9a9}
+  .overlay .srchwin th{background:#f2f2f2;font-weight:400;color:#333;border:1px solid #d9d9d9}
+  .overlay .srchwin td{border:1px solid #e2e2e2}
+  .cwin .txbtn,.cwin .aibtn,.cwin table.tx th,.cwin .txtot span{white-space:nowrap}
+  .cwin .txf .in{width:90px}
+  .cwin .txtot .txsel{width:80px}
+  .cwin .txtot{font-size:15px}
+  #aiPop .gbody.bf{grid-template-columns:240px minmax(0,1fr) 300px}
+  #aiPop .col-list .pane-h{font-size:12.5px;padding:8px 6px 8px 10px}
+  #aiPop .rfbtn{padding:2px 4px;font-size:11px}
+  #aiPop .lsel{font-size:11px;padding:1px 2px}
+
+  /* 기존 [앱 데이터 동기화] 버튼 · '앱 상품관리 대기목록' 팝업 패턴 */
+  .cwin .aibtn{position:relative;gap:5px;padding:0 10px;border-radius:3px;box-shadow:none}
+  .cwin .aibtn .cnt{position:absolute;left:-8px;top:-9px;min-width:17px;height:17px;border-radius:9px;background:#f04438;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px;line-height:1}
+  .iic{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid #33c3b4;color:#33c3b4;font-size:10px;font-weight:800;font-style:normal;cursor:help;flex:none}
+  #aiPop{background:rgba(255,255,255,.6)}
+  #aiPop .popwin{border:1px solid #9a9a9a;border-radius:2px !important;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+  #aiPop .titlebar.ctl{position:relative;justify-content:center;height:46px;border-bottom:0;font-size:16.5px}
+  #aiPop .titlebar.ctl b{font-weight:700}
+  #aiPop .titlebar.ctl .x{position:absolute;right:12px;top:10px}
+  .pinfo{display:flex;align-items:center;gap:6px;padding:0 16px 10px;font-size:13px;color:#333;border-bottom:1px solid #e1e1e1;flex:none}
+  .pinfo i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid #33c3b4;color:#33c3b4;font-size:10px;font-weight:800;font-style:normal}
+  #aiPop .footbar{background:#f6f7f8;padding:10px 12px}
+  #aiPop .bfbtn{height:28px;width:auto;padding:0 12px;font-size:13px;font-weight:500;border-radius:2px}
+  #aiPop .bfbtn.del{background:#fff;color:#e5484d;border:1px solid #e5484d}
+  #aiPop .bfbtn.cls{background:#fff;border:1px solid #8a8a8a;color:#222}
+  #aiPop .bfbtn.ok{background:#33c3b4;border:1px solid #33c3b4;color:#fff;font-weight:700}
+  .overlay:not(#aiPop){background:rgba(255,255,255,.55)}
+  .overlay .srchwin{border:1px solid #9a9a9a;border-radius:2px !important}
+  .overlay .srchwin .titlebar{position:relative;justify-content:center;height:46px;border-bottom:0;font-size:16px}
+  .overlay .srchwin .titlebar .dot{display:none}
+  .overlay .srchwin .titlebar .x{position:absolute;right:12px;top:10px;margin:0 !important}
+  .overlay .srchwin .foot{background:#f6f7f8}
+  .overlay .srchwin .btn{height:28px;padding:0 12px;font-size:13px}
+  .overlay .srchwin .btn.gray{background:#fff;border-color:#8a8a8a}
+
+  /* 클라이언트 창은 정사각형(재고운영 1024 × 940) — AI 입고장 팝업도 창 안에 들어오는 크기 */
+  #aiPop .popwin{width:min(984px,98vw);height:min(890px,96vh)}
+  #aiPop .gbody.bf{grid-template-columns:196px minmax(0,1fr) 236px;grid-template-rows:236px minmax(0,1fr) auto}
+  #aiPop .bf-three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.9fr);gap:8px}
+  #aiPop .bf-in input,#aiPop .bf-in select{font-size:12.5px;padding:4px 6px}
+  #aiPop .vscroll{padding:10px 12px}
+  #aiPop table.items.bfgrid{min-width:0;width:100%;table-layout:fixed;font-size:11.5px}
+  #aiPop .gbody.bf .bf-items{overflow:auto}
+  #aiPop #thumbPaper{transform:scale(.37)}
+
+  /* ② 촬영사진 검수 — 처방전 스캔 '촬영사진 검수'와 같은 형태(검은 배경 · 한 장씩 · 1/N) */
+  #viewA .screen.rv{background:#000;color:#fff}
+  #viewA .screen.rv .sbar{background:#000;color:#fff}
+  .rvh{height:46px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;flex:none;padding:0 4px}
+  .rvh b{text-align:center;font-size:15px;font-weight:700}
+  .rvh .rvl{display:flex}
+  #viewA .rvh .hico{margin:0;color:#fff}
+  .rvx{width:36px;height:36px;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;justify-self:end}
+  .rvbody{flex:1;min-height:0;display:flex;align-items:center}
+  .rvtrack{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 46px;width:100%;scrollbar-width:none}
+  .rvtrack::-webkit-scrollbar{display:none}
+  .rvtrack .sthumb{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:3/4.2;border-radius:0;background:#fff}
+  .rvtrack .sthumb .stp{zoom:.52;transform:none}
+  .rvpg{text-align:center;font-size:15px;color:#ddd;padding:10px 0 4px;flex:none}
+  .rvpg b{color:#fff}
+  .rvbar{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:10px 14px 18px;flex:none}
+  .rvre{display:inline-flex;align-items:center;gap:6px;border:1px solid #555;background:#1b1b1b;color:#fff;border-radius:12px;height:48px;padding:0 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  #viewA .rvup{height:48px;border-radius:12px;width:100%}
+
+  .rvgrp{display:flex;gap:6px;justify-content:center;padding:2px 12px 8px;flex:none}
+  .rvgrp span{font-size:12px;font-weight:700;color:#bbb;border:1px solid #444;border-radius:14px;padding:3px 10px;cursor:pointer}
+  .rvgrp span.on{color:#000;background:#fff;border-color:#fff}
+  .rvtrack .sthumb{position:relative}
+  .rvtag{position:absolute;left:8px;top:8px;z-index:2;background:rgba(0,0,0,.7);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px}
+  .rvbar{grid-template-columns:1fr 1fr}
+  .rvbar .rvup{grid-column:1/-1}
+  .rvre{justify-content:center}
+
+  #viewA .rvh .hico{background:none;border:0;width:36px;height:36px}
+  #viewA .screen.rv .dmodal{color:#212529}
+  .rvre{white-space:nowrap;font-size:13px;padding:0 10px}
+  #viewA .screen.rv .phsheet{color:#212529}
+
+  /* [AI 입고] 옆 ⓘ — 마우스를 올리면 도움말 */
+  .iic{position:relative}
+  /* 재고운영 [AI 입고] 탭 — 기존 자동 입고 자리. 배지 = 검수가 필요한 명세표 수 */
+  /* [AI 입고] 탭 화면 — 재고운영 창 안의 페이지로 보인다(팝업 아님). 사입 관리 본문 대신 AI 입고장 내용을 그대로 보여 준다 */
+  .cwin #aiPop{position:static;inset:auto;display:none;flex:1;min-height:0;padding:0;background:#fff;z-index:auto;align-items:stretch;justify-content:stretch}
+  .cwin #aiPop.on{display:flex}
+  .cwin #aiPop .popwin{width:100% !important;height:auto !important;flex:1;min-height:0;border:0 !important;border-top:1px solid #e1e1e1 !important;box-shadow:none !important}
+  .cwin #aiPop .titlebar.ctl{display:none}
+  .cwin.aion .txbody{display:none}
+  .cwin .tx-tabs span{cursor:pointer}
+  .cwin .tx-tabs span.aitab{position:relative;display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#111;font-weight:700}
+  .cwin .tx-tabs span.aitab .cnt{font-style:normal;min-width:17px;height:17px;border-radius:9px;background:#f04438;color:#fff;font-size:10.5px;font-weight:700;display:inline-grid;place-items:center;padding:0 4px;line-height:1}
+  .cwin .tx-tabs span.aitab .iic{padding:0;margin-left:1px}
+  .cwin .tx-tabs .iictip{white-space:normal;font-size:12.5px;padding:10px 12px;color:#333;font-weight:400}
+  /* [AI 입고] 탭 건수 표시 시안 — tv1 괄호 숫자 · tv2 민트 배지 · tv3 점 */
+  .cwin.tv1 .tx-tabs span.aitab .cnt{display:inline;background:none;color:#1fa395;font-weight:800;min-width:0;height:auto;padding:0;font-size:inherit;margin-left:-1px}
+  .cwin.tv1 .tx-tabs span.aitab .cnt::before{content:'('}
+  .cwin.tv1 .tx-tabs span.aitab .cnt::after{content:')'}
+  .cwin.tv1 .tx-tabs span.aitab .iic,.cwin.tv3 .tx-tabs span.aitab .iic{display:none}
+  .cwin.tv2 .tx-tabs span.aitab .cnt{background:#33c3b4}
+  .cwin.tv3 .tx-tabs span.aitab .cnt{font-size:0;min-width:0;width:7px;height:7px;padding:0;border-radius:50%;background:#f04438;align-self:flex-start;margin:2px 0 0 -2px}
+  .tvsw{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:12.5px;color:#555}
+  .tvsw button{border:1px solid #cfcfcf;background:#fff;border-radius:14px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+  .tvsw button.on{background:#33c3b4;border-color:#33c3b4;color:#fff;font-weight:700}
+  /* 장 옮기기 — 서버가 장을 잘못 묶었을 때 약사가 바로잡는다 */
+  .titlebar .pgmv{margin-left:10px;height:24px;padding:0 10px;border:1px solid #33c3b4;background:#fff;color:#1fa395;font:inherit;font-size:12.5px;font-weight:700;border-radius:2px;cursor:pointer}
+  .pgm{font-size:13px;display:flex;flex-direction:column;gap:6px}
+  .pgm label{display:flex;align-items:center;gap:6px}
+  .pgmh{color:#555}
+  .pgml{font-weight:700;margin-top:6px}
+  .pgm .inp{height:30px;border:1px solid #a9a9a9;border-radius:0;font:inherit;font-size:13px;padding:0 6px}
+  .pgmn{margin-top:8px;font-size:12.5px;color:#b54708;background:#fff8e6;padding:7px 9px}
+  /* 검수 팝업 목록 — 확인할 항목 수 */
+  .li .lneed{color:#d92d20;font-size:11px;font-weight:700;margin-top:3px}
+  /* 명세표 합계와 품목 합계가 다를 때 */
+  .bf-total.bad b{color:#b3261e;background:#fdecea;box-shadow:inset 0 0 0 2px #e8837a;padding:0 4px;border-radius:2px}
+  /* 거래처 찾기 — 명세표와 일부만 맞는 후보 */
+  #vendRows .cand td{background:#fff8e6}
+  #vendRows .ctag{display:inline-block;margin-left:6px;font-size:11px;color:#b54708;font-weight:700}
+  /* 거래처 등록 */
+  /* 신규 거래처 등록 모달 — 디자인 시안 기준(가운데 제목 · 2열 입력 · 부가정보 · 회색 하단) */
+  #vendNewPop .vnw{width:850px;background:#fff;border:1px solid #9a9a9a;font-family:'Noto Sans KR','Pretendard',sans-serif;color:#222}
+  #vendNewPop .vnh{text-align:center;font-size:20px;font-weight:700;padding:28px 0 22px}
+  #vendNewPop .vng{display:grid;grid-template-columns:100px 1fr 100px 1fr;gap:18px 18px;align-items:center;padding:0 18px 20px;font-size:15px}
+  #vendNewPop .vng label{color:#333;white-space:nowrap}
+  #vendNewPop .vng label i{color:#e5484d;font-style:normal}
+  #vendNewPop .vng input,#vendNewPop .vng select{width:100%;box-sizing:border-box;height:36px;border:1px solid #cfcfcf;border-radius:0;padding:0 9px;font-size:15px;font-family:inherit;color:#222;background:#fff}
+  #vendNewPop .vng input::placeholder{color:#b5b5b5}
+  #vendNewPop .vng input.err{border-color:#e5484d}
+  #vendNewPop .vng .full{grid-column:2 / 5}
+  #vendNewPop .vng .sub{grid-column:1 / 5;font-weight:700;margin:2px 0 -6px}
+  #vendNewPop .vnmsg{grid-column:2 / 5;min-height:0;margin:-8px 0 0;font-size:13px;color:#e5484d;line-height:1.5}
+  #vendNewPop .vnmsg:empty{display:none}
+  #vendNewPop .vnf{background:#f6f7f9;display:flex;justify-content:flex-end;gap:10px;padding:18px 18px}
+  #vendNewPop .vnf button{width:74px;height:36px;font-size:15px;font-family:inherit;border-radius:0;cursor:pointer}
+  #vendNewPop .vnf .c{background:#fff;border:1px solid #cfcfcf;color:#333}
+  #vendNewPop .vnf .o{background:#33c3b4;border:1px solid #33c3b4;color:#fff}
+  #vendNewPop .vnf .o:hover{background:#6fd8cd;border-color:#6fd8cd}
+  .iictip{display:none;position:absolute;left:-12px;top:24px;z-index:30;width:250px;background:#fff;border:1px solid #9a9a9a;border-radius:2px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:10px 12px;font-size:12.5px;font-weight:400;color:#333;line-height:1.6;text-align:left;cursor:default;white-space:normal}
+  .iictip b{display:block;font-size:13px;color:#111;margin-bottom:3px}
+  .iictip em{display:block;font-style:normal;color:inherit;font-weight:inherit;margin-top:5px}
+  .iic:hover .iictip,.iic.on .iictip{display:block}
+  .cwin .txtot .iictip{white-space:normal;font-size:12.5px}
+  .cwin .txtot .iictip b{font-size:13px;margin:0 0 3px}
+
+  /* 검수 팝업 품목 표 — 옆으로 스크롤 없이 팝업 안에 다 보이게 */
+  #aiPop .gbody.bf .bf-items{overflow-x:hidden;overflow-y:auto;padding:10px 10px}
+  #aiPop table.items.bfgrid th{padding:0 2px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #aiPop table.items.bfgrid td{padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #aiPop table.items.bfgrid td input{padding:2px 3px;font-size:11.5px;min-width:0}
+  #aiPop table.items.bfgrid select{font-size:11.5px;padding:2px 0}
+  #aiPop table.items.bfgrid .nmwrap{gap:2px}
+  #aiPop table.items.bfgrid .sbtn{padding:0 3px}
+  #aiPop table.items.bfgrid th:last-child{width:24px !important}
+
+  /* 입고 상품 검색 — 디자인 시안(약품 목록 → 상품 목록(포장단위) · [상품 등록] · [취소] [등록] [계속 등록]) */
+  #srchPop .sxw{width:700px;background:#fff;border:1px solid #9a9a9a;font-family:'Noto Sans KR','Pretendard',sans-serif;color:#222;font-size:13px}
+  #srchPop .sxt{position:relative;text-align:center;font-size:16px;font-weight:700;padding:16px 0 10px}
+  #srchPop .sxt .x{position:absolute;right:12px;top:10px;width:26px;height:26px;border:1px solid #6f6f6f;border-radius:3px;background:#fff;font-size:13px;display:grid;place-items:center;cursor:pointer}
+  #srchPop .sxq{display:flex;align-items:center;gap:6px;padding:4px 14px 8px}
+  #srchPop .sxq input[type=text]{width:280px;height:26px;border:1px solid #a9a9a9;padding:0 6px;font:inherit;font-size:13px}
+  #srchPop .sxq .sbtn2{height:26px;padding:0 12px;background:#33c3b4;border:1px solid #33c3b4;color:#fff;font-weight:700;font:inherit;font-size:13px;cursor:pointer}
+  #srchPop .sxq label{display:inline-flex;align-items:center;gap:5px;margin-left:8px;color:#333}
+  #srchPop .sxtb{margin:0 14px;border:1px solid #cfcfcf;height:300px;overflow:auto;background:#fff}
+  #srchPop .sxtb.s2{height:198px}
+  #srchPop table{width:100%;border-collapse:collapse;font-size:13px}
+  #srchPop th{position:sticky;top:0;background:#f2f2f2;font-weight:400;color:#333;border:1px solid #d9d9d9;height:30px;padding:0 6px;white-space:nowrap}
+  #srchPop td{border:1px solid #e2e2e2;height:30px;padding:0 6px;white-space:nowrap;cursor:pointer}
+  #srchPop td.n{text-align:right}
+  #srchPop td.c{text-align:center}
+  #srchPop tr.sel td{background:#b8f1e9}
+  #srchPop tr.ph td{color:#999;text-align:center;cursor:default;border:0}
+  #srchPop .sxh2{font-size:15px;font-weight:700;padding:18px 14px 8px}
+  #srchPop .sxf{display:flex;align-items:center;gap:8px;background:#f6f7f9;padding:12px 14px;margin-top:14px}
+  #srchPop .sxf button{height:26px;padding:0 10px;font:inherit;font-size:13px;font-weight:700;border-radius:2px;cursor:pointer}
+  #srchPop .sxf .t{background:#33c3b4;border:1px solid #33c3b4;color:#fff}
+  #srchPop .sxf .t:disabled{background:#c9ced4;border-color:#c9ced4;cursor:not-allowed}
+  #srchPop .sxf .g{background:#fff;border:1px solid #cfcfcf;color:#333;font-weight:400}
+  #srchPop .sxf .note{color:#e5484d;font-size:12.5px}
+  #aiPop .bfbtn.ok:disabled{background:#c9ced4;border-color:#c9ced4;color:#fff;cursor:not-allowed}
+
+  /* 거래처 찾기 — 클라이언트 기존 '거래처 찾기' 모달 */
+  .overlay .srchwin.vw{width:min(560px,96vw)}
+  .vw .titlebar{border-bottom:0}
+  .vw .sb{padding:6px 16px 16px}
+  .vq{display:flex;gap:8px;margin-bottom:10px}
+  .vq .inp{flex:1;border:1px solid #cfd3d8;border-radius:0;padding:6px 8px;font:inherit;font-size:13px}
+  .vq .btn{padding:0 16px}
+  .vtbl{height:360px;overflow-y:auto;border:1px solid #d9d9d9}
+  .overlay .srchwin.vw table{font-size:13px}
+  .overlay .srchwin.vw th{position:sticky;top:0;background:#f6f7f8;font-weight:400;color:#333;padding:8px;text-align:left;border:1px solid #e1e1e1}
+  .overlay .srchwin.vw td{padding:9px 8px;border:1px solid #e6e6e6;cursor:pointer}
+  .overlay .srchwin.vw td.c{text-align:center}
+  .overlay .srchwin.vw tr.sel td{background:#e3f8f8}
+  .overlay .srchwin.vw tbody tr:hover td{background:#eefaf9}
+  .overlay .srchwin.vw .btn:disabled{opacity:.45;cursor:default}
+  .wiprf{margin-top:12px;height:30px;padding:0 14px;border:1px solid #8a8a8a;background:#fff;border-radius:2px;font:inherit;font-size:13px;color:#222;cursor:pointer}
+  .wiprf:hover{border-color:#33c3b4;color:#1fa395}
+  .overlay .srchwin.dd .titlebar{height:34px}
+
+  /* 예외 케이스 표시용 — 앱 화면 안 토스트 · 빈 상태 · 클라이언트 빈 상태 */
+  .ptoast{display:none;position:absolute;left:16px;right:16px;bottom:200px;z-index:6;background:rgba(33,37,41,.92);color:#fff;font-size:12.5px;font-weight:600;border-radius:10px;padding:11px 14px;text-align:center}
+  .ptoast.on{display:block}
+  .aempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:90px 10px;color:#868E96;font-size:13px;text-align:center}
+  .aempty b{color:#495057;font-size:14px}
+  .cempty{padding:60px 10px;text-align:center;color:#777;font-size:13px;line-height:1.7}
+  .cempty b{display:block;color:#333;font-size:14px;margin-bottom:2px}
+  .rvadd{font:inherit;font-size:12px;font-weight:700;color:#5fe0d6;background:none;border:1px dashed #3d6e6b;border-radius:14px;padding:3px 10px;cursor:pointer}
+  .rvgrp{gap:5px;padding:2px 8px 8px}
+  .rvgrp span,.rvadd{white-space:nowrap;font-size:11.5px;padding:3px 8px}
+  .rvtrack .rvaddt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#111 !important;border:1.5px dashed #3d6e6b;color:#5fe0d6;font-size:13px;font-weight:700;text-align:center;cursor:pointer}
+  .rvtrack .rvaddt b{font-size:28px;line-height:1}
+  #viewA .dsum{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0 10px;margin-bottom:6px;border-bottom:1px solid #F1F3F5}
+  #viewA .dsum .it{font-size:14px;color:#495057}
+  #viewA .dsum b{font-size:16px;font-weight:700;color:#212529}
+  #viewA .lcard .st.wip{background:#e7f1ff;color:#3b6fd8}
+  #viewA .lcard.wipc .r2 .it{color:#868E96}
+  #viewA .dbody.wipd .dsum{display:none}
+  .rvsplit{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;white-space:nowrap;background:rgba(0,0,0,.78);color:#fff;border:1px solid #5fe0d6;border-radius:16px;font:inherit;font-size:11.5px;font-weight:700;padding:5px 12px;cursor:pointer}
+  .rvdel{position:absolute;right:8px;top:8px;z-index:3;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;cursor:pointer}
+</style>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="doc">
+  <div class="doc-head">
+    <h1>AI OCR 입고장 작성 <span style="font-size:12px;color:var(--new);font-weight:800">[신규]</span></h1>
+    <p>약사앱에서 거래명세표를 촬영해 올리면 굿팜 자체 OCR 엔진으로 읽고, AI가 입고장을 작성해 클라이언트로 내려 줍니다. 상품명·거래처는 기존 입고장에 가장 많이 작성된 값으로 고쳐 두고, 단가·수량은 읽은 값 그대로 두고 평균과 차이가 크면 안내합니다. 약사는 클라이언트에서 원본과 대조해 검수한 뒤 반영하고, 반영한 입고장이 다음 보정·평균 비교의 기준이 됩니다.</p>
+  </div>
+  <div class="vtabs">
+    <button class="vtab on" id="tabA" onclick="setView('A')">① 약사앱 (APP) · 올리기 · 조회</button>
+    <button class="vtab" id="tabG" onclick="setView('G')">② 클라이언트 (GPC) · 검수</button>
+  </div>
+
+  <!-- ===================== 약사앱 ===================== -->
+  <div id="viewA">
+    <div class="hintbar">앱 흐름: 약사앱 <b>AI 입고장 작성</b>을 누르면 처방전 스캔과 같은 <b>① 문서 스캐너(ML Kit)</b>가 열립니다. 테두리를 자동으로 잡아 찍고, 찍을 때마다 <b>①-1 촬영 확인</b>에서 다시 찍기 · 삭제 · 자르기 및 회전 · 페이지 추가를 합니다. [다음]을 누르면 <b>② 촬영사진 검수</b> → [n장 올리기] → <b>③ 완료 모달</b>. ② 오른쪽 위 <b>이력 아이콘</b> 또는 완료 모달 [확인]에서 <b>④ 거래명세표 목록</b>으로 상태를 확인합니다(<b>작성 전 → 작성 완료</b>). 목록에는 올리자마자 'AI 검수중'으로 나오고 삭제한 건은 목록에서 지웁니다. 검수·반영은 클라이언트 재고운영 [AI 입고]에서 하고, 앱은 <b>⑤ 작성 전 상세</b>와 <b>⑥ 원본 보기</b>를 조회합니다.</div>
+    <div class="phones">
+      <div class="pcol"><div class="pcap">① 문서 스캐너 · 촬영 <span class="sdk">ML Kit</span></div>
+        <div class="phone"><div class="screen scn">
+          <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
+          <div class="scn-top"><span class="rb cls" onclick="toast('스캐너를 닫습니다')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="rb fl" onclick="toast('플래시를 켜고 끕니다')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/><path d="M3 3l18 18"/></svg></span></div>
+          <div class="scn-cam"><div class="scn-msg">스캔 중... 움직이지 마세요.</div><div class="scn-doc"><div class="sthumb" id="scDoc"></div><i class="edge"></i></div></div>
+          <div class="scn-bot"><span class="gal" onclick="toast('①-0 갤러리 선택이 열립니다')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 17l5-5 4 4 2-2 5 5"/></svg></span><span class="shoot" onclick="toast('①-1 촬영 확인이 열립니다')"></span><span class="cntw" onclick="toast('①-1 촬영 확인이 열립니다')"><span class="cnt"><span class="sthumb" id="scCnt"></span></span><em>2</em></span></div>
+          <div class="scn-mode"><span>수동</span><span class="on">자동 캡처</span></div>
+          <div class="scn-foot"><span>굿팜 약사님용 앱은 내가 스캔한 이미지에만 액세스할 수 있습니다</span><i>i</i></div>
+        </div></div>
+      </div>
+
+      
+<div class="pcol"><div class="pcap">①-0 갤러리 선택 <span class="sdk">Android</span></div>
+        <div class="phone"><div class="screen gp">
+          <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
+          <div class="gph"><i></i><p>앱은 사용자가 선택한 사진에만 액세스할 수 있습니다.</p>
+            <div class="gpt2"><span class="gpx" onclick="toast('갤러리를 닫고 스캐너로 돌아갑니다')">✕</span><span class="gtab on">사진</span><span class="gtab">앨범</span></div></div>
+          <div class="gpsec">최근</div>
+          <div class="gpg" id="gpGrid"><span class="gpt on" onclick="gpPick(this)" style="background:#fff"><span class="sthumb" id="gp0"></span><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></i></span><span class="gpt on" onclick="gpPick(this)"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></i></span><span class="gpt" onclick="gpPick(this)"><i></i></span><span class="gpt on" onclick="gpPick(this)" style="background:#fff"><span class="sthumb" id="gp3"></span><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></i></span><span class="gpt" onclick="gpPick(this)"><i></i></span><span class="gpt" onclick="gpPick(this)"><i></i></span><span class="gpt" onclick="gpPick(this)"><i></i></span><span class="gpt" onclick="gpPick(this)"><i></i></span><span class="gpt" onclick="gpPick(this)"><i></i></span></div>
+          <div class="gpb"><span class="gpv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="3" width="14" height="14" rx="1"/><path d="M3 7v14h14"/></svg>선택 항목 보기</span><span class="gpadd" id="gpAdd" onclick="toast('고른 사진을 ①-1 촬영 확인으로 넘깁니다')">추가(3)</span></div>
+        </div></div>
+      </div>
+
+      <div class="pcol"><div class="pcap">①-1 촬영 확인 <span class="sdk">ML Kit</span></div>
+        <div class="phone"><div class="screen scn sca">
+          <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
+          <div class="sca-top"><span class="bk" onclick="toast('촬영 화면으로 돌아갑니다')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span></div>
+          <div class="sca-img"><div class="sthumb" id="scArea"></div></div>
+          <div class="sca-tools"><span class="rt" onclick="toast('이 장을 다시 찍습니다')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M15 12a3 3 0 1 1-1-2.2M15 8v2h-2"/></svg></span><span class="dl" onclick="toast('이 장을 지웁니다')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></span></div>
+          <div class="sca-crop"><span onclick="toast('영역을 자르고 돌립니다')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>자르기 및 회전</span></div>
+          <div class="sca-strip"><span class="th"><span class="sthumb" id="scAreaTh"></span><em>1</em></span><span class="addp" onclick="toast('① 촬영 화면에서 다음 명세표를 찍습니다')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg></span></div>
+          <div class="sca-bot"><span class="sdel" onclick="toast('찍은 장을 지웁니다')">스캔 삭제</span><span class="snx" onclick="toast('② 촬영사진 검수로 이동합니다')">다음</span></div>
+        </div></div>
+      </div>
+
+      <div class="pcol"><div class="pcap">② 촬영사진 검수 · 올리기</div>
+        <div class="phone"><div class="screen rv">
+          <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
+          <div class="rvh"><span class="rvl"><button class="hico" aria-label="거래명세표 목록" title="거래명세표 목록" onclick="toast('④ 거래명세표 목록으로 이동합니다')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2"/></svg></button></span><b>촬영사진 검수</b><button class="rvx" aria-label="닫기" onclick="leavePh()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+                    <div class="rvbody"><div class="rvtrack" id="phGrid"></div></div>
+          <div class="rvpg"><b id="phCur">1</b> / <span id="phTot">3</span></div>
+          <div class="rvbar"><button class="rvre" id="phRe" onclick="phRetake()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>다시 찍기</button><button class="rvre rvnx" onclick="phNext()">＋ 명세표 추가</button><button class="abtn rvup" id="phUp" onclick="phUp()">3장 올리기</button></div>
+          <div class="ptoast" id="phToast"></div>
+          <div class="phmask" id="phDelAsk"><div class="phsheet">
+            <div class="t">이 사진을 삭제할까요?</div>
+            <div class="d">삭제한 사진은 되돌릴 수 없어요.</div>
+            <div class="bb"><button style="border:1px solid var(--line);background:#fff;color:#333" onclick="phDelNo()">취소</button><button style="border:none;background:var(--teal);color:#fff" onclick="phDelOk()">삭제</button></div>
+          </div></div>
+          <div class="phmask" id="phLeave"><div class="phsheet">
+            <div class="t">사진을 올리지 않고 나갈까요?</div>
+            <div class="d">찍은 사진 <b id="phLeaveN">2</b>장은 앱에서 지워져요.</div>
+            <div class="bb"><button style="border:1px solid var(--line);background:#fff;color:#333" onclick="leaveOk()">나가기</button><button style="border:none;background:var(--teal);color:#fff" onclick="leaveNo()">계속 올리기</button></div>
+          </div></div>
+        </div></div>
+      </div>
+
+      <div class="pcol"><div class="pcap">③ 올리기 완료 (모달)</div>
+        <div class="phone"><div class="screen rv">
+          <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
+          <div class="rvh"><span class="rvl"></span><b>촬영사진 검수</b></div>
+          <div class="rvbody"><div class="rvtrack"><div class="sthumb" id="phBg1"></div><div class="sthumb p2" id="phBg2"></div></div></div>
+          <div class="rvpg"><b>1</b> / 3</div>
+          <div class="rvbar"><button class="rvre"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>다시 찍기</button><button class="rvre rvnx">＋ 명세표 추가</button><button class="abtn rvup">3장 올리기</button></div>
+          <div class="dmask"><div class="dmodal">
+            <div class="okic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <h4>거래명세표 3장을 올렸어요</h4>
+            <p>PC(클라이언트 3.0)에서 검수·반영 처리를 진행해 주세요.</p>
+            <div class="m-path">클라이언트 3.0 › 재고운영 › [AI 입고]</div>
+            <div class="m-note">*검수 시간 최대 5분 소요</div>
+            <div class="m-bb"><button class="m-list" onclick="toast('④ 거래명세표 목록으로 이동합니다')">목록 보기</button><button class="m-ok" onclick="toast('모달을 닫고 들어온 화면으로 돌아갑니다')">확인</button></div>
+          </div></div>
+        </div></div>
+      </div>
+
+      <div class="pcol"><div class="pcap">④ 거래명세표 목록</div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
+          <div class="apph"><span class="bk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span>거래명세표 목록</div>
+          <div class="abody">
+            <div class="mhead"><b>월별 조회</b><span class="mpick" onclick="toast('년 · 월을 고르는 선택 창이 열립니다')">📅 2026.11 <span style="color:#9aa3ad">⌄</span></span></div>
+            <div class="mcnt">전체 <b>7</b>건</div>
+            <div class="chips"><span class="on">전체 7</span><span>작성 전 5</span><span>작성 완료 1</span></div>
+            <div class="lcard wipc" onclick="toast('⑤ 상세(AI 검수중) — 원본만 보입니다')"><div class="r1"><span class="nm">AI 검수중(최대 5분 소요)</span></div><span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span><div class="r5"><span>올린 일시</span><span>2026-11-05 15:40</span></div></div>
+            <div class="lcard" onclick="toast('⑤ 작성 전 상세로 이동합니다')"><div class="r1"><span class="nm">○○약품(주)</span><span class="st chk">작성 전</span></div><span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span><div class="r2"><span class="it">다비듀오정 외 9품목</span><b>1,930,412원</b></div><div class="r5"><span>올린 일시</span><span>2026-11-05 14:10</span></div></div>
+            <div class="lcard" onclick="toast('⑤ 작성 전 상세로 이동합니다')"><div class="r1"><span class="nm">☆☆약품</span><span class="st chk">작성 전</span></div><span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span><div class="r2"><span class="it">다비듀오정 외 2품목</span><b>227,540원</b></div><div class="r5"><span>올린 일시</span><span>2026-11-05 11:00</span></div></div>
+            <div class="lcard" onclick="toast('⑤ 작성 전 상세로 이동합니다')"><div class="r1"><span class="nm">△△약사신용협동조합</span><span class="st chk">작성 전</span></div><span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span><div class="r2"><span class="it">아로나민골드 외 6품목</span><b>1,992,000원</b></div><div class="r5"><span>올린 일시</span><span>2026-11-05 09:30</span></div></div>
+            <div class="lcard" onclick="toast('⑤ 작성 전 상세로 이동합니다')"><div class="r1"><span class="nm">(주)★★메디칼</span><span class="st chk">작성 전</span></div><span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span><div class="r2"><span class="it">넥스케어 밴드 혼합형 외 2품목</span><b>182,600원</b></div><div class="r5"><span>올린 일시</span><span>2026-11-05 08:00</span></div></div>
+            <div class="lcard" style="cursor:default"><div class="r1"><span class="nm">◇◇약품(주)</span><span class="st done">작성 완료</span></div><div class="r2"><span class="it">다비듀오정 외 3품목</span><b>323,030원</b></div><div class="r5"><span>올린 일시</span><span>2026-11-04 10:47</span></div><div class="r5"><span>입고 반영</span><span>2026-11-04 11:20</span></div></div>
+            <div class="lcard" onclick="toast('⑤ 작성 전 상세로 이동합니다')"><div class="r1"><span class="nm">○○약품(주)</span><span class="st chk">작성 전</span></div><span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span><div class="r2"><span class="it">다비듀오정 외 2품목</span><b>198,180원</b></div><div class="r5"><span>올린 일시</span><span>2026-11-01 13:00</span></div></div>
+          </div>
+          <div class="abar"><button class="abtn">거래명세표 촬영</button></div>
+        </div></div>
+      </div>
+
+      <div class="pcol"><div class="pcap">⑤ 상세 · 작성 전</div>
+        <div class="phone"><div class="screen">
+          <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
+          <div class="apph"><span class="bk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span>○○약품(주) · 11/05<button class="hdel" id="dDel" onclick="document.getElementById('dDelAsk').classList.add('on')">삭제</button></div>
+          <div class="abody dbody">
+            <div class="dsec"><div class="dsum"><span class="it">다비듀오정 외 9품목</span><b>1,930,412원</b></div><div class="kv"><span class="k">올린 일시</span><span class="v">2026-11-05 14:10</span></div>
+              <div class="hintb">클라이언트 재고운영 <b>[AI 입고]</b>에서 검수·반영해 주세요.</div></div>
+            <div class="dsec"><div class="stit"><i></i>원본<span class="cap">누르면 크게 보기</span></div>
+            <div class="thumbs"><div class="sthumb tap" id="aTh1" onclick="vOpen(1)"></div></div></div>
+            
+          </div>
+        <div class="phmask" id="dDelAsk"><div class="phsheet">
+            <div class="t">거래명세표를 삭제할까요?</div>
+            <div class="d">클라이언트 AI 입고에서도 삭제되고, 되돌릴 수 없어요.</div>
+            <div class="bb"><button style="border:1px solid var(--line);background:#fff;color:#333" onclick="document.getElementById('dDelAsk').classList.remove('on')">취소</button><button style="border:none;background:#f04438;color:#fff" onclick="document.getElementById('dDelAsk').classList.remove('on');toast('삭제했어요 · ④ 거래명세표 목록으로 돌아갑니다')">삭제</button></div>
+          </div></div>
+        </div></div>
+      </div>
+
+      <div class="pcol"><div class="pcap">⑥ 원본 보기 (전체 화면)</div>
+        <div class="phone"><div class="screen viewer">
+          <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
+          <div class="vh"><span>원본<span id="vCnt"> <span id="vPg">1</span>/<span id="vPn">2</span></span></span><span class="x" onclick="toast('⑤ 상세로 돌아갑니다')">✕</span></div>
+          <div class="vbody"><button class="vnav l" id="vPrev" onclick="vGo(-1)" aria-label="이전 장"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><div id="vPaper"></div><button class="vnav r" id="vNextB" onclick="vGo(1)" aria-label="다음 장"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+          <div class="dots" id="vDots"></div>
+          <div class="vstrip" id="vStrip"></div>
+          <div class="vf">2026-11-05 14:10 올림</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 클라이언트 ===================== -->
+  <div id="viewG" style="display:none">
+    <div class="tvsw" id="tvSw"><b>[AI 입고] 탭 건수 표시</b><button class="on" onclick="tabVar(0)">현재 · 빨간 배지</button><button onclick="tabVar(1)">시안 1 · 괄호 숫자</button><button onclick="tabVar(2)">시안 2 · 민트 배지</button><button onclick="tabVar(3)">시안 3 · 점</button></div>
+    <div class="hintbar">진입: 재고운영 탭 줄의 <b>[AI 입고 n]</b> 탭(기존 자동 입고 자리, n = 검수가 필요한 명세표 수)을 누르면 재고운영 창 안에 AI 입고 화면이 열립니다. 상태는 <b>AI OCR 검수중 → 반영전 → 입고 확정</b>입니다. 원본과 대조해 확인한 뒤 <b>[반영]</b>하면 바로 입고 확정되어 사입 관리 목록에 거래 1건이 추가되고 사입가·재고가 검수한 수량으로 반영됩니다. 검수중인 건은 '검수 대기 n건' 오른쪽 <b>[새로고침]</b>으로 최신 처리 상태를 불러오고, 반영한 건은 AI 입고 화면을 떠날 때까지 회색 ✓로 제자리에 남고, 다시 들어오면 목록에서 빠집니다(입고 내역은 사입 관리에서 확인).</div>
+    <div class="win txwin cwin">
+      <div class="ctb"><span class="capp"><i></i></span><b>재고운영</b><span class="cbtns"><span>↻</span><span>⚙</span><span>−</span><span>✕</span></span></div>
+      <div class="cpt">사입 관리</div>
+      <div class="tx-tabs"><span>재고 현황</span><span>실재고 관리(앱)</span><span>사용/판매 조회</span><span class="on" id="txTab" onclick="if(document.querySelector('.cwin').classList.contains('aion'))askClose()">사입 관리</span><span class="aitab" id="aiTab" onclick="openPop()">AI 입고<em class="cnt" id="aiCnt">2</em><span class="iic" id="aiTip">i<span class="iictip">약사앱 > 거래명세표 스캔에서 올린 거래명세표를 OCR과 AI 검수해 입고장을 작성합니다.<em>검수가 필요한 명세표 수가 배지로 표시됩니다.</em></span></span></span><span>입출고 현황</span><span>거래처 관리</span></div>
+      <div class="txbody">
+        <div class="txl">
+          <div class="txf"><span class="in">2026-10-05</span><span class="dash">-</span><span class="in">2026-11-05</span><svg class="calic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1fb3a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M14 15l2 2-2 2M10 19l-2-2 2-2"/></svg><button class="txbtn g">당일</button><button class="txbtn g">1개월</button><button class="txbtn g">3개월</button></div>
+          <div class="txf"><span class="in ph" style="flex:1">검색어를 입력해 주세요.</span><button class="txbtn srch">검색</button></div>
+          <div class="txtot"><span>전체 <b id="txCnt">6,861</b> 건</span><span class="sp"></span><select class="txsel" id="fCls" onchange="txFilter()"><option value="">분류</option><option>입고</option><option>출고</option></select></div>
+          <div class="txtw"><table class="tx"><thead><tr><th>입고일자</th><th>분류</th><th>거래처</th><th>건수</th><th>금액</th></tr></thead>
+            <tbody id="txRows"><tr class="sel"><td>2026-11-04</td><td class="c">입고</td><td>◇◇약품(주)</td><td class="n">4</td><td class="n">323,030</td></tr><tr><td>2026-11-04</td><td class="c">입고</td><td>☆☆약품</td><td class="n">2</td><td class="n">78,480</td></tr><tr><td>2026-11-03</td><td class="c">입고</td><td>○○약품(주)</td><td class="n">8</td><td class="n">1,168,750</td></tr><tr><td>2026-11-03</td><td class="c">반품</td><td>와이디메디텍(주)</td><td class="n">1</td><td class="n">-400,000</td></tr><tr><td>2026-11-02</td><td class="c">입고</td><td>△△약사신용협동조합</td><td class="n">6</td><td class="n">1,292,430</td></tr><tr><td>2026-11-01</td><td class="c">입고</td><td>◎◎팜(주)</td><td class="n">3</td><td class="n">3,261,900</td></tr><tr><td>2026-10-31</td><td class="c">입고</td><td>○○약품(주)</td><td class="n">13</td><td class="n">1,626,300</td></tr><tr><td>2026-10-31</td><td class="c">입고</td><td>☆☆약품</td><td class="n">1</td><td class="n">122,200</td></tr><tr><td>2026-10-30</td><td class="c">입고</td><td>(주)삼원약품</td><td class="n">1</td><td class="n">144,760</td></tr><tr><td>2026-10-30</td><td class="c">입고</td><td>동일약품(주)</td><td class="n">10</td><td class="n">1,203,618</td></tr><tr><td>2026-10-29</td><td class="c">입고</td><td>복산-광동몰</td><td class="n">6</td><td class="n">902,758</td></tr><tr><td>2026-10-29</td><td class="c">입고</td><td>(주)메디플랜</td><td class="n">11</td><td class="n">692,414</td></tr><tr><td>2026-10-28</td><td class="c">입고</td><td>(주)메디플랜</td><td class="n">43</td><td class="n">5,770,769</td></tr><tr><td>2026-10-28</td><td class="c">입고</td><td>○○약품(주)</td><td class="n">1</td><td class="n">33,600</td></tr><tr><td>2026-10-27</td><td class="c">입고</td><td>◇◇약품(주)</td><td class="n">2</td><td class="n">88,970</td></tr><tr><td>2026-10-27</td><td class="c">입고</td><td>부산시약사신용협동조합</td><td class="n">1</td><td class="n">613,320</td></tr><tr><td>2026-10-26</td><td class="c">입고</td><td>(주)메디플랜</td><td class="n">32</td><td class="n">4,208,620</td></tr><tr><td>2026-10-25</td><td class="c">입고</td><td>(주)메디플랜</td><td class="n">20</td><td class="n">1,900,816</td></tr><tr><td>2026-10-24</td><td class="c">입고</td><td>에스에이치팜(주)</td><td class="n">21</td><td class="n">4,035,392</td></tr></tbody></table></div>
+        </div>
+        <div class="txsplit"></div>
+        <div class="txr">
+          <div class="txhead"><h4>거래 상세내역</h4>
+            <span class="bs"><button class="txbtn ic">＋ 신규</button><button class="txbtn ic">⎘ 거래취소</button><button class="txbtn ic">💾︎ 저장</button></span></div>
+          <div class="txform">
+            <span class="k">분류</span><span class="rd" style="grid-column:span 3"><i class="on"></i>사입 <i></i>반품</span>
+            <span class="k">일자</span><span class="fwrap"><span class="fin" id="fDate">2026-11-04</span><svg class="calic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1fb3a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M14 15l2 2-2 2M10 19l-2-2 2-2"/></svg></span><span class="k">작업자</span><span class="fin sel">김○○<em>⌄</em></span>
+            <span class="k">거래처</span><span class="fwrap"><span class="fin" id="fVendor">◇◇약품(주)</span><button class="txbtn srch">찾기</button></span><span class="k">공급사</span><span class="fwrap"><span class="fin ph">공급사 명</span><button class="txbtn srch">찾기</button></span>
+            <span class="k">특이사항</span><span class="fin ph" style="grid-column:span 3">거래처/공급사 특이사항</span>
+            <span class="k">상품수</span><span id="fCnt">4건</span><span class="k">금액</span><span id="fAmt">323,030 원</span>
+            <span class="k" style="align-self:start;padding-top:4px">메모</span><span class="fin memo" id="fMemo" style="grid-column:span 3">—</span>
+          </div>
+          <div class="txhead" style="margin-top:12px"><h4>상품목록</h4><span class="bs"><span class="rd"><i></i>부가세별도 <i class="on"></i>부가세포함 <i></i>비과세</span><button class="txbtn ic">🗑︎ 삭제</button><button class="txbtn ic">✎ 추가</button></span></div>
+          <div class="txtw t2"><table class="tx"><thead><tr><th>유형</th><th>약품코드</th><th>상품명</th><th>단위</th><th>단가</th><th>수량</th><th>금액</th><th>공급가</th><th>VAT</th><th>유효기간</th></tr></thead><tbody id="txItems"><tr><td class="c">조제</td><td>643605150</td><td>다비듀오정</td><td class="n">1</td><td class="n">24,090.0</td><td class="n">5</td><td class="n">120,450</td><td class="n">109,500</td><td class="n">10,950</td><td>2028-03-31</td></tr><tr><td class="c">조제</td><td>670304500</td><td>로미젯정</td><td class="n">1</td><td class="n">16,500.0</td><td class="n">4</td><td class="n">66,000</td><td class="n">60,000</td><td class="n">6,000</td><td>2027-11-30</td></tr><tr><td class="c">조제</td><td>642204420</td><td>씬지로이드정</td><td class="n">1</td><td class="n">3,580.0</td><td class="n">2</td><td class="n">7,160</td><td class="n">6,510</td><td class="n">650</td><td>2028-09-30</td></tr><tr><td class="c">조제</td><td>644914960</td><td>리바로젯정(P)</td><td class="n">1</td><td class="n">43,140.0</td><td class="n">3</td><td class="n">129,420</td><td class="n">117,655</td><td class="n">11,765</td><td>2028-05-31</td></tr></tbody></table></div>
+          <div class="txtw t3"><table class="tx"><thead><tr><th>구입일자</th><th>구매처</th><th>단위</th><th>단가</th><th>수량</th><th>금액</th><th>VAT</th><th>공급가</th></tr></thead><tbody><tr class="sel"><td>2026-11-04</td><td>◇◇약품(주)</td><td class="n">1</td><td class="n">24,090</td><td class="n">5</td><td class="n">120,450</td><td class="n">10,950</td><td class="n">109,500</td></tr><tr><td>2026-10-21</td><td>◇◇약품(주)</td><td class="n">1</td><td class="n">24,090</td><td class="n">3</td><td class="n">72,270</td><td class="n">6,570</td><td class="n">65,700</td></tr><tr><td>2026-10-07</td><td>○○약품(주)</td><td class="n">1</td><td class="n">24,090</td><td class="n">4</td><td class="n">96,360</td><td class="n">8,760</td><td class="n">87,600</td></tr><tr><td>2026-09-23</td><td>○○약품(주)</td><td class="n">1</td><td class="n">24,090</td><td class="n">2</td><td class="n">48,180</td><td class="n">4,380</td><td class="n">43,800</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="aiPop">
+    <div class="win popwin">
+      <div class="titlebar ctl"><b>AI 입고장</b><button class="x" onclick="askClose()">✕</button></div>
+      <div class="pinfo"><i>i</i>앱에서 올린 거래명세표를 원본과 대조해 검수하고 <b>[반영]</b>하면 사입 관리에 입고돼요.</div>
+      <div class="gbody bf">
+        <div class="col-list">
+          <div class="pane-h"><span class="lh">검수 대기 <span id="waitCnt">0</span>건</span><button class="rfbtn" onclick="refreshOcr()" title="서버에서 최신 OCR 처리 상태 불러오기">↻ 새로고침</button><select id="lSort" class="lsel" style="margin-left:0;flex:none" onchange="sortList(this.value)"><option value="new">최신순</option><option value="old">오래된순</option></select></div>
+          <div id="liBox"></div>
+        </div>
+        <div class="col-val">
+          <div class="wipbox" id="wipBox"><b>AI OCR 검수 중입니다.</b><span>최대 5분 정도 소요될 수 있으며, [새로고침]을 클릭하면 최신 처리 상태를 불러옵니다.</span></div>
+          <div class="vscroll">
+            <div class="bf-sum">
+            <div class="bf-three">
+              <div class="bf-f"><label>거래처</label>
+                <div class="bf-in"><input id="sVendor" oninput="okState()"><button class="bfmini vend" onclick="openVend()">찾기</button></div></div>
+              <div class="bf-f"><label>일자</label>
+                <div class="bf-in"><input type="date" id="sDate" oninput="okState()"></div></div>
+              <div class="bf-f"><label>작업자</label>
+                <div class="bf-in"><select id="sWorker"><option>임한일</option><option>김하연</option><option>박해련</option><option>비타민</option></select></div></div>
+            </div>
+            <div class="bf-notes">
+              <div class="bf-memo"><label for="aiMemo">메모</label>
+                <textarea id="aiMemo" rows="3" maxlength="500"></textarea></div>
+              <div class="bf-memo"><label for="vNote">특이사항 (거래처 · 공급사)</label>
+                <textarea id="vNote" rows="3" maxlength="500"></textarea></div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <div class="col-thumb" onclick="openSrc()" title="눌러서 원본 크게 보기"><div class="pane-h">원본</div><div class="thumbwrap"><span class="tbadge" id="thumbPg"></span><div class="paper" id="thumbPaper"></div></div></div>
+        <div class="bf-items">
+            <div class="sec bf-sec">거래 상세정보 <span id="cnt">10</span>개<span class="tipwrap" id="tipWrap"><button class="hlp2" id="tipBtn" onclick="toggleTip(event)" aria-label="색 표시 도움말">?</button><div class="tipbox lgd" id="chkSum"></div></span><span class="bf-right"><select class="vatall" id="vatAll" onchange="vatAllSet(this.value)"><option value="">부가세 일괄 적용</option><option>포함</option><option>별도</option><option>비과세</option></select><button class="bfmini" id="srcBtn" onclick="openSrc()">원본 보기</button><span class="bf-total">합계<b id="itTot">0</b>원</span></span></div>
+            <table class="items bfgrid">
+              <thead><tr id="itHead"></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+        </div>
+          <div class="footbar bf-foot bf-footrow">
+            <button class="bfbtn del" onclick="rejAsk()">삭제</button>
+            <span class="bf-done" id="doneNote"></span>
+            <span class="bf-r"><button class="bfbtn cls" onclick="askClose()">닫기</button><button class="bfbtn ok" id="okBtn" onclick="approve()">반영</button></span>
+          </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="srcPop" onclick="if(event.target===this)closeSrc()">
+<div class="srchwin col-src">
+          <div class="titlebar"><span class="dot"></span>원본 보기 <span class="zoom" style="margin-left:12px"><button onclick="zoom(-1)">−</button><span id="zv">100%</span><button onclick="zoom(1)">+</button></span><span class="pgr" id="srcPgr"><button id="sPrev" onclick="srcGo(-1)" aria-label="이전 장">‹</button><span id="sPg">1 / 1</span><button id="sNext" onclick="srcGo(1)" aria-label="다음 장">›</button></span><button class="pgmv" id="pgMvBtn" onclick="openPgMove()">장 옮기기</button><button class="x" style="margin-left:auto" onclick="closeSrc()">✕</button></div>
+          <div class="paper-wrap"><div class="paper" id="paper">
+            <h3>거래명세표</h3>
+            <div class="meta"><span id="pMeta"></span><span>(공급받는자용) <span id="pPg">1/1</span></span></div>
+            <div class="party">
+              <div id="pParty"></div>
+              <div><b>공급받는자</b><br>등록번호 000-00-00000<br>상호 ○○약국 · 업태 소매</div>
+            </div>
+            <table id="paperTbl"><thead><tr><th>보험코드</th><th>제조사</th><th>품명</th><th>규격</th><th>수량</th><th>단가</th><th>금액</th></tr></thead><tbody></tbody></table>
+            <div class="tot" id="pTotBox"><table><tr><th>공급가액</th><td style="text-align:right" id="pSup"></td></tr><tr><th>세액</th><td style="text-align:right" id="pTax"></td></tr><tr><th>합계</th><td style="text-align:right" id="pTot"></td></tr></table></div>
+          </div></div>
+        </div>
+</div>
+<div class="overlay" id="vendPop" onclick="if(event.target===this)closeVend()">
+  <div class="srchwin vw">
+    <div class="titlebar">거래처 찾기</div>
+    <div class="sb">
+      <div class="vq"><input class="inp" id="vendQ" placeholder="거래처명 또는 사업자번호를 입력해주세요" onkeydown="if(event.key==='Enter')runVend()"><button class="btn" onclick="runVend()">검색</button></div>
+      <div class="vtbl"><table><thead><tr><th style="width:96px">거래처 코드</th><th>거래처명</th><th style="width:130px">사업자번호</th><th style="width:100px">분류</th></tr></thead><tbody id="vendRows"></tbody></table></div>
+    </div>
+    <div class="foot" style="justify-content:flex-end;gap:6px"><button class="btn gray" style="margin-right:auto" onclick="openVendNew()">신규 등록</button><button class="btn gray" onclick="closeVend()">취소</button><button class="btn" id="vendReg" onclick="vendReg()" disabled>등록</button></div>
+  </div>
+</div>
+<div class="overlay" id="vendNewPop" onclick="if(event.target===this)closeVendNew()">
+  <div class="vnw">
+    <div class="vnh">신규 거래처 등록</div>
+    <div class="vng">
+      <label for="vnName">거래처명<i>*</i></label><input id="vnName" placeholder="기본값 : 미등록 거래처N">
+      <label for="vnBiz">사업자번호<i>*</i></label><input id="vnBiz" placeholder="사업자번호를 입력해주세요">
+      <label for="vnCls">분류<i>*</i></label><select id="vnCls"><option>플랫폼</option><option>제조사</option><option selected>도매상</option><option>약국</option><option>기타</option></select>
+      <label for="vnCeo">대표명</label><input id="vnCeo" placeholder="대표명을 입력해주세요">
+      <label for="vnInd">업종</label><input id="vnInd" placeholder="업종을 입력해주세요">
+      <label for="vnBt">업태</label><input id="vnBt" placeholder="업태를 입력해주세요">
+      <div class="vnmsg" id="vnMsg"></div>
+      <div class="sub">부가정보</div>
+      <label for="vnTel">연락처</label><input id="vnTel" placeholder="전화번호를 입력해주세요">
+      <label for="vnFax">FAX</label><input id="vnFax" placeholder="FAX번호를 입력해주세요">
+      <label for="vnNote">특이사항</label><input id="vnNote" class="full" placeholder="특이사항을 입력해주세요">
+    </div>
+    <div class="vnf"><button class="c" onclick="closeVendNew()">취소</button><button class="o" id="vnOk" onclick="vnSave()">등록</button></div>
+  </div>
+</div>
+<div class="overlay" id="pgMovePop" onclick="if(event.target===this)closePgMove()">
+  <div class="srchwin" style="width:440px">
+    <div class="titlebar"><span class="dot"></span>장 옮기기<button class="x" style="margin-left:auto" onclick="closePgMove()">✕</button></div>
+    <div class="sb pgm">
+      <div class="pgmh">지금 보는 장 <b id="pgmCur">1 / 2</b></div>
+      <div class="pgml">옮길 장</div>
+      <label><input type="radio" name="pgmR" value="one" checked onchange="pgmState()"> 이 장만</label>
+      <label><input type="radio" name="pgmR" value="rest" onchange="pgmState()"> 이 장부터 끝까지</label>
+      <label><input type="radio" name="pgmR" value="all" onchange="pgmState()"> 명세표 전체(다른 명세표에 합치기)</label>
+      <div class="pgml">옮길 곳</div>
+      <select class="inp" id="pgmTo" onchange="pgmState()"></select>
+      <div class="pgmn">옮기면 두 명세표 모두 AI가 다시 읽어요(최대 5분). 고친 내용은 지워져요.</div>
+    </div>
+    <div class="foot" style="justify-content:flex-end;gap:6px"><button class="btn gray" onclick="closePgMove()">취소</button><button class="btn" id="pgmOk" onclick="doPgMove()">옮기기</button></div>
+  </div>
+</div>
+<div class="overlay" id="leavePop">
+  <div class="srchwin" style="width:400px">
+    <div class="titlebar"><button class="x" style="margin-left:auto" onclick="leaveStay()">✕</button></div>
+    <div class="sb" style="font-size:13px;line-height:1.6">페이지를 벗어나면 입력한 정보는 저장되지 않습니다.<br><b>페이지를 이탈하시겠습니까?</b></div>
+    <div class="foot" style="justify-content:flex-end;gap:6px"><button class="btn gray" onclick="leaveGo()">나가기</button><button class="btn" onclick="leaveStay()">계속 검수</button></div>
+  </div>
+</div>
+<div class="overlay" id="forcePop">
+  <div class="srchwin" style="width:420px">
+    <div class="titlebar"><button class="x" style="margin-left:auto" onclick="forceNo()">✕</button></div>
+    <div class="sb" style="font-size:13px;line-height:1.6"><b>확인이 필요한 내용이 <span id="forceN">0</span>건 있어요.</b><br>지금 값 그대로 반영할까요?<br><span style="color:var(--muted)">반영하면 사입 관리에 등록되고 사입가 · 재고가 바뀌어요.</span></div>
+    <div class="foot" style="justify-content:flex-end;gap:6px"><button class="btn gray" onclick="forceNo()">계속 검수</button><button class="btn" onclick="forceOk()">반영</button></div>
+  </div>
+</div>
+<div class="overlay" id="msgPop">
+  <div class="srchwin dd" style="width:360px">
+    <div class="titlebar"><button class="x" style="margin-left:auto" onclick="msgClose()">✕</button></div>
+    <div class="sb" style="font-size:13px;line-height:1.6;text-align:center;padding:16px 16px 18px" id="msgBody"></div>
+    <div class="foot" style="justify-content:center"><button class="btn" onclick="msgClose()">확인</button></div>
+  </div>
+</div>
+<div class="overlay" id="delDone">
+  <div class="srchwin dd" style="width:340px">
+    <div class="titlebar"><button class="x" style="margin-left:auto" onclick="delDoneOk()">✕</button></div>
+    <div class="sb" style="font-size:13px;line-height:1.6;text-align:center;padding:18px 14px"><b>삭제가 완료되었습니다.</b></div>
+    <div class="foot" style="justify-content:center"><button class="btn" onclick="delDoneOk()">확인</button></div>
+  </div>
+</div>
+<div class="overlay" id="rowDelPop" onclick="if(event.target===this)rowDelNo()">
+  <div class="srchwin" style="width:380px">
+    <div class="titlebar"><button class="x" style="margin-left:auto" onclick="rowDelNo()">✕</button></div>
+    <div class="sb" style="font-size:13px;line-height:1.6"><b>이 품목을 삭제할까요?</b><br><span id="rowDelNm"></span><br>[반영]하면 입고장에서 빠져요. 원본 보기는 그대로예요.</div>
+    <div class="foot" style="justify-content:flex-end;gap:6px"><button class="btn gray" onclick="rowDelNo()">취소</button><button class="btn" onclick="rowDelOk()">삭제</button></div>
+  </div>
+</div>
+<div class="overlay" id="rejPop" onclick="if(event.target===this)rejNo()">
+  <div class="srchwin" style="width:380px">
+    <div class="titlebar"><button class="x" style="margin-left:auto" onclick="rejNo()">✕</button></div>
+    <div class="sb" style="font-size:13px;line-height:1.6"><b>작성중인 입고장을 삭제하시겠습니까?</b><br>삭제된 내용은 복구할 수 없습니다.</div>
+    <div class="foot" style="justify-content:flex-end;gap:6px"><button class="btn gray" onclick="rejNo()">취소</button><button class="btn" onclick="rejOk()">삭제</button></div>
+  </div>
+</div>
+<div class="overlay" id="srchPop" onclick="if(event.target===this)closeSrch()">
+  <div class="sxw">
+    <div class="sxt">입고 상품 검색<button class="x" onclick="closeSrch()" aria-label="닫기">✕</button></div>
+    <div class="sxq"><input type="text" id="srchQ" onkeydown="if(event.key==='Enter')runSrch()"><button class="sbtn2" onclick="runSrch()">검색</button><label><input type="checkbox" id="sxUse" onchange="runSrch()">사용 약품만 조회</label></div>
+    <div class="sxtb"><table><thead><tr><th>약품코드</th><th>상품명</th><th>제조사</th><th>분류</th><th>상세분류</th><th>재고</th><th>단가</th><th>재고상태</th></tr></thead><tbody id="srchRows"></tbody></table></div>
+    <div class="sxf"><button class="t" onclick="toast('[상품 등록] 폼을 엽니다')">상품 등록</button><span class="note">※ 조제약품 등록은 해당 청구프로그램에서 등록해 주세요.</span><span style="margin-left:auto;display:flex;gap:6px"><button class="g" onclick="closeSrch()">취소</button><button class="t" id="sxReg" onclick="sxRegister()" disabled>등록</button></span></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// raw = 굿팜 OCR 엔진 → AI가 작성한 값, name = 검수 화면 값
+// hist = 기존 입고장 기준으로 고친 품목(이전 입고장 n건 중 m건이 name), avgP/avgQ/nH = 이전 입고 평균 단가·수량·건수
+var TH = 0.3; // 평균 비교 기준(예시) — 벗어나면 확인 필요
+// 목록 건마다 거래명세표 한 장 — A 검수 대기(확인 필요 칸 있음) · B 검수 대기(VAT 칸 없는 명세표) · C 작성 중 · D 입고 완료
+var DOCS = {
+  A:{t:"2026-11-05 14:10", name:"○○약품(주)", biz:"123-45-67890", ceo:"홍○○", date:"2026-11-05", no:"1627", printed:"2026/11/05 13:58:42", rep:"이○○", pages:1, sup:1754920, tax:175492, tot:1930412, st:"chk", items:[
+    {code:"643605150", mk:"녹십자", raw:"다비듀오정", name:"다비듀오정", spec:"10/5/30T", qty:10, price:24090, st:"ok", avgP:24090, avgQ:2, nH:6, exp:"2028-03-31", lot:"GC24117"},
+    {code:"670304500", mk:"코오롱", raw:"로미젯정", name:"로미젯정", spec:"10/5/30T", qty:3, price:16500, st:"ok", avgP:16500, avgQ:3, nH:5, exp:"2027-11-30", lot:"KL0921"},
+    {code:"DA00012345", bc:"8806011401017", mk:"동아제약", raw:"벅커스디", name:"박카스디", spec:"100ml×10병", qty:5, price:5000, st:"hist", n:9, m:9, avgP:5000, avgQ:5, nH:9, exp:"2027-06-30", lot:"DB6051"},
+    {code:"642104820", mk:"유한양행", raw:"642104820유한양:로수바미브정(P)", name:"로수바미브정(P)", spec:"10/10/30T", qty:4, price:36180, st:"hist", n:5, m:5, avgP:36180, avgQ:4, nH:5, exp:"2028-01-31", lot:"YH25034"},
+    {code:"642104810", mk:"유한양행", raw:"42104810유한양로수바미브정(P)", name:"로수바미브정(P)", spec:"10/5/30T", qty:10, price:25890, st:"learn", ld:"10/21", lc:3, avgP:25890, avgQ:8, nH:4, exp:"2028-02-29", lot:"YH25041"},
+    {code:"644914960", mk:"종근당", raw:"리바로젯정(P)", name:"리바로젯정(P)", spec:"2/10/30T", qty:14, price:43140, st:"ok", avgP:43140, avgQ:14, nH:7, exp:"2028-05-31", lot:"CK2512A"},
+    {code:"642204420", mk:"부광", raw:"642204420부광 씬지로이드정", name:"씬지로이드정", spec:"0.025/100T", qty:1, price:3580, st:"hist", n:3, m:3, avgP:3580, avgQ:1, nH:3, exp:"2028-09-30", lot:"1164034"},
+    {code:"668903060", mk:"엘지화학", raw:"제미메트서방정", name:"제미메트서방정", spec:"25/1000/56T", qty:null, pq:4, price:26208, amt:104832, st:"ok", avgP:26208, avgQ:4, nH:6, exp:"2027-12-31", lot:"LG8E047"},
+    {code:"641606130", mk:"대웅제약", raw:"크레젯정(병)", name:"크레젯정(병)", spec:"10/10/30T", qty:7, price:33180, st:"ok", avgP:24060, avgQ:7, nH:8, exp:"2028-04-30", lot:"DW25118"},
+    {code:"642105480", mk:"유한양행", raw:"1942105480유한양 트루셋정", name:"1942105480유한양 트루셋정", pn:"트루셋정 40/5/12.5mg", spec:"40/5/12.5/30T", qty:12, price:22230, st:"chk", exp:"2028-06-30", lot:"YH25092"}]},
+  B:{t:"2026-11-05 09:30", name:"△△약사신용협동조합", biz:"234-56-78901", ceo:"이○○", date:"2026-11-05", no:"A-0388", sup:1815273, tax:176727, tot:1992000, st:"chk", noVatCol:true, items:[
+    {code:"DA00021001", mk:"일동제약", raw:"아로나민골드", name:"아로나민골드", spec:"100T", qty:10, price:38500, st:"ok", avgP:38500, avgQ:10, nH:6},
+    {code:"DA00021002", mk:"동화약품", raw:"판콜에이내복액", name:"판콜에이내복액", spec:"30ml×10병", qty:12, price:36000, st:"ok", avgP:36000, avgQ:12, nH:5},
+    {code:"DA00021003", mk:"한독", raw:"케토톱플라스타", name:"케토톱플라스타", spec:"34매", qty:5, price:54000, st:"ok", avgP:54000, avgQ:5, nH:4},
+    {code:"DA00021004", mk:"삼진제약", raw:"게보린정", name:"게보린정", spec:"10T×10", qty:6, price:33000, st:"ok", avgP:33000, avgQ:6, nH:7},
+    {code:"641901230", mk:"대웅제약", raw:"우루사정100mg", name:"우루사정100mg", spec:"100T", qty:8, price:45000, st:"ok", avgP:45000, avgQ:8, nH:5},
+    {code:"DA00021006", mk:"대웅제약", raw:"베아제정", name:"베아제정", spec:"10T×10", qty:13, price:23000, st:"ok", avgP:23000, avgQ:13, nH:6},
+    {code:"DA00021007", mk:"유한킴벌리", raw:"좋은느낌 중형", name:"좋은느낌 중형", spec:"16P", qty:6, price:8000, st:"ok", avgP:8000, avgQ:6, nH:4}]},
+  D:{t:"2026-11-04 11:20", name:"◇◇약품(주)", biz:"345-67-89012", ceo:"박○○", date:"2026-11-05", no:"9921", sup:293664, tax:29366, tot:323030, st:"done", at:"2026-11-04 11:20 · 김○○", memo:"다음 주 화요일 추가 입고 예정", items:[
+    {code:"643605150", mk:"녹십자", raw:"다비듀오정", name:"다비듀오정", spec:"10/5/30T", qty:5, price:24090, st:"ok", avgP:24090, avgQ:5, nH:6},
+    {code:"670304500", mk:"코오롱", raw:"로미젯정", name:"로미젯정", spec:"10/5/30T", qty:4, price:16500, st:"ok", avgP:16500, avgQ:4, nH:5},
+    {code:"642204420", mk:"부광", raw:"씬지로이드정", name:"씬지로이드정", spec:"0.025/100T", qty:2, price:3580, st:"ok", avgP:3580, avgQ:2, nH:3},
+    {code:"644914960", mk:"종근당", raw:"리바로젯정(P)", name:"리바로젯정(P)", spec:"2/10/30T", qty:3, price:43140, st:"ok", avgP:43140, avgQ:3, nH:7}]}
+};
+// E 정상(확인할 칸 없음) · F 처음 거래하는 거래처(의료 소모품 업체 · 금액 = 공급가액, 세액 따로) · G 발급 뒤 단가가 바뀐 옛 명세표(Q53)
+DOCS.E={t:"2026-11-05 11:00", name:"☆☆약품", biz:"567-89-01234", ceo:"최○○", date:"2026-11-05", no:"5521", sup:206855, tax:20685, tot:227540, st:"chk", items:[
+  {code:"643605150", mk:"녹십자", raw:"다비듀오정", name:"다비듀오정", spec:"10/5/30T", qty:6, price:24090, st:"ok", avgP:24090, avgQ:6, nH:6},
+  {code:"670304500", mk:"코오롱", raw:"로미젯정", name:"로미젯정", spec:"10/5/30T", qty:2, price:16500, st:"ok", avgP:16500, avgQ:2, nH:5},
+  {code:"DA00012345", bc:"8806011401017", mk:"동아제약", raw:"박카스디", name:"박카스디", spec:"100ml×10병", qty:10, price:5000, st:"ok", avgP:5000, avgQ:8, nH:9}]};
+DOCS.F={t:"2026-11-05 08:00", name:"(주)★★메디칼", biz:"456-78-90121", ceo:"정○○", date:"2026-11-05", no:"0012", sup:166000, tax:16600, tot:182600, st:"chk", newVendor:true, items:[
+  {code:"DA00031001", bc:"8809123450011", mk:"쓰리엠", raw:"넥스케어 밴드 혼합형 20매", name:"넥스케어 밴드 혼합형", spec:"20매", qty:10, price:2800, st:"ok", avgP:2800, avgQ:10, nH:3},
+  {code:"DA00031002", bc:"8809123450028", mk:"웰킵스", raw:"KF94 황사마스크(대형) 50매", name:"웰킵스 KF94 마스크 대형", spec:"50매", qty:4, price:27000, st:"ok", avgP:27000, avgQ:4, nH:3},
+  {code:"DA00031003", bc:"8809123450035", mk:"대한위재", raw:"멸균거즈 5x5 10매x10", name:"멸균거즈 5×5", spec:"10매×10", qty:5, price:6000, st:"ok", avgP:6000, avgQ:5, nH:2}]};
+DOCS.G={t:"2026-11-01 13:00", name:"○○약품(주)", biz:"123-45-67890", ceo:"홍○○", date:"2026-11-05", no:"1598", sup:180164, tax:18016, tot:198180, st:"chk", priceAt:"2026-11-01", items:[
+  {code:"643605150", mk:"녹십자", raw:"다비듀오정", name:"다비듀오정", spec:"10/5/30T", qty:4, price:23500, nowP:24090, st:"ok", avgP:23500, avgQ:4, nH:5},
+  {code:"670304500", mk:"코오롱", raw:"로미젯정", name:"로미젯정", spec:"10/5/30T", qty:2, price:16000, nowP:16500, st:"ok", avgP:16000, avgQ:2, nH:4},
+  {code:"641606130", mk:"대웅제약", raw:"크레젯정(병)", name:"크레젯정(병)", spec:"10/10/30T", qty:3, price:24060, st:"ok", avgP:24060, avgQ:3, nH:8}]};
+// C AI OCR 검수중 — 거래처 · 품목은 OCR이 끝나야 알 수 있다. [새로고침]하면 서버 처리 결과(next)를 받아 반영전으로 바뀐다
+DOCS.C={t:"2026-11-05 15:40", name:"", st:"wip", items:[], next:{name:"□□팜", biz:"678-90-12345", ceo:"한○○", date:"2026-11-05", no:"3307", sup:116528, tax:11652, tot:128180, items:[
+  {code:"643605150", mk:"녹십자", raw:"다비듀오정", name:"다비듀오정", spec:"10/5/30T", qty:2, price:24090, st:"ok", avgP:24090, avgQ:2, nH:6},
+  {code:"DA00012345", bc:"8806011401017", mk:"동아제약", raw:"박카스디", name:"박카스디", spec:"100ml×10병", qty:16, price:5000, st:"ok", avgP:5000, avgQ:8, nH:9}]}};
+function initDoc(k){ var D=DOCS[k]; aiVat(D); matchVend(D); D.name0=D.name; D.nv0=!!D.newVendor; D.cand0=D.cand; D.items.forEach(function(it){ it.q0=it.qty; it.p0=it.price; }); }
+// 명세표에 VAT가 없으면(noVatCol) 공급가 · VAT 칸을 파란색으로 표시한다
+var VENDORS=[['○○약품(주)','123-45-67890','A100041','직거래'],['△△약사신용협동조합','234-56-78901','A250208','직거래'],['◇◇약품(주)','345-67-89012','A531560','직거래'],['☆☆약품','567-89-01234','A698118','직거래'],['□□팜','678-90-12345','A700213','중개플랫폼'],['▽▽약품','789-01-23456','A712090','직거래']];
+Object.keys(DOCS).forEach(initDoc);
+// 예시: D는 지난번에 반영한 건 — 팝업을 다시 열었으므로 목록에서 빠져 있다(사입 관리 목록 맨 위 ◇◇약품(주) 거래)
+DOCS.D.gone=true;
+var cur='A', items=DOCS.A.items;
+document.addEventListener('DOMContentLoaded',stRender); setTimeout(stRender,0);
+// 품목 표 열 — 부가세 · 약품코드 · 바코드 · 상품명 · 유형 뒤로는 사입 관리 상품목록과 같은 순서. 휴지통 열은 맨 뒤
+var COLS=['vat','code','bc','name','type','unit','price','qty','amt','sup','tax','mk','exp','lot'];
+var CN={vat:['부가세',60],code:['약품코드',76],bc:['바코드',92],name:['상품명',0],type:['유형',38],unit:['단위',42],price:['단가',58],qty:['수량',40],amt:['금액',66],sup:['공급가',62],tax:['VAT',52],mk:['제조사',58],exp:['유효기간',82],lot:['LOT',68]};
+// 거래처 조회 — ① 거래처명 + 사업자번호 모두 일치 → 연결 ② 둘 중 하나만 일치 → 후보로 보여 주고 약사가 고른다 ③ 없으면 신규 등록
+function matchVend(D){ if(!D.name&&!D.biz){ return; }
+  var ex=VENDORS.filter(function(v){ return v[0]===D.name&&v[1]===D.biz; })[0];
+  if(ex){ D.cand=null; D.newVendor=false; return; }
+  var c=VENDORS.filter(function(v){ return v[0]===D.name||(D.biz&&v[1]===D.biz); });
+  D.cand=c.length?c.map(function(v){ return v[0]; }):null; D.newVendor=!c.length; }
+function bizOk(b){ var d=String(b||'').replace(/\D/g,''); if(d.length!==10) return false; d=d.split('').map(Number); var w=[1,3,7,1,3,7,1,3,5],t=0; for(var i=0;i<9;i++) t+=d[i]*w[i]; t+=Math.floor(d[8]*5/10); return (10-t%10)%10===d[9]; }
+var VNOTE={'○○약품(주)':'반품은 월말에 모아서 정산','◇◇약품(주)':'매주 화 · 금 오전 배송'};
+// 거래처 관리 — [거래처명, 사업자번호, 거래처 코드, 분류]
+var vendSel=null;
+function typeOf(it){ return it.type || (/^\d/.test(String(it.code||''))?'조제':'판매'); }
+function unitOf(it){ var sp=String(it.spec||''), m=sp.split('/'); return m[m.length-1]; }
+// 부가세 계산 — 포함: VAT = 금액 ÷ 11(원 미만 버림), 공급가 = 금액 − VAT / 별도: 공급가 = 금액, VAT = 금액 × 10%(원 미만 버림) / 비과세: VAT 0
+function vatSplit(it,amt){ if(!it.vat) return null; var v=it.vat; if(v==='포함'){ var t=Math.floor(amt/11); return [amt-t,t]; } if(v==='별도') return [amt,Math.floor(amt*0.1)]; return [amt,0]; }
+// 부가세 기본값 — 명세표에 VAT가 적혀 있으면 OCR이 읽은 값(공급가액 · 세액) 기준으로 포함 · 별도를 고르고, 적혀 있지 않으면 부가세 포함. 면세 품목은 약사가 필요할 때 품목별로 비과세로 바꾼다
+function aiVat(D){ var printed=!!D.tax, m='포함';
+  if(printed){ var tx=0, tol=D.items.length; D.items.forEach(function(it){ tx+=it.amt||(it.qty!=null&&it.price!=null?it.qty*it.price:0); }); m=(D.sup && Math.abs(tx-D.sup)<=tol)?'별도':((D.tot && Math.abs(tx-D.tot)<=tol)?'포함':null); }
+  if(D.vatFail) m=null; // 판별하지 못함 — 비워 두고 붉은 칸으로 약사가 고른다
+  D.vatMode=printed?('VAT 표기 있음 · OCR 인식값 기준 '+(m||'판별 못 함')):'VAT 표기 없음 · 포함'; D.items.forEach(function(it){ if(it.vat===undefined) it.vat=it.taxFree?'비과세':m; /* taxFree = 품목 세액 칸에 0원이 찍힌 품목 */ }); }
+function vatAllSet(v){ if(!v) return; items.forEach(function(it){ it.vat=v; it.vatAsk=false; }); document.getElementById('vatAll').value=''; markDirty(); render(); }
+// 바코드(예시) — 약품코드(조제약 = 보험코드, 판매약 = 약국 약품코드)와 상품 바코드를 함께 둔다
+function bcOf(it){ if(it.bc) return it.bc; var d=String(it.code||'').replace(/\D/g,''); return d?'880'+('000000000'+d).slice(-9)+'1':'—'; }
+function fmt(n){return n.toLocaleString('ko-KR');}
+function pct(v,a){return Math.round(Math.abs(v-a)/a*100);}
+function miss(it){ var m=[]; if(it.qty==null) m.push('수량'); if(it.price==null) m.push('단가'); return m; }
+function need(it){ return it.st==='chk' || miss(it).length>0 || warnP(it) || warnQ(it) || !it.vat; }
+// 약사가 고친 칸(fixed)은 확인한 값이라 붉은색을 없앤다
+function warnP(it){return !(it.fixed&&it.fixed.price) && it.price!=null && it.avgP && Math.abs(it.price-it.avgP)/it.avgP>=TH;}
+function warnQ(it){return !(it.fixed&&it.fixed.qty) && it.qty!=null && it.avgQ && Math.abs(it.qty-it.avgQ)/it.avgQ>=TH;}
+function tagOf(it,i){
+  // 셀 아래에는 긴 문구를 두지 않는다 — 이유는 색칠한 칸에 마우스를 올리면 보인다
+  return '';
+}
+// ② 촬영사진 검수 — 처방전 스캔(Android)처럼 찍은 사진을 한 장씩 보고 올린다. 앱에서는 명세표 단위로 묶지 않는다
+// 여러 장짜리 명세표는 서버 AI OCR 분석에서 같은 명세표끼리 합쳐 1건으로 내려 준다
+var PH=[{pg:1,k:'A'},{pg:1,k:'E'},{pg:1,k:'F'}]; // 1차 : 사진 한 장 = 명세표 1건 — 서로 다른 명세표 세 장
+function phFlat(){ return PH; }
+// 갤러리 선택 — 한 번에 최대 10장
+function gpPick(el){ var on=document.querySelectorAll('#gpGrid .gpt.on').length; if(!el.classList.contains('on')&&on>=10){ toast('최대 10개 항목까지 첨부할 수 있어요'); return; }
+  el.classList.toggle('on'); el.querySelector('i').innerHTML=el.classList.contains('on')?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':'';
+  var n=document.querySelectorAll('#gpGrid .gpt.on').length; document.getElementById('gpAdd').textContent='추가('+n+')'; document.querySelector('.gpb').style.visibility=n?'':'hidden'; }
+function phRender(){
+  var g=document.getElementById('phGrid'); if(!g) return;
+  g.innerHTML=PH.map(function(x,i){ return '<div class="sthumb'+(x.pg===2?' p2':'')+'">'+stPage(x.pg,x.k)+'<button class="rvdel" title="이 장 삭제" aria-label="이 장 삭제" onclick="phDel('+i+')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>'; }).join('');
+  function cur(){ var w=g.firstChild?g.firstChild.offsetWidth+12:1; document.getElementById('phCur').textContent=PH.length?Math.min(PH.length,Math.round(g.scrollLeft/w)+1):0; }
+  g.onscroll=cur;
+  document.getElementById('phTot').textContent=PH.length;
+  document.getElementById('phUp').textContent=PH.length+'장 올리기';
+  cur();
+  ['scDoc','scAreaTh','scArea','phBg1','phBg2','scCnt','gp0','gp3'].forEach(function(id,n){ var el=document.getElementById(id); if(el) el.innerHTML=stPage(n===4?2:(n===0?2:1)); });
+}
+// [다시 찍기] — 지금 보고 있는 장만 스캐너로 다시 찍어 같은 자리에 넣는다
+function phRetake(){ toast(document.getElementById('phCur').textContent+'번째 장을 다시 찍어요 · 스캐너가 열리고, 찍으면 같은 자리에 들어가요'); }
+// 휴지통 — 이 장만 빼고 올린다
+// 휴지통 — 확인 창을 띄우고 [삭제]하면 그 장만 뺀다
+var phDelI=-1;
+function phDel(i){ phDelI=i; document.getElementById('phDelAsk').classList.add('on'); }
+function phDelNo(){ document.getElementById('phDelAsk').classList.remove('on'); }
+function phDelOk(){ phDelNo(); if(phDelI<0) return; PH.splice(phDelI,1); phDelI=-1; phRender(); toast('1장을 지웠어요'); }
+// [명세표 추가] — 스캐너를 다시 열어 찍은 장을 뒤에 더한다
+function phNext(){ toast('스캐너가 열려요 · [다음]하면 찍은 장이 뒤에 더해져요'); }
+function phUp(){ toast('거래명세표 '+PH.length+'장을 올렸습니다 · ③ 완료 모달이 뜹니다'); }
+function leavePh(){ if(!PH.length){ toast('목록으로 이동합니다'); return; } document.getElementById('phLeaveN').textContent=phFlat().length; document.getElementById('phLeave').classList.add('on'); }
+// 앱 ⑤ · ⑥에 보여 주는 원본 사진(예시) — ○○약품(주) No.1627, 2장
+function stPage(pg,k){ var D=DOCS[k||'A'], PER=8, its=D.items.slice((pg-1)*PER,pg*PER), off=(pg-1)*PER, sub=0;
+  // 실제 거래명세표 형식 — 한 장 8줄 고정(빈 줄 포함), 금액 = 부가세 포함 금액, 마지막 장 아래에 공급가액 · 세액 · 합계
+  var rows=''; for(var r=0;r<PER;r++){ var it=its[r];
+    if(!it){ rows+='<tr><td class="c">'+(off+r+1)+'</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'; continue; }
+    var q=it.pq!=null?it.pq:(it.q0!=null?it.q0:it.qty), amt=q*it.price; sub+=amt;
+    var qc=it.pq!=null?'<td class="n"><span class="scrib">'+q+'</span></td>':'<td class="n">'+((off+r)%3===0?'<span class="pen">'+q+'</span>':q)+'</td>';
+    rows+='<tr><td class="c">'+(off+r+1)+'</td><td>'+(/^\d/.test(it.code)?it.code:'')+'</td><td>'+it.mk.slice(0,3)+'</td><td class="pn">'+(it.pn||it.name)+'</td><td>'+it.spec+'</td>'+qc+'<td class="n">'+fmt(it.price)+'</td><td class="n">'+fmt(amt)+'</td><td>'+(it.lot||'')+'</td><td>'+String(it.exp||'').replace(/-/g,'')+'</td></tr>'; }
+  var NP=D.pages||Math.max(1,Math.ceil(D.items.length/PER)), last=pg===NP;
+  return '<div class="stp"><div class="hd"><span>북)03 &nbsp;피킹번호: 4417</span><h6>거래명세표</h6><span>(공급받는자용)</span></div>'
+   +'<div class="mt"><span class="bx">거래일자 '+D.date.replace(/-/g,'/')+'</span><span class="bx">번호 '+D.no+'</span><span>'+(D.printed||D.date.replace(/-/g,'/')+' 10:52:07')+'</span><span class="bx">담당자 '+(D.rep||'김○○')+'</span><span class="bx">페이지 '+pg+'/'+NP+'</span></div>'
+   +'<div class="pt"><div><i>공급자</i><p>등록번호 '+D.biz+'<br>상호 '+D.name+' · 성명 '+D.ceo+' <span class="stamp">인</span><br>주소 경기도 성남시 ○○구 ○○로 12<br>업태 도매 · 종목 의약품</p></div>'
+   +'<div><i>공급받는자</i><p>등록번호 000-00-00000 · 매출-5120417<br>상호 ○○약국 · 성명 김○○<br>주소 서울특별시 ○○구 ○○로 34<br>업태 소매 · 종목 양약</p></div></div>'
+   +'<table><thead><tr><th></th><th>보험코드</th><th>제조사</th><th>품명</th><th>규격</th><th>수량</th><th>단가</th><th>금액</th><th>제조번호</th><th>유효기간</th></tr></thead><tbody>'+rows+'</tbody></table>'
+   +'<div class="ftw"><div class="bigo">비고</div><table class="ft"><tr><th>소계</th><td class="n">'+fmt(sub)+'</td></tr>'
+   +(last?'<tr><th>공급가액</th><td class="n">'+fmt(D.sup)+'</td></tr><tr><th>세액</th><td class="n">'+fmt(D.tax)+'</td></tr><tr><th>합계</th><td class="n"><b>'+fmt(D.tot)+'</b></td></tr>':'')+'</table><div class="rcv">인수확인'+(last?'<span class="sig">✓</span>':'')+'</div></div>'
+   +'<div class="cc">콜센터 : 031-000-0000</div></div>'; }
+function stRender(){ var t1=document.getElementById('aTh1'), t2=document.getElementById('aTh2'), v=document.getElementById('vPaper');
+  if(t1) t1.innerHTML=stPage(1); if(t2) t2.innerHTML=stPage(2)+'<span class="pg">2/2</span>'; if(v) vSet(typeof vp==='number'?vp:1); }
+// ⑥ 원본 보기 — 올린 사진 장수만큼 넘겨 본다. 첫 장 · 마지막 장에서 멈추고(돌아가지 않음), 점 · 아래 작은 사진을 눌러 바로 이동
+var vp=1;
+function vSet(p){ var n=DOCS.A.pages; vp=Math.max(1,Math.min(n,p));
+  document.getElementById('vPg').textContent=vp; document.getElementById('vPn').textContent=n;
+  document.getElementById('vPrev').disabled=vp===1; document.getElementById('vNextB').disabled=vp===n;
+  var d='',st=''; for(var i=1;i<=n;i++){ d+='<i class="'+(i===vp?'on':'')+'" onclick="vSet('+i+')"></i>'; st+='<div class="sthumb'+(i===vp?' on':'')+'" onclick="vSet('+i+')">'+stPage(i)+'</div>'; }
+  document.getElementById('vDots').innerHTML=d; document.getElementById('vStrip').innerHTML=st;
+  document.getElementById('vPaper').innerHTML=stPage(vp);
+  ['vPrev','vNextB','vDots','vStrip'].forEach(function(id){ var e=document.getElementById(id); if(e) e.style.visibility=n>1?'':'hidden'; }); var hc=document.getElementById('vCnt'); if(hc) hc.style.display=n>1?'':'none'; } // 1차 : 사진 한 장 = 명세표 1건 — 장 넘김은 여러 장 명세표(고도화)에서만
+function vGo(s){ vSet(vp+s); }
+function vOpen(p){ vSet(p); var v=document.getElementById('vPaper'); if(v) v.closest('.pcol').scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}); toast('⑥ 원본 보기가 '+p+'번째 장부터 열려요'); }
+function leaveNo(){ document.getElementById('phLeave').classList.remove('on'); }
+function leaveOk(){ leaveNo(); toast('사진 '+phFlat().length+'장을 지우고 이전 화면으로 돌아갑니다'); }
+var CAT=[
+  {code:"642105480",name:"트루셋정 40/5/12.5mg",sku:"30T",mk:"유한양행"},{code:"642105470",name:"트루셋정 80/5/12.5mg",sku:"30T",mk:"유한양행"},
+  {code:"DA00012345",name:"박카스디",sku:"100ml×10병",mk:"동아제약"},{code:"DA00012346",name:"박카스에프",sku:"120ml×10병",mk:"동아제약"},
+  {code:"642104820",name:"로수바미브정(P) 10/10mg",sku:"30T",mk:"유한양행"},{code:"642104810",name:"로수바미브정(P) 10/5mg",sku:"30T",mk:"유한양행"},
+  {code:"641606130",name:"크레젯정(병) 10/10mg",sku:"30T",mk:"대웅제약"},{code:"641606120",name:"크레젯정 10/5mg",sku:"30T",mk:"대웅제약"},
+  {code:"643605150",name:"다비듀오정 10/5mg",sku:"30T",mk:"녹십자"},{code:"670304500",name:"로미젯정 10/5mg",sku:"30T",mk:"코오롱"},
+  {code:"644914960",name:"리바로젯정(P) 2/10mg",sku:"30T",mk:"종근당"},{code:"642204420",name:"씬지로이드정 0.025mg",sku:"100T",mk:"부광"},
+  {code:"668903060",name:"제미메트서방정 25/1000mg",sku:"56T",mk:"엘지화학"}];
+var srchI=-1, sxSel=null;
+// 입고 상품 검색 — 약품을 골라 [등록]하면 이 품목 행에 연결하고 닫는다
+function openSrch(i,q){ srchI=i; var it=items[i]; sxSel=null; document.getElementById('srchQ').value=(q||it.name).replace(/^\d+/,'').replace(/유한양[: ]?/,'').trim(); document.getElementById('srchPop').classList.add('on'); runSrch(); document.getElementById('srchQ').focus(); }
+function closeSrch(){ document.getElementById('srchPop').classList.remove('on'); }
+function sxBtns(){ document.getElementById('sxReg').disabled=sxSel==null; }
+function runSrch(){
+  var q=document.getElementById('srchQ').value.replace(/\s|\(.*?\)/g,'').slice(0,3);
+  var r=CAT.filter(function(c){ return !q || c.name.replace(/\s/g,'').indexOf(q)>=0 || c.code.indexOf(q)>=0; });
+  sxSel=null; sxBtns();
+  document.getElementById('srchRows').innerHTML=r.length?r.map(function(c){ var k=CAT.indexOf(c), jo=/^\d/.test(c.code); return '<tr onclick="sxPick('+k+',this)"><td>'+c.code+'</td><td>'+c.name+'</td><td>'+c.mk+'</td><td class="c">'+(jo?'조제':'판매')+'</td><td class="c">약품</td><td class="n">'+fmt(c.stock||(c.code.length*100+300))+'</td><td class="n"></td><td>적정</td></tr>'; }).join(''):'<tr class="ph"><td colspan="8">검색 결과가 없습니다 · [상품 등록]으로 등록해 주세요</td></tr>';
+}
+function sxPick(k,tr){ sxSel=k; document.querySelectorAll('#srchRows tr').forEach(function(r){ r.classList.remove('sel'); }); tr.classList.add('sel'); sxBtns(); }
+function sxRegister(){ if(sxSel==null) return; var it=items[srchI], c=CAT[sxSel];
+  it.name=c.name; it.code=c.code; it.bc=null; it.mk=c.mk; it.st='picked'; it.edited=null;
+  markDirty(); closeSrch(); render(); }
+// 부가세 머리글 (?) — 부가세 선택에 따라 사입가에 들어가는 값
+var VATTIP='<span class="tipwrap vtw" id="vatTip"><button class="hlp2" onclick="toggleVatTip(event)" aria-label="부가세 도움말">?</button><div class="tipbox vtb"><b>부가세에 따라 사입가에 들어가는 값</b><div class="vr"><em>포함</em><span>단가에 VAT가 들어 있어 <b>단가 그대로</b> 사입가로 반영</span></div><div class="vr"><em>별도</em><span><b>단가 + VAT(10%)</b>를 더한 금액을 사입가로 반영<br><small>예: 단가 10,000원 → 사입가 11,000원</small></span></div><div class="vr"><em>비과세</em><span>VAT가 없어 <b>단가 그대로</b> 사입가로 반영</span></div></div></span>';
+function toggleVatTip(e){ e.stopPropagation(); e.preventDefault(); document.getElementById('vatTip').classList.toggle('on'); }
+function render(){
+  var D=DOCS[cur];
+  var tb=document.getElementById('rows'), pt=document.querySelector('#paperTbl tbody'), tot=0, sum=0, nh=0, nw=0, nc=0, blank=0;
+  tb.innerHTML=''; pt.innerHTML='';
+  items.forEach(function(it,i){
+    var ok=it.qty!=null&&it.price!=null, amt=ok?it.qty*it.price:null;
+    if(ok) sum+=amt; else blank++;
+    if(it.st==='hist'&&!it.edited) nh++; if(need(it)) nc++; if(warnP(it)||warnQ(it)) nw++;
+    var ty=typeOf(it), vs=ok?vatSplit(it,amt):null; if(vs) tot+=vs[0]+vs[1];
+    var C={
+      vat:'<td'+(it.vat?'':' class="c-chk"')+'><select data-i="'+i+'" data-k="vat">'+(it.vat?'':'<option value="" selected>선택</option>')+['포함','별도','비과세'].map(function(o){ return '<option'+(it.vat===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select></td>',
+      code:'<td class="code'+(it.st==='chk'?' c-dep':'')+'">'+(it.st==='chk'?'—':it.code)+'</td>',
+      bc:'<td class="code'+(it.st==='chk'?' c-dep':'')+'">'+(it.st==='chk'?'—':bcOf(it))+'</td>',
+      name:'<td'+(it.st==='chk'?' class="c-chk"':'')+'><div class="nmwrap"><input data-i="'+i+'" data-k="name" value="'+it.name+'" title="고치려면 입력 후 Enter → 상품 검색"><button class="sbtn ico" title="상품 검색" aria-label="상품 검색" onclick="openSrch('+i+')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>'+(tagOf(it,i)?'<div class="match">'+tagOf(it,i)+'</div>':'')+'</td>',
+      type:'<td style="text-align:center"'+(it.st==='chk'?' class="c-dep"':'')+'>'+(it.st==='chk'?'—':ty)+'</td>',
+      unit:'<td style="text-align:center">'+unitOf(it)+'</td>',
+      price:'<td'+(it.price==null||warnP(it)?' class="c-chk"':'')+'><input class="num'+(warnP(it)?' warn':'')+(it.price==null?' empty':'')+'" data-i="'+i+'" data-k="price" value="'+(it.price==null?'':fmt(it.price))+'"></td>',
+      qty:'<td'+(it.qty==null||warnQ(it)?' class="c-chk"':'')+'><input class="num'+(warnQ(it)?' warn':'')+(it.qty==null?' empty':'')+'" data-i="'+i+'" data-k="qty" value="'+(it.qty==null?'':it.qty)+'"></td>',
+      amt:'<td class="n'+(ok?'':' c-dep')+'"><b>'+(ok?fmt(amt):'—')+'</b></td>',
+      sup:'<td class="n'+(vs?(D.noVatCol?' c-calc':''):' c-dep')+'">'+(vs?fmt(vs[0]):'—')+'</td>',
+      tax:'<td class="n'+(vs?(D.noVatCol?' c-calc':''):' c-dep')+'">'+(vs?fmt(vs[1]):'—')+'</td>',
+      mk:'<td style="text-align:center"'+(it.st==='chk'?' class="c-dep"':'')+'>'+(it.st==='chk'?'—':(it.mk||'—'))+'</td>',
+      exp:'<td><input data-i="'+i+'" data-k="exp" value="'+(it.exp||'')+'" placeholder="YYYY-MM-DD"></td>',
+      lot:'<td><input data-i="'+i+'" data-k="lot" value="'+(it.lot||'')+'"></td>'};
+    tb.insertAdjacentHTML('beforeend','<tr'+(need(it)?' class="need"':'')+'>'+COLS.map(function(c){ return C[c]; }).join('')+'<td style="text-align:center;width:34px"><button class="trash" title="품목 삭제" aria-label="품목 삭제" onclick="delRow('+i+')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></td></tr>');
+  });
+  if(D.st==='wip') tb.innerHTML='<tr><td class="wipcell" colspan="'+(COLS.length+1)+'"><b>AI OCR 검수 중입니다.</b>최대 5분 정도 소요될 수 있으며, [새로고침]을 클릭하면 최신 처리 상태를 불러옵니다.<br><button class="wiprf" onclick="refreshOcr()">↻ 새로고침</button></td></tr>';
+  document.getElementById('itHead').innerHTML=COLS.map(function(c){ return '<th data-c="'+c+'"'+(CN[c][1]?' style="width:'+CN[c][1]+'px"':'')+'>'+CN[c][0]+(c==='vat'?VATTIP:'')+'</th>'; }).join('')+'<th style="width:34px"></th>';
+  // 원본은 찍은 그대로 — 약사가 고치거나 지운 품목과 상관없이 처음 읽은 값으로 그린다
+  PROWS=[]; JSON.parse(D.base).forEach(function(it){ var ok=it.qty!=null&&it.price!=null;
+    var pq=it.q0==null?'<span style="color:#bbb">▒▒</span>':it.q0, pa=it.amt?fmt(it.amt):(it.q0!=null&&it.p0!=null?fmt(it.q0*it.p0):'');
+    PROWS.push('<tr><td>'+(/^\d/.test(it.code)?it.code:'')+'</td><td>'+it.mk.slice(0,3)+'</td><td>'+it.raw.replace(/^\d+/,'')+'</td><td>'+it.spec+'</td><td style="text-align:right">'+pq+'</td><td style="text-align:right">'+(it.p0==null?'':fmt(it.p0))+'</td><td style="text-align:right">'+pa+'</td></tr>');
+  });
+  D.calcTot=tot; // 부가세를 고르지 않은 품목이 있으면 합계를 내지 않는다(일부만 더한 값이 보이지 않게)
+  document.getElementById('itTot').textContent=items.some(function(x){ return !x.vat; })?'—':fmt(tot);
+  D.sumBad=false; // 품목 합 ≠ 명세표 합계 확인은 두지 않는다(11-19)
+  var bt=document.querySelector('.bf-total'); if(bt){ bt.classList.toggle('bad',D.sumBad); bt.title=D.sumBad?'명세표 합계 '+fmt(D.tot)+'원과 '+fmt(Math.abs(tot-D.tot))+'원 달라요':''; }
+  setTimeout(okState,0);
+  // 칸 색이 왜 다른지 상단에 색별로 알려 준다 (셀 아래 문구 없음) — 해당 색이 있을 때만
+  var lg='';
+  // 색 표기 이유는 품목 표 위에 항상 적어 두고, 품목 표에는 칸 색만 칠한다
+  if(D.st==='chk'){
+    lg+='<div class="lg"><i class="lgsw r"></i><span>확인 필요<br>· 못 읽은 값<br>· 평균과 차이가 큰 단가 · 수량<br>· 찾지 못한 상품 · 거래처<br>· 판별하지 못한 부가세</span></div>';
+    lg+='<div class="lg"><i class="lgsw rl"></i><span>붉은 칸을 고치면 채워지는 칸(—)</span></div>';
+    lg+='<div class="lg"><i class="lgsw b"></i><span>명세표에 VAT가 없어 계산으로 채운 공급가 · VAT</span></div>';
+  }
+  document.getElementById('chkSum').innerHTML=lg; document.getElementById('tipWrap').style.display=lg?'':'none'; document.getElementById('tipWrap').classList.remove('on');
+  document.getElementById('cnt').textContent=items.length;
+  document.getElementById('pMeta').textContent=D.date?('거래일자 '+D.date.replace(/-/g,'/')+' · 번호 '+D.no):'거래일자 ▒▒▒▒ · 번호 ▒▒▒';
+  document.getElementById('pParty').innerHTML='<b>공급자</b><br>등록번호 '+(D.biz||'▒▒▒-▒▒-▒▒▒▒▒')+'<br>상호 '+D.name0+' · 업태 도매';
+  document.getElementById('pSup').textContent=D.sup?fmt(D.sup):'';
+  document.getElementById('pTax').textContent=D.tax?fmt(D.tax):'';
+  document.getElementById('pTot').textContent=D.tot?fmt(D.tot):'';
+  srcPg=1; paperRender();
+  document.getElementById('thumbPaper').innerHTML=D.st==='wip'?'<div class="wipthumb">올린 사진<br>AI OCR 검수 중</div>':document.getElementById('paper').innerHTML.replace(/ id="[^"]*"/g,''); // 미리보기는 복사본 — id를 지워 원본 팝업과 겹치지 않게
+  tb.querySelectorAll('input,select').forEach(function(el){
+    el.addEventListener('change',function(){
+      var it=items[+el.dataset.i], k=el.dataset.k, v=el.value.replace(/,/g,'');
+      if(k==='qty'||k==='price') v=v===''?null:(parseInt(v,10)||0);
+      if(k==='vat'){ it.vat=v; markDirty(); render(); return; }
+      if(k==='exp'||k==='lot'){ it[k]=v.trim(); markDirty(); okState(); return; }
+      if(k==='name'){ el.value=it.name; openSrch(+el.dataset.i, v); return; }
+      it[k]=v; it.edited=k; if(v!=null&&v!=='') { it.fixed=it.fixed||{}; it.fixed[k]=true; } markDirty(); render();
+    });
+  });
+}
+// 품목 휴지통 — 확인 창을 거쳐 그 품목을 뺀다(원본 보기는 처음 읽은 그대로)
+var rowDelI=-1;
+function delRow(i){ rowDelI=i; document.getElementById('rowDelNm').textContent=items[i].name; document.getElementById('rowDelPop').classList.add('on'); }
+function rowDelNo(){ document.getElementById('rowDelPop').classList.remove('on'); }
+function rowDelOk(){ rowDelNo(); if(rowDelI<0) return; var it=items[rowDelI]; items.splice(rowDelI,1); rowDelI=-1; markDirty(); render(); }
+var dragC=null;
+function bindHead(){ document.querySelectorAll('#itHead th[draggable]').forEach(function(th){
+  th.addEventListener('dragstart',function(e){ dragC=th.dataset.c; e.dataTransfer.effectAllowed='move'; });
+  th.addEventListener('dragover',function(e){ e.preventDefault(); th.classList.add('dragover'); });
+  th.addEventListener('dragleave',function(){ th.classList.remove('dragover'); });
+  th.addEventListener('drop',function(e){ e.preventDefault(); var to=th.dataset.c; if(!dragC||dragC===to) return; COLS.splice(COLS.indexOf(dragC),1); COLS.splice(COLS.indexOf(to),0,dragC); dragC=null; render();  });
+}); }
+// 원본 보기 — 올린 사진 1장 = 명세표 1장(8줄). 여러 장이면 ‹ › · 키보드 ←→ 로 넘기고, 공급가액 · 세액 · 합계는 마지막 장에만 인쇄돼 있다
+var PROWS=[], srcPg=1, SPER=99; // 1차 : 사진 한 장 = 명세표 1건 — 원본 보기는 한 장
+function srcPages(){ return Math.max(1,Math.ceil(PROWS.length/SPER)); }
+function paperRender(){ var n=srcPages(); srcPg=Math.max(1,Math.min(n,srcPg)); var last=srcPg===n;
+  document.querySelector('#paperTbl tbody').innerHTML=PROWS.slice((srcPg-1)*SPER,srcPg*SPER).join('');
+  document.getElementById('pPg').textContent=srcPg+'/'+n; document.getElementById('sPg').textContent=srcPg+' / '+n;
+  document.getElementById('sPrev').disabled=srcPg===1; document.getElementById('sNext').disabled=last;
+  document.getElementById('srcPgr').style.display=n>1?'':'none';
+  document.getElementById('pTotBox').style.display=last?'':'none';
+  var tp=document.getElementById('thumbPg'); if(tp) tp.textContent=n>1?'1/'+n+' · '+n+'장':''; }
+function srcGo(s){ srcPg+=s; paperRender(); }
+document.addEventListener('keydown',function(e){ var p=document.getElementById('srcPop'); if(!p||!p.classList.contains('on')) return; if(e.key==='ArrowLeft') srcGo(-1); if(e.key==='ArrowRight') srcGo(1); if(e.key==='Escape') closeSrc(); });
+// 장 옮기기 — 이 장만 / 이 장부터 끝까지 / 명세표 전체를 다른 명세표(또는 새 명세표)로 옮긴다. 옮기면 두 명세표 모두 AI가 다시 읽는다(AI OCR 검수중)
+function openPgMove(){ var D=DOCS[cur]; if(!D||D.st!=='chk'){ cMsg('반영전 명세표에서 장을 옮길 수 있어요'); return; } var n=srcPages();
+  document.getElementById('pgmCur').textContent=srcPg+' / '+n;
+  var ks=Object.keys(DOCS).filter(function(k){ return k!==cur&&DOCS[k].st==='chk'&&!DOCS[k].gone; }).sort(function(a,b){ return DOCS[a].t<DOCS[b].t?1:-1; });
+  document.getElementById('pgmTo').innerHTML=ks.map(function(k){ var x=DOCS[k]; return '<option value="'+k+'">'+x.name+' · '+x.t.slice(5,10).replace('-','/')+' · '+(x.pages||1)+'장</option>'; }).join('')+'<option value="new">새 명세표로 나누기</option>';
+  document.querySelector('input[name=pgmR][value=one]').checked=true; pgmState(); document.getElementById('pgMovePop').classList.add('on'); }
+function closePgMove(){ document.getElementById('pgMovePop').classList.remove('on'); }
+function pgmState(){ var r=document.querySelector('input[name=pgmR]:checked').value, to=document.getElementById('pgmTo').value; document.getElementById('pgmOk').disabled=(r==='all'&&to==='new'); }
+function doPgMove(){ var D=DOCS[cur], n=srcPages(), r=document.querySelector('input[name=pgmR]:checked').value, to=document.getElementById('pgmTo').value;
+  var mv=r==='one'?1:(r==='rest'?n-srcPg+1:n); if(r==='all'&&to==='new') return;
+  var T; if(to==='new'){ var nk='N'+Date.now(); T=DOCS[nk]={t:D.t,name:'',st:'wip',pages:0,items:[],next:JSON.parse(JSON.stringify({name:DOCS.E.name,biz:DOCS.E.biz,date:DOCS.E.date,no:DOCS.E.no,sup:DOCS.E.sup,tax:DOCS.E.tax,tot:DOCS.E.tot,items:DOCS.E.items}))}; to=nk; } else T=DOCS[to];
+  T.pages=(T.pages||1)+mv; T.st='wip'; T.next=T.next||{};
+  D.pages=Math.max(0,n-mv); if(!D.pages){ D.gone=true; } else { D.st='wip'; D.next={}; }
+  D.dirty=false; closePgMove(); closeSrc(); setCnt();
+  var nx=Object.keys(DOCS).filter(function(k){ return DOCS[k].st==='chk'&&!DOCS[k].gone; })[0]; if(D.gone&&nx) pickDoc(nx); else pickDoc(cur);
+  cMsg(mv+'장을 옮겼어요 · 두 명세표를 AI가 다시 읽어요(최대 5분)'); }
+function openSrc(){ srcPg=1; paperRender(); document.getElementById('srcPop').classList.add('on'); }
+function closeSrc(){ document.getElementById('srcPop').classList.remove('on'); }
+// 거래처 찾기 — 거래처 칸에 들어 있는 값(AI가 읽은 거래처명)으로 먼저 검색해 이름 · 사업자번호가 맞는 거래처를 보여 준다. 칸이 비어 있으면 전체 목록
+function openVend(){ var q=document.getElementById('vendQ'); q.value=(document.getElementById('sVendor').value||'').trim(); vendInit=true; vendSel=null; document.getElementById('vendReg').disabled=true; document.getElementById('vendPop').classList.add('on'); runVend(); q.focus(); }
+function closeVend(){ document.getElementById('vendPop').classList.remove('on'); }
+var vendInit=false;
+function runVend(){ var q=document.getElementById('vendQ').value.trim(), qd=q.replace(/\D/g,''), D=DOCS[cur]||{}, base=q.replace(/\(.*?\)/g,'').trim(), bz=(D.biz||'').replace(/\D/g,'');
+  var r=VENDORS.filter(function(v){ var vb=v[0].replace(/\(.*?\)/g,'').trim(); return !q || v[0].indexOf(q)>=0 || (base&&(vb.indexOf(base)>=0||base.indexOf(vb)>=0)) || (qd.length>=3 && v[1].replace(/\D/g,'').indexOf(qd)>=0) || (vendInit&&bz&&v[1].replace(/\D/g,'')===bz); }); vendInit=false;
+  // 명세표와 일부만 맞는 거래처(후보)는 맨 위에 두고 선택된 상태로 보여 준다 — 약사가 확인하고 [등록]
+  var isC=function(v){ return !!(D.cand&&D.cand.indexOf(v[0])>=0); };
+  r.sort(function(a,b){ return (isC(b)?1:0)-(isC(a)?1:0); });
+  if(vendSel==null){ var c0=r.filter(isC)[0]; if(c0){ vendSel=c0[0]; document.getElementById('vendReg').disabled=false; } }
+  document.getElementById('vendRows').innerHTML=r.map(function(v){ return '<tr class="'+(vendSel===v[0]?'sel':'')+'" onclick="vendPick(this,\''+v[0]+'\')"><td class="c">'+v[2]+'</td><td>'+v[0]+'</td><td class="c">'+v[1]+'</td><td>'+v[3]+'</td></tr>'; }).join('') || '<tr><td colspan="4" class="c" style="color:#888;padding:18px">검색 결과가 없어요 · [신규 등록]으로 거래처를 등록해 주세요</td></tr>'; }
+// 거래처 등록 — 명세표에서 읽은 거래처명 · 사업자번호를 채워 두고, 번호 검증 · 중복 확인 뒤 등록한다
+function openVendNew(){ var D=DOCS[cur]||{}; ['vnName','vnBiz','vnCeo','vnInd','vnBt','vnTel','vnFax','vnNote'].forEach(function(id){ var e=document.getElementById(id); e.value=''; e.classList.remove('err'); });
+  // 명세표에서 읽은 공급자 정보를 채워 둔다 — 원본과 다르면 약사가 고친다
+  document.getElementById('vnName').value=D.name0||''; document.getElementById('vnBiz').value=D.biz||''; document.getElementById('vnCeo').value=D.ceo||''; document.getElementById('vnCls').value='도매상'; vnMsg(''); document.getElementById('vendNewPop').classList.add('on'); }
+function closeVendNew(){ document.getElementById('vendNewPop').classList.remove('on'); }
+function vnMsg(t,f){ document.getElementById('vnMsg').textContent=t; ['vnName','vnBiz'].forEach(function(id){ document.getElementById(id).classList.toggle('err',id===f); }); }
+function vnSave(){ var n=document.getElementById('vnName').value.trim(), b=document.getElementById('vnBiz').value.trim(), c=document.getElementById('vnCls').value;
+  if(!n){ vnMsg('','vnName'); return; }
+  if(!bizOk(b)){ vnMsg('사업자번호가 올바르지 않아요. 원본을 보고 고쳐 주세요.','vnBiz'); return; }
+  var dup=VENDORS.filter(function(v){ return v[1].replace(/\D/g,'')===b.replace(/\D/g,'')||v[0]===n; })[0];
+  if(dup){ vnMsg('이미 등록된 거래처예요 — '+dup[0]+' ('+dup[1]+'). 거래처 찾기에서 골라 연결해 주세요.',dup[1].replace(/\D/g,'')===b.replace(/\D/g,'')?'vnBiz':'vnName'); return; }
+  var d=b.replace(/\D/g,''); b=d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5);
+  VENDORS.push([n,b,'A'+(800000+VENDORS.length*137),c]); closeVendNew(); pickVend(n); }
+// 행을 골라 [등록]하면 연결
+function vendPick(tr,n){ vendSel=n; document.querySelectorAll('#vendRows tr').forEach(function(r){ r.classList.remove('sel'); }); tr.classList.add('sel'); document.getElementById('vendReg').disabled=false; }
+function vendReg(){ if(vendSel) pickVend(vendSel); }
+function pickVend(n){ var D=DOCS[cur]; D.name=n; D.newVendor=false; D.cand=null; document.getElementById('sVendor').value=n; document.getElementById('sVendor').classList.remove('c-chk-in'); document.getElementById('vNote').value=VNOTE[n]||''; markDirty(); closeVend(); render(); toast(n+'(으)로 연결했어요'); }
+function revert(i){ var it=items[i]; it.name=it.raw; it.st='chk'; render(); }
+var z=100; function zoom(s){ z=Math.max(60,Math.min(160,z+s*20)); document.getElementById('zv').textContent=z+'%'; document.getElementById('paper').style.transform='scale('+(z/100)+')'; }
+// [AI 입고] 탭 건수 표시 시안 전환 — 0 현재(빨간 배지 · ⓘ) / 1 괄호 숫자(ⓘ 없음) / 2 민트 배지 / 3 점(건수는 화면 안 '검수 대기 n건')
+function tabVar(n){ var w=document.querySelector('.cwin'); if(!w) return; [1,2,3].forEach(function(i){ w.classList.toggle('tv'+i,i===n); });
+  document.querySelectorAll('#tvSw button').forEach(function(b,i){ b.classList.toggle('on',i===n); }); }
+(function(){ var m=/[?&]tv=(\d)/.exec(location.search); if(m) setTimeout(function(){ tabVar(+m[1]); },0); })();
+// [AI 입고] 탭 — 재고운영 창 안에서 사입 관리 본문 대신 AI 입고 화면을 보여 준다
+function aiTabMode(on){ var w=document.querySelector('.cwin'); if(!w) return; w.classList.toggle('aion',on);
+  var t=document.getElementById('txTab'), a=document.getElementById('aiTab'), c=w.querySelector('.cpt'); if(t) t.classList.toggle('on',!on); if(a) a.classList.toggle('on',on); if(c) c.textContent=on?'AI 입고':'사입 관리'; }
+function openPop(){ var p=document.getElementById('aiPop'), w=document.querySelector('.cwin'); if(w&&p.parentNode!==w) w.appendChild(p); p.classList.add('on'); aiTabMode(true); }
+var STL={wip:'AI OCR 검수중', chk:'반영전', done:'입고 확정'};
+function renderList(){
+  // 반영한 건은 팝업을 닫을 때까지 회색 ✓로 제자리에 두고, 팝업을 다시 열면 목록에서 뺀다(gone) — 정렬은 올린 시각 기준만
+  var v=document.getElementById('lSort').value, ks=Object.keys(DOCS).filter(function(k){ return !DOCS[k].gone; });
+  // 정렬 — 올린 시각 순(최신순 · 오래된순). 상태가 바뀌어도 자리는 그대로라 검수하는 동안 목록이 움직이지 않는다
+  ks.sort(function(a,b){ var d=DOCS[a].t<DOCS[b].t?-1:(DOCS[a].t>DOCS[b].t?1:0); return v==='old'?d:-d; });
+  document.getElementById('liBox').innerHTML=ks.map(function(k){ var D=DOCS[k], st=D.st, cl=st==='chk'?' wait':(st==='wip'?' wipi':' done');
+    return '<div class="li'+cl+(k===cur?' on':'')+'" id="li'+k+'" onclick="listPick(\''+k+'\')" title="'+STL[st]+'"><div class="lt">'+D.t+' 올림</div><div class="t"><span>'+(st==='chk'?'<i class="wdot"></i>':(st==='done'?'<i class="dchk">✓</i>':''))+(st==='wip'?'AI OCR 검수중':D.name)+'</span></div>'+(st==='wip'?'<div class="ls">최대 5분 소요</div>':'')+'</div>'; }).join('');
+}
+// 명세표 1건에서 확인할 항목 수 — 붉은 품목 + 거래처(신규 · 후보)
+function docNeed(D){ return D.items.filter(need).length+((D.newVendor||D.cand)?1:0)+(D.sumBad?1:0); }
+function refreshOcr(){ var w=Object.keys(DOCS).filter(function(k){ return DOCS[k].st==='wip'; });
+  // 바뀐 건이 없으면 목록만 다시 그린다(안내 모달 없음)
+  if(!w.length){ renderList(); return; }
+  w.forEach(function(k){ var D=DOCS[k]; if(!D.next) return; Object.keys(D.next).forEach(function(x){ D[x]=D.next[x]; }); delete D.next; D.st='chk'; initDoc(k); D.base=null; });
+  setCnt(); if(w.indexOf(cur)>=0) pickDoc(cur); else renderList();
+  cMsg('최신 OCR 처리 상태를 불러왔어요 · '+w.length+'건이 반영전으로 바뀌었어요'); }
+function sortList(v,quiet){ renderList(); }
+function closePop(){ document.getElementById('aiPop').classList.remove('on'); aiTabMode(false); Object.keys(DOCS).forEach(function(k){ if(DOCS[k].st==='done') DOCS[k].gone=true; }); if(DOCS[cur]&&DOCS[cur].gone){ var n=nextChk(); if(n&&!DOCS[n].gone) pickDoc(n); else renderList(); } }
+function setCnt(){ var w=Object.keys(DOCS).filter(function(k){return DOCS[k].st==='chk'||DOCS[k].st==='wip';}).length; document.getElementById('waitCnt').textContent=w; document.getElementById('aiCnt').textContent=Object.keys(DOCS).filter(function(k){return DOCS[k].st==='chk';}).length; }
+var TODAY='2026-11-05'; // 프로토타입 기준 오늘 — 일자 기본값은 오늘(Q18)
+function pickDoc(k){
+  if(!DOCS[k]) return;
+  cur=k; items=DOCS[k].items; var D=DOCS[k];
+  if(!D.base) D.base=JSON.stringify(D.items);
+  renderList();
+  var g=document.querySelector('.gbody.bf'); g.classList.toggle('ro', D.st==='done'); g.classList.toggle('wip', D.st==='wip');
+  [['sVendor',D.name],['sDate',TODAY],['sWorker',D.worker||'임한일']].forEach(function(p){ var el=document.getElementById(p[0]); el.value=D.st==='wip'?'':p[1]; el.disabled=D.st!=='chk'; el.placeholder=''; });
+  var sv=document.getElementById('sVendor'); sv.classList.toggle('c-chk-in', D.st==='chk'&&(!!D.newVendor||!!D.cand)); sv.title='';
+  var mm=document.getElementById('aiMemo'); mm.value=D.memo||''; mm.disabled=D.st!=='chk';
+  var vn=document.getElementById('vNote'); vn.value=VNOTE[D.name]||''; vn.disabled=D.st!=='chk';
+  document.getElementById('doneNote').innerHTML='';
+  var pb=document.getElementById('pgMvBtn'); if(pb) pb.style.display='none'; // [장 옮기기]는 추후 고도화(같은 명세표 묶기와 함께) — 1차는 숨김
+  render();
+}
+function nextChk(){ var ks=Object.keys(DOCS).filter(function(x){return DOCS[x].st==='chk'&&!DOCS[x].gone;}).sort(function(a,b){ return DOCS[a].t<DOCS[b].t?1:-1; }); return ks[0]||Object.keys(DOCS)[0]; }
+function nextWait(from){ var v=document.getElementById('lSort').value, ks=Object.keys(DOCS).filter(function(k){ return DOCS[k].st==='chk'; });
+  ks.sort(function(a,b){ var d=DOCS[a].t<DOCS[b].t?-1:(DOCS[a].t>DOCS[b].t?1:0); return v==='old'?d:-d; });
+  if(!ks.length) return null; var all=Object.keys(DOCS).filter(function(k){ return DOCS[k].st!=='wip'&&!DOCS[k].gone; });
+  all.sort(function(a,b){ var d=DOCS[a].t<DOCS[b].t?-1:(DOCS[a].t>DOCS[b].t?1:0); return v==='old'?d:-d; });
+  var i=all.indexOf(from); for(var j=1;j<=all.length;j++){ var k=all[(i+j)%all.length]; if(DOCS[k].st==='chk') return k; } return ks[0]; }
+// 빈 값 — 메모 · 특이사항을 뺀 모든 칸(거래처 · 일자 · 작업자, 품목의 약품코드 · 바코드 · 상품명 · 유형 · 단위 · 단가 · 수량 · 금액 · 공급가 · VAT · 제조사 · 유효기간 · LOT)
+function emptyCnt(){ var D=DOCS[cur]; if(!D||D.st!=='chk') return 0; var n=0;
+  ['sVendor','sDate','sWorker'].forEach(function(id){ var el=document.getElementById(id); if(!el||!String(el.value).trim()) n++; });
+  if(!items.length) n++; // 품목이 하나도 없으면 반영할 수 없다
+  items.forEach(function(it){ var m=it.st==='chk';
+    [it.vat, m?'':it.code, m?'':bcOf(it), it.name, m?'':typeOf(it), unitOf(it), it.price, it.qty, (m?'':it.mk), it.exp, it.lot].forEach(function(v){ if(v==null||String(v).trim()===''||v==='—') n++; }); });
+  return n; }
+function okState(){ var b=document.getElementById('okBtn'); if(!b) return; var n=emptyCnt(); b.disabled=n>0; b.title=n>0?'빈 값이 있어요':''; }
+function approve(force){
+  var D=DOCS[cur]; if(D.st!=='chk'){ cMsg(D.st==='wip'?'AI OCR 검수가 끝나면 반영할 수 있어요':'이미 반영한 명세표예요'); return; }
+  if(emptyCnt()>0) return;
+  if(D.newVendor){ cMsg('거래처 관리에 없는 공급자예요 · [찾기]에서 연결하거나 신규 등록하면 반영할 수 있어요'); return; }
+  if(D.cand){ cMsg('거래처를 확인해 주세요 · [찾기]에서 후보를 골라 연결하면 반영할 수 있어요'); return; }
+  // 확인 필요(붉은 칸)가 남아 있으면 한 번 묻고, [반영]하면 지금 값 그대로 반영한다
+  var nNeed=items.filter(need).length+(D.sumBad?1:0);
+  if(nNeed && !force){ document.getElementById('forceN').textContent=nNeed; document.getElementById('forcePop').classList.add('on'); return; }
+  var mm=document.getElementById('aiMemo').value.trim(); D.memo=mm; D.date=document.getElementById('sDate').value||D.date; D.worker=document.getElementById('sWorker').value; D.tot=D.calcTot; var vn=document.getElementById('vNote').value.trim(); if(vn) VNOTE[D.name]=vn; else delete VNOTE[D.name]; var ap=true; D.st='done'; D.at='방금 · '+D.worker;
+  var n=items.length, tb=document.getElementById('txRows');
+  tb.querySelectorAll('tr').forEach(function(r){ r.classList.remove('sel'); });
+  tb.insertAdjacentHTML('afterbegin','<tr class="new sel" id="tx'+cur+'"><td>'+D.date+'</td><td class="c">입고</td><td>'+D.name+'</td><td class="n">'+n+'</td><td class="n">'+fmt(D.tot)+'</td></tr>');
+  var c=document.getElementById('txCnt'); c.textContent=fmt(+c.textContent.replace(/,/g,'')+1);
+  document.getElementById('fDate').textContent=D.date;
+  document.getElementById('fVendor').textContent=D.name;
+  document.getElementById('fCnt').textContent=n+'건';
+  document.getElementById('fAmt').textContent=fmt(D.tot)+' 원';
+  document.getElementById('txItems').innerHTML=items.map(function(it){ var q=it.qty||0, p=it.price||0, am=it.amt||q*p, vs=vatSplit(it,am); return '<tr><td class="c">'+typeOf(it)+'</td><td>'+(it.code||'')+'</td><td>'+it.name+'</td><td class="n">1</td><td class="n">'+fmt(p)+'.0</td><td class="n">'+q+'</td><td class="n">'+fmt(am)+'</td><td class="n">'+fmt(vs[0])+'</td><td class="n">'+fmt(vs[1])+'</td><td>'+(it.exp||'')+'</td></tr>'; }).join('');
+  document.getElementById('fMemo').textContent=(mm?mm+' · ':'')+'AI 입고장 · 원본 이미지 보관 · 입고 확정 · 사입가·재고 반영';
+  D.dirty=false; setCnt();
+  // 반영하면 팝업을 닫지 않고 목록 순서상 다음 검수 대기 건을 열어 이어서 검수한다. 남은 건이 없으면 완료 모달을 띄우고, 모달을 닫을 때 팝업도 닫는다
+  var nx=nextWait(cur);
+  if(nx){ pickDoc(nx); cMsg('반영 완료했습니다. · 다음 명세표('+DOCS[nx].name+')로 넘어왔습니다.'); }
+  else { pickDoc(cur); lastDone=true; cMsg('반영 완료했습니다. · 사입 관리 탭에서 반영한 내용을 확인하실 수 있습니다.'); }
+}
+var pendingLeave=null;
+function guardLeave(fn){ var D=DOCS[cur]; if(D && D.st==='chk' && D.dirty){ pendingLeave=fn; document.getElementById('leavePop').classList.add('on'); return; } fn(); }
+function leaveStay(){ pendingLeave=null; document.getElementById('leavePop').classList.remove('on'); }
+function leaveGo(){ var D=DOCS[cur]; document.getElementById('leavePop').classList.remove('on'); if(D){ D.items=JSON.parse(D.base); D.name=D.name0; D.newVendor=D.nv0; D.cand=D.cand0; D.dirty=false; items=D.items; } var fn=pendingLeave; pendingLeave=null; if(fn) fn(); cMsg('수정 사항을 반영하지 않고 나왔어요 · 반영전으로 남아 있어요'); }
+function listPick(k){ if(k===cur) return; guardLeave(function(){ pickDoc(k); }); }
+function askClose(){ guardLeave(function(){ pickDoc(cur); closePop(); }); }
+function markDirty(){ var D=DOCS[cur]; if(D && D.st==='chk') D.dirty=true; }
+function toggleTip(e){ e.stopPropagation(); document.getElementById('tipWrap').classList.toggle('on'); }
+document.addEventListener('click',function(e){ ['tipWrap','vatTip'].forEach(function(id){ var w=document.getElementById(id); if(w && !w.contains(e.target)) w.classList.remove('on'); }); });
+function forceNo(){ document.getElementById('forcePop').classList.remove('on'); }
+function forceOk(){ forceNo(); approve(true); }
+function rejAsk(){ if(DOCS[cur].st!=='chk'){ cMsg('반영전 명세표만 삭제할 수 있어요'); return; } document.getElementById('rejPop').classList.add('on'); }
+function rejNo(){ document.getElementById('rejPop').classList.remove('on'); }
+// [삭제] 확인 → 삭제 완료 모달 → [확인]하면 목록 순서상 다음 검수 대기 건으로 넘어간다. 남은 건이 없으면 팝업을 닫는다
+var delNext=null;
+function showMsg(h){ document.getElementById('msgBody').innerHTML=h; document.getElementById('msgPop').classList.add('on'); }
+// 마지막 반영전 건을 반영하면 AI 입고 화면 위에 완료 모달을 띄우고, 모달을 닫을 때 AI 입고 화면도 닫아 사입 관리 탭으로 돌아간다
+var lastDone=false;
+function msgClose(){ document.getElementById('msgPop').classList.remove('on'); if(lastDone){ lastDone=false; closePop(); } }
+function rejOk(){ rejNo(); var nx=nextWait(cur); if(nx===cur) nx=null; delete DOCS[cur]; setCnt(); delNext=nx; document.getElementById('delDone').classList.add('on'); }
+function delDoneOk(){ document.getElementById('delDone').classList.remove('on'); var nx=delNext; delNext=null;
+  if(nx) pickDoc(nx); else { pickDoc(nextChk()); closePop(); } }
+function txFilter(){ var c=document.getElementById('fCls').value;
+  document.querySelectorAll('#txRows tr').forEach(function(tr){ var t=tr.children; tr.style.display=(!c||t[1].textContent===c)?'':'none'; }); }
+function setView(v){
+  document.getElementById('viewG').style.display=v==='G'?'':'none';
+  document.getElementById('viewA').style.display=v==='A'?'':'none';
+  document.getElementById('tabG').classList.toggle('on',v==='G');
+  document.getElementById('tabA').classList.toggle('on',v==='A');
+}
+// 클라이언트 안내는 토스트 대신 안내 모달 — 첫 문장은 굵게, 나머지는 줄을 바꿔 보여 준다
+function cMsg(m){ var p=m.split(' · '); showMsg('<b>'+p[0]+'</b>'+(p.length>1?'<br>'+p.slice(1).join('<br>'):'')); }
+var tt; function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('on');},2200); }
+pickDoc('A');
+phRender();
+setCnt();
+['sVendor','sDate','sWorker','aiMemo','vNote'].forEach(function(id){ document.getElementById(id).addEventListener('input',markDirty); document.getElementById(id).addEventListener('change',markDirty); });
+</script>
+</body>
+</html>
