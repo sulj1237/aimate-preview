@@ -781,10 +781,10 @@
   .rvre{white-space:nowrap;font-size:13px;padding:0 10px}
   #viewA .screen.rv .phsheet{color:#212529}
 
-  /* [AI 입고] 옆 ⓘ — 마우스를 올리면 도움말 */
+  /* [AI 입고장] 옆 ⓘ — 마우스를 올리면 도움말 */
   .iic{position:relative}
-  /* 재고운영 [AI 입고] 탭 — 기존 자동 입고 자리. 배지 = 검수가 필요한 명세표 수 */
-  /* [AI 입고] 탭 화면 — 재고운영 창 안의 페이지로 보인다(팝업 아님). 사입 관리 본문 대신 AI 입고장 내용을 그대로 보여 준다 */
+  /* 재고운영 [AI 입고장] 탭 — 기존 자동 입고 자리. 배지 = 검수가 필요한 명세표 수 */
+  /* [AI 입고장] 탭 화면 — 재고운영 창 안의 페이지로 보인다(팝업 아님). 사입 관리 본문 대신 AI 입고장 내용을 그대로 보여 준다 */
   .cwin #aiPop{position:static;inset:auto;display:none;flex:1;min-height:0;padding:0;background:#fff;z-index:auto;align-items:stretch;justify-content:stretch}
   .cwin #aiPop.on{display:flex}
   .cwin #aiPop .popwin{width:100% !important;height:auto !important;flex:1;min-height:0;border:0 !important;border-top:1px solid #e1e1e1 !important;box-shadow:none !important}
@@ -795,7 +795,7 @@
   .cwin .tx-tabs span.aitab .cnt{font-style:normal;min-width:17px;height:17px;border-radius:9px;background:#f04438;color:#fff;font-size:10.5px;font-weight:700;display:inline-grid;place-items:center;padding:0 4px;line-height:1}
   .cwin .tx-tabs span.aitab .iic{padding:0;margin-left:1px}
   .cwin .tx-tabs .iictip{white-space:normal;font-size:12.5px;padding:10px 12px;color:#333;font-weight:400}
-  /* [AI 입고] 탭 건수 표시 시안 — tv1 괄호 숫자 · tv2 민트 배지 · tv3 점 */
+  /* [AI 입고장] 탭 건수 표시 시안 — tv1 괄호 숫자 · tv2 민트 배지 · tv3 점 */
   .cwin.tv1 .tx-tabs span.aitab .cnt{display:inline;background:none;color:#1fa395;font-weight:800;min-width:0;height:auto;padding:0;font-size:inherit;margin-left:-1px}
   .cwin.tv1 .tx-tabs span.aitab .cnt::before{content:'('}
   .cwin.tv1 .tx-tabs span.aitab .cnt::after{content:')'}
@@ -938,7 +938,7 @@
 
   <!-- ===================== 약사앱 ===================== -->
   <div id="viewA">
-    <div class="hintbar">앱 흐름: 약사앱 <b>AI 입고장 작성</b>을 누르면 처방전 스캔과 같은 <b>① 문서 스캐너(ML Kit)</b>가 열립니다. 테두리를 자동으로 잡아 찍고, 찍을 때마다 <b>①-1 촬영 확인</b>에서 다시 찍기 · 삭제 · 자르기 및 회전 · 페이지 추가를 합니다. [다음]을 누르면 <b>② 촬영사진 검수</b> → [n장 올리기] → <b>③ 완료 모달</b>. ② 오른쪽 위 <b>이력 아이콘</b> 또는 완료 모달 [확인]에서 <b>④ 거래명세표 목록</b>으로 상태를 확인합니다(<b>작성 전 → 작성 완료</b>). 목록에는 올리자마자 'AI 검수중'으로 나오고 삭제한 건은 목록에서 지웁니다. 검수·반영은 클라이언트 재고운영 [AI 입고]에서 하고, 앱은 <b>⑤ 작성 전 상세</b>와 <b>⑥ 원본 보기</b>를 조회합니다.</div>
+    <div class="hintbar">앱 흐름: 약사앱 <b>AI 입고장 작성</b>을 누르면 처방전 스캔과 같은 <b>① 문서 스캐너(ML Kit)</b>가 열립니다. 테두리를 자동으로 잡아 찍고, 찍을 때마다 <b>①-1 촬영 확인</b>에서 다시 찍기 · 삭제 · 자르기 및 회전 · 페이지 추가를 합니다. [다음]을 누르면 <b>② 촬영사진 검수</b> → [n장 올리기] → <b>③ 완료 모달</b>. ② 오른쪽 위 <b>이력 아이콘</b> 또는 완료 모달 [확인]에서 <b>④ 거래명세표 목록</b>으로 상태를 확인합니다(<b>작성 전 → 작성 완료</b>). 목록에는 올리자마자 'AI 검수중'으로 나오고 삭제한 건은 목록에서 지웁니다. 검수·반영은 클라이언트 재고운영 [AI 입고장]에서 하고, 앱은 <b>⑤ 작성 전 상세</b>와 <b>⑥ 원본 보기</b>를 조회합니다.</div>
     <div class="phones">
       <div class="pcol"><div class="pcap">① 문서 스캐너 · 촬영 <span class="sdk">ML Kit</span></div>
         <div class="phone"><div class="screen scn">
@@ -1007,7 +1007,7 @@
             <div class="okic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
             <h4>거래명세표 3장을 올렸어요</h4>
             <p>PC(클라이언트 3.0)에서 검수·반영 처리를 진행해 주세요.</p>
-            <div class="m-path">클라이언트 3.0 › 재고운영 › [AI 입고]</div>
+            <div class="m-path">클라이언트 3.0 › 재고운영 › [AI 입고장]</div>
             <div class="m-note">*검수 시간 최대 5분 소요</div>
             <div class="m-bb"><button class="m-list" onclick="toast('④ 거래명세표 목록으로 이동합니다')">목록 보기</button><button class="m-ok" onclick="toast('모달을 닫고 들어온 화면으로 돌아갑니다')">확인</button></div>
           </div></div>
@@ -1040,7 +1040,7 @@
           <div class="apph"><span class="bk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span>○○약품(주) · 11/05</div>
           <div class="abody dbody">
             <div class="dsec"><div class="dsum"><span class="it">다비듀오정 외 9품목</span><b>1,930,412원</b></div><div class="kv"><span class="k">올린 일시</span><span class="v">2026-11-05 14:10</span></div>
-              <div class="hintb">클라이언트 재고운영 <b>[AI 입고]</b>에서 검수·반영해 주세요.</div></div>
+              <div class="hintb">클라이언트 재고운영 <b>[AI 입고장]</b>에서 검수·반영해 주세요.</div></div>
             <div class="dsec"><div class="stit"><i></i>원본<span class="cap">누르면 크게 보기</span></div>
             <div class="thumbs"><div class="sthumb tap" id="aTh1" onclick="vOpen(1)"></div></div></div>
             
@@ -1064,12 +1064,12 @@
 
   <!-- ===================== 클라이언트 ===================== -->
   <div id="viewG" style="display:none">
-    <div class="tvsw" id="tvSw"><b>[AI 입고] 탭 건수 표시</b><button class="on" onclick="tabVar(0)">현재 · 빨간 배지</button><button onclick="tabVar(1)">시안 1 · 괄호 숫자</button><button onclick="tabVar(2)">시안 2 · 민트 배지</button><button onclick="tabVar(3)">시안 3 · 점</button></div>
-    <div class="hintbar">진입: 재고운영 탭 줄의 <b>[AI 입고 n]</b> 탭(기존 자동 입고 자리, n = 검수가 필요한 명세표 수)을 누르면 재고운영 창 안에 AI 입고 화면이 열립니다. 상태는 <b>AI OCR 검수중 → 반영전 → 입고 확정</b>입니다. 원본과 대조해 확인한 뒤 <b>[반영]</b>하면 바로 입고 확정되어 사입 관리 목록에 거래 1건이 추가되고 사입가·재고가 검수한 수량으로 반영됩니다. 검수중인 건은 '검수 대기 n건' 오른쪽 <b>[새로고침]</b>으로 최신 처리 상태를 불러오고, 반영한 건은 AI 입고 화면을 떠날 때까지 회색 ✓로 제자리에 남고, 다시 들어오면 목록에서 빠집니다(입고 내역은 사입 관리에서 확인).</div>
+    <div class="tvsw" id="tvSw"><b>[AI 입고장] 탭 건수 표시</b><button class="on" onclick="tabVar(0)">현재 · 빨간 배지</button><button onclick="tabVar(1)">시안 1 · 괄호 숫자</button><button onclick="tabVar(2)">시안 2 · 민트 배지</button><button onclick="tabVar(3)">시안 3 · 점</button></div>
+    <div class="hintbar">진입: 재고운영 탭 줄의 <b>[AI 입고장 n]</b> 탭(기존 자동 입고 자리, n = 검수가 필요한 명세표 수)을 누르면 재고운영 창 안에 AI 입고장 화면이 열립니다. 상태는 <b>AI OCR 검수중 → 반영전 → 입고 확정</b>입니다. 원본과 대조해 확인한 뒤 <b>[반영]</b>하면 바로 입고 확정되어 사입 관리 목록에 거래 1건이 추가되고 사입가·재고가 검수한 수량으로 반영됩니다. 검수중인 건은 '검수 대기 n건' 오른쪽 <b>[새로고침]</b>으로 최신 처리 상태를 불러오고, 반영한 건은 AI 입고장 화면을 떠날 때까지 회색 ✓로 제자리에 남고, 다시 들어오면 목록에서 빠집니다(입고 내역은 사입 관리에서 확인).</div>
     <div class="win txwin cwin">
       <div class="ctb"><span class="capp"><i></i></span><b>재고운영</b><span class="cbtns"><span>↻</span><span>⚙</span><span>−</span><span>✕</span></span></div>
       <div class="cpt">사입 관리</div>
-      <div class="tx-tabs"><span>재고 현황</span><span>실재고 관리(앱)</span><span>사용/판매 조회</span><span class="on" id="txTab" onclick="if(document.querySelector('.cwin').classList.contains('aion'))askClose()">사입 관리</span><span class="aitab" id="aiTab" onclick="openPop()">AI 입고<em class="cnt" id="aiCnt">2</em><span class="iic" id="aiTip">i<span class="iictip">약사앱 > 거래명세표 스캔에서 올린 거래명세표를 OCR과 AI 검수해 입고장을 작성합니다.<em>검수가 필요한 명세표 수가 배지로 표시됩니다.</em></span></span></span><span>입출고 현황</span><span>거래처 관리</span></div>
+      <div class="tx-tabs"><span>재고 현황</span><span>실재고 관리(앱)</span><span>사용/판매 조회</span><span class="on" id="txTab" onclick="if(document.querySelector('.cwin').classList.contains('aion'))askClose()">사입 관리</span><span class="aitab" id="aiTab" onclick="openPop()">AI 입고장<em class="cnt" id="aiCnt">2</em><span class="iic" id="aiTip">i<span class="iictip">약사앱 > 거래명세표 스캔에서 올린 거래명세표를 OCR과 AI 검수해 입고장을 작성합니다.<em>검수가 필요한 명세표 수가 배지로 표시됩니다.</em></span></span></span><span>입출고 현황</span><span>거래처 관리</span></div>
       <div class="txbody">
         <div class="txl">
           <div class="txf"><span class="in">2026-10-05</span><span class="dash">-</span><span class="in">2026-11-05</span><svg class="calic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1fb3a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M14 15l2 2-2 2M10 19l-2-2 2-2"/></svg><button class="txbtn g">당일</button><button class="txbtn g">1개월</button><button class="txbtn g">3개월</button></div>
@@ -1576,13 +1576,13 @@ function vendReg(){ if(vendSel) pickVend(vendSel); }
 function pickVend(n){ var D=DOCS[cur]; D.name=n; D.newVendor=false; D.cand=null; document.getElementById('sVendor').value=n; document.getElementById('sVendor').classList.remove('c-chk-in'); document.getElementById('vNote').value=VNOTE[n]||''; markDirty(); closeVend(); render(); toast(n+'(으)로 연결했어요'); }
 function revert(i){ var it=items[i]; it.name=it.raw; it.st='chk'; render(); }
 var z=100; function zoom(s){ z=Math.max(60,Math.min(160,z+s*20)); document.getElementById('zv').textContent=z+'%'; document.getElementById('paper').style.transform='scale('+(z/100)+')'; }
-// [AI 입고] 탭 건수 표시 시안 전환 — 0 현재(빨간 배지 · ⓘ) / 1 괄호 숫자(ⓘ 없음) / 2 민트 배지 / 3 점(건수는 화면 안 '검수 대기 n건')
+// [AI 입고장] 탭 건수 표시 시안 전환 — 0 현재(빨간 배지 · ⓘ) / 1 괄호 숫자(ⓘ 없음) / 2 민트 배지 / 3 점(건수는 화면 안 '검수 대기 n건')
 function tabVar(n){ var w=document.querySelector('.cwin'); if(!w) return; [1,2,3].forEach(function(i){ w.classList.toggle('tv'+i,i===n); });
   document.querySelectorAll('#tvSw button').forEach(function(b,i){ b.classList.toggle('on',i===n); }); }
 (function(){ var m=/[?&]tv=(\d)/.exec(location.search); if(m) setTimeout(function(){ tabVar(+m[1]); },0); })();
-// [AI 입고] 탭 — 재고운영 창 안에서 사입 관리 본문 대신 AI 입고 화면을 보여 준다
+// [AI 입고장] 탭 — 재고운영 창 안에서 사입 관리 본문 대신 AI 입고장 화면을 보여 준다
 function aiTabMode(on){ var w=document.querySelector('.cwin'); if(!w) return; w.classList.toggle('aion',on);
-  var t=document.getElementById('txTab'), a=document.getElementById('aiTab'), c=w.querySelector('.cpt'); if(t) t.classList.toggle('on',!on); if(a) a.classList.toggle('on',on); if(c) c.textContent=on?'AI 입고':'사입 관리'; }
+  var t=document.getElementById('txTab'), a=document.getElementById('aiTab'), c=w.querySelector('.cpt'); if(t) t.classList.toggle('on',!on); if(a) a.classList.toggle('on',on); if(c) c.textContent=on?'AI 입고장':'사입 관리'; }
 function openPop(){ var p=document.getElementById('aiPop'), w=document.querySelector('.cwin'); if(w&&p.parentNode!==w) w.appendChild(p); p.classList.add('on'); aiTabMode(true); }
 var STL={wip:'AI OCR 검수중', chk:'반영전', done:'입고 확정'};
 function renderList(){
@@ -1603,7 +1603,7 @@ function refreshOcr(){ var w=Object.keys(DOCS).filter(function(k){ return DOCS[k
   cMsg('최신 OCR 처리 상태를 불러왔어요 · '+w.length+'건이 반영전으로 바뀌었어요'); }
 function sortList(v,quiet){ renderList(); }
 function closePop(){ document.getElementById('aiPop').classList.remove('on'); aiTabMode(false); Object.keys(DOCS).forEach(function(k){ if(DOCS[k].st==='done') DOCS[k].gone=true; }); if(DOCS[cur]&&DOCS[cur].gone){ var n=nextChk(); if(n&&!DOCS[n].gone) pickDoc(n); else renderList(); } }
-// '검수 대기 n건'과 탭 배지 [AI 입고 n]은 같은 수 — 지금 검수할 반영전 건만 센다(AI OCR 검수중 건은 목록에만 보임)
+// '검수 대기 n건'과 탭 배지 [AI 입고장 n]은 같은 수 — 지금 검수할 반영전 건만 센다(AI OCR 검수중 건은 목록에만 보임)
 function setCnt(){ var w=Object.keys(DOCS).filter(function(k){return DOCS[k].st==='chk';}).length; document.getElementById('waitCnt').textContent=w; document.getElementById('aiCnt').textContent=Object.keys(DOCS).filter(function(k){return DOCS[k].st==='chk';}).length; }
 var TODAY='2026-11-05'; // 프로토타입 기준 오늘 — 일자 기본값은 오늘(Q18)
 function pickDoc(k){
@@ -1679,7 +1679,7 @@ function rejNo(){ document.getElementById('rejPop').classList.remove('on'); }
 // [삭제] 확인 → 삭제 완료 모달 → [확인]하면 목록 순서상 다음 검수 대기 건으로 넘어간다. 남은 건이 없으면 팝업을 닫는다
 var delNext=null;
 function showMsg(h){ document.getElementById('msgBody').innerHTML=h; document.getElementById('msgPop').classList.add('on'); }
-// 마지막 반영전 건을 반영하면 AI 입고 화면 위에 완료 모달을 띄우고, 모달을 닫을 때 AI 입고 화면도 닫아 사입 관리 탭으로 돌아간다
+// 마지막 반영전 건을 반영하면 AI 입고장 화면 위에 완료 모달을 띄우고, 모달을 닫을 때 AI 입고장 화면도 닫아 사입 관리 탭으로 돌아간다
 var lastDone=false;
 function msgClose(){ document.getElementById('msgPop').classList.remove('on'); if(lastDone){ lastDone=false; closePop(); } }
 function rejOk(){ rejNo(); var nx=nextWait(cur); if(nx===cur) nx=null; delete DOCS[cur]; setCnt(); delNext=nx; document.getElementById('delDone').classList.add('on'); }
