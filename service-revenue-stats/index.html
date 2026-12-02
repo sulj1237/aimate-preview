@@ -1316,9 +1316,9 @@ function openAct(k){ const {kind,x,g}=PACT[k], o=(a,v)=>a.map(([t])=>`<option ${
   const fails=g.rs.filter(y=>!y.ok), now='2027-01';
   let title, body, go, note;
   if(kind==='man'){ title='수기 결제';
-    // 미납분 결제 = 미결제 청구 건을 골라 결제(이미 결제된 청구 건은 고를 수 없음 — 중복 결제 방지) / 청구 누락분 결제 = 대상 청구월 · 추가 결제 금액 · 사유(12-02)
+    // 미납분 결제 = 결제가 필요한 청구월만 보여 주고 골라 결제(결제된 달은 목록에 없음 — 중복 결제 방지) / 청구 누락분 결제 = 대상 청구월 · 추가 결제 금액 · 사유(12-02)
     const bms=['2026-11','2026-12','2027-01'], st=bms.map(m=>{ const ps=PAYS.filter(x=>x.name===g.name&&x.bm===m&&x.date<=TODAY_S), ok=ps.filter(x=>x.ok&&!cxOut(x)), fl=ps.filter(x=>!x.ok);
-      return {m, ok:ok.length>0, fl:fl[fl.length-1], amt:(ok[0]||fl[fl.length-1]||{}).amt}; }).filter(x=>x.ok||x.fl).reverse();
+      return {m, ok:ok.length>0, fl:fl[fl.length-1], amt:(ok[0]||fl[fl.length-1]||{}).amt}; }).filter(x=>!x.ok&&x.fl).reverse();   // 결제가 필요한 청구월만(결제된 달은 목록에 없음 — 중복 결제 방지)
     const unp=st.map(x=>`<label class="aunp${x.ok?' dis':''}"><input type="checkbox" ${x.ok?'disabled':x.m===g.bm?'checked':''}> ${x.m} · ${fmt(x.amt||0)}원 · ${x.ok?'<b class="aok">결제 완료</b>':x.fl.date.slice(5)+' 결제 실패'}</label>`).join('')||'<span class="aro">미결제 청구 건 없음</span>';
     body=fr('결제 카드','<span class="aro">등록 카드 · 뒤 4자리 ****</span>')+
       fr('결제 사유',`<select class="fi aCat" id="aPayCat">${o(PAY_CAT,'미납분 결제')}</select>`,'aCatRow')+
