@@ -7,7 +7,7 @@
 <!--
   약국 상세 › 약국 서비스 — 개편 시안(12-02). 기준: 서비스 개편안(서비스 선택 → 서비스 정보 → 수량 및 할인 + 요금 상세) + 12-01 · 12-02 회의 확정 · 추가 필요 부분.
   확정: 풀패키지 신규 판매 중단(기존 약국은 개별 서비스로 나눠 10만 원에 맞춤) · 데모 일할 과금 없음(데모 끝나면 다음 정기 결제일) · 결합 할인 명칭 · 개별 할인 · 총 할인율.
-  확인 필요: DRS 지원 할인 기준(계약서 50,000원 할인 vs 회의록 0원) · 장비비 금액 · 서비스 · 장비 서버 연결.
+  확인 필요: DRS 지원 할인 기준(계약서 50,000원 할인 vs 회의록 0원) · 장비비 금액 · 서비스 · 장비 서버 연결 · 레거시 상태 · 상태별 필수 일자.
   금액은 VAT 별도, 스마트 OCR은 이전 요금(30,000 + 장비 15,000). 약국명 · 사업자번호는 예시값.
 -->
 <style>
@@ -40,7 +40,7 @@
   .chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line);color:#4b5158;background:#fff}
   .chip.on{background:#ecfdf3;border-color:#abefc6;color:#067647}
   .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
-  .tag.eq{background:#eef2ff;color:#3b5bdb}.tag.ex{background:#fef3f2;color:#b42318}.tag.stop{background:#f2f4f7;color:#475467}.tag.chk{background:#fffaeb;color:var(--warn)}.tag.vip{background:#f4ebff;color:#6941c6}.tag.drs{background:#e0f2fe;color:#026aa2}
+  .tag.eq{background:#eef2ff;color:#3b5bdb}.tag.ex{background:#fef3f2;color:#b42318}.tag.stop{background:#f2f4f7;color:#475467}.req{color:#d92d20;margin-left:1px}.tag.v2{background:#f3e8ff;color:#7c3aed}.tag.chk{background:#fffaeb;color:var(--warn)}.tag.vip{background:#f4ebff;color:#6941c6}.tag.drs{background:#e0f2fe;color:#026aa2}
   .grp{margin-bottom:12px}.grp h4{margin:0 0 8px;font-size:12.5px}.grp h4 small{font-weight:500;color:var(--muted);margin-left:6px}
   .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .card{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}
@@ -101,9 +101,12 @@ const SV={
   PF:{n:'파머시 퍼스트',g:'basic',svc:40000,eq:0,rate:50,drs:1},
   FREE:{n:'무료 사용',g:'basic',svc:0,eq:0,rate:50}};
 const GRP=[['full','풀패키지','신규 판매 중단 — 기존 약국은 개별 서비스로 나눠 등록'],['addon','부가 서비스','할인 제외'],['basic','개별 서비스','가장 비싼 1대 정가, 나머지 서비스 요금 결합 할인 50% · 장비비 할인 없음']];
-// 서비스 상태 — 실서버 값 10개 + 정지. 과금 = 승인 · 데모 · 설치 완료 · 설치 예정 · 테스트 (레거시 확인 후 정리)
-const ST=['승인','데모','설치 완료','설치 예정','테스트','신청','설치일자 조율','2차 영업 필요','설치 보류','정지','해지'];
-const BILL=new Set(['승인','데모','설치 완료','설치 예정','테스트']);
+// 서비스 상태 — 개편 상태 9개(실서버 값 중 사용 상태 + 2차 설치 예정 · 정지). 레거시 상태는 이관 때 개편 상태로 바꾸고 선택지에서 제거
+const ST=['신청','설치 예정','2차 설치 예정','설치 완료','데모','승인','테스트','정지','해지'];
+const LEGACY=['설치일자 조율','2차 영업 필요','설치 보류'];
+const BILL=new Set(['승인','데모','설치 완료','설치 예정','2차 설치 예정','테스트']);
+// 상태별 필수 일자 — 저장할 때 * 항목이 비어 있으면 저장 버튼 비활성. 승인일은 첫 유료 결제 성공일로 자동 기록
+const REQ={'신청':['신청일'],'설치 예정':['신청일','설치 예정일'],'2차 설치 예정':['신청일','설치일','설치 예정일(2차)'],'설치 완료':['신청일','설치일'],'데모':['신청일','설치일','데모 시작일','데모 종료일'],'승인':['신청일','계약일','설치일','과금 시작일'],'테스트':['신청일'],'정지':['정지 시작일','정지 사유'],'해지':['해지일','해지 사유']};
 const XR=['계약 할인','보상 · 테스트','기타'];
 // 기타 할인 옵션 — 서비스 설정 › 기타 할인 옵션 관리(시작일 · 종료일 입력 여부, 사유 직접 입력)
 const ETC=[['','없음',0,0,0],['프로모션 할인','프로모션 할인',1,1,0],['영구 할인','영구 할인',1,0,0],['이벤트 할인','이벤트 할인',0,1,0],['신규 영업 할인','스마트 OCR 신규 영업(1년)',1,1,0],['기타','기타(직접 입력)',0,0,1]];
@@ -149,12 +152,14 @@ function info(){
   const rows=[...S.sel].map(c=>{ const s=S.st[c]||'승인', own=S.own.has(c);
     const extra=s==='데모'?`<span class="dates">데모 <b>2027-01-05 ~ 2027-02-04</b> <span class="hint">(30일 · 넘기면 연장 사유 필수 · 끝나면 다음 정기 결제일에 결제)</span></span>`:s==='정지'?`<span class="dates">정지 시작일 <input class="fi sm" type="date" value="2027-01-20"> 정지 사유 <input class="fi sm" placeholder="사유"></span>`:s==='해지'?`<span class="dates">해지일 <input class="fi sm" type="date" value="2027-01-31"> 해지 사유 <select class="fi sm">${opt(['폐업','양도양수','타사 이전','기타'],'')}</select></span>`:'';
     return `<tr data-row="${c}"><td><b>${SV[c].n}</b></td><td><select class="fi sm" data-st="${c}">${ST.map(x=>`<option ${x===s?'selected':''}>${x}</option>`).join('')}</select>${BILL.has(s)?'':'<div class="hint">과금 제외</div>'}</td>
-      <td>${own?`<span class="dates">신청일 <input class="fi sm" type="date" value="2027-01-10"> 계약일 <input class="fi sm" type="date" value="2027-01-12"> 설치 예정일 <input class="fi sm" type="date" value="2027-01-20"> 과금 시작일 <input class="fi sm" type="date" value="2027-02-05"></span>`:'<span class="hint">공통 정보</span>'} ${extra}</td>
+      <td>${own?`<span class="dates">${[['신청일','2027-01-10'],['계약일','2027-01-12'],['설치 예정일','2027-01-20'],['설치일','2027-01-20'],['과금 시작일','2027-02-05']].map(([n,v])=>`${n}${(REQ[s]||[]).includes(n)?'<b class="req">*</b>':''} <input class="fi sm" type="date" value="${v}">`).join(' ')}</span>`:'<span class="hint">공통 정보</span>'} ${extra}</td>
       <td class="num"><button class="btn sm" data-own="${c}">${own?'공통 정보로':'개별 설정'}</button></td></tr>`; }).join('');
   return `<div class="panel" id="secInfo"><div class="ph"><h3>2. 서비스 정보</h3></div><div class="pb">
     <div class="dates" id="comInfo" style="margin-bottom:10px">공통 정보 — 신청일 <b>2026-12-28</b> · 계약일 <b>2027-01-02</b> · 설치 예정일 <b>2027-01-05</b> · 설치일 <b>2027-01-05</b> · 과금 시작일 <b>2027-02-05</b></div>
     <table class="t"><thead><tr><th style="width:170px">서비스</th><th style="width:170px">상태</th><th>일정</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="anote">* 과금 제외 상태는 수량 및 할인에 나오지 않습니다</div></div></div>`; }
+    <div class="anote">* 과금 제외 상태는 수량 및 할인에 나오지 않습니다</div>
+    <table class="t" id="reqTbl" style="margin-top:12px"><thead><tr><th style="width:170px">상태 <span class="tag chk">확인 필요</span></th><th>필수 입력</th><th style="width:110px">과금</th></tr></thead><tbody>${ST.map(x=>`<tr><td>${x}</td><td>${REQ[x].map(r=>r+' *').join(' · ')}</td><td>${BILL.has(x)?'과금':'<span class="hint">과금 제외</span>'}</td></tr>`).join('')}</tbody></table>
+    <div class="anote" id="legacyNote">* 승인일은 첫 유료 결제가 성공한 날로 자동 기록됩니다<br>* 레거시 상태(${LEGACY.join(' · ')})는 이관 때 개편 상태로 바꾸고 선택지에서 제거합니다 <span class="tag chk">확인 필요</span></div></div></div>`; }
 function qd(C){
   const rows=C.codes.map(c=>{ const v=SV[c], l=C.L[c], x=S.xd[c]||{a:0,r:'',m:''};
     return `<tr data-q="${c}"><td><b>${v.n}</b>${v.rate===0?'<span class="tag ex">할인 제외</span>':''}${l.vip?'<span class="tag vip">VIP 지원 · 0원</span>':''}${l.drs?'<span class="tag drs">DRS 지원</span>':''}</td>
@@ -242,7 +247,7 @@ function renderEquip(){
   $('crumbB').textContent='장비 관리';
   const rows=[['키오스크',15000,'키오스크',1],['스캐너',15000,'스마트 OCR',1]].map(r=>`<tr><td><b>${r[0]}</b></td><td class="num">${fmt(r[1])} <span class="tag chk">확인 필요</span></td><td>${r[2]}</td><td>${yn(r[3])}</td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="eqList"><div class="ph"><h3>장비 관리</h3><span class="right"><button class="btn sm pri" data-toast="시안 — 장비 추가">장비 추가</button></span></div>${tbl(['장비','장비비 (부가세 별도)','연결 서비스','사용'],rows,'eqTbl')}
-    <div class="pb anote">* 장비 마스터만 관리합니다. 약국별 설치 장비 · 수량 · 교체 · 회수는 장비 관리 고도화에서 이어 갑니다</div></div>`; }
+    <div class="pb anote" id="eqNote">* 장비 마스터(장비 · 장비비 · 연결 서비스)를 관리합니다. 약국별 설치 수량은 서비스 등록의 수량으로 관리합니다<br>* 약국별 설치 · 교체 · 회수 이력은 별도 장비 관리 메뉴에서 관리합니다 <span class="tag v2">2차 개발</span></div></div>`; }
 function renderEtcOpt(){
   $('crumbB').textContent='기타 할인 옵션 관리';
   const rows=ETC.slice(1).map(r=>`<tr><td><b>${r[1]}</b></td><td>${r[2]?'입력':'—'}</td><td>${r[3]?'입력':'—'}</td><td>${r[4]?'입력':'—'}</td><td>${r[3]?'종료 7일 전 담당자':'—'}</td><td>${yn(1)}</td></tr>`).join('')+`<tr><td><b>풀패키지 전환</b></td><td>입력</td><td>—</td><td>—</td><td>—</td><td>${yn(1)}</td></tr>`;
