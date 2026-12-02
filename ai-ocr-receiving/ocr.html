@@ -1037,7 +1037,7 @@
       <div class="pcol"><div class="pcap">⑤ 상세 · 작성 전</div>
         <div class="phone"><div class="screen">
           <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
-          <div class="apph"><span class="bk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span>○○약품(주) · 11/05<button class="hdel" id="dDel" onclick="document.getElementById('dDelAsk').classList.add('on')">삭제</button></div>
+          <div class="apph"><span class="bk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span>○○약품(주) · 11/05</div>
           <div class="abody dbody">
             <div class="dsec"><div class="dsum"><span class="it">다비듀오정 외 9품목</span><b>1,930,412원</b></div><div class="kv"><span class="k">올린 일시</span><span class="v">2026-11-05 14:10</span></div>
               <div class="hintb">클라이언트 재고운영 <b>[AI 입고]</b>에서 검수·반영해 주세요.</div></div>
@@ -1045,11 +1045,7 @@
             <div class="thumbs"><div class="sthumb tap" id="aTh1" onclick="vOpen(1)"></div></div></div>
             
           </div>
-        <div class="phmask" id="dDelAsk"><div class="phsheet">
-            <div class="t">거래명세표를 삭제할까요?</div>
-            <div class="d">클라이언트 AI 입고에서도 삭제되고, 되돌릴 수 없어요.</div>
-            <div class="bb"><button style="border:1px solid var(--line);background:#fff;color:#333" onclick="document.getElementById('dDelAsk').classList.remove('on')">취소</button><button style="border:none;background:#f04438;color:#fff" onclick="document.getElementById('dDelAsk').classList.remove('on');toast('삭제했어요 · ④ 거래명세표 목록으로 돌아갑니다')">삭제</button></div>
-          </div></div>
+        
         </div></div>
       </div>
 
@@ -1143,7 +1139,7 @@
           <div class="footbar bf-foot bf-footrow">
             <button class="bfbtn del" onclick="rejAsk()">삭제</button>
             <span class="bf-done" id="doneNote"></span>
-            <span class="bf-r"><button class="bfbtn cls" onclick="askClose()">닫기</button><button class="bfbtn ok" id="okBtn" onclick="approve()">반영</button></span>
+            <span class="bf-r"><button class="bfbtn cls" id="nextBtn" onclick="goNext()">다음</button><button class="bfbtn ok" id="okBtn" onclick="approve()">반영</button></span>
           </div>
       </div>
     </div>
@@ -1607,7 +1603,8 @@ function refreshOcr(){ var w=Object.keys(DOCS).filter(function(k){ return DOCS[k
   cMsg('최신 OCR 처리 상태를 불러왔어요 · '+w.length+'건이 반영전으로 바뀌었어요'); }
 function sortList(v,quiet){ renderList(); }
 function closePop(){ document.getElementById('aiPop').classList.remove('on'); aiTabMode(false); Object.keys(DOCS).forEach(function(k){ if(DOCS[k].st==='done') DOCS[k].gone=true; }); if(DOCS[cur]&&DOCS[cur].gone){ var n=nextChk(); if(n&&!DOCS[n].gone) pickDoc(n); else renderList(); } }
-function setCnt(){ var w=Object.keys(DOCS).filter(function(k){return DOCS[k].st==='chk'||DOCS[k].st==='wip';}).length; document.getElementById('waitCnt').textContent=w; document.getElementById('aiCnt').textContent=Object.keys(DOCS).filter(function(k){return DOCS[k].st==='chk';}).length; }
+// '검수 대기 n건'과 탭 배지 [AI 입고 n]은 같은 수 — 지금 검수할 반영전 건만 센다(AI OCR 검수중 건은 목록에만 보임)
+function setCnt(){ var w=Object.keys(DOCS).filter(function(k){return DOCS[k].st==='chk';}).length; document.getElementById('waitCnt').textContent=w; document.getElementById('aiCnt').textContent=Object.keys(DOCS).filter(function(k){return DOCS[k].st==='chk';}).length; }
 var TODAY='2026-11-05'; // 프로토타입 기준 오늘 — 일자 기본값은 오늘(Q18)
 function pickDoc(k){
   if(!DOCS[k]) return;
@@ -1636,7 +1633,7 @@ function emptyCnt(){ var D=DOCS[cur]; if(!D||D.st!=='chk') return 0; var n=0;
   items.forEach(function(it){ var m=it.st==='chk';
     [it.vat, m?'':it.code, m?'':bcOf(it), it.name, m?'':typeOf(it), unitOf(it), it.price, it.qty, (m?'':it.mk), it.exp, it.lot].forEach(function(v){ if(v==null||String(v).trim()===''||v==='—') n++; }); });
   return n; }
-function okState(){ var b=document.getElementById('okBtn'); if(!b) return; var n=emptyCnt(); b.disabled=n>0; b.title=n>0?'빈 값이 있어요':''; }
+function okState(){ nextState(); var b=document.getElementById('okBtn'); if(!b) return; var n=emptyCnt(); b.disabled=n>0; b.title=n>0?'빈 값이 있어요':''; }
 function approve(force){
   var D=DOCS[cur]; if(D.st!=='chk'){ cMsg(D.st==='wip'?'AI OCR 검수가 끝나면 반영할 수 있어요':'이미 반영한 명세표예요'); return; }
   if(emptyCnt()>0) return;
@@ -1668,6 +1665,10 @@ function leaveStay(){ pendingLeave=null; document.getElementById('leavePop').cla
 function leaveGo(){ var D=DOCS[cur]; document.getElementById('leavePop').classList.remove('on'); if(D){ D.items=JSON.parse(D.base); D.name=D.name0; D.newVendor=D.nv0; D.cand=D.cand0; D.dirty=false; items=D.items; } var fn=pendingLeave; pendingLeave=null; if(fn) fn(); cMsg('수정 사항을 반영하지 않고 나왔어요 · 반영전으로 남아 있어요'); }
 function listPick(k){ if(k===cur) return; guardLeave(function(){ pickDoc(k); }); }
 function askClose(){ guardLeave(function(){ pickDoc(cur); closePop(); }); }
+// [다음] — 목록 정렬 순서상 다음 반영전 명세표를 연다(반영 · 삭제 뒤 이동과 같은 순서). 고친 값이 있으면 나가기 확인 창을 먼저 띄운다. 다른 반영전 명세표가 없으면 비활성
+function nextOther(){ var nx=nextWait(cur); return (nx&&nx!==cur)?nx:null; }
+function goNext(){ var nx=nextOther(); if(!nx) return; guardLeave(function(){ pickDoc(nx); }); }
+function nextState(){ var b=document.getElementById('nextBtn'); if(b) b.disabled=!nextOther(); }
 function markDirty(){ var D=DOCS[cur]; if(D && D.st==='chk') D.dirty=true; }
 function toggleTip(e){ e.stopPropagation(); document.getElementById('tipWrap').classList.toggle('on'); }
 document.addEventListener('click',function(e){ ['tipWrap','vatTip'].forEach(function(id){ var w=document.getElementById(id); if(w && !w.contains(e.target)) w.classList.remove('on'); }); });
