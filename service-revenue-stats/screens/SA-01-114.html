@@ -165,6 +165,8 @@
   .aform .afr{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;margin-top:8px;font-size:12.5px}.aform .afl{font-weight:700;color:#4b5158}.aform .areq{color:#e5484d;margin-left:2px;font-weight:800}.aform .fi{width:100%;box-sizing:border-box}.aform .aro{color:#2b2f33}
   .aform .asum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;background:#F7F9FA;border-radius:8px;padding:10px;font-size:11.5px;color:#5b6168}.aform .asum b{display:block;font-size:13px;color:#2b2f33;margin-top:2px}
   .aform .fi{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 9px;font:inherit;font-size:12.5px;background:#fff}.aform .red{color:var(--up)}
+  .lsum{margin-left:6px;color:#5b6168;font-size:12.5px}.lsum b{color:#1f2328}
+  .aform .aunpl{display:flex;flex-direction:column;gap:4px}.aform .aunp{display:flex;align-items:center;gap:6px;font-size:12.5px}.aform .aunp.dis{color:#8a9099}.aform .aok{color:#0f8a74}
   .aform .anote2{font-size:11.5px;color:#8a9099;margin-top:10px}.dlg .af{display:flex;justify-content:flex-end;gap:6px;padding:10px 18px 14px;border-top:1px solid var(--line)}
   .dlgw{position:fixed;inset:0;background:rgba(17,24,39,.38);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
   .dlg{background:#fff;border-radius:10px;width:min(620px,100%);max-height:84vh;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.18)}
@@ -416,8 +418,7 @@
 
     <div class="panel" id="phPanel" style="margin-top: 0px;">
       <div class="ph"><h3>약국별 청구 <span class="tip" data-tip="증감 · 증감률 = 전월 같은 항목 금액 대비 당월. 전월은 한 달 전체 기준 (예: 1월에 보는 12월 결제 완료 = 12월분으로 결제된 모든 건)">i</span></h3></div>
-      <div class="brow" style="display: none;"><div class="bcell"><div class="bk">청구 예정</div><div class="bv">35,200,000<small> 원</small></div>
-      <div class="bs">638곳 · <span class="downc">▼ 55,000원 −0.2%</span></div></div><div class="bcell"><div class="bk">결제 완료</div><div class="bv">35,205,500<small> 원</small></div>
+      <div class="brow" style="display: none;"><div class="bcell"><div class="bk">결제 완료</div><div class="bv">35,205,500<small> 원</small></div>
       <div class="bs">628곳 · <span class="upc">▲ 555,500원 +1.6%</span></div></div><div class="bcell"><div class="bk">미결제</div><div class="bv">544,500<small> 원</small></div>
       <div class="bs">10곳 · <span class="upc">▲ 423,500원 +350.0%</span></div></div><span class="bsep"></span><div class="bcell dsc"><div class="bk">결합 할인</div><div class="bv">−4,499,000<small> 원</small></div>
       <div class="bs">182곳 · <span class="upc">▲ 60,500원 +1.4%</span></div></div><div class="bcell dsc"><div class="bk">개별 할인</div><div class="bv">−261,250<small> 원</small></div>
@@ -429,10 +430,10 @@
         </div>
       <div class="ptabs" role="tablist"><button class="ptab on" role="tab" aria-selected="true" data-tab="paid">결제 완료</button><button class="ptab " role="tab" aria-selected="false" data-tab="unpaid">미결제</button></div>
       
-      <div class="psum"><span><b>1</b>개 약국</span>
+      <div class="psum"><span><b>1</b>개 약국 <span class="lsum" id="listSum">· 실결제 금액 합계 <b>22,000원</b></span></span>
         <span class="pctl">
           <label class="ckf"><input type="checkbox" id="cause"> 계약 확인 필요만 (0)</label>
-          <label class="ckf"><input type="checkbox" id="man"> 누락 청구만 (0)</label><label class="ckf"><input type="checkbox" id="sup"> 보완 청구만 (0)</label>
+          
           <div class="msel"><button class="btn sm " id="optBtn">매출 항목 · 전체 ▾</button>
           </div>
           <select class="fsel " data-f="equip" id="fEquip" title="약국에 설치된 장비(VAN 포함)"><option value="" selected="">설치 장비 · 전체</option><option value="모바일OCR">설치 장비 · 모바일OCR</option><option value="파머시퍼스트">설치 장비 · 파머시퍼스트</option><option value="키오스크">설치 장비 · 키오스크</option><option value="스캐너">설치 장비 · 스캐너</option><option value="2D">설치 장비 · 2D</option><option value="VAN">설치 장비 · VAN</option></select>

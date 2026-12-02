@@ -165,6 +165,8 @@
   .aform .afr{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;margin-top:8px;font-size:12.5px}.aform .afl{font-weight:700;color:#4b5158}.aform .areq{color:#e5484d;margin-left:2px;font-weight:800}.aform .fi{width:100%;box-sizing:border-box}.aform .aro{color:#2b2f33}
   .aform .asum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;background:#F7F9FA;border-radius:8px;padding:10px;font-size:11.5px;color:#5b6168}.aform .asum b{display:block;font-size:13px;color:#2b2f33;margin-top:2px}
   .aform .fi{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 9px;font:inherit;font-size:12.5px;background:#fff}.aform .red{color:var(--up)}
+  .lsum{margin-left:6px;color:#5b6168;font-size:12.5px}.lsum b{color:#1f2328}
+  .aform .aunpl{display:flex;flex-direction:column;gap:4px}.aform .aunp{display:flex;align-items:center;gap:6px;font-size:12.5px}.aform .aunp.dis{color:#8a9099}.aform .aok{color:#0f8a74}
   .aform .anote2{font-size:11.5px;color:#8a9099;margin-top:10px}.dlg .af{display:flex;justify-content:flex-end;gap:6px;padding:10px 18px 14px;border-top:1px solid var(--line)}
   .dlgw{position:fixed;inset:0;background:rgba(17,24,39,.38);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
   .dlg{background:#fff;border-radius:10px;width:min(620px,100%);max-height:84vh;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.18)}
@@ -653,7 +655,7 @@ let fi=0; const nextFail = () => FAIL_RS[fi++ % FAIL_RS.length];
 const pay = (p,bm,amt,reason,ok,date,fail) => PAYS.push({name:p.name,bm,amt,reason,ok,date,fail:fail||''});
 PH.forEach(p=>['2026-11','2026-12','2027-01'].forEach(bm=>{
   if(!live(bm)(p)) return;
-  const m=MON[bm], a=amtOf(p,bm), late=()=>'[누락 청구] '+MON[bm]+'월분';   // 수기 결제 = 카테고리 + 메모
+  const m=MON[bm], a=amtOf(p,bm), late=()=>'[미납분 결제] '+MON[bm]+'월분';   // 수기 결제 = 카테고리 + 메모
   // 서비스 추가 달은 그 서비스 무료(billP), 신규 약국 첫 달은 결제 없음 (데모 기간 무료 · 다음 달부터 청구)
   const base = a;
   const newJoin = bm!=='2026-11' && !p.sub[bm==='2026-12'?'2026-11':'2026-12'].length;
@@ -661,7 +663,7 @@ PH.forEach(p=>['2026-11','2026-12','2027-01'].forEach(bm=>{
   const rd=(arr,seed)=>RETRY_D[(arr.indexOf(p)+seed)%RETRY_D.length];
   if(MAN_M.includes(p)){ pay(p,bm,base,late(),true,d2(m,9+MAN_M.indexOf(p)%3)); return; }
   if(PAIR.includes(p) && bm==='2026-12') return;                                                    // 12월분은 1월에 함께
-  if(PAIR.includes(p) && bm==='2027-01'){ const d=PAIR_D[PAIR.indexOf(p)]; pay(p,'2026-12',amtOf(p,'2026-12'),'[누락 청구] 12월분',true,d2(1,d)); pay(p,bm,base,late(),true,d2(1,d)); return; }
+  if(PAIR.includes(p) && bm==='2027-01'){ const d=PAIR_D[PAIR.indexOf(p)]; pay(p,'2026-12',amtOf(p,'2026-12'),'[미납분 결제] 12월분',true,d2(1,d)); pay(p,bm,base,late(),true,d2(1,d)); return; }
   if(bm==='2026-11' && SEP_RETRY.includes(p)){ pay(p,bm,base,reasonOf(p,bm),false,d2(11,5),nextFail()); pay(p,bm,base,late(),true,d2(11,rd(SEP_RETRY,2))); return; }
   if(bm==='2026-11' && SEP_LATE1.includes(p)){ pay(p,bm,base,reasonOf(p,bm),false,d2(11,5),nextFail()); pay(p,bm,base,late(),true,d2(12,5)); return; }
   if(bm==='2026-12' && OCT_RETRY.includes(p)){ pay(p,bm,base,reasonOf(p,bm),false,d2(12,5),nextFail()); pay(p,bm,base,late(),true,d2(12,rd(OCT_RETRY,5))); return; }
@@ -670,7 +672,7 @@ PH.forEach(p=>['2026-11','2026-12','2027-01'].forEach(bm=>{
   if(bm==='2027-01' && NOV_OPEN.includes(p)){ pay(p,bm,base,reasonOf(p,bm),false,d2(1,5),nextFail()); return; }
   pay(p,bm,base,reasonOf(p,bm),true,d2(m,5));
   // 실데이터 사례 — 정기 결제와 별도로 서비스 추가분을 같은 달에 수기 결제(12월은 수기 재결제라 비고가 두 달 다름)
-  if(bm==='2027-01' && p===OCT_RETRY[0]) pay(p,bm,22000,'[보완 청구] 1월분 · 파머시퍼스트 가입',true,d2(1,6));
+  if(bm==='2027-01' && p===OCT_RETRY[0]) pay(p,bm,22000,'[청구 누락분 결제] 1월분 · 파머시퍼스트 가입',true,d2(1,6));
 }));
 UN_PH.forEach(n=>['2026-11','2026-12','2027-01'].forEach(bm=>PAYS.push({name:n,bm,amt:49500,reason:MON[bm]+'월 서비스 이용료',ok:true,date:d2(MON[bm],5),fail:''})));
 // 결제 예시를 만든 뒤 목록에 추가 (다른 약국의 결제 실패 · 재시도 예시는 그대로)
@@ -1152,20 +1154,13 @@ function renderMain(){
   const pre0=allRows.filter(r=>inTab(r) && (!S.opts.size||S.opts.has(r.svc)) && matchQ(r.name) && passF(r.name));
   const memoCnt=k=>new Set(pre0.filter(MEMO_F[k][1]).map(r=>r.name)).size;
   if(S.cause!=='all' && !MEMO_F[S.cause]) S.cause='all';
-  // 누락 청구만 · 보완 청구만 (결제 완료 목록, 12-01 회의: 결제 방식 열 대신)
-  //   누락 청구 = 결제되지 않은 청구분(밀린 대금)을 결제 — 결제 사유 '누락 청구' 또는 지난 청구월분 결제
-  //   보완 청구 = 정기 결제에 빠진 금액을 추가로 결제 — 결제 사유 '보완 청구'
-  const manOn=T!=='unpaid'; if(!manOn){ S.man=false; S.sup=false; }
-  const inM=x=>x.ok && !cxOut(x) && x.date.slice(0,7)===S.month && x.date<=TODAY_S;
-  const manSet=new Set(PAYS.filter(x=>inM(x) && (/^\[누락 청구\]/.test(x.reason||'') || x.bm<S.month)).map(x=>x.name));
-  const supSet=new Set(PAYS.filter(x=>inM(x) && /^\[보완 청구\]/.test(x.reason||'')).map(x=>x.name));
-  const manCnt=new Set(pre0.filter(r=>manSet.has(r.name)).map(r=>r.name)).size, supCnt=new Set(pre0.filter(r=>supSet.has(r.name)).map(r=>r.name)).size;
+  // 결제 사유별 필터 없음(12-02) — 미납분 결제 · 청구 누락분 결제는 비고 · 결제 이력에서 구분
   // 미결제 청구월 — 약국마다 아직 메우지 못한 청구월(전월 · 기준월). 결제 시도일시가 같으면 오래된 청구월이 있는 약국을 위로
   const unpM={}; if(T==='unpaid') allRows.forEach(r=>{ const o=unpM[r.name]=unpM[r.name]||new Set(); if(!first&&r.unpaid.prev>0) o.add(M.prev); if(r.unpaid.cur>0) o.add(S.month); });
   const unpOld=n=>unpM[n]&&unpM[n].size?[...unpM[n]].sort()[0]:'9999';   // 가장 오래된 미결제 청구월
   // 서비스로 나누지 않은 금액 — 약국 수(N곳) 링크를 누르면 미등록 청구 · 금액 할인(서비스를 정하지 않은) 약국만
   const noSet=new Set(noRows.filter(r=>r.bill.cur).map(r=>r.name));
-  const base=pre0.filter(r=>(S.cause==='all'||MEMO_F[S.cause][1](r)) && (!S.man||manSet.has(r.name)) && (!S.sup||supSet.has(r.name)) && (!S.nos||noSet.has(r.name)));
+  const base=pre0.filter(r=>(S.cause==='all'||MEMO_F[S.cause][1](r)) && (!S.nos||noSet.has(r.name)));
   const feeOf=(f,ym,n)=>f&&!isPre(PH_BY[n],ym)?(f.amt||0)+(f.dsc||0):0;
   const cfOf=r=> feeOf(r.fc,S.month,r.name)>0 && !feeOf(r.fp,M.prev,r.name)?'new' : feeOf(r.fp,M.prev,r.name)>0 && !r.fc?'stop' : r[T].cur!==pv(r,T)?'chg':'';
   const cfHit=(r,k)=>cfOf(r)===k||(k==='chg'&&hasStop(r.name));   // 해지로 금액이 줄어든 약국도 금액 변동
@@ -1191,7 +1186,7 @@ function renderMain(){
   const sh=(k,t)=>`<th class="num sort ${S.sort===k?'on':''}" data-sort="${k}">${t}<span class="ar">${S.sort===k?(S.dir==='desc'?'▼':'▲'):'↕'}</span></th>`;
   const prevCell=r=>first?NA:amtCell(pv(r,T),r.fp), curCell=r=>amtCell(r[T].cur,r.fc);
   // 옵션별 금액 — 미등록 청구(등록 서비스 없음)는 0원, 광동 지원 상품은 0원 + 이용 금액
-  const tabHtml=TABS.map((x,i)=>{ const v=TT[x.k];
+  const tabHtml=TABS.filter(x=>!x.fix).map((x,i)=>{ const v=TT[x.k];   // 청구 예정 카드 없음(12-02) — 결제월 기준이라 결제 완료 · 미결제와 합이 맞지 않아, 목록 위 합계로 확인
     return `<div class="bcell"><div class="bk">${x.t}</div><div class="bv">${fmt(v.cur)}<small> 원</small></div>
       <div class="bs">${fmt(v.ph)}곳 · ${kpiDelta(v.cur,v.prev,'원')}</div></div>`; }).join('');
   const discHtml=[['결합 할인','svc','svcPh'],['개별 할인','xd','xdPh'],['금액 할인','amt','amtPh']].map(([t,k,c])=>`<div class="bcell dsc"><div class="bk">${t}</div><div class="bv">${DC[k]?'−':''}${fmt(DC[k])}<small> 원</small></div>
@@ -1233,10 +1228,10 @@ function renderMain(){
       <div class="ptabs" role="tablist">${TABS.filter(x=>!x.fix).map(x=>`<button class="ptab ${T===x.k?'on':''}" role="tab" aria-selected="${T===x.k}" data-tab="${x.k}">${x.t}</button>`).join('')}</div>
       ${cfOn||T==='unpaid'?`<div class="tools">${!cfOn?'':`<span class="flabel">전월 대비</span>${Object.keys(CFLAB).map(k=>`<button class="schip ${S.cf===k?'on':''}" data-cf="${k}">${CFLAB[k]}<b>${fmt(cfCnt(k))}</b></button>`).join('')}`}
         ${T==='unpaid'?'<div class="tright"><button class="btn sm" id="payGo">약국 결제 관리 ›</button></div>':''}</div>`:''}
-      <div class="psum"><span><b>${fmt(phList.length)}</b>개 약국</span>
+      <div class="psum"><span><b>${fmt(phList.length)}</b>개 약국 <span class="lsum" id="listSum">· ${T==='unpaid'?'미결제 합계':'실결제 금액 합계'} <b>${fmt(phList.reduce((a,g)=>a+(T==='unpaid'?g.a.unpaid:g.a.paid),0))}원</b></span></span>
         <span class="pctl">
           <label class="ckf"><input type="checkbox" id="cause" ${S.cause==='chk'?'checked':''}> 계약 확인 필요만 (${fmt(memoCnt('chk'))})</label>
-          ${manOn?`<label class="ckf"><input type="checkbox" id="man" ${S.man?'checked':''}> 누락 청구만 (${fmt(manCnt)})</label><label class="ckf"><input type="checkbox" id="sup" ${S.sup?'checked':''}> 보완 청구만 (${fmt(supCnt)})</label>`:''}
+          
           <div class="msel"><button class="btn sm ${S.opts.size?'on':''}" id="optBtn">매출 항목 · ${S.opts.size? (S.opts.size===1?SVC_NAME[[...S.opts][0]]:SVC_NAME[[...S.opts][0]]+' 외 '+(S.opts.size-1)) : '전체'} ▾</button>
           ${S.optOpen?`<div class="mpanel">${ALL_OPTS.map(o=>`<label><input type="checkbox" data-opt="${o}" ${S.opts.has(o)?'checked':''}>${SVC_NAME[o]}</label>`).join('')}
             <div class="mfoot"><button class="btn sm" id="optClear">전체 보기</button></div></div>`:''}</div>
@@ -1256,7 +1251,7 @@ function renderMain(){
 function resetList(){ S.cpage=1; S.expAll=null; S.tog=new Set(); }
 function bindMain(){
   const $=id=>document.getElementById(id);
-  const fm=$('fMonth'); if(fm) fm.onchange=e=>{ S.month=e.target.value; S.cf='all'; S.q=''; S.opts=new Set(); S.cause='all'; S.man=false; S.sup=false; S.nos=false; S.sort=null; resetList(); render(); };
+  const fm=$('fMonth'); if(fm) fm.onchange=e=>{ S.month=e.target.value; S.cf='all'; S.q=''; S.opts=new Set(); S.cause='all'; S.nos=false; S.sort=null; resetList(); render(); };
   const ng=$('noGo'); if(ng) ng.onclick=()=>{ S.nos=!S.nos; if(S.nos) S.opts=new Set(); resetList(); render(); if(S.nos){ const pp=$('phPanel'); if(pp) pp.scrollIntoView({block:'start'}); } };
   const ob=$('optBtn'); if(ob) ob.onclick=e=>{ e.stopPropagation(); S.optOpen=!S.optOpen; render(); };
   document.querySelectorAll('[data-opt]').forEach(c=>c.onchange=()=>{ c.checked?S.opts.add(c.dataset.opt):S.opts.delete(c.dataset.opt); resetList(); render(); });
@@ -1269,8 +1264,6 @@ function bindMain(){
   document.querySelectorAll('tr[data-ph]').forEach(tr=>tr.onclick=e=>{ if(e.target.closest('.link,.lnk,.cbtn,.mfrm,.mbtn,.mtxt')) return; const n=tr.dataset.ph; S.tog.has(n)?S.tog.delete(n):S.tog.add(n); render(); });
   const ea=$('expAll'); if(ea) ea.onclick=()=>{ S.expAll=ea.textContent==='모두 펼치기'; S.tog=new Set(); render(); };
   const cs=$('cause'); if(cs) cs.onchange=e=>{ S.cause=e.target.checked?'chk':'all'; resetList(); render(); };
-  const mc=$('man'); if(mc) mc.onchange=e=>{ S.man=e.target.checked; resetList(); render(); };
-  const sc=$('sup'); if(sc) sc.onchange=e=>{ S.sup=e.target.checked; resetList(); render(); };
   const pp=$('pp'); if(pp) pp.onchange=e=>{ S.pp=+e.target.value; resetList(); render(); };
   // 정렬 — 같은 열을 누를 때마다 내림차순 → 오름차순 → 기본(증감 크기 큰 순)
   document.querySelectorAll('th[data-sort]').forEach(th=>th.onclick=()=>{ const k=th.dataset.sort;
@@ -1323,12 +1316,15 @@ function openAct(k){ const {kind,x,g}=PACT[k], o=(a,v)=>a.map(([t])=>`<option ${
   const fails=g.rs.filter(y=>!y.ok), now='2027-01';
   let title, body, go, note;
   if(kind==='man'){ title='수기 결제';
+    // 미납분 결제 = 미결제 청구 건을 골라 결제(이미 결제된 청구 건은 고를 수 없음 — 중복 결제 방지) / 청구 누락분 결제 = 대상 청구월 · 추가 결제 금액 · 사유(12-02)
+    const bms=['2026-11','2026-12','2027-01'], st=bms.map(m=>{ const ps=PAYS.filter(x=>x.name===g.name&&x.bm===m&&x.date<=TODAY_S), ok=ps.filter(x=>x.ok&&!cxOut(x)), fl=ps.filter(x=>!x.ok);
+      return {m, ok:ok.length>0, fl:fl[fl.length-1], amt:(ok[0]||fl[fl.length-1]||{}).amt}; }).filter(x=>x.ok||x.fl).reverse();
+    const unp=st.map(x=>`<label class="aunp${x.ok?' dis':''}"><input type="checkbox" ${x.ok?'disabled':x.m===g.bm?'checked':''}> ${x.m} · ${fmt(x.amt||0)}원 · ${x.ok?'<b class="aok">결제 완료</b>':x.fl.date.slice(5)+' 결제 실패'}</label>`).join('')||'<span class="aro">미결제 청구 건 없음</span>';
     body=fr('결제 카드','<span class="aro">등록 카드 · 뒤 4자리 ****</span>')+
-      fr('청구월',`<select class="fi" id="aBm"><option ${g.bm===now?'selected':''}>${now}</option>${g.bm!==now?`<optgroup label="미결제 청구월"><option selected>${g.bm} (미결제)</option></optgroup>`:''}</select>`,'aBmRow')+
-      fr('결제 실패 월','<span class="aro">'+(fails.length?fails.map(y=>g.bm+' · '+fmt(y.amt)+'원 · '+y.date.slice(5)+' 결제 실패').join('<br>'):'없음')+'</span>','aLinkRow')+
-      fr('결제 사유',`<select class="fi aCat">${o(PAY_CAT,'누락 청구')}</select>`,'aCatRow')+
-      fr('금액',`<input class="fi" value="${fmt((fails[fails.length-1]||g.last).amt)}">`)+
-      fr('메모','<input class="fi aMemo" maxlength="30" placeholder="기타 사유를 입력하세요">','aMemoRow','off')+fr('등록자','<span class="aro">김운영</span>');
+      fr('결제 사유',`<select class="fi aCat" id="aPayCat">${o(PAY_CAT,'미납분 결제')}</select>`,'aCatRow')+
+      `<div class="aunpw" id="aUnpBox">`+fr('미결제 청구 건','<div class="aunpl">'+unp+'</div>','aUnpRow')+fr('금액',`<span class="aro"><b>${fmt((st.find(x=>!x.ok&&x.m===g.bm)||st.find(x=>!x.ok)||{}).amt||0)}원</b> (고른 청구 건 합계)</span>`,'aAmtRow')+`</div>`+
+      `<div class="aunpw" id="aMissBox" style="display:none">`+fr('대상 청구월',`<select class="fi">${bms.slice().reverse().map(m=>`<option>${m}</option>`).join('')}</select>`,'aMissBmRow')+fr('추가 결제 금액','<input class="fi" placeholder="예: 22,000">','aMissAmtRow')+`</div>`+
+      fr('메모','<input class="fi aMemo" maxlength="30" placeholder="사유를 입력하세요">','aMemoRow','off')+fr('등록자','<span class="aro">김운영</span>');
     go='결제'; note=''; }
   else { const bk=kind==='bank'; title=bk?'수기 취소 처리':'결제 취소';
     body=`<div class="asum"><div>과금일<b>${x.date}</b></div><div>청구월<b>${x.bm}</b></div><div>결제액<b>${fmt(x.amt)}원</b></div></div>`+
@@ -1342,7 +1338,8 @@ function openAct(k){ const {kind,x,g}=PACT[k], o=(a,v)=>a.map(([t])=>`<option ${
     <div class="af"><button class="btn" data-x>취소</button><button class="btn pri" data-toast="시안 — 실제 ${go}는 진행되지 않습니다">${go}</button></div></div>`;
   const close=()=>{ w.remove(); document.removeEventListener('keydown',esc); }, esc=e=>{ if(e.key==='Escape') close(); };
   w.onclick=e=>{ if(e.target===w||e.target.closest('.x')||e.target.closest('[data-x]')) close(); }; document.addEventListener('keydown',esc); document.body.appendChild(w);
-  const c=w.querySelector('.aCat'), r=w.querySelector('#aMemoRow .areq'); if(c&&r&&kind!=='bank') c.onchange=()=>{ r.style.display=c.value==='기타'?'inline':'none'; }; }
+  const c=w.querySelector('.aCat'), r=w.querySelector('#aMemoRow .areq'); if(c&&r&&kind!=='bank') c.onchange=()=>{ const miss=c.value==='청구 누락분 결제'; r.style.display=c.value==='기타'||miss?'inline':'none';
+    const u=w.querySelector('#aUnpBox'), m=w.querySelector('#aMissBox'); if(u&&m){ u.style.display=c.value==='미납분 결제'?'':'none'; m.style.display=miss?'':'none'; } }; }
 function renderPay(){
   const q=['당일','1주일','1개월','3개월','6개월'], F=S.payF||'unpaid', W=S.payW||'all';
   const all=payGroups(), list=all.filter(g=>(!S.payQ||g.name===S.payQ) && (F==='all'||g.st===F) && (W==='all'||g.rs.some(x=>(wayOf(x)==='수기'?'man':'auto')===W)));
@@ -1491,14 +1488,14 @@ function renderGuide(){
 
     <div class="panel"><div class="ph"><h3>1. 기본 규칙</h3></div><div class="tblwrap"><table class="tbl"><tbody>
       <tr><td class="k">월 귀속</td><td>결제월 기준. 기준월에 실제 결제된 금액을 결제 완료로 집계하고, 다른 청구월분은 결제일시 옆에 'N월분'. 미결제는 다음 달로 이월해 관리하고, 결제되면 전월 미결제에서 빠짐</td></tr>
-      <tr><td class="k">청구 예정</td><td>그 청구월 결제 예정 금액 합계 = 결제 완료 + 미결제 (1월 청구 예정 ${fmt(Object.values(AMT['2027-01'].bill).reduce((a,b)=>a+b,0))} · 결제 완료 ${fmt(Object.values(AMT['2027-01'].paid).reduce((a,b)=>a+b,0))} · 미결제 ${fmt(Object.values(AMT['2027-01'].unpaid).reduce((a,b)=>a+b,0))})</td></tr>
+
       <tr><td class="k">결제 완료 목록</td><td>기준월 청구분을 조회일까지 결제한 약국. 전월 대비 필터(전체 · 신규 · 해지 · 금액 변동) 사용</td></tr>
       <tr><td class="k">미결제 목록</td><td>그 청구월에 미결제 금액이 있는 약국. <b>약국 결제 관리 ›</b> 버튼으로 이동, 뒤로 가기로 보던 위치에 복귀</td></tr>
       <tr><td class="k">당월</td><td>조회일까지 결제된 건으로 집계</td></tr>
       <tr><td class="k">서비스 금액</td><td>약국 결제 금액을 서비스 옵션 등록 금액대로 나눈 값</td></tr>
       <tr><td class="k">비고 · 전월/당월</td><td>전월과 당월 내용이 다를 때만 <b>당월</b> / <b>전월</b>로 나눠 표기. 같으면 비워 둠</td></tr>
       <tr><td class="k">증감</td><td>요약 카드 보조 줄에 전월 대비 증감액 · 증감률. 늘면 빨간 ▲, 줄면 파란 ▼, 같으면 0. 전월은 한 달 전체 기준, 전월 데이터가 없는 첫 달은 −</td></tr>
-      <tr><td class="k">비고 · 결제 사유</td><td>수기 결제 · 누락 청구 · 보완 청구 · 취소 사유는 비고에 결제할 때 남긴 사유 그대로. 누락분 결제는 '누락분 결제만' 필터로 모아 봄</td></tr>
+      <tr><td class="k">비고 · 결제 사유</td><td>수기 결제 · 미납분 결제 · 청구 누락분 결제 · 취소 사유는 비고 · 결제 이력에 결제할 때 남긴 사유 그대로(결제 사유별 필터 없음)</td></tr>
       <tr><td class="k">결제일시</td><td>YY-MM-DD HH:MM (예: 27-01-05 09:12). 결제 완료 = 그 청구월분이 결제된 일시(다음 달에 결제했으면 그 일시, 여러 번이면 모두) · 미결제 = 마지막 결제 시도 일시. 시각은 예시값</td></tr>
       <tr><td class="k">비고 내용</td><td>약국 행: 원래 화면에서 저장한 결제 상태 · 사유(청구 전 · 미결제 실패 사유 · 수기 결제 사유). 서비스 행: 전월과 바뀐 내용(서비스 변경 · 수량 변경 · 서비스 금액 변경 · 금액 할인 변경). '계약 확인 필요' 배지는 결제 예정 금액 칸</td></tr>
       <tr><td class="k">비고 위치</td><td>표의 가장 오른쪽 열. 결제 상태 = 약국 행(항목이 1개인 약국은 서비스 행과 한 칸), 계약 확인 필요 · 서비스 변경 = 서비스 행. 금액 할인 금액은 약국 행 '금액 할인' 칸, 사유는 결제 예정 금액 칸 계산 아이콘</td></tr>
@@ -1529,7 +1526,7 @@ function renderGuide(){
       <tr><td class="k">기본 정렬</td><td>결제일시(미결제 탭은 결제 시도일시) 최신순 > 미결제 청구월이 오래된 순 > 금액 큰 순. 10건씩 보기가 기본</td></tr>
       <tr><td class="k">전월 대비 필터</td><td>결제 완료 목록에만. 전체 · 신규 · 금액 변동. 해지로 금액이 바뀐 약국은 금액 변동에 들어가고 약국 행 비고에 <span class="ctag">서비스 변경</span></td></tr>
       <tr><td class="k">계약 확인 필요만</td><td>체크하면 계약 확인 필요 약국만 보임 (약국 수 함께). 나머지 비고는 배지 없이 내용으로 표시</td></tr>
-      <tr><td class="k">누락 청구만 · 보완 청구만</td><td>결제 완료 목록에서 체크하면 기준월에 밀린 청구분을 받은 약국(누락 청구 · 지난 청구월분) · 정기 결제에 빠진 금액을 추가로 받은 약국(보완 청구)만 보임 (약국 수 함께)</td></tr>
+      
       <tr><td class="k">검색 · 서비스명 · 설치 장비</td><td>약국명 검색, 서비스명 여러 개 선택, 설치 장비(VAN 포함) 선택. 목록은 접힌 상태로, 모두 펼치기 · 약국 행 클릭으로 펼침</td></tr>
     </tbody></table></div></div>
   </div>`;
@@ -1537,7 +1534,7 @@ function renderGuide(){
 /* ───────── 입력 화면 시안 (다른 화면에 추가할 입력 항목) ─────────
    ① 수기 결제 창 = 청구월 + 결제 사유 카테고리 + 메모 / ② 약국 서비스 수정 > 금액 할인 = 금액 + 사유 카테고리 + 메모(필수)
    카테고리는 6개월 결제 실데이터 · 금액 할인 실데이터 기준 */
-const PAY_CAT = [['누락 청구','결제되지 않은 청구분(밀린 대금)을 결제할 때'],['보완 청구','정기 결제에 빠진 금액(서비스 추가 · 금액 누락)을 추가로 결제할 때'],['취소 후 재결제','결제 취소 뒤 받을 금액을 다시 결제할 때 (차액 · 일할 · 반값)'],['요금제 변경','요금제를 바꾸면서 결제할 때'],['개국','개국하면서 결제할 때'],['서비스 외 결제','장비(PC · 바코드건) · 설치 · 개국 작업비 · 라벨지처럼 서비스 요금이 아닐 때 — 서비스 청구 통계에서 빼고 기타 판매로 집계'],['기타','위에 해당하지 않을 때 — 메모에 이유 입력']];   // 약국 상세 수기 결제 창(payment-admin)과 같은 목록(11-26)
+const PAY_CAT = [['미납분 결제','청구됐지만 결제되지 않은 금액을 결제할 때 (당월 결제 실패 · 전월 미납)'],['청구 누락분 결제','이용 중인 서비스 요금이 청구 금액에서 빠져 추가로 결제할 때'],['취소 후 재결제','결제 취소 뒤 받을 금액을 다시 결제할 때 (차액 · 일할 · 반값)'],['요금제 변경','요금제를 바꾸면서 결제할 때'],['개국','개국하면서 결제할 때'],['서비스 외 결제','장비(PC · 바코드건) · 설치 · 개국 작업비 · 라벨지처럼 서비스 요금이 아닐 때 — 서비스 청구 통계에서 빼고 기타 판매로 집계'],['기타','위에 해당하지 않을 때 — 메모에 이유 입력']];   // 약국 상세 수기 결제 창(payment-admin)과 같은 목록(11-26)
 const DISC_CAT = [['계약 할인','계약 · 제휴 조건으로 약속한 할인 (예: DRS 파머시 퍼스트 중복)'],['보상 · 테스트','오류 보상 · 테스트 (예: 스캐너 인식 오류, OCR 테스트)'],['기타','위에 해당하지 않음']];
 function renderInputs(){
   const opt=(a,v)=>a.map(([t,d])=>`<option value="${t}" ${t===v?'selected':''}>${t}</option>`).join('');
@@ -1550,7 +1547,7 @@ function renderInputs(){
         <label class="fl">결제 카드</label><div class="ro">현대카드 · 뒤 4자리 ****</div>
         <label class="fl">결제 금액</label><input class="fi" id="ipAmt" value="49,500">
         <label class="fl">청구월</label><select class="fi" id="ipBm"><option>2027-01</option><option>2026-12</option><option>2026-11</option></select>
-        <label class="fl">결제 사유</label><select class="fi" id="ipCat">${opt(PAY_CAT,'누락 청구')}</select>
+        <label class="fl">결제 사유</label><select class="fi" id="ipCat">${opt(PAY_CAT,'미납분 결제')}</select>
         <label class="fl">메모</label><input class="fi" id="ipMemo" placeholder="자유 입력 (예: 01-05 한도 초과 → 카드 변경 후 결제)">
         <div class="pv"><span class="mlab">결제 목록 · 통계 비고에 보이는 내용</span><br><span id="ipPv"></span></div>
         <div class="acts"><button class="btn">취소</button><button class="btn pri" data-toast="시안 — 실제 결제는 진행되지 않습니다">결제</button></div>
@@ -1684,7 +1681,7 @@ function renderRv(){
     <div class="key"><b>② 금액 할인은 약국 행 '금액 할인' 칸, 확인할 내용은 비고에</b>비고 = 결제 상태 · 수기 결제 사유 + 전월과 다를 때 <b>금액 할인 변경</b>. <b>계약 확인 필요</b> 배지는 결제 예정 금액 칸(할인 후 요금과 다르면 결제 예정 금액 주황색). 원인 카테고리는 운영하면서 보완합니다.</div>
     <details><summary>바뀐 내용 전체 보기</summary><table><tr><th>항목</th><th>바뀐 내용</th><th>이유</th></tr>
     <tr><td>금액 기준</td><td>결제월 기준. 기준월에 받은 돈을 결제 완료로, 원래 청구월은 'N월분'으로 함께 표시</td><td>회의 결정 (12-01)</td></tr>
-    <tr><td>화면 구성</td><td>청구 예정 · 결제 완료 · 미결제 카드, 목록은 결제 완료 · 미결제 두 가지</td><td>같은 숫자를 여러 곳에서 보는 혼란 제거, 필요한 약국만 바로 확인</td></tr>
+    <tr><td>화면 구성</td><td>결제 완료 · 미결제 · 할인 카드, 목록은 결제 완료 · 미결제 두 가지(목록 위 합계)</td><td>같은 숫자를 여러 곳에서 보는 혼란 제거, 필요한 약국만 바로 확인</td></tr>
     <tr><td>약국별 금액 열</td><td>옵션별 금액 · 금액 할인 · 할인 후 요금 · 결제 예정 금액 · 실결제 금액(미결제 0원)</td><td>계약 요금과 등록된 결제 예정 금액을 비교</td></tr>
     <tr><td>결제 완료 목록</td><td>기준월 청구분을 결제한 약국. 미결제 배지는 보이지 않음</td><td>결제 완료 목록에 미결제 약국이 섞이지 않도록</td></tr>
     <tr><td>전월 대비</td><td>결제 완료 목록에 필터(전체 · 신규 · 해지 · 금액 변동)</td><td>신규 결제 · 서비스 해지 약국을 바로 추려 봄</td></tr>
