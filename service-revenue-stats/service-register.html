@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>약국 서비스 등록 (개편)</title>
+<!--
+  약국 상세 › 약국 서비스 — 개편 시안(12-02). 기준: 서비스 개편안(서비스 선택 → 서비스 정보 → 수량 및 할인 + 요금 상세) + 12-01 · 12-02 회의 확정 · 추가 필요 부분.
+  확정: 풀패키지 신규 판매 중단(기존 약국은 개별 서비스로 나눠 10만 원에 맞춤) · 데모 일할 과금 없음(데모 끝나면 다음 정기 결제일) · 결합 할인 명칭 · 개별 할인 · 총 할인율.
+  확인 필요: DRS 지원 할인 기준(계약서 50,000원 할인 vs 회의록 0원) · 장비비 금액 · 서비스 · 장비 서버 연결.
+  금액은 VAT 별도, 스마트 OCR은 이전 요금(30,000 + 장비 15,000). 약국명 · 사업자번호는 예시값.
+-->
+<style>
+  :root{--teal:#1fb6a6;--teal-d:#159b8d;--teal-soft:#e6f7f4;--ink:#2b2f33;--muted:#6b7178;--line:#e3e6ea;--bg:#f4f5f7;--side:#33383d;--side-line:#454b52;--up:#d6453d;--warn:#b54708}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);font-size:13px;line-height:1.5}
+  button,input,select{font-family:inherit}
+  .wrap{display:flex;min-height:100vh}
+  .side{width:188px;flex:none;background:var(--side);color:#cdd2d7}
+  .side-logo{display:flex;align-items:center;gap:7px;padding:16px;border-bottom:1px solid var(--side-line)}
+  .side-mark{width:18px;height:18px;border-radius:7px 7px 7px 2px;background:var(--teal);transform:rotate(8deg)}
+  .side-word{font-size:16px;font-weight:800;color:#fff}
+  .side-grp{font-size:11px;color:#a5abb1;padding:14px 16px 6px}
+  .side-item{padding:8px 16px 8px 26px;font-size:12px;color:#c3c8cd}
+  .side-item.on{background:var(--teal);color:#fff;font-weight:700}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{height:46px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:12px}
+  .crumb{font-size:12px;color:var(--muted)} .crumb b{color:var(--ink)}
+  .demo{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px dashed #c7cbd0;border-radius:6px;padding:4px 8px;font-size:11.5px;color:var(--muted)}
+  .demo button{height:24px;border:1px solid var(--line);background:#fff;border-radius:4px;font-size:11.5px;padding:0 8px;cursor:pointer;color:#4b5158}
+  .demo button.on{background:#4b5158;border-color:#4b5158;color:#fff}
+  .content{padding:18px;display:flex;flex-direction:column;gap:14px;max-width:1320px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:8px}
+  .ph{display:flex;align-items:center;gap:10px;padding:14px 18px 10px;border-bottom:1px solid #f0f2f4}
+  .ph h3{margin:0;font-size:14px} .ph .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .pb{padding:14px 18px}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:12px;color:#4b5158;cursor:pointer}
+  .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+  .btn.sm{height:26px;padding:0 10px;font-size:11.5px}
+  .chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line);color:#4b5158;background:#fff}
+  .chip.on{background:#ecfdf3;border-color:#abefc6;color:#067647}
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+  .tag.eq{background:#eef2ff;color:#3b5bdb}.tag.ex{background:#fef3f2;color:#b42318}.tag.stop{background:#f2f4f7;color:#475467}.tag.chk{background:#fffaeb;color:var(--warn)}.tag.vip{background:#f4ebff;color:#6941c6}.tag.drs{background:#e0f2fe;color:#026aa2}
+  .grp{margin-bottom:12px}.grp h4{margin:0 0 8px;font-size:12.5px}.grp h4 small{font-weight:500;color:var(--muted);margin-left:6px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .card{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}
+  .card.on{border-color:var(--teal);background:var(--teal-soft)}
+  .card.dis{background:#f7f8fa;color:#5b6168;cursor:not-allowed}
+  .card .nm{font-weight:700}.card .pr{margin-left:auto;font-weight:700}
+  .ck{width:16px;height:16px;border:1.5px solid #c7cbd0;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex:none}
+  .card.on .ck{background:var(--teal);border-color:var(--teal)}
+  table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.t th{font-size:11.5px;color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;background:#f7f9fa;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.t td{padding:9px 10px;border-bottom:1px solid #eef0f2;vertical-align:top}
+  table.t .num{text-align:right;white-space:nowrap}
+  .fi{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12.5px;background:#fff}
+  .fi.sm{height:26px;font-size:12px}
+  .red{color:var(--up)} .hint{font-size:11.5px;color:var(--muted)}
+  .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .qty button{width:26px;height:26px;border:0;background:#f7f9fa;cursor:pointer}.qty span{width:30px;text-align:center}
+  .grid2{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
+  .sum dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0;font-size:12.5px}
+  .sum dt{color:#4b5158}.sum dd{margin:0;text-align:right;font-weight:600}
+  .sum .line{border-top:1px solid var(--line);margin:10px 0}
+  .sum .tot{display:flex;justify-content:space-between;align-items:center;background:var(--teal-soft);border-radius:8px;padding:12px 14px;margin-top:10px}
+  .sum .tot b{font-size:20px;color:var(--teal-d)}
+  .sum .svc{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed #eef0f2}
+  .sum .svc small{display:block;color:var(--muted);font-size:11.5px}
+  .anote{font-size:11.5px;color:var(--muted);margin-top:10px}
+  .lock{display:flex;align-items:center;gap:10px;background:#fffaeb;border:1px solid #fedf89;border-radius:8px;padding:10px 14px;color:var(--warn);font-weight:700}
+  .dates{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#4b5158}.dates b{font-weight:600;color:var(--ink)}
+  .ver{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#4b5158;border-radius:4px;padding:0 6px;margin-right:6px}
+  tr.arc td{color:#6b7178;background:#fafbfc}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">약국관리</div><div class="side-item on">약국 관리</div><div class="side-item">신규 약국 관리</div><div class="side-item">약국 A/S</div><div class="side-item">약국 결제 관리</div></aside>
+  <div class="main">
+    <div class="topbar"><span class="crumb">약국관리 &gt; 약국 관리 &gt; 상세 &gt; <b id="crumbB">서비스 등록</b></span>
+      <span class="demo">시안 화면 <button data-pg="list">약국 서비스 목록</button><button data-pg="reg">서비스 등록 · 수정</button><button data-vip>약국 VIP</button></span></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<div id="toast" style="display:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2f33;color:#fff;padding:10px 16px;border-radius:8px;font-size:12.5px;z-index:99"></div>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n||0).toLocaleString('ko-KR');
+const TODAY='2027-01-23';
+// 서비스 마스터 — 서비스 관리(서비스 요금 · 할인율 · 수량 · 최대 수량 · VIP 지원)와 장비 관리(장비 · 장비비)를 연결해 불러온 값. 금액 VAT 별도
+const SV={
+  FULL_K:{n:'풀패키지(키오스크)',g:'full',svc:100000,eq:0,rate:0},
+  FULL_O:{n:'풀패키지(스마트 OCR)',g:'full',svc:100000,eq:0,rate:0},
+  EDB:{n:'EDB 연동비',g:'addon',svc:20000,eq:0,rate:0},
+  ESL:{n:'ESL',g:'addon',svc:180000,eq:0,rate:0},
+  KIOSK:{n:'키오스크',g:'basic',svc:30000,eq:15000,equip:'키오스크',rate:50,qty:1,max:5,vip:1,drs:1},
+  OCR:{n:'스마트 OCR',g:'basic',svc:30000,eq:15000,equip:'스캐너',rate:50,qty:1,max:3,vip:1,drs:1},
+  D2:{n:'스마트 2D',g:'basic',svc:30000,eq:0,rate:50,vip:1},
+  MOCR:{n:'모바일 OCR',g:'basic',svc:15000,eq:0,rate:50},
+  MPH:{n:'모바일 약국',g:'basic',svc:0,eq:0,rate:50},
+  POS:{n:'굿팜 POS',g:'basic',svc:0,eq:0,rate:50,free:1},
+  PF:{n:'파머시 퍼스트',g:'basic',svc:40000,eq:0,rate:50,drs:1},
+  FREE:{n:'무료 사용',g:'basic',svc:0,eq:0,rate:50}};
+const GRP=[['full','풀패키지','신규 판매 중단 — 기존 약국은 개별 서비스로 나눠 등록'],['addon','부가 서비스','할인 제외'],['basic','개별 서비스','가장 비싼 1대 정가, 나머지 서비스 요금 결합 할인 50% · 장비비 할인 없음']];
+// 서비스 상태 — 실서버 값 10개 + 정지. 과금 = 승인 · 데모 · 설치 완료 · 설치 예정 · 테스트 (레거시 확인 후 정리)
+const ST=['승인','데모','설치 완료','설치 예정','테스트','신청','설치일자 조율','2차 영업 필요','설치 보류','정지','해지'];
+const BILL=new Set(['승인','데모','설치 완료','설치 예정','테스트']);
+const XR=['계약 할인','보상 · 테스트','기타'];
+// 기타 할인 옵션 — 서비스 설정 › 기타 할인 옵션 관리(시작일 · 종료일 입력 여부, 사유 직접 입력)
+const ETC=[['','없음',0,0,0],['프로모션 할인','프로모션 할인',1,1,0],['영구 할인','영구 할인',1,0,0],['이벤트 할인','이벤트 할인',0,1,0],['신규 영업 할인','스마트 OCR 신규 영업(1년)',1,1,0],['기타','기타(직접 입력)',0,0,1]];
+const VERS=[{v:3,at:'2026-12-20 10:05',who:'김운영',memo:'굿팜 POS 개별 할인 등록'},{v:2,at:'2026-09-15 14:20',who:'김운영',memo:'POS 장비 교체 재설치'},{v:1,at:'2024-06-22 09:30',who:'이영업',memo:'최초 등록'}];
+const S={pg:'reg',vipPh:0,vipSvc:0,lock:0,
+  sel:new Set(['KIOSK','D2','PF','POS']), q:{KIOSK:2,OCR:1},
+  st:{KIOSK:'승인',D2:'승인',PF:'승인',POS:'승인',OCR:'승인'}, own:new Set(),
+  xd:{PF:{a:4000,r:'계약 할인',m:''}}, vipCode:'', drsCode:'',
+  etc:{o:'',a:0,from:'',to:'',memo:''}, open:new Set(['v3'])};
+// 요금 계산 — 결합 할인: 과금 대상 개별 서비스 단위 중 가장 비싼 1대 정가, 나머지는 서비스 요금 × 할인율(장비비 제외). VIP 지원 1대는 단가 0원, 이때 정가 규칙 없이 모두 할인율
+function calc(){
+  const codes=[...S.sel].filter(c=>BILL.has(S.st[c]||'승인'));
+  const units=[]; codes.forEach(c=>{ const v=SV[c], q=v.qty?(S.q[c]||1):1; for(let i=0;i<q;i++) units.push({c,i,svc:v.svc,eq:v.eq,rate:v.rate}); });
+  if(S.sel.has('OCR')) units.forEach(u=>{ if(u.c==='MOCR'){ u.svc=0; u.mo=1; } });
+  const vipU=S.vipCode?units.find(u=>u.c===S.vipCode):null; if(vipU){ vipU.vip=1; }
+  const dis=units.filter(u=>u.rate>0&&!u.vip);
+  const top=vipU?null:dis.slice().sort((a,b)=>(b.svc+b.eq)-(a.svc+a.eq))[0];
+  const L={}; codes.forEach(c=>L[c]={list:0,comb:0,vip:0,xd:0,drs:0,q:0});
+  units.forEach(u=>{ const l=L[u.c]; l.q++; const full=SV[u.c].svc+SV[u.c].eq;
+    if(u.vip){ l.list+=full; l.vip+=full; return; }
+    l.list+=full; if(u.mo){ l.comb+=SV[u.c].svc; return; }
+    if(u.rate>0 && u!==top) l.comb+=u.svc*u.rate/100; });
+  codes.forEach(c=>{ const l=L[c], left=l.list-l.comb-l.vip;
+    if(S.drsCode===c){ l.drs=Math.min(50000,left); }
+    const x=S.xd[c]; l.xd=x?Math.min(x.a||0,left-l.drs):0;
+    l.amt=left-l.drs-l.xd; l.pct=l.list?Math.round((l.comb+l.xd+l.drs)/l.list*100):0; });
+  const sum=k=>codes.reduce((a,c)=>a+L[c][k],0);
+  const e=S.etc, eo=ETC.find(x=>x[0]===e.o)||ETC[0], act=e.o&&(!eo[2]||!e.from||e.from<=TODAY)&&(!eo[3]||!e.to||TODAY<=e.to);
+  const sub=sum('amt'), etc=act?Math.min(e.a||0,sub):0, supply=sub-etc, vat=Math.floor(supply*0.1);
+  return {codes,L,list:sum('list'),comb:sum('comb'),vip:sum('vip'),xd:sum('xd'),drs:sum('drs'),etc,etcSt:!e.o?'':act?'적용 중':(eo[2]&&e.from>TODAY?'시작 전 · 미적용':'기간 만료 · 미적용'),supply,vat,total:supply+vat};
+}
+const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+function head(){ const pv=S.vipPh?'on':'', sv=S.vipSvc?'on':'';
+  return `<div class="panel"><div class="ph"><h3>서비스 등록</h3><span class="chip ${pv}">약국 VIP ${S.vipPh?'ON':'OFF'}</span><span class="chip ${sv}">서비스 VIP ${S.vipSvc?'ON':'OFF'}</span><span class="chip">DRS 회원</span>
+    <span class="right"><span class="hint">담당자 김운영(로그인 관리자)</span><button class="btn sm" data-pg="list">취소</button></span></div>
+    ${S.lock?`<div class="pb"><div class="lock" id="vipLock">${S.vipPh?'VIP 할인 대상입니다':'VIP 할인 대상이 아닙니다'}<button class="btn sm pri" id="vipUnlock" style="margin-left:auto">${S.vipPh?'서비스 VIP 적용':'서비스 VIP 해제'}</button></div></div>`:''}</div>`; }
+function pick(){
+  return `<div class="panel" id="secPick"><div class="ph"><h3>1. 서비스 선택</h3><span class="right hint">${S.sel.size}개 선택</span></div><div class="pb">`+
+  GRP.map(([g,t,d])=>`<div class="grp"><h4>${t}<small>${d}</small></h4><div class="cards">`+Object.entries(SV).filter(([,v])=>v.g===g).map(([c,v])=>{ const on=S.sel.has(c), dis=g==='full';
+    return `<div class="card ${on?'on':''} ${dis?'dis':''}" data-sv="${dis?'':c}"><span class="ck">${on?'✓':''}</span><span class="nm">${v.n}${v.equip?`<span class="tag eq" title="장비 관리 · ${v.equip}">장비 · ${v.equip}</span>`:''}${v.rate===0?'<span class="tag ex">할인 제외</span>':''}${dis?'<span class="tag stop">신규 판매 중단</span>':''}</span><span class="pr">${v.free?'무료':fmt(v.svc+v.eq)+'원'}</span></div>`; }).join('')+`</div></div>`).join('')+
+  `</div></div>`; }
+function info(){
+  const rows=[...S.sel].map(c=>{ const s=S.st[c]||'승인', own=S.own.has(c);
+    const extra=s==='데모'?`<span class="dates">데모 <b>2027-01-05 ~ 2027-02-04</b> <span class="hint">(30일 · 넘기면 연장 사유 필수 · 끝나면 다음 정기 결제일에 결제)</span></span>`:s==='정지'?`<span class="dates">정지 시작일 <input class="fi sm" type="date" value="2027-01-20"> 정지 사유 <input class="fi sm" placeholder="사유"></span>`:s==='해지'?`<span class="dates">해지일 <input class="fi sm" type="date" value="2027-01-31"> 해지 사유 <select class="fi sm">${opt(['폐업','양도양수','타사 이전','기타'],'')}</select></span>`:'';
+    return `<tr data-row="${c}"><td><b>${SV[c].n}</b></td><td><select class="fi sm" data-st="${c}">${ST.map(x=>`<option ${x===s?'selected':''}>${x}</option>`).join('')}</select>${BILL.has(s)?'':'<div class="hint">과금 제외</div>'}</td>
+      <td>${own?`<span class="dates">신청일 <input class="fi sm" type="date" value="2027-01-10"> 계약일 <input class="fi sm" type="date" value="2027-01-12"> 설치 예정일 <input class="fi sm" type="date" value="2027-01-20"> 과금 시작일 <input class="fi sm" type="date" value="2027-02-05"></span>`:'<span class="hint">공통 정보</span>'} ${extra}</td>
+      <td class="num"><button class="btn sm" data-own="${c}">${own?'공통 정보로':'개별 설정'}</button></td></tr>`; }).join('');
+  return `<div class="panel" id="secInfo"><div class="ph"><h3>2. 서비스 정보</h3></div><div class="pb">
+    <div class="dates" id="comInfo" style="margin-bottom:10px">공통 정보 — 신청일 <b>2026-12-28</b> · 계약일 <b>2027-01-02</b> · 설치 예정일 <b>2027-01-05</b> · 설치일 <b>2027-01-05</b> · 과금 시작일 <b>2027-02-05</b></div>
+    <table class="t"><thead><tr><th style="width:170px">서비스</th><th style="width:170px">상태</th><th>일정</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="anote">* 과금 제외 상태는 수량 및 할인에 나오지 않습니다</div></div></div>`; }
+function qd(C){
+  const rows=C.codes.map(c=>{ const v=SV[c], l=C.L[c], x=S.xd[c]||{a:0,r:'',m:''};
+    return `<tr data-q="${c}"><td><b>${v.n}</b>${v.rate===0?'<span class="tag ex">할인 제외</span>':''}${l.vip?'<span class="tag vip">VIP 지원 · 0원</span>':''}${l.drs?'<span class="tag drs">DRS 지원</span>':''}</td>
+      <td class="num">${fmt(v.svc+v.eq)}${v.eq?`<div class="hint">서비스 ${fmt(v.svc)} + 장비 ${fmt(v.eq)}</div>`:''}</td>
+      <td>${v.qty?`<span class="qty"><button data-qm="${c}">−</button><span>${S.q[c]||1}</span><button data-qp="${c}">+</button></span><div class="hint">최대 ${v.max}대</div>`:'1'}</td>
+      ${S.vipPh&&S.vipSvc?`<td>${v.vip?`<input type="checkbox" data-vipc="${c}" ${S.vipCode===c?'checked':''}>`:''}</td>`:''}
+      <td>${v.drs?`<input type="checkbox" data-drs="${c}" ${S.drsCode===c?'checked':''}>`:''}</td>
+      <td class="num">${l.comb?'<span class="red">−'+fmt(l.comb)+'</span>':'0'}</td>
+      <td>${v.rate===0?'<span class="hint">할인 제외</span>':`<input class="fi sm" style="width:90px;text-align:right" data-xd="${c}" value="${x.a?fmt(x.a):''}" placeholder="0"> <select class="fi sm" data-xr="${c}"><option value="">사유</option>${opt(XR,x.r)}</select>${x.r==='기타'?' <input class="fi sm" data-xm="'+c+'" style="width:110px" placeholder="메모 *" value="'+(x.m||'')+'">':''}<div class="hint">최대 ${fmt(l.list-l.comb-l.vip-l.drs)}</div>`}</td>
+      <td class="num"><b>${l.pct}%</b><div class="hint">${l.comb||l.xd||l.drs?'−'+fmt(l.comb+l.xd+l.drs):''}</div></td>
+      <td class="num"><b>${fmt(l.amt)}</b></td></tr>`; }).join('');
+  const e=S.etc, eo=ETC.find(x=>x[0]===e.o)||ETC[0];
+  return `<div class="panel" id="secQd"><div class="ph"><h3>3. 수량 및 할인</h3><span class="right"><button class="btn sm" id="cmpBtn">비교하기</button></span></div>
+    <table class="t" id="qdTbl"><thead><tr><th>서비스</th><th class="num">정가</th><th>수량</th>${S.vipPh&&S.vipSvc?'<th>VIP 지원</th>':''}<th>DRS 지원 <span class="tag chk">확인 필요</span></th><th class="num">결합 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="pb" id="etcRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #eef0f2"><b style="width:70px">기타 할인</b>
+      <select class="fi" id="etcO">${ETC.map(x=>`<option value="${x[0]}" ${x[0]===e.o?'selected':''}>${x[1]}</option>`).join('')}</select>
+      ${eo[2]?`시작일 <input class="fi" type="date" id="etcF" value="${e.from}">`:''}${eo[3]?`종료일 <input class="fi" type="date" id="etcT" value="${e.to}">`:''}${eo[4]?`<input class="fi" id="etcM" placeholder="사유 *" value="${e.memo}">`:''}
+      ${e.o?`<input class="fi" id="etcA" style="width:110px;text-align:right" value="${e.a?fmt(e.a):''}" placeholder="금액"> 원 ${C.etcSt?`<span class="tag ${C.etcSt==='적용 중'?'eq':'stop'}">${C.etcSt}</span>`:''}`:''}</div>
+    <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div>`; }
+function sumPanel(C){
+  return `<div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3></div><div class="pb">`+
+    C.codes.map(c=>{ const l=C.L[c]; return `<div class="svc"><span>${SV[c].n}${l.q>1?' ×'+l.q:''}<small>${l.vip?'VIP 지원 0원':l.comb||l.xd||l.drs?`결합 ${fmt(l.comb)}${l.xd?' · 개별 '+fmt(l.xd):''}${l.drs?' · DRS '+fmt(l.drs):''} · 총 ${l.pct}%`:SV[c].rate===0?'할인 제외':'정가'}</small></span><b>${fmt(l.amt)}</b></div>`; }).join('')+
+    `<div class="line"></div><dl><dt>정가 합계</dt><dd>${fmt(C.list-C.vip)}</dd><dt>결합 할인</dt><dd class="red">${C.comb?'−'+fmt(C.comb):'0'}</dd><dt>개별 할인</dt><dd class="red">${C.xd?'−'+fmt(C.xd):'0'}</dd>${C.drs?`<dt>DRS 지원 할인</dt><dd class="red">−${fmt(C.drs)}</dd>`:''}<dt>기타 할인</dt><dd class="red">${C.etc?'−'+fmt(C.etc):'없음'}</dd></dl>
+    <div class="line"></div><dl><dt>공급가액</dt><dd>${fmt(C.supply)}</dd><dt>부가세 (10%)</dt><dd>${fmt(C.vat)}</dd></dl>
+    <div class="tot"><span>총 과금액</span><b>${fmt(C.total)}원</b></div>
+    <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>
+    <button class="btn pri" style="width:100%;margin-top:10px;height:38px" data-toast="시안 — 저장하면 새 버전(v4)이 되고 v3은 아카이브에 남습니다">저장</button></div></div>`; }
+function renderReg(){ const C=calc();
+  $('crumbB').textContent='서비스 등록';
+  $('content').innerHTML=head()+pick()+info()+`<div class="grid2">${qd(C)}${sumPanel(C)}</div>`;
+  if(S.lock) document.querySelectorAll('#secPick,#secInfo,#secQd,#secSum').forEach(e=>{ e.style.opacity=.45; e.style.pointerEvents='none'; }); }
+function renderList(){ const C=calc();
+  $('crumbB').textContent='약국 서비스 목록';
+  const cur=`<tr data-v="v3"><td><button class="btn sm" data-open="v3">${S.open.has('v3')?'▾':'▸'}</button></td><td><span class="ver">v3</span><b>현재</b> <span class="chip on">비교완료</span></td><td>${[...S.sel].map(c=>SV[c].n+(S.q[c]>1?' ×'+S.q[c]:'')).join(' · ')}</td><td>승인</td><td class="num"><b>${fmt(C.total)}</b></td><td>${VERS[0].who} · ${VERS[0].at}</td><td><button class="btn sm" data-pg="reg">서비스 수정</button> <button class="btn sm" data-toast="시안 — 해지일 · 해지 사유를 입력하면 전체 해지로 아카이브">서비스 해지</button></td></tr>`+
+   (S.open.has('v3')?`<tr><td></td><td colspan="6"><table class="t"><thead><tr><th>서비스</th><th>상태</th><th>일정</th><th class="num">결합 할인</th><th class="num">개별 할인</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${C.codes.map(c=>{ const l=C.L[c]; return `<tr><td>${SV[c].n}${l.q>1?' ×'+l.q:''}</td><td>${S.st[c]||'승인'}</td><td class="hint">공통 정보</td><td class="num">${l.comb?'−'+fmt(l.comb):0}</td><td class="num">${l.xd?'−'+fmt(l.xd):0}</td><td class="num">${l.pct}%</td><td class="num">${fmt(l.amt)}</td></tr>`; }).join('')}</tbody></table></td></tr>`:'');
+  const arc=VERS.slice(1).map(v=>`<tr class="arc"><td></td><td><span class="ver" style="background:#98a2b3">v${v.v}</span>아카이브</td><td>${v.v===2?'키오스크 ×2 · 스마트 2D · 파머시 퍼스트 · 굿팜 POS':'키오스크 · 굿팜 POS'}</td><td>${v.v===2?'승인':'승인'}</td><td class="num">${v.v===2?'102,300':'49,500'}</td><td>${v.who} · ${v.at}</td><td class="hint">${v.memo} · 조회 전용</td></tr>`).join('');
+  $('content').innerHTML=`<div class="panel" id="svcList"><div class="ph"><h3>약국 서비스 목록</h3><span class="chip ${S.vipPh?'on':''}">약국 VIP ${S.vipPh?'ON':'OFF'}</span><span class="chip ${S.vipSvc?'on':''}">서비스 VIP ${S.vipSvc?'ON':'OFF'}</span><span class="right"><button class="btn sm pri" data-pg="reg">서비스 등록</button></span></div>
+    <table class="t"><thead><tr><th></th><th>버전</th><th>서비스</th><th>상태</th><th class="num">총 과금액(부가세 포함)</th><th>담당자 · 저장일시</th><th></th></tr></thead><tbody>${cur}${arc}</tbody></table>
+    <div class="pb anote">* 총 과금액은 오늘 기준으로 다시 계산합니다(기타 할인 기간 반영)</div></div>`; }
+function render(){ document.querySelectorAll('.demo [data-pg]').forEach(b=>b.classList.toggle('on',b.dataset.pg===S.pg)); const vb=document.querySelector('.demo [data-vip]'); vb.classList.toggle('on',!!S.vipPh);
+  S.pg==='list'?renderList():renderReg(); bind(); }
+function num(v){ return +String(v).replace(/\D/g,'')||0; }
+function bind(){
+  document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ S.pg=b.dataset.pg; render(); });
+  document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{ const c=b.dataset.sv; if(!c) return; S.sel.has(c)?S.sel.delete(c):S.sel.add(c); S.st[c]=S.st[c]||'승인'; render(); });
+  document.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{ S.st[x.dataset.st]=x.value; render(); });
+  document.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{ const c=b.dataset.own; S.own.has(c)?S.own.delete(c):S.own.add(c); render(); });
+  document.querySelectorAll('[data-qp],[data-qm]').forEach(b=>b.onclick=()=>{ const c=b.dataset.qp||b.dataset.qm, v=SV[c]; S.q[c]=Math.max(1,Math.min(v.max,(S.q[c]||1)+(b.dataset.qp?1:-1))); render(); });
+  document.querySelectorAll('[data-vipc]').forEach(x=>x.onchange=()=>{ S.vipCode=x.checked?x.dataset.vipc:''; render(); });
+  document.querySelectorAll('[data-drs]').forEach(x=>x.onchange=()=>{ S.drsCode=x.checked?x.dataset.drs:''; render(); });
+  document.querySelectorAll('[data-xd]').forEach(x=>x.onchange=()=>{ const c=x.dataset.xd; S.xd[c]={...(S.xd[c]||{r:'',m:''}),a:num(x.value)}; render(); });
+  document.querySelectorAll('[data-xr]').forEach(x=>x.onchange=()=>{ const c=x.dataset.xr; S.xd[c]={...(S.xd[c]||{a:0,m:''}),r:x.value}; render(); });
+  const eo=$('etcO'); if(eo) eo.onchange=()=>{ S.etc={o:eo.value,a:S.etc.a,from:'',to:'',memo:''}; render(); };
+  [['etcA','a',num],['etcF','from',v=>v],['etcT','to',v=>v],['etcM','memo',v=>v]].forEach(([id,k,f])=>{ const e=$(id); if(e) e.onchange=()=>{ S.etc[k]=f(e.value); render(); }; });
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ const k=b.dataset.open; S.open.has(k)?S.open.delete(k):S.open.add(k); render(); });
+  const vb=document.querySelector('.demo [data-vip]'); vb.onclick=()=>{ S.vipPh=S.vipPh?0:1; S.lock=S.vipPh!==S.vipSvc?1:0; render(); };
+  const ul=$('vipUnlock'); if(ul) ul.onclick=()=>{ S.vipSvc=S.vipPh; S.lock=0; if(!S.vipSvc) S.vipCode=''; render(); };
+  document.querySelectorAll('[data-toast]').forEach(b=>b.onclick=()=>{ const t=$('toast'); t.textContent=b.dataset.toast; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); });
+}
+render();
+</script>
+</body>
+</html>
