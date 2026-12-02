@@ -146,8 +146,8 @@ const DISC_CAT=[ // 금액 할인 사유 — 화면 안내 문구 (근거 데이
   ['보상 · 테스트','서비스 오류 보상 · 테스트로 할인할 때'],
   ['기타','위에 해당하지 않을 때 — 메모에 이유 입력']];
 const PAY_CAT=[ // 수기 결제 사유
-  ['재시도 결제','정기 결제가 실패한 달을 다시 결제할 때 (밀린 대금 포함)'],
-  ['누락분 결제','이용 중인 서비스 금액이 정기 결제에서 빠졌을 때'],
+  ['누락 청구','결제되지 않은 청구분(밀린 대금)을 결제할 때'],
+  ['보완 청구','정기 결제에 빠진 금액(서비스 추가 · 금액 누락)을 추가로 결제할 때'],
   ['취소 후 재결제','결제 취소 뒤 받을 금액을 다시 결제할 때 (차액 · 일할 · 반값)'],
   ['요금제 변경','요금제를 바꾸면서 결제할 때'],
   ['개국','개국하면서 결제할 때'],
@@ -175,7 +175,7 @@ const CXLB={cx:' ',rq:'요청',cf:'요청',bank:'취소금 입금'};   // 취소
 const HIST=[
   [7,'2027-01-06 11:20','2027-01','ok',49500,0,'','[취소 후 재결제] 1월분 · 파머시 퍼스트 해지 반영',''],
   [6,'2027-01-05 10:02','2027-01','cx',71500,71500,'','1월 서비스 이용료','[과다 청구] 파머시 퍼스트 12월 해지 미반영'],
-  [5,'2026-12-08 14:21','2026-12','ok',71500,0,'','[재시도 결제] 12월분 · 카드 한도 초과 후 결제',''],
+  [5,'2026-12-08 14:21','2026-12','ok',71500,0,'','[누락 청구] 12월분 · 카드 한도 초과 후 결제',''],
   [4,'2026-12-05 10:02','2026-12','fail',71500,0,'기타오류(8326 : 사용 한도 초과)','12월 서비스 이용료',''],
   [3,'2026-11-05 10:03','2026-11','ok',71500,0,'','11월 서비스 이용료',''],
   [2,'2026-10-05 10:04','2026-10','cx',71500,71500,'','10월 서비스 이용료','[중복 결제] 같은 날 두 번 결제'],
@@ -373,7 +373,7 @@ function manualModal(){
     <div class="fr"><span class="fl">결제 카드</span><div class="ro">${PH.card}</div></div>
     <div class="fr" id="mpBmRow"><span class="fl">청구월</span><div><select class="fi" id="mpBm">${bmOpts()}</select></div></div>
     <div class="fr" id="mpLinkRow"><span class="fl">결제 실패 월</span><div class="ro" id="mpLink"></div></div>
-    <div class="fr" id="mpCatRow"><span class="fl">결제 사유</span><div><select class="fi" id="mpCat">${opt(PAY_CAT,'재시도 결제')}</select></div></div>
+    <div class="fr" id="mpCatRow"><span class="fl">결제 사유</span><div><select class="fi" id="mpCat">${opt(PAY_CAT,'누락 청구')}</select></div></div>
     <div class="fr" id="mpAmtRow"><span class="fl">금액</span><div><input class="fi" id="mpAmt" value="71,500"></div></div>
     <div class="fr" id="mpMemoRow"><span class="fl">메모<span class="req" id="mpReq">*</span></span><div><input class="fi" id="mpMemo" value="카드 변경 후 결제" placeholder="기타 사유를 입력하세요"></div></div>
     <div class="fr" id="mpWhoRow"><span class="fl">등록자</span><div class="ro">김운영</div></div>
