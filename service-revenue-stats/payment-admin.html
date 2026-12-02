@@ -201,7 +201,7 @@ const period=d=>d.from+' ~ '+(d.to||'기간 없음');
 const DEMO={on:1, opt:'스마트2D', price:30000, from:'2027-01', to:'2027-02'};
 // 계약 · 설치 일정 — 처음 등록할 때 서비스 전체에 한 번 설정(옵션 모두 같은 값). 이후 '수정'으로 새 일정을 등록하면 회차로 쌓여 이전 값과 비교 (11-25)
 const DATE_K=['신청일','설치 예정일','계약일','설치일','과금 시작일','해지일','해지 사유'];
-// 옵션 = [옵션명, 금액, 수량, 서비스별 할인 %, 적용 회차, 개별 할인(부가세 별도), 개별 할인 사유, 메모] — 일정 값은 그 옵션에 적용된 회차의 값
+// 옵션 = [옵션명, 금액, 수량, 결합 할인 %, 적용 회차, 개별 할인(부가세 별도), 개별 할인 사유, 메모] — 일정 값은 그 옵션에 적용된 회차의 값
 // 개별 할인 = 옵션마다 금액 + 사유, 옵션 총액에서 바로 뺌(12-01)
 const OPT0=[['스마트 OCR',45000,1,0,1,0,'',''],['굿팜 POS',20000,1,50,2,0,'',''],['스마트2D',30000,1,0,1,0,'','']];
 const optNet=o=>o[1]*o[2]*(100-o[3])/100-(o[5]||0);
@@ -286,7 +286,7 @@ function subPanel(){
       <td class="ctr">${can?`<button class="btn sm line" data-cancel="${h[0]}">결제 취소</button>`:''}${h[3]==='cf'||(h[3]==='ok'&&!can)?`<button class="btn sm line" data-bank="${h[0]}">수기 취소 처리</button>`:''}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 
-/* ① 약국 서비스 수정 — 옵션별 상태 · 일정 · 서비스별 할인 + 금액 할인 사유 */
+/* ① 약국 서비스 수정 — 옵션별 상태 · 일정 · 결합 할인 + 금액 할인 사유 */
 // 계약 · 설치 일정 — 보기: 현재 회차 값 + [수정] / 수정: 현재 값을 그대로 가져온 새 일정 입력 · 옵션 등록 · 삭제
 function schBlock(){
   const cur=SCH[SCH.length-1], prev=SCH[SCH.length-2];
@@ -302,7 +302,7 @@ function svcModal(){
   <div class="mb">
     <div class="fr"><span class="fl">서비스</span><div class="ro">굿팜 솔루션 (NEW)</div></div>
     ${schBlock()}
-    <div class="optWrap"><table class="tbl" id="optTbl"><thead><tr>${S.sedit?'<th class="ctr">새 일정</th>':''}<th>옵션명</th><th class="num">금액</th><th class="num">수량</th><th class="num">서비스별 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총액</th><th>서비스 상태</th>${DATE_K.slice(0,6).map(k=>`<th>${k}</th>`).join('')}<th>회차</th>${S.sedit?'<th class="ctr">삭제</th>':''}</tr></thead>
+    <div class="optWrap"><table class="tbl" id="optTbl"><thead><tr>${S.sedit?'<th class="ctr">새 일정</th>':''}<th>옵션명</th><th class="num">금액</th><th class="num">수량</th><th class="num">결합 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총액</th><th>서비스 상태</th>${DATE_K.slice(0,6).map(k=>`<th>${k}</th>`).join('')}<th>회차</th>${S.sedit?'<th class="ctr">삭제</th>':''}</tr></thead>
       <tbody>${OPT0.map(o=>{ const r=SCH.find(x=>x.no===o[4]); return `<tr>${S.sedit?`<td class="ctr"><input type="checkbox" class="sck" ${o[4]===2?'checked':''}></td>`:''}<td>${o[0]}</td><td class="num">${fmt(o[1])}</td><td class="num">${o[2]}</td><td class="num">${o[3]}%</td><td>${dcCell(o)}</td><td class="num">${fmt(optNet(o))}</td><td>${stSel(o[0]===DEMO.opt&&DEMO.on?'데모':'승인',o[0])}</td>${r.v.slice(0,6).map(x=>`<td class="dt6">${x||'−'}</td>`).join('')}<td>${r.no}회차</td>${S.sedit?'<td class="ctr"><button class="btn sm line" data-toast="시안 — 옵션 삭제는 새 일정과 함께 저장됩니다">삭제</button></td>':''}</tr>`; }).join('')}
       ${S.sedit?'<tr id="optAdd"><td colspan="15"><button class="btn sm" data-toast="시안 — 추가한 옵션에는 새 일정이 적용됩니다">+ 옵션 추가</button></td></tr>':''}
       <tr class="tot"><td colspan="${S.sedit?6:5}">옵션 총액 <span class="hint">(데모 옵션 제외)</span></td><td class="num">${fmt(OPT0.filter(o=>!(o[0]===DEMO.opt&&DEMO.on)).reduce((a,o)=>a+optNet(o),0))}원</td><td colspan="${S.sedit?9:8}"></td></tr></tbody></table></div>
@@ -411,7 +411,7 @@ function bindAll(){
 }
 
 /* ───────── 흐름 예시(흐름도 3번) — 새봄약국 · 굿팜 솔루션 (NEW) 신규 계약 ─────────
-   11-26 확정: 서비스 = 굿팜 솔루션 (NEW) 하나, 옵션이 운영 단위(금액 · 수량 · 서비스별 할인 · 상태). 공통 일정 한 벌 + 옵션별 '공통 일정 사용 / 직접 지정 / 미정'
+   11-26 확정: 서비스 = 굿팜 솔루션 (NEW) 하나, 옵션이 운영 단위(금액 · 수량 · 결합 할인 · 상태). 공통 일정 한 벌 + 옵션별 '공통 일정 사용 / 직접 지정 / 미정'
    ① POS 설치 예정일만 12.05 → 12.08 직접 지정 → 이력 한 건(적용 시작월 —)   ② 스마트2D 데모 2027-02 ~ 2027-03 → 2월 계산 내역 스마트2D 데모 적용 · 0원
    이력은 서비스 변경 이력에 한 번 저장 → 수정 모달에는 같은 기록 중 일정 관련 건만 '일정 변경 이력 N건 ▾'
    [개발] 지금 서버는 마지막 수정 시각만 남음 → 변경 건별 일시 · 선택한 등록자 · 실제 저장한 관리자 · 적용 옵션 · 항목 · 변경 전 · 변경 후 · 적용 시작월 · 메모 저장 필요 */
@@ -431,8 +431,8 @@ const fEff=(o,k)=>{ const x=o.s[k]; if(!x||x.m==='c') return F.common[k]; return
 const fLab=(o,k)=>{ const m=fMode(o,k),v=fEff(o,k); return m==='c'?`${v||'미정'} (공통)`:m==='u'?'미정':`${v} (직접 지정)`; };
 const fInd=o=>FK.filter(k=>fMode(o,k)!=='c');
 const fmd=d=>d?d.slice(5).replace('-','.'):'';
-// 2월 청구 예정 — 데모 옵션은 그 기간 청구분 0원, 결합 할인은 서비스별 할인 그대로
-// 개별 할인 = 옵션마다 금액(부가세 별도) + 사유, 서비스별 할인 뒤 옵션 금액에서 바로 뺌(12-01)
+// 2월 청구 예정 — 데모 옵션은 그 기간 청구분 0원, 결합 할인은 결합 할인 그대로
+// 개별 할인 = 옵션마다 금액(부가세 별도) + 사유, 결합 할인 뒤 옵션 금액에서 바로 뺌(12-01)
 const fNet=o=>Math.max(0,o.p*o.q*(100-o.dc)/100-(o.xd||0));
 const fAmt=(o,ym)=>{ if(o.st==='데모'&&o.demo&&o.demo[0]<=ym&&ym<=o.demo[1]) return 0; return fNet(o); };
 const fTot=ym=>F.opts.filter(o=>o.st!=='해지').reduce((a,o)=>a+fAmt(o,ym),0);
@@ -503,7 +503,7 @@ function fModal(){
       <div class="fcg">${FK.map(k=>`<div><span>${k}</span><b>${F.common[k]||'미정'}</b></div>`).join('')}</div>
       <div style="margin-top:6px" id="fHistRow"><button class="hbtn" data-fhist>일정 변경 이력 ${hl.length}건 ${F.hist?'▴':'▾'}</button>${F.hist?fLogTbl(hl,'fHistTbl'):''}</div></div></div>
     ${F.edit?fEdit():''}
-    <table class="tbl" id="fOptTbl"><thead><tr><th>옵션명</th><th class="num">금액</th><th class="num">수량</th><th class="num">서비스별 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총액</th><th>서비스 상태</th><th>일정</th></tr></thead><tbody>
+    <table class="tbl" id="fOptTbl"><thead><tr><th>옵션명</th><th class="num">금액</th><th class="num">수량</th><th class="num">결합 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총액</th><th>서비스 상태</th><th>일정</th></tr></thead><tbody>
     ${F.opts.map(o=>{ const d=F.dr[o.n]||{st:o.st,demo:o.demo?[...o.demo]:null}; return `<tr><td>${o.n}</td><td class="num">${o.free?'무료':fmt(o.p)}</td><td class="num">${o.q}</td><td class="num">${o.dc}%</td><td>${o.free?'<span class="hint">−</span>':dcCell([0,0,0,0,0,o.xd,o.xc,o.xm])}</td><td class="num">${fmt(fNet(o))}</td>
       <td><span class="dmSeg"><select class="fi sm" style="width:110px" data-fst="${o.n}">${ST_OPTS.map(x=>`<option ${x===d.st?'selected':''}>${x}</option>`).join('')}</select>${d.st==='데모'?`<span class="seg demoPer" style="display:inline-flex;gap:4px;align-items:center"><select class="fi sm" style="width:96px" data-fd0="${o.n}">${['2027-02','2027-03'].map(m=>`<option ${m===d.demo[0]?'selected':''}>${m}</option>`).join('')}</select>~<select class="fi sm" style="width:96px" data-fd1="${o.n}">${['2027-02','2027-03','2027-04'].map(m=>`<option ${m===d.demo[1]?'selected':''}>${m}</option>`).join('')}</select></span>`:''}</span></td>
       <td>${fSchCell(o)}</td></tr>`; }).join('')}</tbody></table>
