@@ -165,6 +165,8 @@
   .aform .asum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;background:#F7F9FA;border-radius:8px;padding:10px;font-size:11.5px;color:#5b6168}.aform .asum b{display:block;font-size:13px;color:#2b2f33;margin-top:2px}
   .aform .fi{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 9px;font:inherit;font-size:12.5px;background:#fff}.aform .red{color:var(--up)}
   .lsum{margin-left:6px;color:#5b6168;font-size:12.5px}.lsum b{color:#1f2328}
+.dlg table.pcx tr.cxr td{color:#8a9099}.dlg table.pcx tr.cxr td.num{text-decoration:line-through}
+  .dlg table.nof th:last-child,.dlg table.nof td:last-child{display:none}
   .aform .aunpl{display:flex;flex-direction:column;gap:4px}.aform .aunp{display:flex;align-items:center;gap:6px;font-size:12.5px}.aform .aunp.dis{color:#8a9099}.aform .aok{color:#0f8a74}
   .aform .anote2{font-size:11.5px;color:#8a9099;margin-top:10px}.dlg .af{display:flex;justify-content:flex-end;gap:6px;padding:10px 18px 14px;border-top:1px solid var(--line)}
   .dlgw{position:fixed;inset:0;background:rgba(17,24,39,.38);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
@@ -400,9 +402,9 @@
     <div class="pay-top"><span>전체 <span class="cnt">1건</span> <span style="color:#8a929a;font-size:12px">약국 × 청구월</span></span>
       <span class="r"><button class="btn pri" data-toast="데모 — 약국 결제 관리 기존 기능">엑셀 내보내기</button><select class="sel"><option selected="">10개 씩</option></select></span></div>
     <div class="panel"><table class="tbl pay" id="pTbl">
-      <thead><tr><th>약국명</th><th>사업자 번호</th><th>청구월</th><th>결제 일시</th><th>결제 방식</th><th>결제상태</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 실패 · 취소 사유</th><th class="ctr">결제 이력</th><th class="ctr">처리</th></tr></thead>
+      <thead><tr><th>약국명</th><th>사업자 번호</th><th>청구월</th><th>결제 일시</th><th>결제 방식</th><th>결제상태</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 실패 · 취소 사유</th><th class="ctr">결제 이력</th><th class="ctr">처리</th></tr></thead>
       <tbody><tr><td style="text-align:left"><span class="sid" style="margin:0 0 1px">(경기 성남시 · ID 20005)</span><span class="link" data-open="payment-admin.html#histPanel" title="약국 상세 › 정기 결제 내역 열기">메디팜건강약국</span></td><td>473-65-05638</td><td>2027-01</td>
-      <td>27-01-05 09:12</td><td><span class="wy">정기</span></td><td><span class="st cx">취소 완료</span></td><td class="num">49,500</td><td class="num"><span class="red">−49,500</span><div class="hint">01-06 11:15</div></td>
+      <td>27-01-05 09:12</td><td><span class="wy">정기</span></td><td><span class="st cx">취소 완료</span></td><td class="num">45,000</td><td class="num">4,500</td><td class="num">49,500</td><td class="num"><span class="red">−49,500</span><div class="hint">공급 −45,000 · 부가세 −4,500</div><div class="hint">01-06 11:15</div></td>
       <td>1월 서비스 이용료<div class="rs"><b>취소</b> <span class="ctag">카드 변경</span>법인 카드로 결제 · 약국 요청</div></td><td class="ctr"></td><td class="ctr"></td></tr></tbody>
     </table>
     <div class="pager"><button class="on">1</button></div></div></div>
