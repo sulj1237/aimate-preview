@@ -232,7 +232,7 @@ function setDlg(){
     row('연결 장비',`<select class="fi" style="width:180px">${opt(['없음','키오스크','스캐너'],'없음')}</select> <span class="hint">장비비는 연결 장비에서 불러옴</span>`)+
     row('수량',chk('수량 조절 사용')+'최대 '+inp('1','60px')+' 대')+
     row('광동 VIP 지원',chk('지원 대상'))+
-    row('함께 선택 불가',`<select class="fi" style="width:220px"><option>없음</option>${others.map(x=>`<option>${x}</option>`).join('')}</select>`)+
+    row('함께 선택 불가 <span class="tag chk">확인 필요</span>',`<select class="fi" style="width:220px"><option>없음</option>${others.map(x=>`<option>${x}</option>`).join('')}</select>`)+
     row('사용',rad('su',['사용','사용 안 함'],'사용'),1)+
     '<div class="anote">* 저장하면 서비스 등록 화면의 서비스 선택에 나오고, 관리자 감사 이력에 남습니다</div>');
   if(S.dlg==='eq') return box('dlgEq','장비 추가',
@@ -286,7 +286,7 @@ function renderSvcSet(){
   $('crumbB').textContent='서비스 관리';
   const EQ={KIOSK:'키오스크',OCR:'스캐너'};
   const rows=Object.entries(SV).map(([c,v])=>`<tr><td><b>${v.n}</b></td><td>${({full:'풀패키지',addon:'부가 서비스',basic:'개별 서비스'})[v.g]}</td><td class="num">${v.free?'0 (기본 무료)':fmt(v.svc)}</td><td class="num">${v.rate}%</td><td>${EQ[c]?`<select class="fi sm">${opt(['없음','키오스크','스캐너'],EQ[c])}</select>`:'<span class="hint">없음</span>'}</td><td>${v.qty?`지원 · 최대 <input class="fi sm" style="width:46px;text-align:right" value="${v.max}">대`:'<span class="hint">—</span>'}</td><td>${v.vip?'지원':''}</td><td>${v.g==='full'?'개별 서비스':''}</td><td>${v.g==='full'?'<span class="chip">신규 판매 중단</span>':yn(1)}</td></tr>`).join('');
-  $('content').innerHTML=`<div class="panel" id="ssList"><div class="ph"><h3>서비스 관리</h3><span class="right"><button class="btn sm pri" data-dlg="svc">서비스 추가</button></span></div>${tbl(['서비스','구분','서비스 요금','할인율','연결 장비','수량 · 최대 수량','VIP 지원','함께 선택 불가','사용'],rows,'ssTbl')}
+  $('content').innerHTML=`<div class="panel" id="ssList"><div class="ph"><h3>서비스 관리</h3><span class="right"><button class="btn sm pri" data-dlg="svc">서비스 추가</button></span></div>${tbl(['서비스','구분','서비스 요금','할인율','연결 장비','수량 · 최대 수량','VIP 지원','함께 선택 불가 <span class="tag chk">확인 필요</span>','사용'],rows,'ssTbl')}
     <div class="pb anote">* 장비비는 장비 관리에서 관리하고, 연결 장비의 장비비를 불러옵니다(서버 연결 방식 개발 확인 필요)</div></div>`; }
 function renderEquip(){
   $('crumbB').textContent='장비 관리';
