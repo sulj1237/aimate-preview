@@ -207,14 +207,13 @@ function renderList(){ const C=calc();
 const tbl=(h,rows,id)=>`<table class="t"${id?` id="${id}"`:''}><thead><tr>${h.map(x=>`<th${/금액|요금|장비비|수|%|할인/.test(x)&&!/옵션|사유/.test(x)?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 const yn=v=>v?'<span class="chip on">사용</span>':'<span class="chip">미사용</span>';
 // 비교하기 — 기존(슈퍼어드민) 서비스와 작성 중 서비스를 같은 표 형식으로(이관 검증). '다시 보지 않기' → 약국 서비스 목록 '비교완료'
-// 정기 결제 카드 — 약국 공통(약국 상세 › 정기 결제 영역의 카드). 기간 있는 데모 · 과금 서비스가 있는데 카드가 없으면 저장할 때 등록 안내 → 간편 카드 등록(기존 모달)
+// 정기 결제 카드 — 약국 공통(약국 상세 › 정기 결제 영역의 카드). 기간 있는 데모 · 과금 서비스가 있는데 카드가 없으면 저장할 때 결제 카드 등록 창(안내 + 카드 입력 한 창)
 const needCard=()=>[...S.sel].some(c=>{ const st=S.st[c]||'승인'; return st==='데모'?!S.dInf:BILL.has(st); });
 function cardModal(){
   const box=(id,body)=>`<div id="${id}" style="position:fixed;inset:0;background:rgba(17,24,39,.38);display:flex;align-items:center;justify-content:center;z-index:50"><div class="panel" style="width:min(460px,94%)">${body}</div></div>`;
-  if(S.cardDlg===1) return box('cardNeed',`<div class="ph"><h3>결제 카드 등록 필요</h3></div><div class="pb">이 약국에 등록된 정기 결제 카드가 없습니다.<br>결제 카드를 등록해야 저장할 수 있습니다.</div>
-    <div class="pb" style="display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #eef0f2"><button class="btn sm" data-cardx>취소</button><button class="btn sm pri" data-cardgo>카드 등록</button></div>`);
   const f=(l,ph)=>`<label style="display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;margin:8px 0"><span>${l}<b class="req">*</b></span><input class="fi" placeholder="${ph||''}"></label>`;
-  return box('cardReg',`<div class="ph"><h3>간편 카드 등록</h3><span class="right"><button class="btn sm" data-cardx>닫기</button></span></div><div class="pb">${f('카드 별명')}${f('카드 번호','하이픈(-)을 제외하고 입력해주세요.')}${f('유효기간(월)','MM')}${f('유효기간(년)','YY')}${f('생년월일 6자리 또는 사업자번호')}${f('카드 비밀번호 앞 2자리')}${f('구매자명')}</div>
+  return box('cardNeed',`<div class="ph"><h3>결제 카드 등록</h3></div><div class="pb" style="padding-bottom:0"><div class="lock" style="margin:0">이 약국에 등록된 정기 결제 카드가 없습니다. 결제 카드를 등록해야 저장할 수 있습니다.</div></div>
+    <div class="pb">${f('카드 별명')}${f('카드 번호','하이픈(-)을 제외하고 입력해주세요.')}${f('유효기간(월)','MM')}${f('유효기간(년)','YY')}${f('생년월일 6자리 또는 사업자번호')}${f('카드 비밀번호 앞 2자리')}${f('구매자명')}</div>
     <div class="pb" style="display:flex;gap:8px;justify-content:center;border-top:1px solid #eef0f2"><button class="btn sm" data-cardx>취소</button><button class="btn sm pri" data-cardok>등록</button></div>`); }
 function cmpModal(C){
   const OLD=[['키오스크',45000,2,'0%',75000],['스마트2D',30000,1,'50%',15000],['파머시 퍼스트',40000,1,'50%',20000],['굿팜 POS',20000,1,'100%',0]], ot=OLD.reduce((a,r)=>a+r[4],0)-4000;
@@ -282,7 +281,6 @@ function bind(){
   document.querySelectorAll('[data-dinf]').forEach(x=>x.onchange=()=>{ S.dInf=x.checked?1:0; render(); });
   const sb=$('saveBtn'); if(sb) sb.onclick=()=>{ if(needCard()&&!S.card){ S.cardDlg=1; render(); return; } const t=$('toast'); t.textContent='시안 — 저장하면 새 버전(v4)이 되고 v3은 아카이브에 남습니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); };
   document.querySelectorAll('[data-cardx]').forEach(b=>b.onclick=()=>{ S.cardDlg=0; render(); });
-  document.querySelectorAll('[data-cardgo]').forEach(b=>b.onclick=()=>{ S.cardDlg=2; render(); });
   document.querySelectorAll('[data-cardok]').forEach(b=>b.onclick=()=>{ S.cardDlg=0; S.card=1; render(); });
   document.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{ const c=b.dataset.own; S.own.has(c)?S.own.delete(c):S.own.add(c); render(); });
   document.querySelectorAll('[data-qp],[data-qm]').forEach(b=>b.onclick=()=>{ const c=b.dataset.qp||b.dataset.qm, v=SV[c]; S.q[c]=Math.max(1,Math.min(v.max,(S.q[c]||1)+(b.dataset.qp?1:-1))); render(); });
