@@ -11,7 +11,7 @@
   금액은 VAT 별도, 스마트 OCR은 이전 요금(30,000 + 장비 15,000). 약국명 · 사업자번호는 예시값.
 -->
 <style>
-  :root{--teal:#1fb6a6;--teal-d:#159b8d;--teal-soft:#e6f7f4;--ink:#2b2f33;--muted:#6b7178;--line:#e3e6ea;--bg:#f4f5f7;--side:#33383d;--side-line:#454b52;--up:#d6453d;--warn:#b54708}
+  :root{--teal:#1fb6a6;--teal-d:#159b8d;--teal-soft:#e6f7f4;--ink:#2b2f33;--muted:#565c63;--line:#e3e6ea;--bg:#f4f5f7;--side:#33383d;--side-line:#454b52;--up:#d6453d;--warn:#b54708}
   *{box-sizing:border-box}
   body{margin:0;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);font-size:13px;line-height:1.5}
   button,input,select{font-family:inherit}
@@ -20,14 +20,14 @@
   .side-logo{display:flex;align-items:center;gap:7px;padding:16px;border-bottom:1px solid var(--side-line)}
   .side-mark{width:18px;height:18px;border-radius:7px 7px 7px 2px;background:var(--teal);transform:rotate(8deg)}
   .side-word{font-size:16px;font-weight:800;color:#fff}
-  .side-grp{font-size:11px;color:#a5abb1;padding:14px 16px 6px}
+  .side-grp{font-size:12px;color:#a5abb1;padding:14px 16px 6px}
   .side-item{padding:8px 16px 8px 26px;font-size:12px;color:#c3c8cd;cursor:pointer}
   .side-item.on{background:var(--teal);color:#fff;font-weight:700}
   .main{flex:1;min-width:0;display:flex;flex-direction:column}
   .topbar{height:46px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:12px}
   .crumb{font-size:12px;color:var(--muted)} .crumb b{color:var(--ink)}
-  .demo{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px dashed #c7cbd0;border-radius:6px;padding:4px 8px;font-size:11.5px;color:var(--muted)}
-  .demo button{height:24px;border:1px solid var(--line);background:#fff;border-radius:4px;font-size:11.5px;padding:0 8px;cursor:pointer;color:#4b5158}
+  .demo{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px dashed #c7cbd0;border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
+  .demo button{height:24px;border:1px solid var(--line);background:#fff;border-radius:4px;font-size:12px;padding:0 8px;cursor:pointer;color:#4b5158}
   .demo button.on{background:#4b5158;border-color:#4b5158;color:#fff}
   .content{padding:18px;display:flex;flex-direction:column;gap:14px;max-width:1320px}
   .panel{background:#fff;border:1px solid var(--line);border-radius:8px}
@@ -36,10 +36,10 @@
   .pb{padding:14px 18px}
   .btn{height:32px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:12px;color:#4b5158;cursor:pointer}
   .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
-  .btn.sm{height:26px;padding:0 10px;font-size:11.5px}
-  .chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line);color:#4b5158;background:#fff}
+  .btn.sm{height:26px;padding:0 10px;font-size:12px}
+  .chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);color:#4b5158;background:#fff}
   .chip.on{background:#ecfdf3;border-color:#abefc6;color:#067647}
-  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+  .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
   .tag.eq{background:#eef2ff;color:#3b5bdb}.tag.ex{background:#fef3f2;color:#b42318}.tag.stop{background:#f2f4f7;color:#475467}.req{color:#d92d20;margin-left:1px}.tag.v2{background:#f3e8ff;color:#7c3aed}.tag.chk{background:#fffaeb;color:var(--warn)}.tag.vip{background:#f4ebff;color:#6941c6}.tag.drs{background:#e0f2fe;color:#026aa2}
   .grp{margin-bottom:12px}.grp h4{margin:0 0 8px;font-size:12.5px}.grp h4 small{font-weight:500;color:var(--muted);margin-left:6px}
   .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -47,15 +47,15 @@
   .card.on{border-color:var(--teal);background:var(--teal-soft)}
   .card.dis{background:#f7f8fa;color:#5b6168;cursor:not-allowed}
   .card .nm{font-weight:700}.card .pr{margin-left:auto;font-weight:700}
-  .ck{width:16px;height:16px;border:1.5px solid #c7cbd0;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex:none}
+  .ck{width:16px;height:16px;border:1.5px solid #c7cbd0;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none}
   .card.on .ck{background:var(--teal);border-color:var(--teal)}
   table.t{width:100%;border-collapse:collapse;font-size:12.5px}
-  table.t th{font-size:11.5px;color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;background:#f7f9fa;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.t th{font-size:12px;color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;background:#f7f9fa;border-bottom:1px solid var(--line);white-space:nowrap}
   table.t td{padding:9px 10px;border-bottom:1px solid #eef0f2;vertical-align:top}
   table.t .num{text-align:right;white-space:nowrap}
   .fi{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12.5px;background:#fff}
   .fi.sm{height:26px;font-size:12px}
-  .red{color:var(--up)} .hint{font-size:11.5px;color:var(--muted)}
+  .red{color:var(--up)} .hint{font-size:12px;color:var(--muted)}
   .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden}
   .qty button{width:26px;height:26px;border:0;background:#f7f9fa;cursor:pointer}.qty span{width:30px;text-align:center}
   .grid2{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
@@ -65,11 +65,11 @@
   .sum .tot{display:flex;justify-content:space-between;align-items:center;background:var(--teal-soft);border-radius:8px;padding:12px 14px;margin-top:10px}
   .sum .tot b{font-size:20px;color:var(--teal-d)}
   .sum .svc{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed #eef0f2}
-  .sum .svc small{display:block;color:var(--muted);font-size:11.5px}
-  .anote{font-size:11.5px;color:var(--muted);margin-top:10px}
+  .sum .svc small{display:block;color:var(--muted);font-size:12px}
+  .anote{font-size:12px;color:var(--muted);margin-top:10px}
   .lock{display:flex;align-items:center;gap:10px;background:#fffaeb;border:1px solid #fedf89;border-radius:8px;padding:10px 14px;color:var(--warn);font-weight:700}
   .dates{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#4b5158}.dates b{font-weight:600;color:var(--ink)}
-  .ver{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#4b5158;border-radius:4px;padding:0 6px;margin-right:6px}
+  .ver{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:#4b5158;border-radius:4px;padding:0 6px;margin-right:6px}
   tr.arc td{color:#6b7178;background:#fafbfc}
 </style>
 </head>
@@ -196,7 +196,7 @@ function renderReg(){ const C=calc();
   if(S.lock) document.querySelectorAll('#secPick,#secInfo,#secQd,#secSum').forEach(e=>{ e.style.opacity=.45; e.style.pointerEvents='none'; }); }
 function renderList(){ const C=calc();
   $('crumbB').textContent='약국 서비스 목록';
-  const cur=`<tr data-v="v3"><td><button class="btn sm" data-open="v3">${S.open.has('v3')?'▾':'▸'}</button></td><td><span class="ver">v3</span><b>현재</b> <span class="chip on">비교완료</span></td><td>${[...S.sel].map(c=>SV[c].n+(S.q[c]>1?' ×'+S.q[c]:'')).join(' · ')}</td><td>승인</td><td class="num"><b>${fmt(C.total)}</b></td><td>${VERS[0].who} · ${VERS[0].at}</td><td><button class="btn sm" data-pg="reg">서비스 수정</button> <button class="btn sm" data-toast="시안 — 해지일 · 해지 사유를 입력하면 전체 해지로 아카이브">서비스 해지</button></td></tr>`+
+  const cur=`<tr data-v="v3"><td><button class="btn sm" data-open="v3">${S.open.has('v3')?'▾':'▸'}</button></td><td><span class="ver">v3</span><b>현재</b>${S.cmpDone?'':' <span class="tag chk">비교 필요</span>'}</td><td>${[...S.sel].map(c=>SV[c].n+(S.q[c]>1?' ×'+S.q[c]:'')).join(' · ')}</td><td>승인</td><td class="num"><b>${fmt(C.total)}</b></td><td>${VERS[0].who} · ${VERS[0].at}</td><td><button class="btn sm" data-pg="reg">서비스 수정</button> <button class="btn sm" data-toast="시안 — 해지일 · 해지 사유를 입력하면 전체 해지로 아카이브">서비스 해지</button></td></tr>`+
    (S.open.has('v3')?`<tr><td></td><td colspan="6"><table class="t"><thead><tr><th>서비스</th><th>상태</th><th>일정</th><th class="num">결합 할인</th><th class="num">개별 할인</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${C.codes.map(c=>{ const l=C.L[c]; return `<tr><td>${SV[c].n}${l.q>1?' ×'+l.q:''}</td><td>${S.st[c]||'승인'}</td><td class="hint">공통 정보</td><td class="num">${l.comb?'−'+fmt(l.comb):0}</td><td class="num">${l.xd?'−'+fmt(l.xd):0}</td><td class="num">${l.pct}%</td><td class="num">${fmt(l.amt)}</td></tr>`; }).join('')}</tbody></table></td></tr>`:'');
   const arc=VERS.slice(1).map(v=>`<tr class="arc"><td></td><td><span class="ver" style="background:#98a2b3">v${v.v}</span>아카이브</td><td>${v.v===2?'키오스크 ×2 · 스마트 2D · 파머시 퍼스트 · 굿팜 POS':'키오스크 · 굿팜 POS'}</td><td>${v.v===2?'승인':'승인'}</td><td class="num">${v.v===2?'102,300':'49,500'}</td><td>${v.who} · ${v.at}</td><td class="hint">${v.memo} · 조회 전용</td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="svcList"><div class="ph"><h3>약국 서비스 목록</h3><span class="chip ${S.vipPh?'on':''}">약국 VIP ${S.vipPh?'ON':'OFF'}</span><span class="chip ${S.vipSvc?'on':''}">서비스 VIP ${S.vipSvc?'ON':'OFF'}</span><span class="right"><button class="btn sm pri" data-pg="reg">서비스 등록</button></span></div>
@@ -206,7 +206,7 @@ function renderList(){ const C=calc();
 /* ── 추가 화면 (12-02 회의 반영) ── 비교하기 · 제휴 · 지원 · 약국관리 목록 · 서비스 설정(서비스 관리 · 장비 관리 · 기타 할인 옵션 · 감사 이력) */
 const tbl=(h,rows,id)=>`<table class="t"${id?` id="${id}"`:''}><thead><tr>${h.map(x=>`<th${/금액|요금|장비비|수|%|할인/.test(x)&&!/옵션|사유/.test(x)?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 const yn=v=>v?'<span class="chip on">사용</span>':'<span class="chip">미사용</span>';
-// 비교하기 — 기존(슈퍼어드민) 서비스와 작성 중 서비스를 같은 표 형식으로(이관 검증). '다시 보지 않기' → 약국 서비스 목록 '비교완료'
+// 비교하기 — 기존(슈퍼어드민) 서비스와 작성 중 서비스를 같은 표 형식으로(이관 검증). '다시 보지 않기' → '비교 필요' 배지가 사라짐
 // 정기 결제 카드 — 약국 공통(약국 상세 › 정기 결제 영역의 카드). 기간 있는 데모 · 과금 서비스가 있는데 카드가 없으면 저장할 때 결제 카드 등록 창(안내 + 카드 입력 한 창)
 const needCard=()=>[...S.sel].some(c=>{ const st=S.st[c]||'승인'; return st==='데모'?!S.dInf:BILL.has(st); });
 function cardModal(){
@@ -233,20 +233,20 @@ function renderPartner(){
     <div class="panel" id="ptDrs"><div class="ph"><h3>DRS</h3><span class="chip on">DRS 회원</span></div><div class="pb">
     <div class="dates">가입일 <b>2026-04-02</b> · 지원 패키지 <b>파머시 퍼스트 + AI 차트</b> · 약국 지원 <b>월 50,000원 (부가세 별도) — 가장 비싼 서비스에 적용</b> · DRS 지원 약국 <b>32 / 40곳</b> (넘으면 약국당 월 50,000원 DRS 청구)</div>
     <div class="anote">* 약국 부담 할인과 DRS에서 받는 정산 수입은 따로 관리합니다(정산 수입은 경영 통계)</div></div></div>`; }
-// 약국관리 › 약국 관리 목록(개편) — VIP · DRS 배지, 데모 종료 · 미과금 · 비교 전 필터
+// 약국관리 › 약국 관리 목록(개편) — VIP · DRS 배지, 확인이 필요한 약국만 배지(데모 종료 · 미과금 · 비교 필요)
 const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',['키오스크 ×2 · 스마트 2D · 파머시 퍼스트 · 굿팜 POS','승인'],1,0,1,''],
  ['예시온누리약국','경기 수원시','123-45-00002','031-000-0002',['키오스크','승인'],0,1,1,''],
- ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',['스마트 2D','데모 종료'],0,0,0,'데모 종료 · 미과금'],
+ ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',['스마트 2D','승인'],0,0,0,'데모 종료 · 미과금'],
  ['예시늘봄약국','부산 해운대구','123-45-00004','051-000-0004',['스마트 OCR · 모바일 OCR','설치 예정'],0,0,0,''],
  ['예시중앙약국','대전 서구','123-45-00005','042-000-0005',['파머시 퍼스트','정지'],0,0,1,''],
- ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',['키오스크 · EDB 연동비','승인'],1,0,0,'카드 미등록']];
+ ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',['키오스크 · EDB 연동비','승인'],1,0,0,'']];
 function renderPList(){
   $('crumbB').textContent='약국 관리';
-  const rows=PL.filter(r=>!S.plf||(S.plf==='demo'?/미과금/.test(r[8]):S.plf==='cmp'?!r[7]:true)).map(r=>`<tr><td>${r[5]?'<span class="tag vip" style="margin:0 4px 0 0">VIP</span>':''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4][0]}<div><span class="tag ${/데모 종료|정지/.test(r[4][1])?'chk':'eq'}" style="margin:0">${r[4][1]}</span>${r[8]?` <span class="tag ex">${r[8]}</span>`:''}</div></td><td>${r[7]?'<span class="chip on">비교완료</span>':'<span class="chip">비교 전</span>'}</td></tr>`).join('');
+  const rows=PL.filter(r=>!S.plf||(S.plf==='demo'?/미과금/.test(r[8]):S.plf==='cmp'?!r[7]:true)).map(r=>`<tr><td>${r[5]?'<span class="tag vip" style="margin:0 4px 0 0">VIP</span>':''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4][0]}<div><span class="tag ${/데모 종료|정지/.test(r[4][1])?'chk':'eq'}" style="margin:0">${r[4][1]}</span>${r[8]?` <span class="tag ex">${r[8]}</span>`:''}${r[7]?'':' <span class="tag chk">비교 필요</span>'}</div></td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="plFilter"><div class="pb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>약국 분류</b> <span class="chip">광동 VIP</span><span class="chip">DRS</span>
     <b style="margin-left:12px">서비스 상태</b><select class="fi sm">${opt(['전체'].concat(ST),'전체')}</select>
-    <b style="margin-left:12px">확인 대상</b><button class="btn sm ${S.plf==='demo'?'pri':''}" data-plf="demo">데모 종료 · 미과금</button><button class="btn sm ${S.plf==='cmp'?'pri':''}" data-plf="cmp">비교 전</button><button class="btn sm" data-plf="">전체</button></div></div>
-    <div class="panel" id="plList">${tbl(['약국명','주소','사업자번호','전화번호','서비스 · 상태','이관 비교'],rows,'plTbl')}<div class="pb anote">* 약국당 한 줄. 데모 종료일이 지난 서비스는 '데모 종료', 데모가 끝났는데 정기 결제가 없으면 '미과금'</div></div>`; }
+    <b style="margin-left:12px">확인 대상</b><button class="btn sm ${S.plf==='demo'?'pri':''}" data-plf="demo">데모 종료 · 미과금</button><button class="btn sm ${S.plf==='cmp'?'pri':''}" data-plf="cmp">비교 필요</button><button class="btn sm" data-plf="">전체</button></div></div>
+    <div class="panel" id="plList">${tbl(['약국명','주소','사업자번호','전화번호','서비스 · 상태'],rows,'plTbl')}<div class="pb anote">* 약국당 한 줄. 데모가 끝나 승인됐는데 첫 정기 결제가 안 됐으면 '데모 종료 · 미과금', 기존 서비스와 금액 비교를 아직 안 했으면 '비교 필요'</div></div>`; }
 // 서비스 설정 › 서비스 관리 — 서비스 요금 · 할인율 · 연결 장비 · 수량 · VIP 지원 · 함께 선택 불가 · 사용. 변경은 권한자만, 감사 이력에 남음
 function renderSvcSet(){
   $('crumbB').textContent='서비스 관리';
