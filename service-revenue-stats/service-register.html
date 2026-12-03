@@ -305,10 +305,10 @@ function renderPartner(){
   $('content').innerHTML=`<div class="panel" id="ptVip"><div class="ph"><h3>광동 VIP</h3><span class="chip on">약국 VIP ON</span><span class="chip on">서비스 VIP ON</span></div><div class="pb">
         <div class="dates" style="margin-bottom:10px">자격 <b>광동 VIP</b> · 지원 시작 <b>2025-03-01</b> · 지원 종료 <b>—</b> · 지원 서비스 <b>키오스크 1대 (단가 0원)</b></div>
     ${tbl(['일시','변경자','내용','변경 전','변경 후','적용 시작월'],`<tr><td>2025-02-20 10:12</td><td>김운영</td><td>VIP 전환</td><td>일반</td><td>광동 VIP · 키오스크 지원</td><td>2025-03</td></tr><tr><td>2024-06-22 09:30</td><td>이영업</td><td>약국 등록</td><td>—</td><td>일반</td><td>2024-08</td></tr>`)}
-    <div class="anote">* VIP로 바뀌면 운영팀에 알림이 가고, 서비스 등록 화면은 잠겨 '서비스 VIP 적용' 후 지원 서비스를 고릅니다</div></div></div>
+    </div></div>
     <div class="panel" id="ptDrs"><div class="ph"><h3>DRS</h3><span class="chip on">DRS 회원</span></div><div class="pb">
-    <div class="dates">가입일 <b>2026-04-02</b> · 지원 패키지 <b>파머시 퍼스트 + AI 차트</b> · 약국 지원 <b>월 50,000원 (부가세 별도) — 가장 비싼 서비스에 적용</b> · DRS 지원 약국 <b>32 / 40곳</b> (넘으면 약국당 월 50,000원 DRS 청구)</div>
-    <div class="anote">* 약국 부담 할인과 DRS에서 받는 정산 수입은 따로 관리합니다(정산 수입은 경영 통계)</div></div></div>`; }
+    <div class="dates">가입일 <b>2026-04-02</b> · 지원 패키지 <b>파머시 퍼스트 + AI 차트</b></div>
+    </div></div>`; }
 // 약국관리 › 약국 관리 목록(개편) — VIP · DRS 배지, 기존 서비스와 금액 비교를 아직 안 한 약국만 '확인 필요' 배지 · 체크박스 필터
 const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',['키오스크 ×2 · 스마트2D · 파머시 퍼스트 · 굿팜 POS','승인'],1,0,1,[]],
  ['예시온누리약국','경기 수원시','123-45-00002','031-000-0002',['키오스크','승인'],0,1,1,[]],
