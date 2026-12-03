@@ -860,14 +860,14 @@ const passF = n => { const f=pinfo(n), F=S.flt; if(!f.biz) return true;
 let SID_MAP=null; const storeId = n => { if(!SID_MAP) SID_MAP=Object.fromEntries(PH.map((p,i)=>[p.name, String(20001+i)])); return SID_MAP[n]||''; };
 function openCalc(key){ const c=CALC_G[key]; if(!c) return; const {rows,first,pm}=c, ym=c.ym||S.month, name=c.name||key;
   const w=document.createElement('div'); w.className='dlgw'; w.id='calcDlg';
-  w.innerHTML='<div class="dlg" role="dialog" aria-label="계산 내역 상세"><div class="dh"><div><span class="sid">'+sidLine(name)+'</span><h4>'+name+'</h4></div><button class="cfbtn" id="cfTgl" type="button">계산식 보기 ▾</button><button class="x" aria-label="닫기">×</button></div><div class="db2">'+
+  w.innerHTML='<div class="dlg" role="dialog" aria-label="계산 내역 상세"><div class="dh"><div><span class="sid">'+sidLine(name)+'</span><h4>'+name+'</h4></div><button class="x" aria-label="닫기">×</button></div><div class="db2">'+
     (()=>{ const cur=calcTable(rows, ym, 'cur'), prev=first?'':calcTable(rows, pm, 'prev');
       // 전월 · 당월 내용이 같으면 한 번만, 금액이 바뀌면 두 달을 함께
       const bo=t=>t.split('<div class="mh">결제 · 취소')[0];   // 청구 계산만 비교(결제 · 취소 내역은 당월만)
       return !first && bo(cur)===bo(prev) ? '<div class="mh">전월 · 당월 동일 · '+pm+' ~ '+ym+'</div>'+cur
         : '<div class="mh">당월 · '+ym+'</div>'+cur+(first?'':'<div class="mh">전월 · '+pm+'</div>'+prev); })()+'</div></div>';
   const close=()=>{ w.remove(); document.removeEventListener('keydown',esc); }, esc=e=>{ if(e.key==='Escape') close(); };
-  // 계산식 — 기본은 숨김(대표님 요청), '계산식 보기'로 펼쳐 확인(12-03)
+  // 계산식 — 숨김(대표님 요청, 12-03 회의 유지 · 필요 시 복원)
   w.onclick=e=>{ if(e.target.closest('#cfTgl')){ const on=w.classList.toggle('cfon'); e.target.textContent=on?'계산식 접기 ▴':'계산식 보기 ▾'; return; } if(e.target===w||e.target.closest('.x')) close(); }; document.addEventListener('keydown',esc); document.body.appendChild(w); }
 // 비고(약국) — 그 청구월의 결제 상태: 청구 전 · 미결제 · 수기 결제 메모 (결제 방식은 별도 열)
 const mlab = ym => +ym.slice(5)+'월분';
