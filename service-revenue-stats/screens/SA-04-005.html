@@ -40,6 +40,9 @@
   .chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);color:#4b5158;background:#fff}
   .chip.on{background:#ecfdf3;border-color:#abefc6;color:#067647}
   .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+  /* 창이 화면보다 길면 잘리지 않고 페이지가 길어지게(위에서부터 · 스크롤) */
+  #dlgSvc,#dlgSvcE,#dlgEq,#dlgEqE,#dlgEo,#dlgEoE,#cardNeed,#cmpDlg{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;min-height:100%;align-items:flex-start!important;padding:24px 0;box-sizing:border-box}
+  #dlgSvc>.panel,#dlgSvcE>.panel,#dlgEq>.panel,#dlgEqE>.panel,#dlgEo>.panel,#dlgEoE>.panel,#cardNeed>.panel,#cmpDlg>.panel{max-height:none!important;overflow:visible!important}
   .tag.eq{background:#eef2ff;color:#3b5bdb}.tag.ex{background:#fef3f2;color:#b42318}.tag.stop{background:#f2f4f7;color:#475467}.req{color:#d92d20;margin-left:1px}.tag.v2{background:#f3e8ff;color:#7c3aed}.tag.chk{background:#fffaeb;color:var(--warn)}.tag.vip{background:#f4ebff;color:#6941c6}.tag.drs{background:#e0f2fe;color:#026aa2}
   .grp{margin-bottom:12px}.grp h4{margin:0 0 8px;font-size:12.5px}.grp h4 small{font-weight:500;color:var(--muted);margin-left:6px}
   .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
