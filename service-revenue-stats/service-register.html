@@ -369,7 +369,7 @@ function num(v){ return +String(v).replace(/\D/g,'')||0; }
 function bind(){
   document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ S.pg=b.dataset.pg; S.dlg=''; render(); });
   document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{ const c=b.dataset.sv; if(!c) return; S.sel.has(c)?S.sel.delete(c):S.sel.add(c); S.st[c]=S.st[c]||'승인'; render(); });
-  document.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{ S.st[x.dataset.st]=x.value; render(); });
+  document.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{ S.st[x.dataset.st]=x.value; S.own.add(x.dataset.st); render(); });   // 상태를 바꾸면 그 서비스는 개별 설정으로 열림
   document.querySelectorAll('[data-dinf]').forEach(x=>x.onchange=()=>{ S.dInf=+x.dataset.dinf; render(); });
   const sb=$('saveBtn'); if(sb) sb.onclick=()=>{ if(needCard()&&!S.card){ S.cardDlg=1; render(); return; } const t=$('toast'); t.textContent='시안 — 저장하면 새 버전(v4)이 되고 v3은 아카이브에 남습니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); };
   document.querySelectorAll('[data-dlg]').forEach(b=>b.onclick=()=>{ S.dlg=b.dataset.dlg; S.dlgKey=''; S.rateOn=null; render(); });
