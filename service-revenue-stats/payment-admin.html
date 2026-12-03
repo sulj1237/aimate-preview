@@ -51,7 +51,7 @@
   .addb{display:inline-block;font-size:9.5px;font-weight:800;color:#fff;background:var(--add);border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:1px}
   th .addb{margin-left:3px}
   .st{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 7px}
-  /* 옵션 칩 — A안(_proposal-opt-line, 11-26): 옵션마다 같은 모양, 상태 있는 옵션만 꼬리표 · 기간. 색 = 데모(진행 중) 파랑 · 데모 기간 종료 주황 · 해지 회색 — 데모 상태는 이 둘만(11-26). 개별 일정은 주황 점 */
+  /* 옵션 칩 — A안(_proposal-opt-line, 11-26): 옵션마다 같은 모양, 상태 있는 옵션만 꼬리표 · 기간. 색 = 데모(진행 중) 파랑 · 해지 회색 — 데모 상태는 이 둘만(11-26). 개별 일정은 주황 점 */
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{display:inline-flex;align-items:center;gap:6px;height:26px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;color:#2b2f33;cursor:pointer}
   .chip .s{font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;line-height:18px}.chip .p{color:#5b6168;font-size:11.5px}.chip .ind{width:6px;height:6px;border-radius:50%;background:#c2410c}
   .chip.dmo{border-color:#bcd0fb;background:#f5f8ff}.chip.dmo .s{background:#2f5bd6;color:#fff}.chip.px{border-color:#f3d08a;background:#fffaf0}.chip.px .s{background:#e5a100;color:#fff}.chip.ex{border-color:#f0b4a8;background:#fff6f4}.chip.ex .s{background:#c2410c;color:#fff}
@@ -197,8 +197,8 @@ const nextM=m=>{ let [y,mm]=m.split('-').map(Number); mm++; if(mm>12){mm=1;y++;}
 const dState=d=>d.from>NOW?['rq','적용 예정']:(d.to&&d.to<NOW)?['cx','종료']:(d.to===NOW)?['px','종료 예정']:['ok','적용 중'];
 const period=d=>d.from+' ~ '+(d.to||'기간 없음');
 // 데모 — 1차(11-24). 옵션 하나씩 데모로 지정하고 데모 기간(시작월 ~ 종료월, 필수)을 고름. 기간 청구분만 그 옵션 0원.
-// 끝나면 자동 전환 없음 → 담당자가 결제 카드 등록 · 데모 해제(승인)로 정기 결제 시작. 지정 · 해제 · 카드 등록은 시점 · 처리자를 이력에 남김. 지정 · 해제 권한 = 직원 관리에서 관리자 권한을 받은 직원
-// 서비스는 '굿팜 솔루션 (NEW)' 하나로 정하고, 옵션이 서비스 단위(11-26). 서비스 상태(데모 포함)는 옵션마다 — 데모를 고르면 데모 기간(시작월 ~ 종료월). 종료월은 선택: 비워 두면 '기간 없음'(계속 무료 제공), 넣으면 시작월부터 최대 1년(12개월)
+// 데모 기간이 끝나면 그 옵션은 승인으로 자동 전환되고 다음 정기 결제일부터 과금(개편 · 12-03). 지정 · 해제 · 카드 등록은 시점 · 처리자를 이력에 남김. 지정 · 해제 권한 = 직원 관리에서 관리자 권한을 받은 직원
+// 서비스는 '굿팜 솔루션 (NEW)' 하나로 정하고, 옵션이 서비스 단위(11-26). 서비스 상태(데모 포함)는 옵션마다 — 데모를 고르면 데모 기간(시작월 ~ 종료월). 기간이 끝나면 승인으로 자동 전환, 다음 정기 결제일부터 과금
 const DEMO={on:1, opt:'스마트2D', price:30000, from:'2027-01', to:'2027-02'};
 // 계약 · 설치 일정 — 처음 등록할 때 서비스 전체에 한 번 설정(옵션 모두 같은 값). 이후 '수정'으로 새 일정을 등록하면 회차로 쌓여 이전 값과 비교 (11-25)
 const DATE_K=['신청일','설치 예정일','계약일','설치일','과금 시작일','해지일','해지 사유'];
@@ -210,12 +210,12 @@ const dcCell=o=>`<div class="dcw"><input class="fi sm dcAmt" value="${o[5]?fmt(o
 // 개별 할인 사유 기타 → 메모 필수(빨간 *) — 금액 할인과 같은 규칙(12-01)
 document.addEventListener('change',e=>{ if(!e.target.classList||!e.target.classList.contains('dcCat')) return; const r=e.target.closest('.dcw').querySelector('.dcm .req'); if(r) r.style.display=e.target.value==='기타'?'inline':'none'; });
 // 옵션별 서비스 상태 — 데모를 고르면 옆에 데모 기간(필수). 데모 옵션은 기간 청구분 0원
-const stSel=(v,o)=>`<span class="seg dmSeg"><select class="fi sm stSel" style="width:92px">${ST_OPTS.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select><span class="seg demoPer" style="${v==='데모'?'':'display:none'}">${o===DEMO.opt?`<select class="fi sm" style="width:92px">${['2027-01','2027-02'].map(m=>`<option ${m===DEMO.from?'selected':''}>${m}</option>`).join('')}</select><span class="ro">~</span><select class="fi sm" style="width:110px"><option>기간 없음</option>${['2027-01','2027-02','2027-03','2027-08','2027-12'].map(m=>`<option ${m===DEMO.to?'selected':''}>${m}</option>`).join('')}</select>`:'<select class="fi sm" style="width:92px"><option>2027-01</option></select><span class="ro">~</span><select class="fi sm" style="width:92px"><option>2027-02</option></select>'}</span></span>`;
+const stSel=(v,o)=>`<span class="seg dmSeg"><select class="fi sm stSel" style="width:92px">${ST_OPTS.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select><span class="seg demoPer" style="${v==='데모'?'':'display:none'}">${o===DEMO.opt?`<select class="fi sm" style="width:92px">${['2027-01','2027-02'].map(m=>`<option ${m===DEMO.from?'selected':''}>${m}</option>`).join('')}</select><span class="ro">~</span><select class="fi sm" style="width:110px">${['2027-01','2027-02','2027-03','2027-08','2027-12'].map(m=>`<option ${m===DEMO.to?'selected':''}>${m}</option>`).join('')}</select>`:'<select class="fi sm" style="width:92px"><option>2027-01</option></select><span class="ro">~</span><select class="fi sm" style="width:92px"><option>2027-02</option></select>'}</span></span>`;
 const SCH=[{no:1,at:'2024-06-22 09:30',who:'이영업',opt:'스마트 OCR · 굿팜 POS',v:['2024-06-22','2024-06-30','2024-06-22','2024-07-02','2024-08-05','',''],memo:'최초 등록'},
   {no:2,at:'2026-11-12 14:20',who:'김운영',opt:'굿팜 POS',v:['2024-06-22','2026-11-15','2024-06-22','2026-11-16','2024-08-05','',''],memo:'POS 장비 교체 재설치'}];
 const ST_OPTS=['신청','설치 예정','설치 완료','데모','승인','해지'];
-function demoCell(d=DEMO){ const ex=d.to&&d.to<NOW, [c,t]=ex?['ex','데모 기간 종료']:['dmo','데모'];
-  return `<span class="chip ${c}" id="stCell" data-go="svc">${d.opt}<span class="s">${t}</span><span class="p">${period(d)}${ex?' · 승인 전까지 그대로':''}</span></span>`; }
+function demoCell(d=DEMO){ const ex=d.to&&d.to<NOW, [c,t]=ex?['dmo','승인']:['dmo','데모'];
+  return `<span class="chip ${c}" id="stCell" data-go="svc">${d.opt}<span class="s">${t}</span><span class="p">${ex?'데모 '+period(d)+' 종료 · 다음 정기 결제일부터 과금':period(d)}</span></span>`; }
 // 서비스 변경 이력 — 서비스 등록, 옵션 추가 · 변경 · 상태 변경 · 해지, 일정 변경, 금액 할인, 결제 카드를 시점 · 등록자와 함께 쌓음 (최신이 위)
 // [일시, 작업자, 내용, 변경 전 → 후, 적용 시작월(청구분)] — 등록과 수정은 각각 한 줄. 작업자 · 변경 전후는 여기서만 보여 주고, 계산 내역에는 적용 시작월만
 // 등록자 선택지 — 직원 관리의 굿팜 담당자(예시). 기본값 = 로그인한 관리자(김운영)

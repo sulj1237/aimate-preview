@@ -105,13 +105,13 @@ const GRP=[['full','풀패키지','신규 판매 중단 — 기존 약국은 개
 const ST=['신청','설치 예정','2차 설치 예정','설치 완료','데모','승인','테스트','정지','해지'];
 const LEGACY=['설치일자 조율','2차 영업 필요','설치 보류'];
 const BILL=new Set(['승인','데모','설치 완료','설치 예정','2차 설치 예정','테스트']);
-// 상태별 필수 일자 — 저장할 때 * 항목이 비어 있으면 저장 버튼 비활성. 승인일은 첫 유료 결제 성공일로 자동 기록
+// 상태별 필수 일자 — 저장할 때 * 항목이 비어 있으면 저장 버튼 비활성. 승인일은 승인으로 바뀐 날로 자동 기록(데모 종료 시 자동 전환)
 const REQ={'신청':['신청일'],'설치 예정':['신청일','설치 예정일'],'2차 설치 예정':['신청일','설치일','설치 예정일(2차)'],'설치 완료':['신청일','설치일'],'데모':['신청일','설치일','데모 시작일','데모 종료일'],'승인':['신청일','계약일','설치일','과금 시작일'],'테스트':['신청일'],'정지':['정지 시작일','정지 사유'],'해지':['해지일','해지 사유']};
 const XR=['계약 할인','보상 · 테스트','기타'];
 // 기타 할인 옵션 — 서비스 설정 › 기타 할인 옵션 관리(시작일 · 종료일 입력 여부, 사유 직접 입력)
 const ETC=[['','없음',0,0,0],['프로모션 할인','프로모션 할인',1,1,0],['영구 할인','영구 할인',1,0,0],['이벤트 할인','이벤트 할인',0,1,0],['신규 영업 할인','스마트 OCR 신규 영업(1년)',1,1,0],['기타','기타(직접 입력)',0,0,1]];
 const VERS=[{v:3,at:'2026-12-20 10:05',who:'김운영',memo:'굿팜 POS 개별 할인 등록'},{v:2,at:'2026-09-15 14:20',who:'김운영',memo:'POS 장비 교체 재설치'},{v:1,at:'2024-06-22 09:30',who:'이영업',memo:'최초 등록'}];
-const S={pg:'reg',vipPh:0,vipSvc:0,lock:0,
+const S={pg:'reg',vipPh:0,vipSvc:0,lock:0,dInf:0,card:1,
   sel:new Set(['KIOSK','D2','PF','POS']), q:{KIOSK:2,OCR:1},
   st:{KIOSK:'승인',D2:'승인',PF:'승인',POS:'승인',OCR:'승인'}, own:new Set(),
   xd:{PF:{a:4000,r:'계약 할인',m:''}}, vipCode:'', drsCode:'',
@@ -150,7 +150,9 @@ function pick(){
   `</div></div>`; }
 function info(){
   const rows=[...S.sel].map(c=>{ const s=S.st[c]||'승인', own=S.own.has(c);
-    const extra=s==='데모'?`<span class="dates">데모 <b>2027-01-05 ~ 2027-02-04</b> <span class="hint">(30일 · 넘기면 연장 사유 필수 · 끝나면 다음 정기 결제일에 결제)</span></span>`:s==='정지'?`<span class="dates">정지 시작일 <input class="fi sm" type="date" value="2027-01-20"> 정지 사유 <input class="fi sm" placeholder="사유"></span>`:s==='해지'?`<span class="dates">해지일 <input class="fi sm" type="date" value="2027-01-31"> 해지 사유 <select class="fi sm">${opt(['폐업','양도양수','타사 이전','기타'],'')}</select></span>`:'';
+    const extra=s==='데모'?`<span class="dates" id="demoRow">데모 기간 <b>2027-01-05 ~ ${S.dInf?'기간 없음':'2027-02-04'}</b> <label class="hint"><input type="checkbox" data-dinf ${S.dInf?'checked':''}> 기간 없음</label> <span class="hint">${S.dInf?'(종료일을 정하면 그때 결제 카드 등록 필수)':'(30일 · 넘기면 연장 사유 필수 · 끝나면 승인으로 자동 전환, 다음 정기 결제일부터 과금)'}</span></span>
+      ${S.dInf?'':`<span class="dates" id="demoCard">결제 카드 <b>${S.card?'등록됨 · 신한 **** 1234':'<span style="color:#d92d20">미등록</span>'}</b>${S.card?'':' <button class="btn sm" data-card>결제 카드 등록</button> <span class="hint" style="color:#d92d20">결제 카드를 등록해야 저장할 수 있습니다</span>'}</span>
+      <span class="dates" id="demoNoti">종료 전 알림 <b>2027-01-28 (7일 전) · 2027-02-03 (1일 전)</b> <span class="hint">약국 알림톡 · 담당자 알림 — 데모 종료일 · 첫 결제일 2027-02-05 · 결제 예정 금액 · 등록 카드</span> <span class="tag chk">확인 필요</span></span>`}`:s==='정지'?`<span class="dates">정지 시작일 <input class="fi sm" type="date" value="2027-01-20"> 정지 사유 <input class="fi sm" placeholder="사유"></span>`:s==='해지'?`<span class="dates">해지일 <input class="fi sm" type="date" value="2027-01-31"> 해지 사유 <select class="fi sm">${opt(['폐업','양도양수','타사 이전','기타'],'')}</select></span>`:'';
     return `<tr data-row="${c}"><td><b>${SV[c].n}</b></td><td><select class="fi sm" data-st="${c}">${ST.map(x=>`<option ${x===s?'selected':''}>${x}</option>`).join('')}</select>${BILL.has(s)?'':'<div class="hint">과금 제외</div>'}</td>
       <td>${own?`<span class="dates">${[['신청일','2027-01-10'],['계약일','2027-01-12'],['설치 예정일','2027-01-20'],['설치일','2027-01-20'],['과금 시작일','2027-02-05']].map(([n,v])=>`${n}${(REQ[s]||[]).includes(n)?'<b class="req">*</b>':''} <input class="fi sm" type="date" value="${v}">`).join(' ')}</span>`:'<span class="hint">공통 정보</span>'} ${extra}</td>
       <td class="num"><button class="btn sm" data-own="${c}">${own?'공통 정보로':'개별 설정'}</button></td></tr>`; }).join('');
@@ -159,7 +161,7 @@ function info(){
     <table class="t"><thead><tr><th style="width:170px">서비스</th><th style="width:170px">상태</th><th>일정</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     <div class="anote">* 과금 제외 상태는 수량 및 할인에 나오지 않습니다</div>
     <table class="t" id="reqTbl" style="margin-top:12px"><thead><tr><th style="width:170px">상태 <span class="tag chk">확인 필요</span></th><th>필수 입력</th><th style="width:110px">과금</th></tr></thead><tbody>${ST.map(x=>`<tr><td>${x}</td><td>${REQ[x].map(r=>r+' *').join(' · ')}</td><td>${BILL.has(x)?'과금':'<span class="hint">과금 제외</span>'}</td></tr>`).join('')}</tbody></table>
-    <div class="anote" id="legacyNote">* 승인일은 첫 유료 결제가 성공한 날로 자동 기록됩니다<br>* 레거시 상태(${LEGACY.join(' · ')})는 이관 때 개편 상태로 바꾸고 선택지에서 제거합니다 <span class="tag chk">확인 필요</span></div></div></div>`; }
+    <div class="anote" id="legacyNote">* 데모 기간이 끝나면 승인으로 자동 전환되고 다음 정기 결제일부터 과금합니다. 승인일은 승인으로 바뀐 날로 자동 기록됩니다<br>* 레거시 상태(${LEGACY.join(' · ')})는 이관 때 개편 상태로 바꾸고 선택지에서 제거합니다 <span class="tag chk">확인 필요</span></div></div></div>`; }
 function qd(C){
   const rows=C.codes.map(c=>{ const v=SV[c], l=C.L[c], x=S.xd[c]||{a:0,r:'',m:''};
     return `<tr data-q="${c}"><td><b>${v.n}</b>${v.rate===0?'<span class="tag ex">할인 제외</span>':''}${l.vip?'<span class="tag vip">VIP 지원 · 0원</span>':''}${l.drs?'<span class="tag drs">DRS 지원</span>':''}</td>
@@ -186,7 +188,7 @@ function sumPanel(C){
     <div class="line"></div><dl><dt>공급가액</dt><dd>${fmt(C.supply)}</dd><dt>부가세 (10%)</dt><dd>${fmt(C.vat)}</dd></dl>
     <div class="tot"><span>총 과금액</span><b>${fmt(C.total)}원</b></div>
     <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>
-    <button class="btn pri" style="width:100%;margin-top:10px;height:38px" data-toast="시안 — 저장하면 새 버전(v4)이 되고 v3은 아카이브에 남습니다">저장</button></div></div>`; }
+    ${[...S.sel].some(c=>S.st[c]==='데모')&&!S.dInf&&!S.card?'<button class="btn pri" id="saveBtn" style="width:100%;margin-top:10px;height:38px;opacity:.4;cursor:not-allowed" disabled>저장</button><div class="anote" style="color:#d92d20">* 기간이 정해진 데모는 결제 카드를 등록해야 저장할 수 있습니다</div>':'<button class="btn pri" id="saveBtn" style="width:100%;margin-top:10px;height:38px" data-toast="시안 — 저장하면 새 버전(v4)이 되고 v3은 아카이브에 남습니다">저장</button>'}</div></div>`; }
 function renderReg(){ const C=calc();
   $('crumbB').textContent='서비스 등록';
   $('content').innerHTML=head()+pick()+info()+`<div class="grid2">${qd(C)}${sumPanel(C)}</div>`;
@@ -266,6 +268,8 @@ function bind(){
   document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ S.pg=b.dataset.pg; render(); });
   document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{ const c=b.dataset.sv; if(!c) return; S.sel.has(c)?S.sel.delete(c):S.sel.add(c); S.st[c]=S.st[c]||'승인'; render(); });
   document.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{ S.st[x.dataset.st]=x.value; render(); });
+  document.querySelectorAll('[data-dinf]').forEach(x=>x.onchange=()=>{ S.dInf=x.checked?1:0; render(); });
+  document.querySelectorAll('[data-card]').forEach(x=>x.onclick=()=>{ S.card=1; render(); });
   document.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{ const c=b.dataset.own; S.own.has(c)?S.own.delete(c):S.own.add(c); render(); });
   document.querySelectorAll('[data-qp],[data-qm]').forEach(b=>b.onclick=()=>{ const c=b.dataset.qp||b.dataset.qm, v=SV[c]; S.q[c]=Math.max(1,Math.min(v.max,(S.q[c]||1)+(b.dataset.qp?1:-1))); render(); });
   document.querySelectorAll('[data-vipc]').forEach(x=>x.onchange=()=>{ S.vipCode=x.checked?x.dataset.vipc:''; render(); });

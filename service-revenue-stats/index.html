@@ -1309,11 +1309,11 @@ function bindMain(){
 }
 
 /* ───────── 약국 결제 관리 (이동 화면) ───────── */
-/* 데모 옵션 약국(예시) — 데모(진행 중) · 데모 기간 종료 둘만. 자동 전환 없음, 담당자가 정기 결제로 변경
+/* 데모 옵션 약국(예시) — 데모(진행 중) · 데모 종료 · 미과금 둘. 데모 기간이 끝나면 승인으로 바뀌고 다음 정기 결제일부터 과금, 첫 결제가 안 된 약국이 미과금
    [약국, 사업자번호, 데모 옵션, 데모 기간, 정기 결제로 바꾸면 결제 금액, 등록자 · 일, 결제 카드 등록 여부, 상태] */
 const DEND=[['봄빛약국','123-45-67890','스마트2D','2026-12 ~ 2027-01',82500,'김운영 · 12-02',1,'데모','서울 마포구','20231'],
   ['한결약국','234-56-78901','키오스크','2026-11 ~ 2027-01',99000,'이영업 · 11-01',0,'데모','경기 용인시','20109'],
-  ['소나무약국','345-67-89012','파머시 퍼스트','2026-10 ~ 2026-11',71500,'김운영 · 10-03',0,'데모 기간 종료','부산 해운대구','20377']];   // [8] 지역 · [9] ID
+  ['소나무약국','345-67-89012','파머시 퍼스트','2026-10 ~ 2026-11',71500,'김운영 · 10-03',0,'데모 종료 · 미과금','부산 해운대구','20377']];   // [8] 지역 · [9] ID
 /* 약국 결제 관리 — 정기 결제 내역(SA-01-004)과 같은 구성: 약국 × 청구월 결제 이력 묶음 · 결제 상태 · 정기 / 수기 · 사유. 승인 · 수동 승인 여부는 없앰(수기 결제 '결제 실패 월' 연결로 대신) */
 // 결제 상태 조회: 전체 · 결제 완료 · 미결제(실패만 있고 아직 메우지 못한 청구월) · 취소. 서비스 청구 통계 미결제 탭에서 오면 '미결제'
 // 결제 취소 예시 — 약국 상세 정기 결제 내역과 같은 취소 상태: 취소 완료(정산 전) · 취소 요청 중(정산 후) · 취소 실패 · 취소 완료(수기 취소) · 취소 후 재결제
@@ -1415,13 +1415,13 @@ function renderPay(){
 /* ───────── 화면 이동 ─────────
    약국 결제 관리로 이동할 때 브라우저 기록을 남김 → 뒤로 가기(브라우저 · `‹ 서비스 청구 통계`)로 보던 약국별 청구 위치 · 탭 · 필터 그대로 복귀 */
 
-/* 약국관리 > 약국 관리 목록 — 지금 어드민 필터 그대로, 서비스 필터 › 서비스상태 '데모'를 고르면 데모 옵션 약국이 진행 중 · 데모 기간 종료 모두 나옴(데모 상태는 이 둘만, 11-26).
+/* 약국관리 > 약국 관리 목록 — 지금 어드민 필터 그대로, 서비스 필터 › 서비스상태 '데모'를 고르면 데모 옵션 약국이 진행 중 · 데모 종료 · 미과금 모두 나옴(데모 상태는 이 둘만, 11-26).
    따로 체크박스를 두지 않음 — 데모 약국은 아직 결제가 없어 결제 화면이 아니라 약국 목록에서 찾음 */
 const DEMO_ON=[['새봄약국','456-78-90123','스마트2D','2027-02 ~ 2027-03',66000,'이영업 · 01-24',0,'데모','서울 강서구','20412']];
 // 약국 관리 목록 — 실제 화면 열 그대로(VIP · 약국명 · 주소 · 사업자번호 · 전화번호 · 서비스명 · 서비스 상태 · 신청일 · 설치일 · 문서 발송), 한 행 = 약국 × 서비스
 // 서비스 상태 칸 : 옵션 상태가 모두 같으면 그 상태 하나, 데모 옵션이 있으면 그 옵션만 칩(옵션 칩 A안)으로 덧붙임 — 다른 옵션 상태도 함께 읽힘(11-26)
 const PLIST=[
- {name:'소나무약국',reg:'부산 해운대구',addr:'해운대로 512',biz:'345-67-89012',tel:'051-731-2210',req:'26-09-28',ins:'26-10-03',st:'승인',dm:['파머시 퍼스트','2026-10 ~ 2026-11','데모 기간 종료']},
+ {name:'소나무약국',reg:'부산 해운대구',addr:'해운대로 512',biz:'345-67-89012',tel:'051-731-2210',req:'26-09-28',ins:'26-10-03',st:'승인',dm:['파머시 퍼스트','2026-10 ~ 2026-11','데모 종료 · 미과금']},
  {name:'봄빛약국',reg:'서울 마포구',addr:'월드컵로 88',biz:'123-45-67890',tel:'02-332-1180',req:'26-11-25',ins:'26-12-02',st:'승인',dm:['스마트2D','2026-12 ~ 2027-01','데모']},
  {name:'한결약국',reg:'경기 용인시',addr:'수지로 201',biz:'234-56-78901',tel:'031-262-4410',req:'26-10-27',ins:'26-11-01',st:'설치 완료',dm:['키오스크','2026-11 ~ 2027-01','데모']},
  {name:'새봄약국',reg:'서울 강서구',addr:'공항대로 47',biz:'456-78-90123',tel:'02-2661-3020',req:'27-01-20',ins:'',st:'설치 예정',dm:['스마트2D','2027-02 ~ 2027-03','데모']},
@@ -1430,19 +1430,19 @@ const PLIST=[
  {name:'다솜약국',reg:'충북 청주시',addr:'상당로 77',biz:'901-23-45678',tel:'043-255-3370',req:'24-07-02',ins:'24-07-09',st:'승인',vip:2},
  {name:'해맑은약국',reg:'광주 북구',addr:'설죽로 214',biz:'789-01-23456',tel:'062-511-0937',req:'23-08-02',ins:'23-08-09',st:'해지'},
  {name:'다온약국',reg:'경기 성남시',addr:'분당로 55',biz:'890-12-34567',tel:'031-707-2251',req:'25-03-14',ins:'25-03-20',st:'승인'}];
-const stCell=r=>{ if(!r.dm) return r.st; const [o,p,t]=r.dm, c=t==='데모'?['#f5f8ff','#bcd0fb','#2f5bd6','데모']:['#fff6f4','#f0b4a8','#c2410c','데모 기간 종료'];
+const stCell=r=>{ if(!r.dm) return r.st; const [o,p,t]=r.dm, c=t==='데모'?['#f5f8ff','#bcd0fb','#2f5bd6','데모']:['#fff6f4','#f0b4a8','#c2410c','데모 종료 · 미과금'];
   return `${r.st}<div style="margin-top:3px"><span style="display:inline-flex;align-items:center;gap:5px;border:1px solid ${c[1]};background:${c[0]};border-radius:6px;padding:1px 7px;font-size:12px;white-space:nowrap">${o}<span style="font-size:10.5px;font-weight:700;color:#fff;background:${c[2]};border-radius:3px;padding:0 4px">${c[3]}</span><span style="color:#5b6168;font-size:11px">${p}</span></span></div>`; };
 function renderPharm(){
-  // 서비스상태 데모 → '데모 기간' 조건 추가(11-26) — 기본은 손봐야 할 '데모 기간 종료', 종료월 오래된 순
-  const st=S.pSt||'전체', DK={'기간 종료':'데모 기간 종료','진행 중':'데모'}, all=PLIST.filter(r=>r.dm);
-  const dq=S.pDem||'기간 종료', cntOf=k=>all.filter(r=>r.dm[2]===DK[k]).length;
+  // 서비스상태 데모 → '데모 기간' 조건 추가(11-26) — 기본은 손봐야 할 '데모 종료 · 미과금', 종료월 오래된 순
+  const st=S.pSt||'전체', DK={'종료 · 미과금':'데모 종료 · 미과금','진행 중':'데모'}, all=PLIST.filter(r=>r.dm);
+  const dq=S.pDem||'종료 · 미과금', cntOf=k=>all.filter(r=>r.dm[2]===DK[k]).length;
   // 서비스상태 데모 = 데모 옵션이 있는 행 → 데모 기간으로 한 번 더 거름 · 종료월 오래된 순 / 그 밖의 상태 = 그 상태 행 / 전체 = 모두
   const list0=st==='데모'?all.slice().sort((a,b)=>a.dm[1].slice(-7)<b.dm[1].slice(-7)?-1:1):st==='전체'?PLIST:PLIST.filter(r=>r.st===st&&!r.dm);
   // 약국 분류 광동 VIP 체크 → 전체 · 일반 · 할인 없음으로 한 번 더(11-26)
   const vs=S.pVipS||'전체', list=S.pVip?list0.filter(r=>r.vip&&(vs==='전체'||(vs==='일반'?r.vip===1:r.vip===2))):list0;
   const ck=a=>a.map(x=>`<label class="pck"><input type="checkbox"> ${x}</label>`).join('');
   const sel=(lab,v,opts,id)=>`<span class="pfl">${lab}</span><select class="sel pfs"${id?` id="${id}"`:''}>${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
-  const badge=t=>t==='데모'?'<span style="font-size:11px;font-weight:800;color:#fff;background:#2f5bd6;border-radius:3px;padding:0 5px">데모</span>':`<span style="font-size:11px;font-weight:800;color:${t==='데모 기간 종료'?'#c2410c':'#a86b00'};background:${t==='데모 기간 종료'?'#fff1e6':'#fff3d6'};border-radius:3px;padding:0 5px">${t}</span>`;
+  const badge=t=>t==='데모'?'<span style="font-size:11px;font-weight:800;color:#fff;background:#2f5bd6;border-radius:3px;padding:0 5px">데모</span>':`<span style="font-size:11px;font-weight:800;color:${t==='데모 종료 · 미과금'?'#c2410c':'#a86b00'};background:${t==='데모 종료 · 미과금'?'#fff1e6':'#fff3d6'};border-radius:3px;padding:0 5px">${t}</span>`;
   document.getElementById('content').innerHTML=`
     <style>.dtabs{display:inline-flex;gap:6px;margin-right:10px}.dtab{border:1px solid #e3e6ea;border-radius:14px;padding:3px 11px;font-size:12.5px;cursor:pointer;background:#fff;color:#4b5158}.dtab b{margin-left:3px}.dtab.on{background:#2b2f33;border-color:#2b2f33;color:#fff}.dtab.ex:not(.on){border-color:#f0b4a8;color:#c2410c}.pck{display:inline-flex;align-items:center;gap:5px;margin-right:22px;font-size:12.5px;font-weight:600}.pgh{font-size:11.5px;color:#5b6168;margin:10px 0 6px}.pgrid{display:grid;grid-template-columns:repeat(4,auto 1fr);gap:8px 12px;align-items:center}.pfl{font-size:12.5px;font-weight:700}.pfs{width:100%}</style>
     <h2 class="pay-h">약국 관리</h2>
