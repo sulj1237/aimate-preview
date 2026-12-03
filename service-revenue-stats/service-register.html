@@ -235,11 +235,10 @@ function resBlock(k,v){ const on=S.resOn==null?!!RES[k]:S.resOn, r=RES[k], wf=n=
       <span class="hint">새 서비스 요금</span><span><input class="fi sm" style="width:100px" value="${r?wf(r.fee):''}" placeholder="0"> 원 <span class="hint">부가세 별도</span></span>
       <span class="hint">적용 시작 청구월</span><span><select class="fi sm" style="width:110px">${opt(['2027-02','2027-03','2027-04'],r?r.from:'2027-02')}</select> <span class="hint">그 달 정기 결제분부터</span></span>
       <span class="hint">적용 대상</span><span><label style="margin-right:10px"><input type="radio" name="rt" ${!r||r.tgt==='신규 약국만'?'checked':''}> 신규 약국만</label><label style="margin-right:10px"><input type="radio" name="rt" ${r&&r.tgt==='기존 + 신규 전체'?'checked':''}> 기존 + 신규 전체</label><label><input type="radio" name="rt"> 기존 약국은 <input class="fi sm" style="width:40px" value="3"> 개월 뒤부터</label></span>
-      <span class="hint">예외 약국</span><span class="hint">계약 · 프로모션 기간 중인 약국은 기타 할인 '기존 요금 유지'(기간)로 차액을 뺌</span>
     </div>
     ${r?`<div style="margin-top:8px;padding:8px 10px;background:#fff;border:1px solid #eef0f2;border-radius:6px">영향 미리보기 — 영향받는 약국 <b>${r.n}곳</b> · 월 결제 합계(부가세 포함) <b>${wf(r.before)} → ${wf(r.before+r.n*(r.fee-v.svc)*1.1)}</b> <span class="hint">(+${wf(r.n*(r.fee-v.svc)*1.1)})</span></div>
-    <table class="t" style="margin-top:8px"><thead><tr><th>서비스 요금</th><th>구분</th></tr></thead><tbody>${r.hist.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td></tr>`).join('')}</tbody></table>`:'<div class="hint" style="margin-top:6px">새 요금 · 적용 시작 청구월을 넣으면 영향받는 약국 수와 월 결제 합계 변화를 보여 줍니다</div>'}
-    <div class="hint" style="margin-top:6px">적용 월 정기 결제를 만들 때 약국마다 새 요금으로 다시 계산 — 결합 할인은 새 요금 기준, 개별 · 기타 할인 금액은 그대로, 지난 청구월은 그대로</div>`:''}</div>`; }
+    <table class="t" style="margin-top:8px"><thead><tr><th>서비스 요금</th><th>구분</th></tr></thead><tbody>${r.hist.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td></tr>`).join('')}</tbody></table>`:''}
+    <div class="anote" style="margin-top:6px">* 지난 청구월은 그대로이고, 적용 시작 청구월 정기 결제부터 새 요금으로 결제됩니다</div>`:''}</div>`; }
 function setDlg(){
   const row=(l,body,req,id)=>`<label${id?` id="${id}"`:''} style="display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;margin:9px 0"><span>${l}${req?'<b class="req">*</b>':''}</span><span>${body}</span></label>`;
   const inp=(ph,w,v,dis)=>`<input class="fi" style="width:${w||'100%'}" placeholder="${ph||''}" value="${v==null?'':v}" ${dis?'disabled':''}>`;
@@ -258,7 +257,7 @@ function setDlg(){
     row('서비스명',inp('예: 스마트 OCR','',ed?v.n:''),1)+
     row('구분',rad('sg',['개별 서비스','부가 서비스'],ed&&v.g==='addon'?'부가 서비스':'개별 서비스'),1)+
     row('서비스 요금',use?`<b>${fmt(v.svc)}</b> 원 <span class="hint">현재 요금 · 바꾸려면 아래 '요금 변경 예약' 체크</span>`:inp('0','120px',ed?fmt(v.svc):'')+' 원 <span class="hint">부가세 별도 · 장비비 제외</span>',1,'fSvcFee')+(use?resBlock(key,v):'')+
-    row('결합 할인율',inp('50','70px',ed?(RATEH[key]?RATEH[key].now:v.rate):'')+' % <span class="hint">할인 제외 서비스는 0%</span>'+(use?'<div class="hint" style="margin-top:3px">바꾸면 새로 등록하는 약국부터 적용 · 이미 쓰는 약국은 등록할 때 할인율 그대로</div>'+(RATEH[key]?`<table class="t" style="margin-top:6px"><thead><tr><th>결합 할인율</th><th>구분</th></tr></thead><tbody>${RATEH[key].hist.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td></tr>`).join('')}</tbody></table>`:''):''),1,'fSvcRate')+
+    row('결합 할인',(()=>{ const ron=S.rateOn==null?(!ed||v.rate>0):S.rateOn; return `<label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" data-rateon ${ron?'checked':''}> 결합 할인 적용</label>${ron?` ${inp('50','64px',ed?(RATEH[key]?RATEH[key].now:v.rate):'')} %`:' <span class="hint">할인 제외</span>'}`; })()+(use?'<div class="anote" style="margin-top:3px">* 할인율을 바꾸면 새로 등록하는 약국부터 적용됩니다</div>'+(RATEH[key]?`<table class="t" style="margin-top:6px"><thead><tr><th>결합 할인율</th><th>구분</th></tr></thead><tbody>${RATEH[key].hist.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td></tr>`).join('')}</tbody></table>`:''):''),0,'fSvcRate')+
     row('연결 장비',use&&eq!=='없음'?`<b>${eq}</b> ${lock} <span class="hint">사용 중 · 변경 불가</span>`:use?`<select class="fi" style="width:160px">${opt(['없음','키오스크','스캐너'],eq)}</select> <span class="tag chk">확인 필요</span><div class="hint" style="margin-top:4px">장비를 새로 연결하면 이미 쓰는 약국에도 그 장비가 연결됩니다 · 장비비 청구 반영 방식은 서버 확인(Q31)</div>`:`<select class="fi" style="width:160px">${opt(['없음','키오스크','스캐너'],eq)}</select> <span class="hint">장비비는 장비 관리의 그 장비에서 불러옴 · 약국이 쓰기 시작하면 변경 불가</span>`,0,'fSvcEq')+
     row('수량',chk('수량 조절 사용',ed&&v.qty)+'최대 '+inp('1','56px',ed&&v.qty?v.max:'')+' 대')+
     row('광동 VIP 지원',chk('지원 대상',ed&&v.vip))+
@@ -357,10 +356,11 @@ function bind(){
   document.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{ S.st[x.dataset.st]=x.value; render(); });
   document.querySelectorAll('[data-dinf]').forEach(x=>x.onchange=()=>{ S.dInf=+x.dataset.dinf; render(); });
   const sb=$('saveBtn'); if(sb) sb.onclick=()=>{ if(needCard()&&!S.card){ S.cardDlg=1; render(); return; } const t=$('toast'); t.textContent='시안 — 저장하면 새 버전(v4)이 되고 v3은 아카이브에 남습니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); };
-  document.querySelectorAll('[data-dlg]').forEach(b=>b.onclick=()=>{ S.dlg=b.dataset.dlg; S.dlgKey=''; render(); });
-  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ S.resOn=null; const [d,k]=b.dataset.edit.split(':'); S.dlg=d; S.dlgKey=d==='svcE'||k.startsWith('D')?k:+k; render(); });
+  document.querySelectorAll('[data-dlg]').forEach(b=>b.onclick=()=>{ S.dlg=b.dataset.dlg; S.dlgKey=''; S.rateOn=null; render(); });
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ S.resOn=null; S.rateOn=null; const [d,k]=b.dataset.edit.split(':'); S.dlg=d; S.dlgKey=d==='svcE'||k.startsWith('D')?k:+k; render(); });
   document.querySelectorAll('[data-dlgx]').forEach(b=>b.onclick=()=>{ S.dlg=''; render(); });
   document.querySelectorAll('[data-reson]').forEach(x=>x.onchange=()=>{ S.resOn=x.checked; render(); });
+  document.querySelectorAll('[data-rateon]').forEach(x=>x.onchange=()=>{ S.rateOn=x.checked; render(); });
   document.querySelectorAll('[data-lkalert]').forEach(b=>b.onclick=e=>{ e.preventDefault(); S.alertT=b.dataset.lkalert; render(); });
   document.querySelectorAll('[data-alx]').forEach(b=>b.onclick=()=>{ S.alertT=''; render(); });
   document.querySelectorAll('input[name="su"]').forEach(x=>x.onchange=()=>{ S.su=x.parentNode.textContent.trim(); });
