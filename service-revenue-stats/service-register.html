@@ -194,13 +194,12 @@ function qd(C){
       <div class="anote" style="margin-top:6px">* 지난 청구월은 그대로이고, 적용 시작 청구월 정기 결제부터 바뀐 요금으로 결제됩니다</div>`:''}</div>
     <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div>`; }
 function sumPanel(C){
-  return `<div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3></div><div class="pb">`+
+  return `<div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3>${S.card?'':'<span class="right"><span class="tag chk" id="payCard" style="margin:0">카드 미등록</span></span>'}</div><div class="pb">`+
     C.codes.map(c=>{ const l=C.L[c]; return `<div class="svc"><span>${SV[c].n}${l.q>1?' ×'+l.q:''}<small>${l.vip?'VIP 지원 0원':l.comb||l.xd||l.drs?`결합 ${fmt(l.comb)}${l.xd?' · 개별 '+fmt(l.xd):''}${l.drs?' · DRS '+fmt(l.drs):''} · 총 ${l.pct}%`:SV[c].rate===0?'할인 제외':'정가'}</small></span><b>${fmt(l.amt)}</b></div>`; }).join('')+
     `<div class="line"></div><dl><dt>정가 합계</dt><dd>${fmt(C.list-C.vip)}</dd><dt>결합 할인</dt><dd class="red">${C.comb?'−'+fmt(C.comb):'0'}</dd><dt>개별 할인</dt><dd class="red">${C.xd?'−'+fmt(C.xd):'0'}</dd>${C.drs?`<dt>DRS 지원 할인</dt><dd class="red">−${fmt(C.drs)}</dd>`:''}<dt>금액 할인</dt><dd class="red">${C.etc?'−'+fmt(C.etc):'없음'}</dd></dl>
     <div class="line"></div><dl><dt>공급가액</dt><dd>${fmt(C.supply)}</dd><dt>부가세 (10%)</dt><dd>${fmt(C.vat)}</dd></dl>
     <div class="tot"><span>총 과금액</span><b>${fmt(C.total)}원</b></div>
     <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>
-    <div class="dates" id="payCard" style="margin-top:10px">정기 결제 카드 <b>${S.card?'신한카드 · 뒤 4자리 1234':'<span style="color:#d92d20">미등록</span>'}</b> <span class="hint">약국 정기 결제 영역의 카드</span></div>
     <button class="btn pri" id="saveBtn" style="width:100%;margin-top:10px;height:38px">저장</button></div></div>`; }
 function renderReg(){ const C=calc();
   $('crumbB').textContent='서비스 등록';

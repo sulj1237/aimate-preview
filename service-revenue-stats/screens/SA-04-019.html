@@ -95,7 +95,7 @@
       <td class="num"><button class="btn sm" data-own="PF">개별 설정</button></td></tr><tr data-row="POS"><td><b>굿팜 POS</b></td><td><select class="fi sm" data-st="POS"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option>데모</option><option selected="">승인</option><option>테스트</option><option>정지</option><option>해지</option></select></td>
       <td><span class="hint">공통 정보</span> </td>
       <td class="num"><button class="btn sm" data-own="POS">개별 설정</button></td></tr></tbody></table>
-    <div class="anote">* 과금 제외 상태는 수량 및 할인에 나오지 않습니다</div></div></div><div class="grid2"><div class="panel" id="secQd"><div class="ph"><h3>3. 수량 및 할인</h3><span class="right"><button class="btn sm" id="cmpBtn">비교하기</button></span></div>
+    <div class="anote">* 신청 · 정지 · 해지 상태인 서비스는 요금이 나가지 않아 요금 계산에 넣지 않습니다</div></div></div><div class="grid2"><div class="panel" id="secQd"><div class="ph"><h3>3. 수량 및 할인</h3><span class="right"><button class="btn sm" id="cmpBtn">비교하기</button></span></div>
     <table class="t" id="qdTbl"><thead><tr><th>서비스</th><th class="num">정가</th><th>수량</th><th class="num">결합 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody><tr data-q="KIOSK"><td><b>키오스크</b></td>
       <td class="num">45,000<div class="hint">서비스 30,000 + 장비 15,000</div></td>
       <td><span class="qty"><button data-qm="KIOSK">−</button><span>2</span><button data-qp="KIOSK">+</button></span><div class="hint">최대 5대</div></td>
@@ -140,11 +140,10 @@
         <span class="hint">적용 시작 청구월</span><span><select class="fi sm" style="width:110px"><option>2027-02</option><option selected="">2027-03</option><option>2027-04</option></select> <span class="hint">그 달 정기 결제분부터</span></span>
       </div>
       <div class="anote" style="margin-top:6px">* 지난 청구월은 그대로이고, 적용 시작 청구월 정기 결제부터 바뀐 요금으로 결제됩니다</div></div>
-    <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div><div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3></div><div class="pb"><div class="svc"><span>키오스크 ×2<small>결합 15,000 · 총 17%</small></span><b>75,000</b></div><div class="svc"><span>스마트2D<small>결합 15,000 · 총 50%</small></span><b>15,000</b></div><div class="svc"><span>파머시 퍼스트<small>결합 20,000 · 개별 4,000 · 총 60%</small></span><b>16,000</b></div><div class="svc"><span>굿팜 POS<small>정가</small></span><b>0</b></div><div class="line"></div><dl><dt>정가 합계</dt><dd>160,000</dd><dt>결합 할인</dt><dd class="red">−50,000</dd><dt>개별 할인</dt><dd class="red">−4,000</dd><dt>금액 할인</dt><dd class="red">없음</dd></dl>
+    <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div><div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3><span class="right"><span class="tag chk" id="payCard" style="margin:0">카드 미등록</span></span></div><div class="pb"><div class="svc"><span>키오스크 ×2<small>결합 15,000 · 총 17%</small></span><b>75,000</b></div><div class="svc"><span>스마트2D<small>결합 15,000 · 총 50%</small></span><b>15,000</b></div><div class="svc"><span>파머시 퍼스트<small>결합 20,000 · 개별 4,000 · 총 60%</small></span><b>16,000</b></div><div class="svc"><span>굿팜 POS<small>정가</small></span><b>0</b></div><div class="line"></div><dl><dt>정가 합계</dt><dd>160,000</dd><dt>결합 할인</dt><dd class="red">−50,000</dd><dt>개별 할인</dt><dd class="red">−4,000</dd><dt>금액 할인</dt><dd class="red">없음</dd></dl>
     <div class="line"></div><dl><dt>공급가액</dt><dd>106,000</dd><dt>부가세 (10%)</dt><dd>10,600</dd></dl>
     <div class="tot"><span>총 과금액</span><b>116,600원</b></div>
     <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>
-    <div class="dates" id="payCard" style="margin-top:10px">정기 결제 카드 <b><span style="color:#d92d20">미등록</span></b> <span class="hint">약국 정기 결제 영역의 카드</span></div>
     <button class="btn pri" id="saveBtn" style="width:100%;margin-top:10px;height:38px">저장</button></div></div></div></div>
   </div>
 </div>
