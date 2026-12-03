@@ -25,6 +25,7 @@
   .side-item.on{background:var(--teal);color:#fff;font-weight:700}
   .main{flex:1;min-width:0;display:flex;flex-direction:column}
   .topbar{height:46px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:12px}
+  textarea.fi{font-family:inherit;font-size:13px;line-height:1.5}
   .crumb{font-size:12px;color:var(--muted)} .crumb b{color:var(--ink)}
   .demo{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px dashed #c7cbd0;border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
   .demo button{height:24px;border:1px solid var(--line);background:#fff;border-radius:4px;font-size:12px;padding:0 8px;cursor:pointer;color:#4b5158}
@@ -81,7 +82,7 @@
 <div class="wrap">
   <aside class="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">약국관리</div><div class="side-item on">약국 관리</div><div class="side-item">신규 약국 관리</div><div class="side-item">약국 결제 관리</div><div class="side-grp">서비스 설정</div><div class="side-item" data-pg="svcset">서비스 관리</div><div class="side-item" data-pg="equip">장비 관리</div><div class="side-item" data-pg="etcopt">금액 할인 옵션 관리</div><div class="side-item" data-pg="audit">관리자 감사 이력</div><div class="side-grp">운영</div><div class="side-item" data-pg="noti">운영 알림</div></aside>
   <div class="main">
-    <div class="topbar"><span class="crumb">약국관리 &gt; 약국 관리 &gt; 상세 &gt; <b id="crumbB">제휴 · 지원 정보</b></span>
+    <div class="topbar"><span class="crumb"><span id="crumbA">약국관리 &gt; 약국 관리 &gt; 상세 &gt; </span><b id="crumbB">제휴 · 지원 정보</b></span>
       <span class="demo">시안 화면 <button data-pg="plist">약국 목록</button><button data-pg="list">약국 서비스 목록</button><button data-pg="reg" class="">서비스 등록 · 수정</button><button data-pg="partner" class="on">제휴 · 지원</button><button data-vip="">광동 VIP off</button><button data-drsd="">DRS off</button></span></div>
     <div class="content" id="content"><div class="panel" id="ptVip"><div class="ph"><h3>광동 VIP</h3><span class="chip on">광동 VIP ON</span></div><div class="pb">
         <div class="dates" style="margin-bottom:10px">자격 <b>광동 VIP</b> · 지원 시작 <b>2025-03-01</b> · 지원 종료 <b>—</b> · 지원 서비스 <b>키오스크 1대 (단가 0원)</b></div>
