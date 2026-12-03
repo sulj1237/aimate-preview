@@ -208,7 +208,7 @@ function renderReg(){ const C=calc();
   if(S.lock) document.querySelectorAll('#secPick,#secInfo,#secQd,#secSum').forEach(e=>{ e.style.opacity=.45; e.style.pointerEvents='none'; }); }
 function renderList(){ const C=calc();
   $('crumbB').textContent='약국 서비스 목록';
-  const cur=`<tr data-v="v3"><td><button class="btn sm" data-open="v3">${S.open.has('v3')?'▾':'▸'}</button></td><td><span class="ver">v3</span><b>현재</b>${S.cmpDone?'':' <span class="tag chk">비교 필요</span>'}</td><td>${[...S.sel].map(c=>SV[c].n+(S.q[c]>1?' ×'+S.q[c]:'')+(S.stopped.has(c)?' <span class="tag stop">신규 판매 중단</span>':'')).join(' · ')}</td><td>승인</td><td class="num"><b>${fmt(C.total)}</b></td><td>${VERS[0].who} · ${VERS[0].at}</td><td><button class="btn sm" data-pg="reg">서비스 수정</button> <button class="btn sm" data-toast="시안 — 해지일 · 해지 사유를 입력하면 전체 해지로 아카이브">서비스 해지</button></td></tr>`+
+  const cur=`<tr data-v="v3"><td><button class="btn sm" data-open="v3">${S.open.has('v3')?'▾':'▸'}</button></td><td><span class="ver">v3</span><b>현재</b>${S.cmpDone?'':' <span class="tag chk">확인 필요</span>'}</td><td>${[...S.sel].map(c=>SV[c].n+(S.q[c]>1?' ×'+S.q[c]:'')+(S.stopped.has(c)?' <span class="tag stop">신규 판매 중단</span>':'')).join(' · ')}</td><td>승인</td><td class="num"><b>${fmt(C.total)}</b></td><td>${VERS[0].who} · ${VERS[0].at}</td><td><button class="btn sm" data-pg="reg">서비스 수정</button> <button class="btn sm" data-toast="시안 — 해지일 · 해지 사유를 입력하면 전체 해지로 아카이브">서비스 해지</button></td></tr>`+
    (S.open.has('v3')?`<tr><td></td><td colspan="6"><table class="t"><thead><tr><th>서비스</th><th>상태</th><th>일정</th><th class="num">결합 할인</th><th class="num">개별 할인</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${C.codes.map(c=>{ const l=C.L[c]; return `<tr><td>${SV[c].n}${l.q>1?' ×'+l.q:''}${S.stopped.has(c)?' <span class="tag stop">신규 판매 중단</span>':''}</td><td>${S.st[c]||'승인'}</td><td class="hint">공통 정보</td><td class="num">${l.comb?'−'+fmt(l.comb):0}</td><td class="num">${l.xd?'−'+fmt(l.xd):0}</td><td class="num">${l.pct}%</td><td class="num">${fmt(l.amt)}</td></tr>`; }).join('')}</tbody></table></td></tr>`:'');
   const arc=VERS.slice(1).map(v=>`<tr class="arc"><td></td><td><span class="ver" style="background:#98a2b3">v${v.v}</span>아카이브</td><td>${v.v===2?'키오스크 ×2 · 스마트2D · 파머시 퍼스트 · 굿팜 POS':'키오스크 · 굿팜 POS'}</td><td>${v.v===2?'승인':'승인'}</td><td class="num">${v.v===2?'102,300':'49,500'}</td><td>${v.who} · ${v.at}</td><td class="hint">${v.memo} · 조회 전용</td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="svcList"><div class="ph"><h3>약국 서비스 목록</h3><span class="chip ${S.vipPh?'on':''}">약국 VIP ${S.vipPh?'ON':'OFF'}</span><span class="chip ${S.vipSvc?'on':''}">서비스 VIP ${S.vipSvc?'ON':'OFF'}</span><span class="right"><button class="btn sm pri" data-pg="reg">서비스 등록</button></span></div>
@@ -218,7 +218,7 @@ function renderList(){ const C=calc();
 /* ── 추가 화면 (12-02 회의 반영) ── 비교하기 · 제휴 · 지원 · 약국관리 목록 · 서비스 설정(서비스 관리 · 장비 관리 · 금액 할인 옵션 · 감사 이력) */
 const tbl=(h,rows,id)=>`<table class="t"${id?` id="${id}"`:''}><thead><tr>${h.map(x=>`<th${/^수량/.test(x)?' style="text-align:center"':/금액|요금|장비비|%|할인/.test(x)&&!/옵션|사유/.test(x)?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 const yn=v=>v?'<span class="chip on">사용</span>':'<span class="chip">미사용</span>';
-// 비교하기 — 기존(슈퍼어드민) 서비스와 작성 중 서비스를 같은 표 형식으로(이관 검증). '다시 보지 않기' → '비교 필요' 배지가 사라짐
+// 비교하기 — 기존(슈퍼어드민) 서비스와 작성 중 서비스를 같은 표 형식으로(이관 검증). '다시 보지 않기' → '확인 필요' 배지가 사라짐
 // 정기 결제 카드 — 약국 공통(약국 상세 › 정기 결제 영역의 카드). 기간 있는 데모 · 과금 서비스가 있는데 카드가 없으면 저장할 때 결제 카드 등록 창(안내 + 카드 입력 한 창)
 const needCard=()=>[...S.sel].some(c=>{ const st=S.st[c]||'승인'; return st==='데모'?!S.dInf:BILL.has(st); });
 function cardModal(){
@@ -310,20 +310,20 @@ function renderPartner(){
     <div class="panel" id="ptDrs"><div class="ph"><h3>DRS</h3><span class="chip on">DRS 회원</span></div><div class="pb">
     <div class="dates">가입일 <b>2026-04-02</b> · 지원 패키지 <b>파머시 퍼스트 + AI 차트</b> · 약국 지원 <b>월 50,000원 (부가세 별도) — 가장 비싼 서비스에 적용</b> · DRS 지원 약국 <b>32 / 40곳</b> (넘으면 약국당 월 50,000원 DRS 청구)</div>
     <div class="anote">* 약국 부담 할인과 DRS에서 받는 정산 수입은 따로 관리합니다(정산 수입은 경영 통계)</div></div></div>`; }
-// 약국관리 › 약국 관리 목록(개편) — VIP · DRS 배지, 확인이 필요한 약국만 배지(데모 종료 · 미과금 · 비교 필요)
+// 약국관리 › 약국 관리 목록(개편) — VIP · DRS 배지, 기존 서비스와 금액 비교를 아직 안 한 약국만 '확인 필요' 배지 · 체크박스 필터
 const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',['키오스크 ×2 · 스마트2D · 파머시 퍼스트 · 굿팜 POS','승인'],1,0,1,''],
  ['예시온누리약국','경기 수원시','123-45-00002','031-000-0002',['키오스크','승인'],0,1,1,''],
- ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',['스마트2D','승인'],0,0,0,'데모 종료 · 미과금'],
+ ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',['스마트2D','데모'],0,0,0,''],
  ['예시늘봄약국','부산 해운대구','123-45-00004','051-000-0004',['스마트 OCR · 모바일 OCR','설치 예정'],0,0,0,''],
  ['예시중앙약국','대전 서구','123-45-00005','042-000-0005',['파머시 퍼스트','정지'],0,0,1,''],
  ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',['키오스크 · EDB 연동비','승인'],1,0,0,'']];
 function renderPList(){
   $('crumbB').textContent='약국 관리';
-  const rows=PL.filter(r=>!S.plf||(S.plf==='demo'?/미과금/.test(r[8]):S.plf==='cmp'?!r[7]:true)).map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">VIP</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4][0]}<div><span class="tag ${/데모 종료|정지/.test(r[4][1])?'chk':'eq'}" style="margin:0">${r[4][1]}</span>${r[8]?` <span class="tag ex">${r[8]}</span>`:''}${r[7]?'':' <span class="tag chk">비교 필요</span>'}</div></td></tr>`).join('');
+  const rows=PL.filter(r=>!S.plChk||!r[7]).map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">VIP</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4][0]}<div><span class="tag ${/데모 종료|정지/.test(r[4][1])?'chk':'eq'}" style="margin:0">${r[4][1]}</span>${r[8]?` <span class="tag ex">${r[8]}</span>`:''}${r[7]?'':' <span class="tag chk">확인 필요</span>'}</div></td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="plFilter"><div class="pb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>약국 분류</b> <span class="chip">광동 VIP</span><span class="chip">DRS</span>
     <b style="margin-left:12px">서비스 상태</b><select class="fi sm">${opt(['전체'].concat(ST),'전체')}</select>
-    <b style="margin-left:12px">확인 대상</b><button class="btn sm ${S.plf==='demo'?'pri':''}" data-plf="demo">데모 종료 · 미과금</button><button class="btn sm ${S.plf==='cmp'?'pri':''}" data-plf="cmp">비교 필요</button><button class="btn sm" data-plf="">전체</button></div></div>
-    <div class="panel" id="plList">${tbl(['약국명','주소','사업자번호','전화번호','서비스 · 상태'],rows,'plTbl')}<div class="pb anote">* 약국당 한 줄. 데모가 끝나 승인됐는데 첫 정기 결제가 안 됐으면 '데모 종료 · 미과금', 기존 서비스와 금액 비교를 아직 안 했으면 '비교 필요'</div></div>`; }
+    <label style="margin-left:12px;display:inline-flex;align-items:center;gap:5px;font-weight:700"><input type="checkbox" data-plchk ${S.plChk?'checked':''}> 확인 필요</label></div></div>
+    <div class="panel" id="plList">${tbl(['약국명','주소','사업자번호','전화번호','서비스 · 상태'],rows,'plTbl')}<div class="pb anote">* 약국당 한 줄. 기존 서비스와 금액 비교를 아직 안 한 약국은 '확인 필요'</div></div>`; }
 // 서비스 설정 › 서비스 관리 — 서비스 요금 · 할인율 · 연결 장비 · 수량 · VIP 지원 · 판매. 변경은 권한자만, 감사 이력에 남음
 function renderSvcSet(){
   $('crumbB').textContent='서비스 관리';
@@ -342,7 +342,7 @@ function renderEtcOpt(){
     <div class="pb anote">* 행을 누르면 수정 창이 열립니다. 사용 중인 약국이 있는 옵션은 기간 유형 · 사유 방식을 바꾸거나 삭제하려 하면 '사용 중인 약국이 있어 변경할 수 없습니다' 알림이 뜹니다(이미 받은 종료 알림 · 적용 기간과 어긋나지 않게)<br>* 사용을 끄면 새로 고를 때만 빠지고, 이미 저장된 약국에는 그대로 보입니다</div></div>`; }
 
 // 운영 알림(1차 · 일정 확인 필요) — 담당자가 처리해야 할 일을 알림으로 모으고, 예약 · 발송 이력을 남긴다. 채널 : 카카오 알림톡 · 어드민 사이트 알림 · 발송 시점 · 받는 사람은 추가 기획
-const NT=[['결제 실패','정기 · 수기 결제가 실패했을 때','약국 결제 관리(결제 실패)'],['데모 종료 예정','기간 지정 데모의 종료일 전','약국 상세 › 서비스 등록'],['최초 정기 결제 예정','데모가 끝나 처음 정기 결제하기 전','약국 상세 › 정기 결제'],['데모 종료 · 미과금','데모가 끝났는데 최초 정기 결제가 안 됐을 때','약국 관리 목록(데모 종료 · 미과금)'],['결제 취소 반환금 입금 필요','정산 후 취소 요청 중일 때','약국 결제 관리(취소 요청 중)'],['금액 할인 종료 예정','종료일이 있는 금액 할인의 종료일 전','약국 상세 › 서비스 등록'],['계약 확인 필요','서비스 등록 금액과 결제 예정 금액이 다를 때','서비스 청구 통계(계약 확인 필요)']].concat(V2RES()?[['요금 변경 예정','서비스 관리에서 예약한 요금 변경의 적용 청구월 전(약국 안내 포함)','서비스 설정 › 서비스 관리']]:[]);
+const NT=[['결제 실패','정기 · 수기 결제가 실패했을 때','약국 결제 관리(결제 실패)'],['데모 종료 예정','기간 지정 데모의 종료일 전','약국 상세 › 서비스 등록'],['최초 정기 결제 예정','데모가 끝나 처음 정기 결제하기 전','약국 상세 › 정기 결제'],['결제 취소 반환금 입금 필요','정산 후 취소 요청 중일 때','약국 결제 관리(취소 요청 중)'],['금액 할인 종료 예정','종료일이 있는 금액 할인의 종료일 전','약국 상세 › 서비스 등록'],['계약 확인 필요','서비스 등록 금액과 결제 예정 금액이 다를 때','서비스 청구 통계(계약 확인 필요)']].concat(V2RES()?[['요금 변경 예정','서비스 관리에서 예약한 요금 변경의 적용 청구월 전(약국 안내 포함)','서비스 설정 › 서비스 관리']]:[]);
 const NL=[['2027-01-28 09:00','데모 종료 예정','예시새봄약국','스마트2D · 종료일 2027-02-04','예약'],['2027-01-28 09:00','최초 정기 결제 예정','예시새봄약국','결제 예정일 2027-02-05 · 스마트2D 외 1개 · 결합 할인 −15,000 · 결제 예정 금액 49,500원(부가세 포함)','예약'],['2027-01-20 10:05','결제 취소 반환금 입금 필요','예시온누리약국','반환금 49,500원 · 페이앱 계좌 입금 후 취소 완료','발송'],['2027-01-05 10:03','결제 실패','예시사랑약국','1월 서비스 이용료 71,500원 · 기타오류(8326 : 사용 한도 초과)','발송'],['2027-01-05 10:03','결제 실패','예시늘봄약국','1월 서비스 이용료 49,500원 · 기타오류(8324 : 거래 정지 카드)','발송'],['2026-12-30 14:20','데모 종료 예정','예시중앙약국','파머시 퍼스트 · 종료일 2027-01-10 → 일정 변경으로 취소','취소']];
 function renderNoti(){
   $('crumbB').textContent='운영 알림';
@@ -397,7 +397,7 @@ function bind(){
   const cb=$('cmpBtn'); if(cb) cb.onclick=()=>{ S.cmp=1; render(); };
   document.querySelectorAll('[data-cmpx]').forEach(b=>b.onclick=()=>{ S.cmp=0; render(); });
   document.querySelectorAll('[data-cmpdone]').forEach(b=>b.onclick=()=>{ S.cmp=0; S.cmpDone=1; S.pg='list'; render(); });
-  document.querySelectorAll('[data-plf]').forEach(b=>b.onclick=()=>{ S.plf=b.dataset.plf; render(); });
+  document.querySelectorAll('[data-plchk]').forEach(x=>x.onchange=()=>{ S.plChk=x.checked; render(); });
   const vb=document.querySelector('.demo [data-vip]'); vb.onclick=()=>{ S.vipPh=S.vipPh?0:1; S.lock=S.vipPh!==S.vipSvc?1:0; render(); };
   const ul=$('vipUnlock'); if(ul) ul.onclick=()=>{ S.vipSvc=S.vipPh; S.lock=0; if(!S.vipSvc) S.vipCode=''; render(); };
   document.querySelectorAll('[data-toast]').forEach(b=>b.onclick=()=>{ const t=$('toast'); t.textContent=b.dataset.toast; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); });
