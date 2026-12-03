@@ -95,6 +95,8 @@
   .pay-top .cnt{color:var(--teal-d)}
   .pay-top .r{margin-left:auto;display:flex;gap:6px}
   .tbl.pay th,.tbl.pay td{text-align:center}
+  /* 결제 관리 표가 1440px 화면 안에 들어오게 — 칸 여백을 줄이고 사유 칸은 줄바꿈(12-03) */
+  #pTbl th,#pTbl td{padding:9px 7px}#pTbl td[style*="text-align:left"]{white-space:normal;min-width:170px;max-width:210px;word-break:keep-all}#pTbl th{white-space:normal;word-break:keep-all}#pTbl td:has(.rs){white-space:normal;min-width:170px;max-width:220px;word-break:keep-all}
   .tbl.pay .fail{color:var(--up);font-weight:700}
   .apv{height:26px;padding:0 12px;border:0;border-radius:4px;background:#eef0f2;color:#b5bbc1;font-size:11.5px}
   .back{color:var(--teal-d);cursor:pointer;font-weight:700;margin-left:10px}
