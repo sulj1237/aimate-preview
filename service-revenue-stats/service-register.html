@@ -117,7 +117,7 @@ const VERS=[{v:3,at:'2026-12-20 10:05',who:'김운영',memo:'굿팜 POS 개별 �
 const S={pg:'reg',stopped:new Set(),su:'',alertT:'',vipPh:0,vipSvc:0,lock:0,dInf:0,card:0,
   sel:new Set(['KIOSK','D2','PF','POS']), q:{KIOSK:2,OCR:1},
   st:{KIOSK:'승인',D2:'승인',PF:'승인',POS:'승인',OCR:'승인'}, own:new Set(),
-  xd:{PF:{a:4000,r:'계약 할인',m:''}}, vipCode:'', drsPh:0,
+  xd:{PF:{a:4000,r:'계약 할인',m:''}}, vipCode:'', drsCode:'', drsPh:0,
   etc:{o:'',a:0,from:'',to:'',memo:''}, open:new Set(['v3'])};
 // 요금 계산 — 결합 할인: 과금 대상 개별 서비스 단위 중 가장 비싼 1대 정가, 나머지는 서비스 요금 × 할인율(장비비 제외). VIP 지원 1대는 단가 0원, 이때 정가 규칙 없이 모두 할인율
 function calc(){
@@ -136,14 +136,15 @@ function calc(){
   codes.forEach(c=>{ const l=L[c], left=l.list-l.comb-l.vip;
     // DRS 지원 — 약국 단위 월 50,000원(부가세 별도). 가장 비싼 서비스(정가로 받는 1대)에 먼저 적용해 그 서비스를 무료로
     // VIP 지원과 함께 적용(확인 필요 · Q35) — VIP 지원 1대를 뺀 나머지 중 가장 비싼 서비스에 적용
-    if(S.drsPh&&drsTop&&drsTop.c===c){ l.drs=Math.min(50000,SV[c].svc+SV[c].eq,left); }
+    const drsC=S.drsCode&&dis.some(u=>u.c===S.drsCode)?S.drsCode:(drsTop&&drsTop.c);
+    if(S.drsPh&&drsC===c){ l.drs=Math.min(50000,SV[c].svc+SV[c].eq,left); }
     const x=S.xd[c]; l.xd=x?Math.min(x.a||0,left-l.drs):0;
     l.amt=left-l.drs-l.xd; if((S.st[c]||'승인')==='데모'){ l.demoAmt=l.amt; l.amt=0; }   // 데모 기간 청구분 0원 — 끝나면 이 금액으로 다음 정기 결제부터
     l.pct=l.list?Math.round((l.comb+l.xd+l.drs)/l.list*100):0; });
   const sum=k=>codes.reduce((a,c)=>a+L[c][k],0);
   const e=S.etc, eo=ETC.find(x=>x[0]===e.o)||ETC[0], act=e.o&&(!eo[2]||!e.from||e.from<=TODAY)&&(!eo[3]||!e.to||TODAY<=e.to);
   const sub=sum('amt'), etc=act?Math.min(e.a||0,sub):0, supply=sub-etc, vat=Math.floor(supply*0.1);
-  return {codes,L,list:sum('list'),comb:sum('comb'),vip:sum('vip'),xd:sum('xd'),drs:sum('drs'),etc,etcSt:!e.o?'':act?'적용 중':(eo[2]&&e.from>TODAY?'시작 전 · 미적용':'기간 만료 · 미적용'),supply,vat,total:supply+vat};
+  return {drsC:S.drsPh?(S.drsCode&&dis.some(u=>u.c===S.drsCode)?S.drsCode:(drsTop&&drsTop.c)):'',codes,L,list:sum('list'),comb:sum('comb'),vip:sum('vip'),xd:sum('xd'),drs:sum('drs'),etc,etcSt:!e.o?'':act?'적용 중':(eo[2]&&e.from>TODAY?'시작 전 · 미적용':'기간 만료 · 미적용'),supply,vat,total:supply+vat};
 }
 const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
 function head(){ const pv=S.vipPh?'on':'', sv=S.vipSvc?'on':'';
@@ -169,10 +170,11 @@ function info(){
     <div class="anote">* 신청 · 정지 · 해지 상태인 서비스는 요금이 나가지 않아 요금 계산에 넣지 않습니다</div></div></div>`; }
 function qd(C){
   const rows=C.codes.map(c=>{ const v=SV[c], l=C.L[c], x=S.xd[c]||{a:0,r:'',m:''};
-    return `<tr data-q="${c}"><td><b>${v.n}</b>${v.rate===0?'<span class="tag ex">할인 제외</span>':''}${l.vip?'<span class="tag vip">VIP 지원 · 0원</span>':''}${l.drs?'<span class="tag drs">DRS 지원</span>':''}</td>
+    return `<tr data-q="${c}"><td><b>${v.n}</b>${v.rate===0?'<span class="tag ex">할인 제외</span>':''}${l.vip?'<span class="tag vip">VIP 지원</span>':''}${l.drs?'<span class="tag drs">DRS 지원</span>':''}</td>
       <td class="num">${fmt(v.svc+v.eq)}${v.eq?`<div class="hint">서비스 ${fmt(v.svc)} + 장비 ${fmt(v.eq)}</div>`:''}</td>
       <td>${v.qty?`<span class="qty"><button data-qm="${c}">−</button><span>${S.q[c]||1}</span><button ${S.stopped.has(c)?'disabled style="opacity:.35;cursor:not-allowed"':`data-qp="${c}"`}>+</button></span><div class="hint">${S.stopped.has(c)?'신규 판매 중단 · 늘리기 불가':'최대 '+v.max+'대'}</div>`:'1'}</td>
       ${S.vipPh&&S.vipSvc?`<td>${v.vip?`<input type="checkbox" data-vipc="${c}" ${S.vipCode===c?'checked':''}>`:''}</td>`:''}
+      ${S.drsPh?`<td>${v.rate>0&&(S.vipCode!==c||(S.q[c]||1)>1)?`<input type="checkbox" data-drsc="${c}" ${C.drsC===c?'checked':''}>`:''}</td>`:''}
 
       <td class="num">${l.comb?'<span class="red">−'+fmt(l.comb)+'</span>':'0'}${S.rateCase&&RATEH[c]?`<div id="oldRate" style="margin-top:3px"><span class="tag stop" style="margin:0">이전 할인율 ${v.rate}%</span><div class="hint">${RATEH[c].hist[0][1].replace('이전 : ','')} 등록 · 현재 ${RATEH[c].now}%</div></div>`:''}</td>
       <td>${v.rate===0?'<span class="hint">할인 제외</span>':`<input class="fi sm" style="width:90px;text-align:right" data-xd="${c}" value="${x.a?fmt(x.a):''}" placeholder="0"> <select class="fi sm" data-xr="${c}"><option value="">사유</option>${opt(XR,x.r)}</select>${x.r==='기타'?' <input class="fi sm" data-xm="'+c+'" style="width:110px" placeholder="메모 *" value="'+(x.m||'')+'">':''}<div class="hint">최대 ${fmt(l.list-l.comb-l.vip-l.drs)}</div>`}</td>
@@ -180,7 +182,7 @@ function qd(C){
       <td class="num"><b>${fmt(l.amt)}</b>${l.demoAmt!=null?`<div class="hint">데모 기간 0원 · 끝나면 ${fmt(l.demoAmt)}</div>`:''}</td></tr>`; }).join('');
   const e=S.etc, eo=ETC.find(x=>x[0]===e.o)||ETC[0];
   return `<div class="panel" id="secQd"><div class="ph"><h3>3. 수량 및 할인</h3><span class="right"><button class="btn sm" id="cmpBtn">비교하기</button></span></div>
-    <table class="t" id="qdTbl"><thead><tr><th>서비스</th><th class="num">정가</th><th>수량</th>${S.vipPh&&S.vipSvc?'<th>VIP 지원</th>':''}<th class="num">결합 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${rows}</tbody></table>
+    <table class="t" id="qdTbl"><thead><tr><th>서비스</th><th class="num">정가</th><th>수량</th>${S.vipPh&&S.vipSvc?'<th>VIP 지원</th>':''}${S.drsPh?'<th id="drsCol">DRS 지원</th>':''}<th class="num">결합 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="pb" id="etcRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #eef0f2"><b style="width:70px">금액 할인</b>
       <select class="fi" id="etcO">${ETC.map(x=>`<option value="${x[0]}" ${x[0]===e.o?'selected':''}>${x[1]}</option>`).join('')}</select>
       ${eo[2]?`시작일 <input class="fi" type="date" id="etcF" value="${e.from}">`:''}${eo[3]?`종료일 <input class="fi" type="date" id="etcT" value="${e.to}">`:''}${eo[4]?`<input class="fi" id="etcM" placeholder="사유 *" value="${e.memo}">`:''}
@@ -195,7 +197,7 @@ function qd(C){
     <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div>`; }
 function sumPanel(C){
   return `<div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3>${S.card?'':'<span class="right"><span class="tag chk" id="payCard" style="margin:0">카드 미등록</span></span>'}</div><div class="pb">`+
-    C.codes.map(c=>{ const l=C.L[c]; return `<div class="svc"><span>${SV[c].n}${l.q>1?' ×'+l.q:''}<small>${l.vip?'VIP 지원 0원':l.comb||l.xd||l.drs?`결합 ${fmt(l.comb)}${l.xd?' · 개별 '+fmt(l.xd):''}${l.drs?' · DRS '+fmt(l.drs):''} · 총 ${l.pct}%`:SV[c].rate===0?'할인 제외':'정가'}</small></span><b>${fmt(l.amt)}</b></div>`; }).join('')+
+    C.codes.map(c=>{ const l=C.L[c]; return `<div class="svc"><span>${SV[c].n}${l.q>1?' ×'+l.q:''}<small>${l.vip||l.comb||l.xd||l.drs?[l.vip?'VIP 지원':'',l.comb?'결합 '+fmt(l.comb):'',l.xd?'개별 '+fmt(l.xd):'',l.drs?'DRS 지원 '+fmt(l.drs):'',l.comb||l.xd||l.drs?'총 '+l.pct+'%':''].filter(Boolean).join(' · '):SV[c].rate===0?'할인 제외':'정가'}</small></span><b>${fmt(l.amt)}</b></div>`; }).join('')+
     `<div class="line"></div><dl><dt>정가 합계</dt><dd>${fmt(C.list-C.vip)}</dd><dt>결합 할인</dt><dd class="red">${C.comb?'−'+fmt(C.comb):'0'}</dd><dt>개별 할인</dt><dd class="red">${C.xd?'−'+fmt(C.xd):'0'}</dd>${C.drs?`<dt>DRS 지원 할인</dt><dd class="red">−${fmt(C.drs)}</dd>`:''}<dt>금액 할인</dt><dd class="red">${C.etc?'−'+fmt(C.etc):'없음'}</dd></dl>
     <div class="line"></div><dl><dt>공급가액</dt><dd>${fmt(C.supply)}</dd><dt>부가세 (10%)</dt><dd>${fmt(C.vat)}</dd></dl>
     <div class="tot"><span>총 과금액</span><b>${fmt(C.total)}원</b></div>
@@ -389,6 +391,7 @@ function bind(){
   document.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{ const c=b.dataset.own; S.own.has(c)?S.own.delete(c):S.own.add(c); render(); });
   document.querySelectorAll('[data-qp],[data-qm]').forEach(b=>b.onclick=()=>{ const c=b.dataset.qp||b.dataset.qm, v=SV[c]; S.q[c]=Math.max(1,Math.min(v.max,(S.q[c]||1)+(b.dataset.qp?1:-1))); render(); });
   document.querySelectorAll('[data-vipc]').forEach(x=>x.onchange=()=>{ S.vipCode=x.checked?x.dataset.vipc:''; render(); });
+  document.querySelectorAll('[data-drsc]').forEach(x=>x.onchange=()=>{ S.drsCode=x.dataset.drsc; render(); });
   document.querySelectorAll('[data-drsph]').forEach(x=>x.onclick=()=>{ S.drsPh=S.drsPh?0:1; render(); });
   document.querySelectorAll('[data-xd]').forEach(x=>x.onchange=()=>{ const c=x.dataset.xd; S.xd[c]={...(S.xd[c]||{r:'',m:''}),a:num(x.value)}; render(); });
   document.querySelectorAll('[data-xr]').forEach(x=>x.onchange=()=>{ const c=x.dataset.xr; S.xd[c]={...(S.xd[c]||{a:0,m:''}),r:x.value}; render(); });
