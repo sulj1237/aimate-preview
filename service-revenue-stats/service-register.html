@@ -299,6 +299,8 @@ function bind(){
   const ul=$('vipUnlock'); if(ul) ul.onclick=()=>{ S.vipSvc=S.vipPh; S.lock=0; if(!S.vipSvc) S.vipCode=''; render(); };
   document.querySelectorAll('[data-toast]').forEach(b=>b.onclick=()=>{ const t=$('toast'); t.textContent=b.dataset.toast; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); });
 }
+// 주소 #svcset · #equip 등으로 그 화면 바로 열기
+{ const h=location.hash.slice(1); if(['reg','list','partner','plist','svcset','equip','etcopt','audit'].includes(h)) S.pg=h; }
 render();
 </script>
 </body>
