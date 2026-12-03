@@ -169,7 +169,7 @@ function info(){
     <div class="anote">* 과금 제외 상태는 수량 및 할인에 나오지 않습니다</div></div></div>`; }
 function qd(C){
   const rows=C.codes.map(c=>{ const v=SV[c], l=C.L[c], x=S.xd[c]||{a:0,r:'',m:''};
-    return `<tr data-q="${c}"><td><b>${v.n}</b>${v.rate===0?'<span class="tag ex">할인 제외</span>':''}${l.vip?'<span class="tag vip">VIP 지원 · 0원</span>':''}${l.drs?'<span class="tag drs">DRS 지원 −'+fmt(l.drs)+'</span>':''}</td>
+    return `<tr data-q="${c}"><td><b>${v.n}</b>${v.rate===0?'<span class="tag ex">할인 제외</span>':''}${l.vip?'<span class="tag vip">VIP 지원 · 0원</span>':''}${l.drs?'<span class="tag drs">DRS 지원</span>':''}</td>
       <td class="num">${fmt(v.svc+v.eq)}${v.eq?`<div class="hint">서비스 ${fmt(v.svc)} + 장비 ${fmt(v.eq)}</div>`:''}</td>
       <td>${v.qty?`<span class="qty"><button data-qm="${c}">−</button><span>${S.q[c]||1}</span><button ${S.stopped.has(c)?'disabled style="opacity:.35;cursor:not-allowed"':`data-qp="${c}"`}>+</button></span><div class="hint">${S.stopped.has(c)?'신규 판매 중단 · 늘리기 불가':'최대 '+v.max+'대'}</div>`:'1'}</td>
       ${S.vipPh&&S.vipSvc?`<td>${v.vip?`<input type="checkbox" data-vipc="${c}" ${S.vipCode===c?'checked':''}>`:''}</td>`:''}
