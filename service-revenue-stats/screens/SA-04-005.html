@@ -74,6 +74,7 @@
   .dates{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#4b5158}.dates b{font-weight:600;color:var(--ink)}
   .ver{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:#4b5158;border-radius:4px;padding:0 6px;margin-right:6px}
   tr.arc td{color:#6b7178;background:#fafbfc}
+  .schip{display:inline-flex;align-items:center;gap:6px;height:24px;border:1px solid #e4e7ea;border-radius:6px;padding:0 8px;background:#fff;font-weight:700}.schip .s{font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;line-height:18px;background:#e6f6f3;color:#0f8a74}.schip.dmo{border-color:#bcd0fb;background:#f5f8ff}.schip.dmo .s{background:#2f5bd6;color:#fff}.schip.stp .s{background:#f1f3f5;color:#5b6168}
 </style>
 </head>
 <body>
@@ -138,7 +139,7 @@
       
       </div>
     <!-- 요금 변경 예약 (이 약국) : 추후 고도화 --><div class="pb" id="pxRes" hidden="" style="border-top:1px solid #eef0f2"><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" data-pxres=""> 요금 변경 예약 (이 약국)</label></div>
-    <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div><div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3><span class="right"><span class="tag chk" id="payCard" style="margin:0">카드 미등록</span></span></div><div class="pb"><div class="svc"><span>키오스크 ×2<small>VIP 지원 · 결합 15,000 · 총 17%</small></span><b>30,000</b></div><div class="svc"><span>스마트2D<small>결합 15,000 · 총 50%</small></span><b>15,000</b></div><div class="svc"><span>파머시 퍼스트<small>결합 20,000 · 개별 4,000 · 총 60%</small></span><b>16,000</b></div><div class="svc"><span>굿팜 POS<small>정가</small></span><b>0</b></div><div class="line"></div><dl><dt>정가 합계</dt><dd>115,000</dd><dt>결합 할인</dt><dd class="red">−50,000</dd><dt>개별 할인</dt><dd class="red">−4,000</dd><dt>금액 할인</dt><dd class="red">없음</dd></dl>
+    <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div><div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3><span class="right"><span class="tag chk" id="payCard" style="margin:0">카드 미등록</span></span></div><div class="pb"><div class="svc"><span><span class="schip ">키오스크 ×2<span class="s">승인</span></span><small>VIP 지원 · 결합 15,000 · 총 17%</small></span><b>30,000</b></div><div class="svc"><span><span class="schip ">스마트2D<span class="s">승인</span></span><small>결합 15,000 · 총 50%</small></span><b>15,000</b></div><div class="svc"><span><span class="schip ">파머시 퍼스트<span class="s">승인</span></span><small>결합 20,000 · 개별 4,000 · 총 60%</small></span><b>16,000</b></div><div class="svc"><span><span class="schip ">굿팜 POS<span class="s">승인</span></span><small>정가</small></span><b>0</b></div><div class="line"></div><dl><dt>정가 합계</dt><dd>115,000</dd><dt>결합 할인</dt><dd class="red">−50,000</dd><dt>개별 할인</dt><dd class="red">−4,000</dd><dt>금액 할인</dt><dd class="red">없음</dd></dl>
     <div class="line"></div><dl><dt>공급가액</dt><dd>61,000</dd><dt>부가세 (10%)</dt><dd>6,100</dd></dl>
     <div class="tot"><span>총 과금액</span><b>67,100원</b></div>
     <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>

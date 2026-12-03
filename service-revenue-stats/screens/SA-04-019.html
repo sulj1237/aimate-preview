@@ -74,6 +74,7 @@
   .dates{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#4b5158}.dates b{font-weight:600;color:var(--ink)}
   .ver{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:#4b5158;border-radius:4px;padding:0 6px;margin-right:6px}
   tr.arc td{color:#6b7178;background:#fafbfc}
+  .schip{display:inline-flex;align-items:center;gap:6px;height:24px;border:1px solid #e4e7ea;border-radius:6px;padding:0 8px;background:#fff;font-weight:700}.schip .s{font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;line-height:18px;background:#e6f6f3;color:#0f8a74}.schip.dmo{border-color:#bcd0fb;background:#f5f8ff}.schip.dmo .s{background:#2f5bd6;color:#fff}.schip.stp .s{background:#f1f3f5;color:#5b6168}
 </style>
 </head>
 <body>
@@ -100,6 +101,7 @@
       <td class="num">45,000<div class="hint">서비스 30,000 + 장비 15,000</div></td>
       <td><span class="qty"><button data-qm="KIOSK">−</button><span>2</span><button data-qp="KIOSK">+</button></span><div class="hint">최대 5대</div></td>
       
+      
 
       <td class="num"><span class="red">−15,000</span></td>
       <td><input class="fi sm" style="width:90px;text-align:right" data-xd="KIOSK" value="" placeholder="0"> <select class="fi sm" data-xr="KIOSK"><option value="" selected="">사유</option><option>계약 할인</option><option>보상 · 테스트</option><option>기타</option></select><div class="hint">최대 75,000</div></td>
@@ -107,6 +109,7 @@
       <td class="num"><b>75,000</b></td></tr><tr data-q="D2"><td><b>스마트2D</b></td>
       <td class="num">30,000</td>
       <td>1</td>
+      
       
 
       <td class="num"><span class="red">−15,000</span></td>
@@ -116,6 +119,7 @@
       <td class="num">40,000</td>
       <td>1</td>
       
+      
 
       <td class="num"><span class="red">−20,000</span><div id="oldRate" style="margin-top:3px"><span class="tag stop" style="margin:0">이전 할인율 50%</span><div class="hint">~ 2026년 12월 등록 · 현재 40%</div></div></td>
       <td><input class="fi sm" style="width:90px;text-align:right" data-xd="PF" value="4,000" placeholder="0"> <select class="fi sm" data-xr="PF"><option value="">사유</option><option selected="">계약 할인</option><option>보상 · 테스트</option><option>기타</option></select><div class="hint">최대 20,000</div></td>
@@ -123,6 +127,7 @@
       <td class="num"><b>16,000</b></td></tr><tr data-q="POS"><td><b>굿팜 POS</b></td>
       <td class="num">0</td>
       <td>1</td>
+      
       
 
       <td class="num">0</td>
@@ -140,7 +145,7 @@
         <span class="hint">적용 시작 청구월</span><span><select class="fi sm" style="width:110px"><option>2027-02</option><option selected="">2027-03</option><option>2027-04</option></select> <span class="hint">그 달 정기 결제분부터</span></span>
       </div>
       <div class="anote" style="margin-top:6px">* 지난 청구월은 그대로이고, 적용 시작 청구월 정기 결제부터 바뀐 요금으로 결제됩니다</div></div>
-    <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div><div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3><span class="right"><span class="tag chk" id="payCard" style="margin:0">카드 미등록</span></span></div><div class="pb"><div class="svc"><span>키오스크 ×2<small>결합 15,000 · 총 17%</small></span><b>75,000</b></div><div class="svc"><span>스마트2D<small>결합 15,000 · 총 50%</small></span><b>15,000</b></div><div class="svc"><span>파머시 퍼스트<small>결합 20,000 · 개별 4,000 · 총 60%</small></span><b>16,000</b></div><div class="svc"><span>굿팜 POS<small>정가</small></span><b>0</b></div><div class="line"></div><dl><dt>정가 합계</dt><dd>160,000</dd><dt>결합 할인</dt><dd class="red">−50,000</dd><dt>개별 할인</dt><dd class="red">−4,000</dd><dt>금액 할인</dt><dd class="red">없음</dd></dl>
+    <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div><div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3><span class="right"><span class="tag chk" id="payCard" style="margin:0">카드 미등록</span></span></div><div class="pb"><div class="svc"><span><span class="schip ">키오스크 ×2<span class="s">승인</span></span><small>결합 15,000 · 총 17%</small></span><b>75,000</b></div><div class="svc"><span><span class="schip ">스마트2D<span class="s">승인</span></span><small>결합 15,000 · 총 50%</small></span><b>15,000</b></div><div class="svc"><span><span class="schip ">파머시 퍼스트<span class="s">승인</span></span><small>결합 20,000 · 개별 4,000 · 총 60%</small></span><b>16,000</b></div><div class="svc"><span><span class="schip ">굿팜 POS<span class="s">승인</span></span><small>정가</small></span><b>0</b></div><div class="line"></div><dl><dt>정가 합계</dt><dd>160,000</dd><dt>결합 할인</dt><dd class="red">−50,000</dd><dt>개별 할인</dt><dd class="red">−4,000</dd><dt>금액 할인</dt><dd class="red">없음</dd></dl>
     <div class="line"></div><dl><dt>공급가액</dt><dd>106,000</dd><dt>부가세 (10%)</dt><dd>10,600</dd></dl>
     <div class="tot"><span>총 과금액</span><b>116,600원</b></div>
     <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>

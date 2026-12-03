@@ -74,6 +74,7 @@
   .dates{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#4b5158}.dates b{font-weight:600;color:var(--ink)}
   .ver{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:#4b5158;border-radius:4px;padding:0 6px;margin-right:6px}
   tr.arc td{color:#6b7178;background:#fafbfc}
+  .schip{display:inline-flex;align-items:center;gap:6px;height:24px;border:1px solid #e4e7ea;border-radius:6px;padding:0 8px;background:#fff;font-weight:700}.schip .s{font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;line-height:18px;background:#e6f6f3;color:#0f8a74}.schip.dmo{border-color:#bcd0fb;background:#f5f8ff}.schip.dmo .s{background:#2f5bd6;color:#fff}.schip.stp .s{background:#f1f3f5;color:#5b6168}
 </style>
 </head>
 <body>
@@ -91,7 +92,7 @@
       <td class="num"><button class="btn sm" data-own="KIOSK">개별 설정</button></td></tr><tr data-row="D2"><td><b>스마트2D</b></td><td><select class="fi sm" data-st="D2"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option selected="">데모</option><option>승인</option><option>테스트</option><option>정지</option><option>해지</option></select></td>
       <td><span class="hint">공통 정보</span> <span class="dates" id="demoRow">데모 기간 <label class="hint"><input type="radio" name="dp" data-dinf="0" checked=""> 기간 지정</label> <label class="hint"><input type="radio" name="dp" data-dinf="1"> 기간 미지정(무기한)</label>
         시작일<b class="req">*</b> <input class="fi sm" type="date" value="2027-01-05"> 과금 시작일<b class="req">*</b> <select class="fi sm" style="width:120px"><option selected="">2027-02-05</option><option>2027-03-05</option><option>2027-04-05</option></select> <span class="hint">매월 5일(정기 결제일) 중 선택 · 과금 시작일 전날까지 데모(0원), 과금 시작일에 최초 결제 · 승인 전환</span></span>
-      <span class="dates" id="demoNoti">예약 알림 <span class="tag v2" style="background:#fff3d6;color:#a86b00">1차 · 일정 확인 필요</span><div style="margin-top:4px">· 최초 결제 예정(과금 시작일 7일 전 · 2027-01-29) — 결제 예정일 2027-02-05 · 서비스 구성 · 할인 내역 · 결제 예정 금액(부가세 포함)</div><span class="hint">채널 : 카카오 알림톡 · 어드민 사이트 알림 · 발송 시점 · 받는 사람은 추가 기획 · 데모 일정을 바꾸거나 해지하면 예약 알림도 바뀌거나 취소</span></span></td>
+      </td>
       <td class="num"><button class="btn sm" data-own="D2">개별 설정</button></td></tr><tr data-row="PF"><td><b>파머시 퍼스트</b></td><td><select class="fi sm" data-st="PF"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option>데모</option><option selected="">승인</option><option>테스트</option><option>정지</option><option>해지</option></select></td>
       <td><span class="hint">공통 정보</span> </td>
       <td class="num"><button class="btn sm" data-own="PF">개별 설정</button></td></tr><tr data-row="POS"><td><b>굿팜 POS</b></td><td><select class="fi sm" data-st="POS"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option>데모</option><option selected="">승인</option><option>테스트</option><option>정지</option><option>해지</option></select></td>
@@ -102,6 +103,7 @@
       <td class="num">45,000<div class="hint">서비스 30,000 + 장비 15,000</div></td>
       <td><span class="qty"><button data-qm="KIOSK">−</button><span>2</span><button data-qp="KIOSK">+</button></span><div class="hint">최대 5대</div></td>
       
+      
 
       <td class="num"><span class="red">−15,000</span></td>
       <td><input class="fi sm" style="width:90px;text-align:right" data-xd="KIOSK" value="" placeholder="0"> <select class="fi sm" data-xr="KIOSK"><option value="" selected="">사유</option><option>계약 할인</option><option>보상 · 테스트</option><option>기타</option></select><div class="hint">최대 75,000</div></td>
@@ -109,6 +111,7 @@
       <td class="num"><b>75,000</b></td></tr><tr data-q="D2"><td><b>스마트2D</b></td>
       <td class="num">30,000</td>
       <td>1</td>
+      
       
 
       <td class="num"><span class="red">−15,000</span></td>
@@ -118,6 +121,7 @@
       <td class="num">40,000</td>
       <td>1</td>
       
+      
 
       <td class="num"><span class="red">−20,000</span></td>
       <td><input class="fi sm" style="width:90px;text-align:right" data-xd="PF" value="4,000" placeholder="0"> <select class="fi sm" data-xr="PF"><option value="">사유</option><option selected="">계약 할인</option><option>보상 · 테스트</option><option>기타</option></select><div class="hint">최대 20,000</div></td>
@@ -125,6 +129,7 @@
       <td class="num"><b>16,000</b></td></tr><tr data-q="POS"><td><b>굿팜 POS</b></td>
       <td class="num">0</td>
       <td>1</td>
+      
       
 
       <td class="num">0</td>
@@ -136,7 +141,7 @@
       
       </div>
     <!-- 요금 변경 예약 (이 약국) : 추후 고도화 --><div class="pb" id="pxRes" hidden="" style="border-top:1px solid #eef0f2"><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" data-pxres=""> 요금 변경 예약 (이 약국)</label></div>
-    <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div><div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3><span class="right"><span class="tag chk" id="payCard" style="margin:0">카드 미등록</span></span></div><div class="pb"><div class="svc"><span>키오스크 ×2<small>결합 15,000 · 총 17%</small></span><b>75,000</b></div><div class="svc"><span>스마트2D<small>결합 15,000 · 총 50%</small></span><b>0</b></div><div class="svc"><span>파머시 퍼스트<small>결합 20,000 · 개별 4,000 · 총 60%</small></span><b>16,000</b></div><div class="svc"><span>굿팜 POS<small>정가</small></span><b>0</b></div><div class="line"></div><dl><dt>정가 합계</dt><dd>160,000</dd><dt>결합 할인</dt><dd class="red">−50,000</dd><dt>개별 할인</dt><dd class="red">−4,000</dd><dt>금액 할인</dt><dd class="red">없음</dd></dl>
+    <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div><div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3><span class="right"><span class="tag chk" id="payCard" style="margin:0">카드 미등록</span></span></div><div class="pb"><div class="svc"><span><span class="schip ">키오스크 ×2<span class="s">승인</span></span><small>결합 15,000 · 총 17%</small></span><b>75,000</b></div><div class="svc"><span><span class="schip dmo">스마트2D<span class="s">데모</span></span><small>결합 15,000 · 총 50%</small></span><b>0</b></div><div class="svc"><span><span class="schip ">파머시 퍼스트<span class="s">승인</span></span><small>결합 20,000 · 개별 4,000 · 총 60%</small></span><b>16,000</b></div><div class="svc"><span><span class="schip ">굿팜 POS<span class="s">승인</span></span><small>정가</small></span><b>0</b></div><div class="line"></div><dl><dt>정가 합계</dt><dd>160,000</dd><dt>결합 할인</dt><dd class="red">−50,000</dd><dt>개별 할인</dt><dd class="red">−4,000</dd><dt>금액 할인</dt><dd class="red">없음</dd></dl>
     <div class="line"></div><dl><dt>공급가액</dt><dd>91,000</dd><dt>부가세 (10%)</dt><dd>9,100</dd></dl>
     <div class="tot"><span>총 과금액</span><b>100,100원</b></div>
     <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>
