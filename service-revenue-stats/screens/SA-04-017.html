@@ -1,0 +1,145 @@
+<!-- 정적 화면: 스토리보드용 스냅샷. 동작은 프로토타입에서 확인 -->
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>약국 서비스 등록 (개편)</title>
+<!--
+  약국 상세 › 약국 서비스 — 개편 시안(12-02). 기준: 서비스 개편안(서비스 선택 → 서비스 정보 → 수량 및 할인 + 요금 상세) + 12-01 · 12-02 회의 확정 · 추가 필요 부분.
+  확정: 풀패키지 신규 판매 중단(기존 약국은 개별 서비스로 나눠 10만 원에 맞춤) · 데모 일할 과금 없음(데모 끝나면 다음 정기 결제일) · 결합 할인 명칭 · 개별 할인 · 총 할인율.
+  확인 필요: 장비비 금액 · 서비스 · 장비 서버 연결 .
+  금액은 VAT 별도, 스마트 OCR은 이전 요금(30,000 + 장비 15,000). 약국명 · 사업자번호는 예시값.
+-->
+<style>
+  :root{--teal:#1fb6a6;--teal-d:#159b8d;--teal-soft:#e6f7f4;--ink:#2b2f33;--muted:#565c63;--line:#e3e6ea;--bg:#f4f5f7;--side:#33383d;--side-line:#454b52;--up:#d6453d;--warn:#b54708}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);font-size:13px;line-height:1.5}
+  button,input,select{font-family:inherit}
+  .wrap{display:flex;min-height:100vh}
+  .side{width:188px;flex:none;background:var(--side);color:#cdd2d7}
+  .side-logo{display:flex;align-items:center;gap:7px;padding:16px;border-bottom:1px solid var(--side-line)}
+  .side-mark{width:18px;height:18px;border-radius:7px 7px 7px 2px;background:var(--teal);transform:rotate(8deg)}
+  .side-word{font-size:16px;font-weight:800;color:#fff}
+  .side-grp{font-size:12px;color:#a5abb1;padding:14px 16px 6px}
+  .side-item{padding:8px 16px 8px 26px;font-size:12px;color:#c3c8cd;cursor:pointer}
+  .side-item.on{background:var(--teal);color:#fff;font-weight:700}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{height:46px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:12px}
+  .crumb{font-size:12px;color:var(--muted)} .crumb b{color:var(--ink)}
+  .demo{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px dashed #c7cbd0;border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
+  .demo button{height:24px;border:1px solid var(--line);background:#fff;border-radius:4px;font-size:12px;padding:0 8px;cursor:pointer;color:#4b5158}
+  .demo button.on{background:#4b5158;border-color:#4b5158;color:#fff}
+  .content{padding:18px;display:flex;flex-direction:column;gap:14px;max-width:1320px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:8px}
+  .ph{display:flex;align-items:center;gap:10px;padding:14px 18px 10px;border-bottom:1px solid #f0f2f4}
+  .ph h3{margin:0;font-size:14px} .ph .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .pb{padding:14px 18px}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:12px;color:#4b5158;cursor:pointer}
+  .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+  .btn.sm{height:26px;padding:0 10px;font-size:12px}
+  .chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);color:#4b5158;background:#fff}
+  .chip.on{background:#ecfdf3;border-color:#abefc6;color:#067647}
+  .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+  .tag.eq{background:#eef2ff;color:#3b5bdb}.tag.ex{background:#fef3f2;color:#b42318}.tag.stop{background:#f2f4f7;color:#475467}.req{color:#d92d20;margin-left:1px}.tag.v2{background:#f3e8ff;color:#7c3aed}.tag.chk{background:#fffaeb;color:var(--warn)}.tag.vip{background:#f4ebff;color:#6941c6}.tag.drs{background:#e0f2fe;color:#026aa2}
+  .grp{margin-bottom:12px}.grp h4{margin:0 0 8px;font-size:12.5px}.grp h4 small{font-weight:500;color:var(--muted);margin-left:6px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .card{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}
+  .card.on{border-color:var(--teal);background:var(--teal-soft)}
+  .card.dis{background:#f7f8fa;color:#5b6168;cursor:not-allowed}
+  .card .nm{font-weight:700}.card .pr{margin-left:auto;font-weight:700}
+  .ck{width:16px;height:16px;border:1.5px solid #c7cbd0;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none}
+  .card.on .ck{background:var(--teal);border-color:var(--teal)}
+  table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.t th{font-size:12px;color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;background:#f7f9fa;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.t td{padding:9px 10px;border-bottom:1px solid #eef0f2;vertical-align:top}
+  table.t .num{text-align:right;white-space:nowrap}
+  .fi{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12.5px;background:#fff}
+  .fi.sm{height:26px;font-size:12px}
+  .red{color:var(--up)} .hint{font-size:12px;color:var(--muted)}
+  .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .qty button{width:26px;height:26px;border:0;background:#f7f9fa;cursor:pointer}.qty span{width:30px;text-align:center}
+  .grid2{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
+  .sum dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0;font-size:12.5px}
+  .sum dt{color:#4b5158}.sum dd{margin:0;text-align:right;font-weight:600}
+  .sum .line{border-top:1px solid var(--line);margin:10px 0}
+  .sum .tot{display:flex;justify-content:space-between;align-items:center;background:var(--teal-soft);border-radius:8px;padding:12px 14px;margin-top:10px}
+  .sum .tot b{font-size:20px;color:var(--teal-d)}
+  .sum .svc{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed #eef0f2}
+  .sum .svc small{display:block;color:var(--muted);font-size:12px}
+  .anote{font-size:12px;color:var(--muted);margin-top:10px}
+  .lock{display:flex;align-items:center;gap:10px;background:#fffaeb;border:1px solid #fedf89;border-radius:8px;padding:10px 14px;color:var(--warn);font-weight:700}
+  .dates{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#4b5158}.dates b{font-weight:600;color:var(--ink)}
+  .ver{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:#4b5158;border-radius:4px;padding:0 6px;margin-right:6px}
+  tr.arc td{color:#6b7178;background:#fafbfc}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">약국관리</div><div class="side-item on">약국 관리</div><div class="side-item">신규 약국 관리</div><div class="side-item">약국 결제 관리</div><div class="side-grp">서비스 설정</div><div class="side-item" data-pg="svcset">서비스 관리</div><div class="side-item" data-pg="equip">장비 관리</div><div class="side-item" data-pg="etcopt">기타 할인 옵션 관리</div><div class="side-item" data-pg="audit">관리자 감사 이력</div><div class="side-grp">운영</div><div class="side-item" data-pg="noti">운영 알림</div></aside>
+  <div class="main">
+    <div class="topbar"><span class="crumb">약국관리 &gt; 약국 관리 &gt; 상세 &gt; <b id="crumbB">서비스 등록</b></span>
+      <span class="demo">시안 화면 <button data-pg="plist">약국 목록</button><button data-pg="list">약국 서비스 목록</button><button data-pg="reg" class="on">서비스 등록 · 수정</button><button data-pg="partner">제휴 · 지원</button><button data-vip="" class="on">약국 VIP</button></span></div>
+    <div class="content" id="content"><div class="panel"><div class="ph"><h3>서비스 등록</h3><span class="chip on">약국 VIP ON</span><span class="chip on">서비스 VIP ON</span><span class="chip on" data-drsph="" style="cursor:pointer">DRS 회원 ON</span>
+    <span class="right"><span class="hint">담당자 김운영(로그인 관리자)</span><button class="btn sm" data-pg="list">취소</button></span></div>
+    </div><div class="panel" id="secPick" style="display: none;"><div class="ph"><h3>1. 서비스 선택</h3><span class="right hint">4개 선택</span></div><div class="pb"><div class="grp"><h4>풀패키지<small>신규 판매 중단 — 기존 약국은 개별 서비스로 나눠 등록</small></h4><div class="cards"><div class="card  dis" data-sv=""><span class="ck"></span><span class="nm">풀패키지(키오스크)<span class="tag ex">할인 제외</span><span class="tag stop">신규 판매 중단</span></span><span class="pr">100,000원</span></div><div class="card  dis" data-sv=""><span class="ck"></span><span class="nm">풀패키지(스마트 OCR)<span class="tag ex">할인 제외</span><span class="tag stop">신규 판매 중단</span></span><span class="pr">100,000원</span></div></div></div><div class="grp"><h4>부가 서비스<small>할인 제외</small></h4><div class="cards"><div class="card  " data-sv="EDB"><span class="ck"></span><span class="nm">EDB 연동비<span class="tag ex">할인 제외</span></span><span class="pr">20,000원</span></div><div class="card  " data-sv="ESL"><span class="ck"></span><span class="nm">ESL<span class="tag ex">할인 제외</span></span><span class="pr">180,000원</span></div></div></div><div class="grp"><h4>개별 서비스<small>가장 비싼 1대 정가, 나머지 서비스 요금 결합 할인 50% · 장비비 할인 없음</small></h4><div class="cards"><div class="card on " data-sv="KIOSK"><span class="ck">✓</span><span class="nm">키오스크<span class="tag eq" title="장비 관리 · 키오스크">장비 · 키오스크</span></span><span class="pr">45,000원</span></div><div class="card  " data-sv="OCR"><span class="ck"></span><span class="nm">스마트 OCR<span class="tag eq" title="장비 관리 · 스캐너">장비 · 스캐너</span></span><span class="pr">45,000원</span></div><div class="card on " data-sv="D2"><span class="ck">✓</span><span class="nm">스마트 2D</span><span class="pr">30,000원</span></div><div class="card  " data-sv="MOCR"><span class="ck"></span><span class="nm">모바일 OCR</span><span class="pr">15,000원</span></div><div class="card  " data-sv="MPH"><span class="ck"></span><span class="nm">모바일 약국</span><span class="pr">0원</span></div><div class="card on " data-sv="POS"><span class="ck">✓</span><span class="nm">굿팜 POS</span><span class="pr">무료</span></div><div class="card on " data-sv="PF"><span class="ck">✓</span><span class="nm">파머시 퍼스트</span><span class="pr">40,000원</span></div><div class="card  " data-sv="FREE"><span class="ck"></span><span class="nm">무료 사용</span><span class="pr">0원</span></div></div></div></div></div><div class="panel" id="secInfo" style="display: none;"><div class="ph"><h3>2. 서비스 정보</h3></div><div class="pb">
+    <div class="dates" id="comInfo" style="margin-bottom:10px">공통 정보 — 신청일 <b>2026-12-28</b> · 계약일 <b>2027-01-02</b> · 설치 예정일 <b>2027-01-05</b> · 설치일 <b>2027-01-05</b> · 과금 시작일 <b>2027-02-05</b></div>
+    <table class="t"><thead><tr><th style="width:170px">서비스</th><th style="width:170px">상태</th><th>일정</th><th></th></tr></thead><tbody><tr data-row="KIOSK"><td><b>키오스크</b></td><td><select class="fi sm" data-st="KIOSK"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option>데모</option><option selected="">승인</option><option>테스트</option><option>정지</option><option>해지</option></select></td>
+      <td><span class="hint">공통 정보</span> </td>
+      <td class="num"><button class="btn sm" data-own="KIOSK">개별 설정</button></td></tr><tr data-row="D2"><td><b>스마트 2D</b></td><td><select class="fi sm" data-st="D2"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option>데모</option><option selected="">승인</option><option>테스트</option><option>정지</option><option>해지</option></select></td>
+      <td><span class="hint">공통 정보</span> </td>
+      <td class="num"><button class="btn sm" data-own="D2">개별 설정</button></td></tr><tr data-row="PF"><td><b>파머시 퍼스트</b></td><td><select class="fi sm" data-st="PF"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option>데모</option><option selected="">승인</option><option>테스트</option><option>정지</option><option>해지</option></select></td>
+      <td><span class="hint">공통 정보</span> </td>
+      <td class="num"><button class="btn sm" data-own="PF">개별 설정</button></td></tr><tr data-row="POS"><td><b>굿팜 POS</b></td><td><select class="fi sm" data-st="POS"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option>데모</option><option selected="">승인</option><option>테스트</option><option>정지</option><option>해지</option></select></td>
+      <td><span class="hint">공통 정보</span> </td>
+      <td class="num"><button class="btn sm" data-own="POS">개별 설정</button></td></tr></tbody></table>
+    <div class="anote">* 과금 제외 상태는 수량 및 할인에 나오지 않습니다</div></div></div><div class="grid2"><div class="panel" id="secQd"><div class="ph"><h3>3. 수량 및 할인</h3><span class="right"><button class="btn sm" id="cmpBtn">비교하기</button></span></div>
+    <table class="t" id="qdTbl"><thead><tr><th>서비스</th><th class="num">정가</th><th>수량</th><th>VIP 지원</th><th class="num">결합 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody><tr data-q="KIOSK"><td><b>키오스크</b><span class="tag vip">VIP 지원 · 0원</span><span class="tag drs">DRS 지원 −30,000</span></td>
+      <td class="num">45,000<div class="hint">서비스 30,000 + 장비 15,000</div></td>
+      <td><span class="qty"><button data-qm="KIOSK">−</button><span>2</span><button data-qp="KIOSK">+</button></span><div class="hint">최대 5대</div></td>
+      <td><input type="checkbox" data-vipc="KIOSK" checked=""></td>
+
+      <td class="num"><span class="red">−15,000</span></td>
+      <td><input class="fi sm" style="width:90px;text-align:right" data-xd="KIOSK" value="" placeholder="0"> <select class="fi sm" data-xr="KIOSK"><option value="" selected="">사유</option><option>계약 할인</option><option>보상 · 테스트</option><option>기타</option></select><div class="hint">최대 0</div></td>
+      <td class="num"><b>50%</b><div class="hint">−45,000</div></td>
+      <td class="num"><b>0</b></td></tr><tr data-q="D2"><td><b>스마트 2D</b></td>
+      <td class="num">30,000</td>
+      <td>1</td>
+      <td><input type="checkbox" data-vipc="D2"></td>
+
+      <td class="num"><span class="red">−15,000</span></td>
+      <td><input class="fi sm" style="width:90px;text-align:right" data-xd="D2" value="" placeholder="0"> <select class="fi sm" data-xr="D2"><option value="" selected="">사유</option><option>계약 할인</option><option>보상 · 테스트</option><option>기타</option></select><div class="hint">최대 15,000</div></td>
+      <td class="num"><b>50%</b><div class="hint">−15,000</div></td>
+      <td class="num"><b>15,000</b></td></tr><tr data-q="PF"><td><b>파머시 퍼스트</b></td>
+      <td class="num">40,000</td>
+      <td>1</td>
+      <td></td>
+
+      <td class="num"><span class="red">−20,000</span></td>
+      <td><input class="fi sm" style="width:90px;text-align:right" data-xd="PF" value="4,000" placeholder="0"> <select class="fi sm" data-xr="PF"><option value="">사유</option><option selected="">계약 할인</option><option>보상 · 테스트</option><option>기타</option></select><div class="hint">최대 20,000</div></td>
+      <td class="num"><b>60%</b><div class="hint">−24,000</div></td>
+      <td class="num"><b>16,000</b></td></tr><tr data-q="POS"><td><b>굿팜 POS</b></td>
+      <td class="num">0</td>
+      <td>1</td>
+      <td></td>
+
+      <td class="num">0</td>
+      <td><input class="fi sm" style="width:90px;text-align:right" data-xd="POS" value="" placeholder="0"> <select class="fi sm" data-xr="POS"><option value="" selected="">사유</option><option>계약 할인</option><option>보상 · 테스트</option><option>기타</option></select><div class="hint">최대 0</div></td>
+      <td class="num"><b>0%</b><div class="hint"></div></td>
+      <td class="num"><b>0</b></td></tr></tbody></table>
+    <div class="pb" id="etcRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #eef0f2"><b style="width:70px">기타 할인</b>
+      <select class="fi" id="etcO"><option value="" selected="">없음</option><option value="프로모션 할인">프로모션 할인</option><option value="영구 할인">영구 할인</option><option value="이벤트 할인">이벤트 할인</option><option value="신규 영업 할인">스마트 OCR 신규 영업(1년)</option><option value="기존 요금 유지">기존 요금 유지(요금 변경 예외)</option><option value="기타">기타(직접 입력)</option></select>
+      
+      </div>
+    <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div><div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3></div><div class="pb"><div class="svc"><span>키오스크 ×2<small>VIP 지원 0원</small></span><b>0</b></div><div class="svc"><span>스마트 2D<small>결합 15,000 · 총 50%</small></span><b>15,000</b></div><div class="svc"><span>파머시 퍼스트<small>결합 20,000 · 개별 4,000 · 총 60%</small></span><b>16,000</b></div><div class="svc"><span>굿팜 POS<small>정가</small></span><b>0</b></div><div class="line"></div><dl><dt>정가 합계</dt><dd>115,000</dd><dt>결합 할인</dt><dd class="red">−50,000</dd><dt>개별 할인</dt><dd class="red">−4,000</dd><dt>DRS 지원 할인</dt><dd class="red">−30,000</dd><dt>기타 할인</dt><dd class="red">없음</dd></dl>
+    <div class="line"></div><dl><dt>공급가액</dt><dd>31,000</dd><dt>부가세 (10%)</dt><dd>3,100</dd></dl>
+    <div class="tot"><span>총 과금액</span><b>34,100원</b></div>
+    <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>
+    <div class="dates" id="payCard" style="margin-top:10px">정기 결제 카드 <b><span style="color:#d92d20">미등록</span></b> <span class="hint">약국 정기 결제 영역의 카드</span></div>
+    <button class="btn pri" id="saveBtn" style="width:100%;margin-top:10px;height:38px">저장</button></div></div></div></div>
+  </div>
+</div>
+<div id="toast" style="display:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2f33;color:#fff;padding:10px 16px;border-radius:8px;font-size:12.5px;z-index:99"></div>
+
+
+
+</body></html>
