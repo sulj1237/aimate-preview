@@ -304,8 +304,7 @@ function cmpModal(C){
 function renderPartner(){
   $('crumbB').textContent='제휴 · 지원 정보';
   $('content').innerHTML=`<div class="panel" id="ptVip"><div class="ph"><h3>광동 VIP</h3><span class="chip on">약국 VIP ON</span><span class="chip on">서비스 VIP ON</span></div><div class="pb">
-    <div class="dates" style="margin-bottom:6px">약국 분류 <label style="margin:0 10px 0 4px"><input type="radio" name="vcl" checked> 광동 VIP</label><label><input type="radio" name="vcl"> 광동 VIP (할인 없음)</label> <span class="hint">할인 없음 = 굿팜을 쓰다가 VIP로 바뀐 약국 — 요금은 일반 약국과 같음</span></div>
-    <div class="dates" style="margin-bottom:10px">자격 <b>광동 VIP</b> · 지원 시작 <b>2025-03-01</b> · 지원 종료 <b>—</b> · 지원 서비스 <b>키오스크 1대 (단가 0원)</b></div>
+        <div class="dates" style="margin-bottom:10px">자격 <b>광동 VIP</b> · 지원 시작 <b>2025-03-01</b> · 지원 종료 <b>—</b> · 지원 서비스 <b>키오스크 1대 (단가 0원)</b></div>
     ${tbl(['일시','변경자','내용','변경 전','변경 후','적용 시작월'],`<tr><td>2025-02-20 10:12</td><td>김운영</td><td>VIP 전환</td><td>일반</td><td>광동 VIP · 키오스크 지원</td><td>2025-03</td></tr><tr><td>2024-06-22 09:30</td><td>이영업</td><td>약국 등록</td><td>—</td><td>일반</td><td>2024-08</td></tr>`)}
     <div class="anote">* VIP로 바뀌면 운영팀에 알림이 가고, 서비스 등록 화면은 잠겨 '서비스 VIP 적용' 후 지원 서비스를 고릅니다</div></div></div>
     <div class="panel" id="ptDrs"><div class="ph"><h3>DRS</h3><span class="chip on">DRS 회원</span></div><div class="pb">
@@ -317,11 +316,11 @@ const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',['키�
  ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',['스마트2D','승인'],0,0,0,'데모 종료 · 미과금'],
  ['예시늘봄약국','부산 해운대구','123-45-00004','051-000-0004',['스마트 OCR · 모바일 OCR','설치 예정'],0,0,0,''],
  ['예시중앙약국','대전 서구','123-45-00005','042-000-0005',['파머시 퍼스트','정지'],0,0,1,''],
- ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',['키오스크 · EDB 연동비','승인'],2,0,0,'']];
+ ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',['키오스크 · EDB 연동비','승인'],1,0,0,'']];
 function renderPList(){
   $('crumbB').textContent='약국 관리';
-  const rows=PL.filter(r=>!S.plf||(S.plf==='demo'?/미과금/.test(r[8]):S.plf==='cmp'?!r[7]:true)).map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">${r[5]===2?'VIP 할인 없음':'VIP'}</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4][0]}<div><span class="tag ${/데모 종료|정지/.test(r[4][1])?'chk':'eq'}" style="margin:0">${r[4][1]}</span>${r[8]?` <span class="tag ex">${r[8]}</span>`:''}${r[7]?'':' <span class="tag chk">비교 필요</span>'}</div></td></tr>`).join('');
-  $('content').innerHTML=`<div class="panel" id="plFilter"><div class="pb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>약국 분류</b> <span class="chip">광동 VIP</span><span class="chip">광동 VIP (할인 없음)</span><span class="chip">DRS</span>
+  const rows=PL.filter(r=>!S.plf||(S.plf==='demo'?/미과금/.test(r[8]):S.plf==='cmp'?!r[7]:true)).map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">VIP</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4][0]}<div><span class="tag ${/데모 종료|정지/.test(r[4][1])?'chk':'eq'}" style="margin:0">${r[4][1]}</span>${r[8]?` <span class="tag ex">${r[8]}</span>`:''}${r[7]?'':' <span class="tag chk">비교 필요</span>'}</div></td></tr>`).join('');
+  $('content').innerHTML=`<div class="panel" id="plFilter"><div class="pb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>약국 분류</b> <span class="chip">광동 VIP</span><span class="chip">DRS</span>
     <b style="margin-left:12px">서비스 상태</b><select class="fi sm">${opt(['전체'].concat(ST),'전체')}</select>
     <b style="margin-left:12px">확인 대상</b><button class="btn sm ${S.plf==='demo'?'pri':''}" data-plf="demo">데모 종료 · 미과금</button><button class="btn sm ${S.plf==='cmp'?'pri':''}" data-plf="cmp">비교 필요</button><button class="btn sm" data-plf="">전체</button></div></div>
     <div class="panel" id="plList">${tbl(['약국명','주소','사업자번호','전화번호','서비스 · 상태'],rows,'plTbl')}<div class="pb anote">* 약국당 한 줄. 데모가 끝나 승인됐는데 첫 정기 결제가 안 됐으면 '데모 종료 · 미과금', 기존 서비스와 금액 비교를 아직 안 했으면 '비교 필요'</div></div>`; }

@@ -231,14 +231,13 @@ function discText(d=D){
 
 /* 약국 상세 상단 — 실서버 약국 상세와 같은 구성(요약 · 약국 정보 · 약사 정보 · A/S 내역 · 메모). 값은 예시 */
 function phTop(nm, store, svc){
-  const vipB=S.vip===2?'<span class="clsb vnd">VIP 할인 없음</span>':S.vip===1?'<span class="clsb vip">VIP</span>':'';
+  const vipB=S.vip?'<span class="clsb vip">VIP</span>':'';
   const kv=(k,v)=>`<div class="pk">${k}</div><div class="pv">${v}</div>`;
   const ck=(x,on,attr,id)=>`<label class="pck"${id?` id="${id}"`:''}><input type="checkbox" ${on?'checked':''} ${attr||''}></label>`;
   return `<div class="panel" id="phHead"><div class="phsum"><div><b>약국명</b> <span class="hint">(서울 성동구)</span> ${nm} ${vipB}</div><div><b>OCR 엔진</b> 지킴</div><div><b>서비스명</b> <span class="dot"></span>굿팜 솔루션 (NEW) ${svc}</div></div><div style="text-align:center;padding:0 0 12px"><button class="btn sm pri">상세 정보 닫기</button></div></div>
   <div class="panel" id="phInfo"><div class="ph"><h3>약국 정보</h3><div class="right"><button class="btn sm pri">수정</button></div></div>
     <div class="pgrid">${kv('스토어 아이디',PH.store)}${kv('약국명',PH.name)}${kv('사업자번호','123-45-6xxxx')}${kv('요양기관번호','1234xxxx')}${kv('전화번호','02-000-0000')}${kv('주소','서울특별시 성동구 ○○로 00')}${kv('상세주소','1층')}${kv('청구 프로그램','PM+20')}${kv('처방전','UB')}${kv('설치 장비','키오스크 · 스캐너')}${kv('면허 번호','0000x')}${kv('굿팜오더등록번호','')}${kv('PayApp 계약 여부','계약 완료')}${kv('굿팜 담당자','김운영')}${kv('광동 담당자','')}</div>
-    <div class="pgrid" id="phCls">${kv('광동 VIP',ck('광동 VIP',S.vip===1,'data-vipc="1"'))}${kv('광동 VIP (할인 없음)',ck('',S.vip===2,'data-vipc="2"','vipDc'))}${kv('CS 업체 (광동제약)',ck('',false))}${kv('DRS',ck('',false))}${kv('비고','')}</div>
-    ${S.vip===2?`<div class="anote" style="margin:0 18px 12px">* 광동 VIP (할인 없음)은 다음 청구분부터 일반 약국 요금으로 청구돼요</div>`:''}
+    <div class="pgrid" id="phCls">${kv('광동 VIP',ck('광동 VIP',S.vip===1,'data-vipc="1"'))}${kv('CS 업체 (광동제약)',ck('',false))}${kv('DRS',ck('',false))}${kv('비고','')}</div>
     <div class="ph" style="border-top:1px solid var(--line);margin:0 18px;padding:14px 0 10px"><h3>약사 정보</h3></div>
     <div class="pgrid">${kv('대표명','홍길동')}${kv('핸드폰 번호','010-0000-0000')}${kv('E-mail','sample@example.com')}${kv('생년월일','')}</div></div>
   <div class="panel"><div class="ph"><h3>A/S 내역</h3><div class="right"><button class="btn sm pri">A/S 등록</button></div></div><div class="empty">데이터가 존재하지 않습니다.</div></div>
@@ -247,7 +246,7 @@ function phTop(nm, store, svc){
 }
 /* 약국 상세 — 상단 기본 정보 + 약국 서비스 목록 */
 function svcList(){
-  // 약국 분류 — '광동 VIP' 옆에 '광동 VIP (할인 없음)'을 하나 더 둠(11-26): late VIP(굿팜 가입 뒤 VIP 전환)는 할인 없음으로 표시만 → 요금은 일반 약국과 같음(지원 서비스도 정가). 기존 VIP는 모두 광동 VIP로 두고 담당자가 바꿈
+  // 약국 분류 — 광동 VIP 하나만(12-03 '할인 없음' 분류 폐지, 중도 전환도 VIP 할인) → 요금은 일반 약국과 같음(지원 서비스도 정가). 기존 VIP는 모두 광동 VIP로 두고 담당자가 바꿈
   return phTop(PH.name, PH.store, '스마트 OCR · 굿팜 POS · 스마트2D')+`
   <div class="panel" id="svcPanel"><div class="ph"><h3>약국 서비스 목록</h3><div class="right"><button class="btn sm">서비스등록</button></div></div>
     <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금 시작일</th><th class="num">과금액</th><th>서비스 상태</th><th>계약서상태</th><th>등록자</th></tr></thead>

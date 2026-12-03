@@ -503,7 +503,7 @@ function billX(p, bm){
   sub.forEach((i,n)=>{ const c=canon[i.c], L=note[n];
     if(n===vipN){ out[i.c]={amt:0, gross:VIP_FEE, ca:0, dsc:0, t:'vip', vip:1, opt:c.opt, q:c.q, x:0, cat:[],
       why:'<b class="db">광동 VIP 지원</b><br>이용 금액 45,000 + 부가세 = '+w(VIP_FEE)+'원 (할인 불가) · 광동 청구 · 약국 결제 0원'}; return; }
-    if(x.vip && x.vnd && n===0 && !L.length){ L.push(B('광동 VIP (할인 없음)')+'late VIP — 일반 약국과 같은 요금(광동 지원 · VIP 할인 없음)'); }
+    if(x.vip && x.vnd && n===0 && !L.length){ L.push(B('VIP 전환 · 요금 미반영')+'광동 VIP로 바뀌었지만 아직 일반 요금으로 결제 — 다음 청구분부터 VIP 요금'); }
     if(x.vip && !x.vnd && i.c in FEE){ const [sv,eq]=FE(i), q=i.q||1, va=VAT((sv/2+eq)*q);
       out[i.c]={amt:amt[n], gross:VAT((sv+eq)*q), ca:va, dsc:ct0[n]>ct[n]?VAT(ct0[n])-VAT(ct[n]):0, t:'vip50', opt:c.opt, q, cat:cat[n], x:amt[n]!==va?1:0,
         why:'<b class="db">광동 VIP 50% 할인</b><br>서비스 비용 '+w(sv)+' × 50% = '+w(sv/2)+(eq?' + 장비비 '+w(eq)+' (할인 없음)':'')+(q>1?' × '+q+'대':'')+' + 부가세 = '+w(va)+'원'+(amt[n]!==va?'<br>등록 '+w(amt[n])+'원 (VIP 할인가와 다름)':'')}; return; }
@@ -583,7 +583,7 @@ const XMIX = [
   [1,'under',[[K,45000],[O,30000],[EDB,20000]],99000,{reason:'굿팜결제(키오스크+스캐너+EDB연동비)',memo:'비고: 키오스크+스캐너 사용중 / 99,000원 / EDB연동비 O'}],
   // 계약 금액이 요금표와 다름 (계약 그대로 결제)
   // 광동 VIP — 키오스크 · 스마트 OCR · 스마트2D 중 1개 = 광동 지원(이용 금액 45,000 · 할인 불가, 약국 결제 0원), 그 외 서비스 = 서비스 비용 50% 할인(장비비 별도)
-  [3,'contract',[[K,0],[PF,20000]],22000,{vip:1}], [1,'contract',[[K,45000],[PF,20000]],71500,{vip:1,vnd:1}],   // vnd = 광동 VIP (할인 없음) — late VIP(굿팜 가입 뒤 VIP 전환), 표시만 VIP이고 요금은 일반 약국과 같음(지원 서비스도 정가 · 결합 할인 일반 규칙, 11-26)
+  [3,'contract',[[K,0],[PF,20000]],22000,{vip:1}], [1,'contract',[[K,45000],[PF,20000]],71500,{vip:1,vnd:1}],   // vnd = 광동 VIP로 바뀌었지만 VIP 요금 미반영(일반 요금 결제) — 12-03 '할인 없음' 분류 폐지, 표시만 VIP이고 요금은 일반 약국과 같음(지원 서비스도 정가 · 결합 할인 일반 규칙, 11-26)
   [2,'contract',[[O,0],[PF,20000]],22000,{vip:1}], [1,'contract',[[D2K,0],[PF,20000]],22000,{vip:1}], [1,'contract',[[K,0],[EDB,20000]],22000,{vip:1}],
   [1,'contract',[[K,0],[O,22500]],24750,{vip:1}], [1,'contract',[[K,0],[O,30000],[PF,20000]],55000,{vip:1}], [4,'contract',[[K,45000],[MO,0]],49500],
   [1,'contract',[[K,45000],[O,22500],[MO,0]],74250], [1,'contract',[[K,45000],[PF,20000],[MO,0]],71500],
@@ -835,9 +835,9 @@ function calcTable(rows, ym, side){ const name=rows[0]&&rows[0].name, p=PH_BY[na
 // 약국 위치(시도 · 시군구) — 프로토타입용 가상 지역
 const REGIONS = ['서울 성동구','서울 강남구','서울 송파구','서울 마포구','서울 노원구','경기 수원시','경기 성남시','경기 화성시','경기 고양시','경기 용인시','인천 미추홀구','인천 남동구','부산 부산진구','부산 해운대구','대구 수성구','대전 서구','광주 북구','울산 남구','강원 춘천시','충북 청주시','충남 천안시','전북 전주시','경남 창원시','경북 포항시','제주 제주시'];
 const regionOf = n => { const i=PH.findIndex(p=>p.name===n); return i<0?'':REGIONS[(i*7+3)%REGIONS.length]; };
-// 약국 분류 배지 — 실서버 약국 관리 목록과 같은 배지를 약국명 앞에 (광동 VIP · 광동 VIP (할인 없음) · 온비타민(DRS))
+// 약국 분류 배지 — 실서버 약국 관리 목록과 같은 배지를 약국명 앞에 (광동 VIP · 온비타민(DRS))
 const clsBadge = n => { const p=PH_BY[n]||{}, x=p.x||{}, c=(pinfo(n).cls||{}), b=[];
-  if(x.vip) b.push(x.vnd?'<span class="clsb vnd" title="광동 VIP (할인 없음)">VIP 할인 없음</span>':'<span class="clsb vip" title="광동 VIP">VIP</span>');
+  if(x.vip) b.push('<span class="clsb vip" title="광동 VIP">VIP</span>');
   if(c.drs) b.push('<span class="clsb drs" title="온비타민(DRS)">DRS</span>');
   return b.join(''); };
 const sidLine = n => '('+regionOf(n)+' · ID '+storeId(n)+')';
@@ -1072,7 +1072,7 @@ const CASE_GROUPS=[
     ['스마트 OCR 기본 제공', '스마트 OCR을 쓰면 모바일 OCR 0원', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>r.fc&&r.fc.t==='스마트 OCR 기본 제공') && s.paid>0],
     ['풀패키지 포함', '풀패키지와 함께 등록한 옵션 0원. 풀패키지로 쓰는 장비 · 서비스 확인', 'paid', '2027-01', (n,by,s)=>by[n].filter(r=>r.fc&&r.fc.t==='풀패키지 포함').length>1 && s.paid>0],
     ['광동 VIP', '광동 지원 서비스 1개는 약국 결제 0원 + 이용 금액 표기, 그 외 서비스는 50% 할인(장비비 별도)', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>isKdFree(r.fc)) && s.paid>0 && !PH.find(p=>p.name===n).x.vnd],
-    ['광동 VIP 할인 없음', '굿팜 가입 뒤 VIP로 바뀐 약국(late VIP). 표시만 VIP이고 요금은 일반 약국과 같음 — 지원 서비스도 정가, 결합 할인은 일반 규칙', 'paid', '2027-01', (n,by,s)=>!!(PH.find(p=>p.name===n)||{x:{}}).x.vnd && s.paid>0] ]],
+    ['광동 VIP 전환 · 요금 미반영', '광동 VIP로 바뀌었지만 아직 일반 요금으로 결제된 약국 — 다음 청구분부터 VIP 요금(12-03 \'할인 없음\' 분류 폐지)', 'paid', '2027-01', (n,by,s)=>!!(PH.find(p=>p.name===n)||{x:{}}).x.vnd && s.paid>0] ]],
   ['전월 대비', [
     ['신규', '이번 달 처음 요금이 발생. 전월 0원 · 증감 +', 'paid', '2027-01', (n,by,s,ym,pm)=>s.paid>0 && by[n].some(r=>feeIn(r.fc,ym,n)>0 && !feeIn(r.fp,pm,n))],
     ['해지', '해지 후 이번 달 처음 청구가 중단. 해지 옵션 행은 목록에 두지 않고 약국 행 비고 `서비스 변경`, 전월 대비 `금액 변동`, 계산 내역 전월 표에서 확인', 'paid', '2027-01', (n,by,s,ym,pm)=>by[n].some(r=>feeIn(r.fp,pm,n)>0 && !r.fc && r.qtyPrev) && by[n].some(r=>r.fc)],
@@ -1434,7 +1434,7 @@ const PLIST=[
  {name:'새봄약국',reg:'서울 강서구',addr:'공항대로 47',biz:'456-78-90123',tel:'02-2661-3020',req:'27-01-20',ins:'',st:'설치 예정',dm:['스마트2D','2027-02 ~ 2027-03','데모']},
  {name:'온누리약국',reg:'인천 남동구',addr:'인주대로 590',biz:'567-89-01234',tel:'032-421-7781',req:'24-05-11',ins:'24-05-18',st:'승인'},
  {name:'푸른숲약국',reg:'대전 서구',addr:'둔산로 100',biz:'678-90-12345',tel:'042-486-1102',req:'27-01-18',ins:'',st:'신청',vip:1},
- {name:'다솜약국',reg:'충북 청주시',addr:'상당로 77',biz:'901-23-45678',tel:'043-255-3370',req:'24-07-02',ins:'24-07-09',st:'승인',vip:2},
+ {name:'다솜약국',reg:'충북 청주시',addr:'상당로 77',biz:'901-23-45678',tel:'043-255-3370',req:'24-07-02',ins:'24-07-09',st:'승인',vip:1},
  {name:'해맑은약국',reg:'광주 북구',addr:'설죽로 214',biz:'789-01-23456',tel:'062-511-0937',req:'23-08-02',ins:'23-08-09',st:'해지'},
  {name:'다온약국',reg:'경기 성남시',addr:'분당로 55',biz:'890-12-34567',tel:'031-707-2251',req:'25-03-14',ins:'25-03-20',st:'승인'}];
 const stCell=r=>{ if(!r.dm) return r.st; const [o,p,t]=r.dm, c=t==='데모'?['#f5f8ff','#bcd0fb','#2f5bd6','데모']:['#fff6f4','#f0b4a8','#c2410c','데모 종료 · 미과금'];
@@ -1446,7 +1446,7 @@ function renderPharm(){
   // 서비스 상태 데모 = 데모 옵션이 있는 행 → 데모 기간으로 한 번 더 거름 · 종료월 오래된 순 / 그 밖의 상태 = 그 상태 행 / 전체 = 모두
   const list0=st==='데모'?all.slice().sort((a,b)=>a.dm[1].slice(-7)<b.dm[1].slice(-7)?-1:1):st==='전체'?PLIST:PLIST.filter(r=>r.st===st&&!r.dm);
   // 약국 분류 광동 VIP 체크 → 전체 · 일반 · 할인 없음으로 한 번 더(11-26)
-  const vs=S.pVipS||'전체', list=S.pVip?list0.filter(r=>r.vip&&(vs==='전체'||(vs==='일반'?r.vip===1:r.vip===2))):list0;
+  const vs=S.pVipS||'전체', list=S.pVip?list0.filter(r=>r.vip):list0;
   const ck=a=>a.map(x=>`<label class="pck"><input type="checkbox"> ${x}</label>`).join('');
   const sel=(lab,v,opts,id)=>`<span class="pfl">${lab}</span><select class="sel pfs"${id?` id="${id}"`:''}>${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
   const badge=t=>t==='데모'?'<span style="font-size:11px;font-weight:800;color:#fff;background:#2f5bd6;border-radius:3px;padding:0 5px">데모</span>':`<span style="font-size:11px;font-weight:800;color:${t==='데모 종료 · 미과금'?'#c2410c':'#a86b00'};background:${t==='데모 종료 · 미과금'?'#fff1e6':'#fff3d6'};border-radius:3px;padding:0 5px">${t}</span>`;
@@ -1456,13 +1456,13 @@ function renderPharm(){
     <div class="panel" style="padding:10px 16px;color:#5b6168;font-size:12.5px;margin-bottom:12px;background:#f3fbfa">${st==='전체'?'적용된 필터가 없습니다.':'적용된 필터 : 서비스 상태 <b>'+st+'</b>'}</div>
     <div class="panel pay-f">
       <div class="frow"><select class="sel"><option>약국명</option><option>사업자번호</option><option>전화번호</option><option>스토어 ID</option></select><input class="din" style="width:320px" placeholder="약국명 입력"><button class="btn pri" data-toast="데모 — 조회 조건만 보여줍니다">검색</button><button class="btn" data-toast="데모 — 조회 조건만 보여줍니다">초기화</button></div>
-      <div class="pgh">약국 분류</div><div id="pCls">${['카드 등록 약국','심사평가원 비맵핑 약국','광동 VIP','CS 업체','테스트','온비타민(DRS)'].map(x=>`<label class="pck"><input type="checkbox" ${x==='광동 VIP'?'data-pvip '+(S.pVip?'checked':''):''}> ${x}</label>${x==='광동 VIP'&&S.pVip?`<span id="pVipSub" style="display:inline-flex;gap:10px;margin:0 22px 0 -12px;font-size:12px;border:1px solid #1fb6a6;background:#f3fbfa;border-radius:5px;padding:2px 8px">${['전체','일반','할인 없음(late VIP)'].map(o=>`<label><input type="radio" name="pvs" data-pvs="${o}" ${(S.pVipS||'전체')===o?'checked':''}> ${o}</label>`).join('')}</span>`:''}`).join('')}</div>
+      <div class="pgh">약국 분류</div><div id="pCls">${['카드 등록 약국','심사평가원 비맵핑 약국','광동 VIP','CS 업체','테스트','온비타민(DRS)'].map(x=>`<label class="pck"><input type="checkbox" ${x==='광동 VIP'?'data-pvip '+(S.pVip?'checked':''):''}> ${x}</label>`).join('')}</div>
       <div class="pgh">서비스 필터</div><div class="pgrid" id="pSvcF">${sel('서비스명','전체',['전체','굿팜 솔루션 (NEW)'])}${sel('서비스옵션명','전체',['전체','키오스크','스마트 OCR','스마트2D','파머시 퍼스트','굿팜 POS'])}${sel('서비스 상태',st,['전체','신청','설치 예정','설치 완료','데모','승인','해지'],'pSt')}<span></span><span></span></div>
       <div class="pgh">조건 필터</div><div class="pgrid">${sel('업체명','전체',['전체'])}${sel('청구프로그램','전체',['전체'])}${sel('설치장비','전체',['전체'])}<span class="pfl">설치일</span><input class="din" placeholder="yyyy-mm-dd">${sel('유입경로','전체',['전체'])}${sel('계약서 상태','전체',['전체'])}${sel('OCR 엔진','전체',['전체'])}${sel('결제 방식','전체',['전체'])}</div>
     </div>
     <div class="pay-top"><span>전체 <span class="cnt">${fmt(list.length)}개</span></span><span><button class="btn">10개</button> <button class="btn">엑셀 내보내기</button> <button class="btn pri">약국 등록</button></span></div>
     <div class="panel"><table class="tbl pay" id="pDTbl"><thead><tr><th></th><th>약국명</th><th>주소</th><th>사업자번호</th><th>전화번호</th><th>서비스명</th><th>서비스 상태</th><th>신청일</th><th>설치일</th><th>문서 발송</th></tr></thead>
-      <tbody>${list.map(r=>`<tr><td>${r.vip===2?'<span style="font-size:11px;font-weight:800;color:#0f6f65;background:#e6f7f4;border:1px solid #1fb6a6;border-radius:3px;padding:0 4px;white-space:nowrap">VIP 할인 없음</span>':r.vip?'<span style="font-size:11px;font-weight:800;color:#fff;background:#1fb6a6;border-radius:3px;padding:1px 5px">VIP</span>':''}</td><td style="text-align:left"><span class="link" data-open="service-register.html#list" title="약국 상세 열기"><b>${r.name}</b></span></td><td style="text-align:left;font-size:12px"><b>(${r.reg})</b> ${r.addr}</td><td>${r.biz}</td><td>${r.tel}</td><td>굿팜 솔루션 (NEW)</td><td style="text-align:left">${stCell(r)}</td><td>${r.req}</td><td>${r.ins||'-'}</td><td></td></tr>`).join('')}</tbody></table></div>`;
+      <tbody>${list.map(r=>`<tr><td>${r.vip?'<span style="font-size:11px;font-weight:800;color:#fff;background:#1fb6a6;border-radius:3px;padding:1px 5px">VIP</span>':''}</td><td style="text-align:left"><span class="link" data-open="service-register.html#list" title="약국 상세 열기"><b>${r.name}</b></span></td><td style="text-align:left;font-size:12px"><b>(${r.reg})</b> ${r.addr}</td><td>${r.biz}</td><td>${r.tel}</td><td>굿팜 솔루션 (NEW)</td><td style="text-align:left">${stCell(r)}</td><td>${r.req}</td><td>${r.ins||'-'}</td><td></td></tr>`).join('')}</tbody></table></div>`;
   const ps=document.getElementById('pSt'); if(ps) ps.onchange=()=>{ S.pSt=ps.value; renderPharm(); };
   document.querySelectorAll('[data-pvip]').forEach(c=>c.onchange=()=>{ S.pVip=c.checked; renderPharm(); });
   document.querySelectorAll('[data-pvs]').forEach(c=>c.onchange=()=>{ S.pVipS=c.dataset.pvs; renderPharm(); });
