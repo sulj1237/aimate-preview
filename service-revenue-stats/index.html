@@ -1370,7 +1370,9 @@ function openAct(k){ const {kind,x,g}=PACT[k], o=(a,v)=>a.map(([t])=>`<option ${
     const u=w.querySelector('#aUnpBox'), m=w.querySelector('#aMissBox'); if(u&&m){ u.style.display=c.value==='미납분 결제'?'':'none'; m.style.display=miss?'':'none'; } }; }
 function renderPay(){
   const q=['당일','1주일','1개월','3개월','6개월'], F=S.payF||'unpaid', W=S.payW||'all';
-  const all=payGroups(), list=all.filter(g=>(!S.payQ||g.name===S.payQ) && (F==='all'||g.st===F) && (W==='all'||g.rs.some(x=>(wayOf(x)==='수기'?'man':'auto')===W)));
+  // 결제 사유 필터(12-03) — 정기 결제 / 수기 결제 사유(PAY_CAT). 그 사유의 결제가 하나라도 있는 약국 × 청구월
+  const RS=S.payR||'all', catOf=x=>wayOf(x)!=='수기'?'정기 결제':((/^\[([^\]]+)\]/.exec(x.reason||'')||[])[1]||'기타');
+  const all=payGroups(), list=all.filter(g=>(!S.payQ||g.name===S.payQ) && (F==='all'||g.st===F) && (W==='all'||g.rs.some(x=>(wayOf(x)==='수기'?'man':'auto')===W)) && (RS==='all'||g.rs.some(x=>catOf(x)===RS)));
   const cnt=k=>all.filter(g=>k==='all'||g.st===k).length;
   const SL={all:'전체',paid:'결제 완료',unpaid:'결제 실패',cx:'취소'};
   // 한 줄 = 약국 × 청구월 1건. 결제가 2건 이상이면 맨 오른쪽 '결제 이력' 열에 '결제 N건 ▾'(1건이면 빈칸) → 그 행 바로 아래 같은 열에 하위 줄로 그 약국 · 청구월 결제 이력(결제 최신순, 11-30)
@@ -1396,6 +1398,7 @@ function renderPay(){
       <div class="frow">
         <span class="flabel">검색</span><select class="sel"><option>약국명</option><option>사업자번호</option></select><input class="din" style="width:140px" value="${esc(S.payQ||'')}">
         <span class="gap"></span><span class="flabel" style="width:auto">결제 방식</span><select class="sel" id="pWay">${[['all','전체'],['auto','정기'],['man','수기']].map(([k,t])=>`<option value="${k}" ${W===k?'selected':''}>${t}</option>`).join('')}</select>
+        <span class="gap"></span><span class="flabel" style="width:auto">결제 사유</span><select class="sel" id="pRsn">${[['all','전체'],['정기 결제','정기 결제']].concat(PAY_CAT.map(c=>[c[0],c[0]])).map(([k,t])=>`<option value="${k}" ${RS===k?'selected':''}>${t}</option>`).join('')}</select>
         <span class="gap"></span><span class="flabel">업체명</span><select class="sel"><option>전체</option></select>
       </div>
       <div class="acts"><button class="btn" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">초기화</button><button class="btn pri" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">검색</button></div>
@@ -1412,6 +1415,7 @@ function renderPay(){
   document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ const k=b.dataset.pg; S.payOpen.has(k)?S.payOpen.delete(k):S.payOpen.add(k); renderPay(); });
   document.querySelectorAll('[data-pf]').forEach(r=>r.onclick=()=>{ S.payF=r.dataset.pf; renderPay(); });
   const pw=document.getElementById('pWay'); if(pw) pw.onchange=()=>{ S.payW=pw.value; renderPay(); };
+  const pr2=document.getElementById('pRsn'); if(pr2) pr2.onchange=()=>{ S.payR=pr2.value; renderPay(); };
 }
 
 /* ───────── 화면 이동 ─────────
