@@ -8,7 +8,7 @@
   약국 상세 › 약국 서비스 — 개편 시안(12-02). 기준: 서비스 개편안(서비스 선택 → 서비스 정보 → 수량 및 할인 + 요금 상세) + 12-01 · 12-02 회의 확정 · 추가 필요 부분.
   확정: 풀패키지 신규 판매 중단(기존 약국은 개별 서비스로 나눠 10만 원에 맞춤) · 데모 일할 과금 없음(데모 끝나면 다음 정기 결제일) · 결합 할인 명칭 · 개별 할인 · 총 할인율.
   확인 필요: 장비비 금액 · 서비스 · 장비 서버 연결 .
-  금액은 VAT 별도, 스마트 OCR은 이전 요금(30,000 + 장비 15,000). 약국명 · 사업자번호는 예시값.
+  금액은 부가세 별도, 스마트 OCR은 이전 요금(30,000 + 장비 15,000). 약국명 · 사업자번호는 예시값.
 -->
 <style>
   :root{--teal:#1fb6a6;--teal-d:#159b8d;--teal-soft:#e6f7f4;--ink:#2b2f33;--muted:#565c63;--line:#e3e6ea;--bg:#f4f5f7;--side:#33383d;--side-line:#454b52;--up:#d6453d;--warn:#b54708}
@@ -82,7 +82,7 @@
   <div class="main">
     <div class="topbar"><span class="crumb">약국관리 &gt; 약국 관리 &gt; 상세 &gt; <b id="crumbB">관리자 감사 이력</b></span>
       <span class="demo">시안 화면 <button data-pg="plist">약국 목록</button><button data-pg="list">약국 서비스 목록</button><button data-pg="reg" class="">서비스 등록 · 수정</button><button data-pg="partner">제휴 · 지원</button><button data-vip="">약국 VIP</button></span></div>
-    <div class="content" id="content"><div class="panel" id="auList"><div class="ph"><h3>관리자 감사 이력</h3></div><table class="t" id="auTbl"><thead><tr><th>일시</th><th>변경자</th><th>메뉴</th><th>대상</th><th>항목</th><th>변경 전</th><th>변경 후</th></tr></thead><tbody><tr><td>2026-12-20 14:02</td><td>박관리</td><td>서비스 관리</td><td><b>스마트 OCR</b></td><td>최대 수량</td><td class="hint">2대</td><td>3대</td></tr><tr><td>2026-12-18 11:30</td><td>박관리</td><td>기타 할인 옵션 관리</td><td><b>스마트 OCR 신규 영업(1년)</b></td><td>옵션 추가</td><td class="hint">—</td><td>시작일 · 종료일 입력, 사용</td></tr><tr><td>2026-12-10 09:15</td><td>박관리</td><td>장비 관리</td><td><b>스캐너</b></td><td>장비비</td><td class="hint">15,000</td><td>15,000 (확인 필요)</td></tr><tr><td>2026-11-30 16:40</td><td>박관리</td><td>서비스 관리</td><td><b>풀패키지(키오스크)</b></td><td>사용</td><td class="hint">사용</td><td>신규 판매 중단</td></tr></tbody></table><div class="pb anote">* 단가 · 할인율 · 할인 옵션은 권한이 있는 관리자만 바꿀 수 있습니다</div></div></div>
+    <div class="content" id="content"><div class="panel" id="auList"><div class="ph"><h3>관리자 감사 이력</h3></div><table class="t" id="auTbl"><thead><tr><th>일시</th><th>변경자</th><th>메뉴</th><th>대상</th><th>항목</th><th>변경 전</th><th>변경 후</th></tr></thead><tbody><tr><td>2026-12-20 14:02</td><td>박관리</td><td>서비스 관리</td><td><b>스마트 OCR</b></td><td>최대 수량</td><td class="hint">2대</td><td>3대</td></tr><tr><td>2026-12-18 11:30</td><td>박관리</td><td>기타 할인 옵션 관리</td><td><b>스마트 OCR 신규 영업(1년)</b></td><td>옵션 추가</td><td class="hint">—</td><td>시작일 · 종료일 입력, 사용</td></tr><tr><td>2026-12-10 09:15</td><td>박관리</td><td>장비 관리</td><td><b>스캐너</b></td><td>장비비</td><td class="hint">15,000</td><td>15,000 (확인 필요)</td></tr><tr><td>2026-11-30 16:40</td><td>박관리</td><td>서비스 관리</td><td><b>풀패키지 (키오스크)</b></td><td>사용</td><td class="hint">사용</td><td>신규 판매 중단</td></tr></tbody></table><div class="pb anote">* 단가 · 할인율 · 할인 옵션은 권한이 있는 관리자만 바꿀 수 있습니다</div></div></div>
   </div>
 </div>
 <div id="toast" style="display:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2f33;color:#fff;padding:10px 16px;border-radius:8px;font-size:12.5px;z-index:99"></div>

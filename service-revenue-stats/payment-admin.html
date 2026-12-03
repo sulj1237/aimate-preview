@@ -167,8 +167,8 @@ const rsn=s=>{ const m=/^\[([^\]]+)\]\s*(.*)$/.exec(s||''); return m?'<span clas
 const hintOf=(a,v)=>(a.find(x=>x[0]===v)||a[0])[1];
 
 /* 예시 약국 — 스마트 OCR 단독(49,500) · 12월 말 파머시 퍼스트 해지 */
-const PH={name:'샘플약국', store:'2024047xxxx', card:'신한카드 · 뒤 4자리 ****', method:'수기 정기결제(레거시)'};
-// 정기 결제 내역: [id, 과금일, 청구월, 결제상태, 결제액, 취소 금액, 실패 사유, 결제 이유, 취소 사유 · 메모] (+ [9] 취소 등록자 · [10] 결제 등록자 · [11] 취소일시 — CXAT)
+const PH={name:'샘플약국', store:'2024047xxxx', card:'신한카드 · 뒤 4자리 ****', method:'수기 정기 결제(레거시)'};
+// 정기 결제 내역: [id, 과금일, 청구월, 결제 상태, 결제액, 취소 금액, 실패 사유, 결제 이유, 취소 사유 · 메모] (+ [9] 취소 등록자 · [10] 결제 등록자 · [11] 취소일시 — CXAT)
 // 취소일시 — 한 줄에 결제와 취소를 같이 보여 주므로 취소 금액 칸 아래에 취소일(수기 취소는 입금일)을 따로 표시
 const CXAT={6:'2027-01-06 11:15',2:'2026-10-05 14:30'};
 const cxAt=h=>h[11]||CXAT[h[0]]||'2027-01-06 11:15';
@@ -250,7 +250,7 @@ function svcList(){
   // 약국 분류 — '광동 VIP' 옆에 '광동 VIP (할인 없음)'을 하나 더 둠(11-26): late VIP(굿팜 가입 뒤 VIP 전환)는 할인 없음으로 표시만 → 요금은 일반 약국과 같음(지원 서비스도 정가). 기존 VIP는 모두 광동 VIP로 두고 담당자가 바꿈
   return phTop(PH.name, PH.store, '스마트 OCR · 굿팜 POS · 스마트2D')+`
   <div class="panel" id="svcPanel"><div class="ph"><h3>약국 서비스 목록</h3><div class="right"><button class="btn sm">서비스등록</button></div></div>
-    <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금시작일</th><th class="num">과금액</th><th>서비스상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
+    <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금 시작일</th><th class="num">과금액</th><th>서비스 상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
     <tbody><tr id="svcRow"><td><b>굿팜 솔루션 (NEW)</b></td><td>2024-06-22</td><td>2024-06-22</td><td>2024-07-02</td><td>2024-08-05</td><td class="num">49,500</td><td>승인</td><td>서명 완료</td><td>이영업 · 2024-06-22</td></tr></tbody></table>
     <div class="opt" style="display:flex;gap:8px;align-items:center"><span style="font-size:12.5px;color:#5b6168;font-weight:600">옵션:</span><div class="chips" id="optChips"><span class="chip" data-go="svc">스마트 OCR</span><span class="chip" data-go="svc">굿팜 POS<span class="ind" title="개별 일정"></span></span>${DEMO.on?demoCell():`<span class="chip" data-go="svc">${DEMO.opt}</span>`}</div></div>
     <div class="kvg" id="svcSum" style="grid-template-columns:120px 1fr 120px 1fr 120px 1fr"><div class="k">서비스 수</div><div>1</div><div class="k">정기 과금액</div><div>${DEMO.on?'49,500':'82,500'}</div><div class="k">결제일</div><div>5일</div></div>
@@ -279,7 +279,7 @@ function subPanel(){
   <div class="panel" id="subPanel"><div class="ph"><h3>정기 결제</h3><div class="right"><button class="btn sm" id="manualBtn" data-go="manual" style="background:#1f2a44;color:#fff;border-color:#1f2a44">수기 결제</button><button class="btn sm pri">카드 등록</button></div></div>
     <div class="kvg"><div class="k">결제 방식 <span style="color:#e5484d">*</span></div><div>${PH.method}</div><div class="k">결제카드정보</div><div>${PH.card}</div></div></div>
   <div class="panel" id="histPanel"><div class="ph"><h3>정기 결제 내역 <span class="sub">전체 ${HIST.length}</span></h3>${unpaid().length?`<span class="st fail" id="unpaidSum">미결제 ${unpaid().length}개월 · ${unpaid().join(' · ')}</span>`:''}<div class="right"><button class="btn sm" onclick="location.href='index.html#pay'">약국 결제 관리</button></div></div>
-    <table class="tbl" id="hTbl"><thead><tr><th>과금일</th><th>결제 방식</th><th>청구월</th><th>결제상태</th><th>실패사유</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 취소 사유</th><th class="ctr">결제 취소</th></tr></thead>
+    <table class="tbl" id="hTbl"><thead><tr><th>과금일</th><th>결제 방식</th><th>청구월</th><th>결제 상태</th><th>실패사유</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 취소 사유</th><th class="ctr">결제 취소</th></tr></thead>
     <tbody>${[...HIST].sort((a,b)=>b[1].localeCompare(a[1])).map(h=>{ const [c,t]=ST[h[3]], can=h[3]==='ok'&&canCancel(h[1]);
       return `<tr data-id="${h[0]}"><td>${h[1]}</td><td><span class="wy">${isMan(h)?'수기':'정기'}</span></td><td>${h[2]}${h[3]==='fail'&&unpaid().includes(h[2])?' <span class="st fail">미결제</span>':''}</td><td><span class="st ${c}">${t}</span>${h[3]==='bank'?' <span class="wy">수기 취소</span>':''}</td><td>${h[6]||''}</td><td class="num">${fmt(Math.round(h[4]/1.1))}</td><td class="num">${fmt(h[4]-Math.round(h[4]/1.1))}</td><td class="num">${fmt(h[4])}</td>
       <td class="num">${h[5]?'<span class="red">−'+fmt(h[5])+'</span>':''}${CXLB[h[3]]?'<div class="hint cxd">'+(CXLB[h[3]].trim()?CXLB[h[3]]+' ':'')+(h[3]==='bank'?cxAt(h).slice(5,10):cxAt(h).slice(5))+'</div>':''}</td>
@@ -449,7 +449,7 @@ function fList(){
   const FL=['전체','서비스','옵션','일정'], rows=F.log.filter(l=>F.flt==='전체'||l[2]===F.flt);
   return phTop('새봄약국','2026112xxxx',F.opts.map(o=>o.n).join(' · '))+`
   <div class="panel" id="fSvcPanel"><div class="ph"><h3>약국 서비스 목록</h3><div class="right"><button class="btn sm">서비스등록</button></div></div>
-    <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금시작일</th><th class="num">과금액</th><th>서비스상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
+    <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금 시작일</th><th class="num">과금액</th><th>서비스 상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
     <tbody><tr id="fSvcRow" style="cursor:pointer"><td><b>굿팜 솔루션 (NEW)</b></td><td>${F.common['신청일']}</td><td>${F.common['계약일']}</td><td>${F.common['설치일']||'미정'}</td><td>${F.common['과금 시작일']||'미정'}</td><td class="num">${fmt(Math.round(fTot('2027-02')*1.1))}</td><td>설치 예정</td><td>서명 완료</td><td>이영업 · 2027-01-24</td></tr></tbody></table>
     <div class="opt" style="display:flex;gap:8px;align-items:center"><span style="font-size:12.5px;color:#5b6168;font-weight:600">옵션:</span>${fChips()}</div>
     <div class="kvg" style="grid-template-columns:120px 1fr 120px 1fr 120px 1fr"><div class="k">서비스 수</div><div>1</div><div class="k">정기 과금액</div><div>${fmt(Math.round(fTot('2027-02')*1.1))}</div><div class="k">결제일</div><div>5일</div></div>

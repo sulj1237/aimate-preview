@@ -95,6 +95,8 @@
   .pay-top .cnt{color:var(--teal-d)}
   .pay-top .r{margin-left:auto;display:flex;gap:6px}
   .tbl.pay th,.tbl.pay td{text-align:center}
+  /* 결제 관리 표가 1440px 화면 안에 들어오게 — 칸 여백을 줄이고 사유 칸은 줄바꿈(12-03) */
+  #pTbl th,#pTbl td{padding:9px 7px}#pTbl td[style*="text-align:left"]{white-space:normal;min-width:170px;max-width:210px;word-break:keep-all}#pTbl th{white-space:normal;word-break:keep-all}#pTbl td:has(.rs){white-space:normal;min-width:170px;max-width:220px;word-break:keep-all}
   .tbl.pay .fail{color:var(--up);font-weight:700}
   .apv{height:26px;padding:0 12px;border:0;border-radius:4px;background:#eef0f2;color:#b5bbc1;font-size:11.5px}
   .back{color:var(--teal-d);cursor:pointer;font-weight:700;margin-left:10px}
@@ -390,7 +392,7 @@
     </div>
 
     <div class="panel" style="display: none;">
-      <div class="ph"><h3>매출 항목별 청구 현황</h3><span class="tip" data-tip="'약국별 청구 보기'를 누르면 아래 약국별 청구에 그 항목 이용 약국만 남아요. 서비스 요금 합계 = 금액 − 서비스별 할인(VAT 포함)">i</span></div>
+      <div class="ph"><h3>매출 항목별 청구 현황</h3><span class="tip" data-tip="'약국별 청구 보기'를 누르면 아래 약국별 청구에 그 항목 이용 약국만 남아요. 서비스 요금 합계 = 금액 − 서비스별 할인(부가세 포함)">i</span></div>
       <div class="tblwrap"><table class="tbl svct">
         <thead><tr>
           <th>매출 항목</th>
@@ -407,7 +409,7 @@
       <td class="ctr"><button class="vbtn " type="button">약국별 청구 보기 ›</button></td></tr><tr class="svcr " data-svcr="KIOSK"><td class="svc">키오스크<span class="go">›</span></td><td class="num"><b>201</b></td><td class="num">194</td><td class="num">1</td><td class="num">6</td><td class="num">10,147,500</td><td class="num"><span class="red">−445,500</span></td><td class="num"><span class="flat">0</span></td><td class="num"><b>9,702,000</b></td>
       <td class="ctr"><button class="vbtn " type="button">약국별 청구 보기 ›</button></td></tr><tr class="svcr " data-svcr="PHARMACY_FIRST"><td class="svc">파머시 퍼스트<span class="go">›</span></td><td class="num"><b>177</b></td><td class="num">175</td><td class="num">2</td><td class="num"><span class="flat">0</span></td><td class="num">7,612,000</td><td class="num"><span class="red">−2,772,000</span></td><td class="num"><span class="red">−154,000</span></td><td class="num"><b>4,686,000</b></td>
       <td class="ctr"><button class="vbtn " type="button">약국별 청구 보기 ›</button></td></tr><tr class="svcr " data-svcr="MOBILE_OCR"><td class="svc">모바일 OCR<span class="go">›</span></td><td class="num"><b>93</b></td><td class="num">56</td><td class="num">37</td><td class="num"><span class="flat">0</span></td><td class="num">1,014,750</td><td class="num"><span class="red">−231,000</span></td><td class="num"><span class="flat">0</span></td><td class="num"><b>783,750</b></td>
-      <td class="ctr"><button class="vbtn " type="button">약국별 청구 보기 ›</button></td></tr><tr class="svcr " data-svcr="EDB"><td class="svc">EDB 연동<span class="go">›</span></td><td class="num"><b>74</b></td><td class="num">74</td><td class="num"><span class="flat">0</span></td><td class="num"><span class="flat">0</span></td><td class="num">1,606,000</td><td class="num"><span class="flat">0</span></td><td class="num"><span class="flat">0</span></td><td class="num"><b>1,606,000</b></td>
+      <td class="ctr"><button class="vbtn " type="button">약국별 청구 보기 ›</button></td></tr><tr class="svcr " data-svcr="EDB"><td class="svc">EDB 연동비<span class="go">›</span></td><td class="num"><b>74</b></td><td class="num">74</td><td class="num"><span class="flat">0</span></td><td class="num"><span class="flat">0</span></td><td class="num">1,606,000</td><td class="num"><span class="flat">0</span></td><td class="num"><span class="flat">0</span></td><td class="num"><b>1,606,000</b></td>
       <td class="ctr"><button class="vbtn " type="button">약국별 청구 보기 ›</button></td></tr><tr class="svcr " data-svcr="SMART2D"><td class="svc">스마트2D<span class="go">›</span></td><td class="num"><b>72</b></td><td class="num">67</td><td class="num">2</td><td class="num">3</td><td class="num">2,376,000</td><td class="num"><span class="red">−726,000</span></td><td class="num"><span class="flat">0</span></td><td class="num"><b>1,650,000</b></td>
       <td class="ctr"><button class="vbtn " type="button">약국별 청구 보기 ›</button></td></tr><tr class="svcr " data-svcr="POS"><td class="svc">굿팜 POS<span class="go">›</span></td><td class="num"><b>9</b></td><td class="num">7</td><td class="num">2</td><td class="num"><span class="flat">0</span></td><td class="num">99,000</td><td class="num"><span class="flat">0</span></td><td class="num"><span class="red">−66,000</span></td><td class="num"><b>33,000</b></td>
       <td class="ctr"><button class="vbtn " type="button">약국별 청구 보기 ›</button></td></tr><tr class="svcr " data-svcr="FULL_PACKAGE"><td class="svc">풀패키지<span class="go">›</span></td><td class="num"><b>7</b></td><td class="num">7</td><td class="num"><span class="flat">0</span></td><td class="num"><span class="flat">0</span></td><td class="num">660,000</td><td class="num"><span class="flat">0</span></td><td class="num"><span class="flat">0</span></td><td class="num"><b>660,000</b></td>
@@ -437,7 +439,7 @@
           
           <div class="msel"><button class="btn sm " id="optBtn">매출 항목 · 전체 ▾</button>
           </div>
-          <select class="fsel " data-f="equip" id="fEquip" title="약국에 설치된 장비(VAN 포함)"><option value="" selected="">설치 장비 · 전체</option><option value="모바일OCR">설치 장비 · 모바일OCR</option><option value="파머시퍼스트">설치 장비 · 파머시퍼스트</option><option value="키오스크">설치 장비 · 키오스크</option><option value="스캐너">설치 장비 · 스캐너</option><option value="2D">설치 장비 · 2D</option><option value="VAN">설치 장비 · VAN</option></select>
+          <select class="fsel " data-f="equip" id="fEquip" title="약국에 설치된 장비(VAN 포함)"><option value="" selected="">설치 장비</option><option value="모바일 OCR">모바일 OCR</option><option value="파머시 퍼스트">파머시 퍼스트</option><option value="키오스크">키오스크</option><option value="스캐너">스캐너</option><option value="스마트2D">스마트2D</option><option value="VAN">VAN</option></select>
           <button class="btn sm" id="expAll">모두 접기</button><select class="sel sm" id="pp"><option value="10" selected="">10건씩 보기</option><option value="30">30건씩 보기</option><option value="50">50건씩 보기</option></select></span></div>
       <div class="pnote" id="splitNote" style="display:flex;align-items:center"><span>결제월 기준 <span class="tip" data-tip="실결제 금액 = 기준월에 실제 결제된 금액(지난 청구월분 포함) · 다른 청구월분은 비고의 결제 사유에 몇 월분인지 표시 · 결제 예정 금액 = 약국에 등록된 기준월 정기 결제 금액 · 옵션별 금액 = 등록 옵션 금액(결합 할인 후)">i</span></span><span class="lsum" id="listSum" style="margin-left:auto">실결제 합계 <b>71,500원</b></span></div>
       <div class="tblwrap"><table class="tbl pht">

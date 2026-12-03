@@ -140,7 +140,7 @@
   <div class="panel"><div class="ph"><h3>메모</h3><div class="right"><button class="btn sm pri">등록하기</button></div></div><div class="empty">등록된 메모가 없습니다.</div></div>
 
   <div class="panel" id="svcPanel"><div class="ph"><h3>약국 서비스 목록</h3><div class="right"><button class="btn sm">서비스등록</button></div></div>
-    <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금시작일</th><th class="num">과금액</th><th>서비스상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
+    <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금 시작일</th><th class="num">과금액</th><th>서비스 상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
     <tbody><tr id="svcRow" style="cursor: pointer;"><td><b>굿팜 솔루션 (NEW)</b></td><td>2024-06-22</td><td>2024-06-22</td><td>2024-07-02</td><td>2024-08-05</td><td class="num">49,500</td><td>승인</td><td>서명 완료</td><td>이영업 · 2024-06-22</td></tr></tbody></table>
     <div class="opt" style="display:flex;gap:8px;align-items:center"><span style="font-size:12.5px;color:#5b6168;font-weight:600">옵션:</span><div class="chips" id="optChips"><span class="chip" data-go="svc">스마트 OCR</span><span class="chip" data-go="svc">굿팜 POS<span class="ind" title="개별 일정"></span></span><span class="chip dmo" id="stCell" data-go="svc">스마트2D<span class="s">데모</span><span class="p">2027-01 ~ 2027-02</span></span></div></div>
     <div class="kvg" id="svcSum" style="grid-template-columns:120px 1fr 120px 1fr 120px 1fr"><div class="k">서비스 수</div><div>1</div><div class="k">정기 과금액</div><div>49,500</div><div class="k">결제일</div><div>5일</div></div>
@@ -149,9 +149,9 @@
   <div class="panel"><div class="ph"><h3>태블릿 정보</h3><div class="right"><button class="btn sm pri">태블릿 등록</button></div></div><div class="empty">데이터가 존재하지 않습니다.</div></div>
   <div class="panel"><div class="ph"><h3>VAN 가맹점</h3></div><div class="kvg"><div class="k">가맹점</div><div>○○페이 (직접 가맹)</div><div class="k">갯수</div><div>1</div></div></div>
   <div class="panel" id="subPanel"><div class="ph"><h3>정기 결제</h3><div class="right"><button class="btn sm" id="manualBtn" data-go="manual" style="background:#1f2a44;color:#fff;border-color:#1f2a44">수기 결제</button><button class="btn sm pri">카드 등록</button></div></div>
-    <div class="kvg"><div class="k">결제 방식 <span style="color:#e5484d">*</span></div><div>수기 정기결제(레거시)</div><div class="k">결제카드정보</div><div>신한카드 · 뒤 4자리 ****</div></div></div>
+    <div class="kvg"><div class="k">결제 방식 <span style="color:#e5484d">*</span></div><div>수기 정기 결제(레거시)</div><div class="k">결제카드정보</div><div>신한카드 · 뒤 4자리 ****</div></div></div>
   <div class="panel" id="histPanel"><div class="ph"><h3>정기 결제 내역 <span class="sub">전체 8</span></h3><span class="st fail" id="unpaidSum">미결제 1개월 · 2026-09</span><div class="right"><button class="btn sm" onclick="location.href='index.html#pay'">약국 결제 관리</button></div></div>
-    <table class="tbl" id="hTbl"><thead><tr><th>과금일</th><th>결제 방식</th><th>청구월</th><th>결제상태</th><th>실패사유</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 취소 사유</th><th class="ctr">결제 취소</th></tr></thead>
+    <table class="tbl" id="hTbl"><thead><tr><th>과금일</th><th>결제 방식</th><th>청구월</th><th>결제 상태</th><th>실패사유</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 취소 사유</th><th class="ctr">결제 취소</th></tr></thead>
     <tbody><tr data-id="7"><td>2027-01-06 11:20</td><td><span class="wy">수기</span></td><td>2027-01</td><td><span class="st ok">성공</span></td><td></td><td class="num">45,000</td><td class="num">4,500</td><td class="num">49,500</td>
       <td class="num"></td>
       <td style="white-space:normal;min-width:180px;max-width:230px"><span class="ctag">취소 후 재결제</span>1월분 · 파머시 퍼스트 해지 반영<span class="hint"> · 등록자 김운영</span></td>

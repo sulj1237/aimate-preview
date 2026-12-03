@@ -8,7 +8,7 @@
   약국 상세 › 약국 서비스 — 개편 시안(12-02). 기준: 서비스 개편안(서비스 선택 → 서비스 정보 → 수량 및 할인 + 요금 상세) + 12-01 · 12-02 회의 확정 · 추가 필요 부분.
   확정: 풀패키지 신규 판매 중단(기존 약국은 개별 서비스로 나눠 10만 원에 맞춤) · 데모 일할 과금 없음(데모 끝나면 다음 정기 결제일) · 결합 할인 명칭 · 개별 할인 · 총 할인율.
   확인 필요: 장비비 금액 · 서비스 · 장비 서버 연결 .
-  금액은 VAT 별도, 스마트 OCR은 이전 요금(30,000 + 장비 15,000). 약국명 · 사업자번호는 예시값.
+  금액은 부가세 별도, 스마트 OCR은 이전 요금(30,000 + 장비 15,000). 약국명 · 사업자번호는 예시값.
 -->
 <style>
   :root{--teal:#1fb6a6;--teal-d:#159b8d;--teal-soft:#e6f7f4;--ink:#2b2f33;--muted:#565c63;--line:#e3e6ea;--bg:#f4f5f7;--side:#33383d;--side-line:#454b52;--up:#d6453d;--warn:#b54708}
@@ -89,15 +89,15 @@
 <script>
 const $=id=>document.getElementById(id), fmt=n=>Math.round(n||0).toLocaleString('ko-KR');
 const TODAY='2027-01-23';
-// 서비스 마스터 — 서비스 관리(서비스 요금 · 할인율 · 수량 · 최대 수량 · VIP 지원)와 장비 관리(장비 · 장비비)를 연결해 불러온 값. 금액 VAT 별도
+// 서비스 마스터 — 서비스 관리(서비스 요금 · 할인율 · 수량 · 최대 수량 · VIP 지원)와 장비 관리(장비 · 장비비)를 연결해 불러온 값. 금액 부가세 별도
 const SV={
-  FULL_K:{n:'풀패키지(키오스크)',g:'full',svc:100000,eq:0,rate:0},
-  FULL_O:{n:'풀패키지(스마트 OCR)',g:'full',svc:100000,eq:0,rate:0},
+  FULL_K:{n:'풀패키지 (키오스크)',g:'full',svc:100000,eq:0,rate:0},
+  FULL_O:{n:'풀패키지 (스마트 OCR)',g:'full',svc:100000,eq:0,rate:0},
   EDB:{n:'EDB 연동비',g:'addon',svc:20000,eq:0,rate:0},
   ESL:{n:'ESL',g:'addon',svc:180000,eq:0,rate:0},
   KIOSK:{n:'키오스크',g:'basic',svc:30000,eq:15000,equip:'키오스크',rate:50,qty:1,max:5,vip:1,drs:1},
   OCR:{n:'스마트 OCR',g:'basic',svc:30000,eq:15000,equip:'스캐너',rate:50,qty:1,max:3,vip:1,drs:1},
-  D2:{n:'스마트 2D',g:'basic',svc:30000,eq:0,rate:50,vip:1},
+  D2:{n:'스마트2D',g:'basic',svc:30000,eq:0,rate:50,vip:1},
   MOCR:{n:'모바일 OCR',g:'basic',svc:15000,eq:0,rate:50},
   MPH:{n:'모바일 약국',g:'basic',svc:0,eq:0,rate:50},
   POS:{n:'굿팜 POS',g:'basic',svc:0,eq:0,rate:50,free:1},
@@ -158,7 +158,7 @@ function info(){
   const rows=[...S.sel].map(c=>{ const s=S.st[c]||'승인', own=S.own.has(c);
     const extra=s==='데모'?`<span class="dates" id="demoRow">데모 기간 <label class="hint"><input type="radio" name="dp" data-dinf="0" ${S.dInf?'':'checked'}> 기간 지정</label> <label class="hint"><input type="radio" name="dp" data-dinf="1" ${S.dInf?'checked':''}> 기간 미지정(무기한)</label>
         시작일<b class="req">*</b> <input class="fi sm" type="date" value="2027-01-05">${S.dInf?' <span class="hint">종료일 없음 · 결제 카드 없이 저장 · 알림 대상 아님</span>':' 종료일<b class="req">*</b> <input class="fi sm" type="date" value="2027-02-04"> <span class="hint">기본 30일 · 넘기면 연장 사유 필수 · 끝나면 승인으로 자동 전환, 다음 정기 결제일(5일)에 최초 결제</span>'}</span>
-      ${S.dInf?'':`<span class="dates" id="demoNoti">예약 알림 <span class="tag v2" style="background:#fff3d6;color:#a86b00">1차 · 일정 확인 필요</span><div style="margin-top:4px">· 데모 종료 예정 — 스마트 2D · 종료일 2027-02-04<br>· 최초 정기 결제 예정 — 결제 예정일 2027-02-05 · 서비스 구성 · 할인 내역 · 결제 예정 금액(부가세 포함)</div><span class="hint">채널 : 카카오 알림톡 · 어드민 사이트 알림 · 발송 시점 · 받는 사람은 추가 기획 · 데모 일정을 바꾸거나 해지하면 예약 알림도 바뀌거나 취소</span></span>`}`:s==='정지'?`<span class="dates">정지 시작일 <input class="fi sm" type="date" value="2027-01-20"> 정지 사유 <input class="fi sm" placeholder="사유"></span>`:s==='해지'?`<span class="dates">해지일 <input class="fi sm" type="date" value="2027-01-31"> 해지 사유 <select class="fi sm">${opt(['폐업','양도양수','타사 이전','기타'],'')}</select></span>`:'';
+      ${S.dInf?'':`<span class="dates" id="demoNoti">예약 알림 <span class="tag v2" style="background:#fff3d6;color:#a86b00">1차 · 일정 확인 필요</span><div style="margin-top:4px">· 데모 종료 예정 — 스마트2D · 종료일 2027-02-04<br>· 최초 정기 결제 예정 — 결제 예정일 2027-02-05 · 서비스 구성 · 할인 내역 · 결제 예정 금액(부가세 포함)</div><span class="hint">채널 : 카카오 알림톡 · 어드민 사이트 알림 · 발송 시점 · 받는 사람은 추가 기획 · 데모 일정을 바꾸거나 해지하면 예약 알림도 바뀌거나 취소</span></span>`}`:s==='정지'?`<span class="dates">정지 시작일 <input class="fi sm" type="date" value="2027-01-20"> 정지 사유 <input class="fi sm" placeholder="사유"></span>`:s==='해지'?`<span class="dates">해지일 <input class="fi sm" type="date" value="2027-01-31"> 해지 사유 <select class="fi sm">${opt(['폐업','양도양수','타사 이전','기타'],'')}</select></span>`:'';
     return `<tr data-row="${c}"><td><b>${SV[c].n}</b></td><td><select class="fi sm" data-st="${c}">${ST.map(x=>`<option ${x===s?'selected':''}>${x}</option>`).join('')}</select>${BILL.has(s)?'':'<div class="hint">과금 제외</div>'}</td>
       <td>${own?`<span class="dates">${[['신청일','2027-01-10'],['계약일','2027-01-12'],['설치 예정일','2027-01-20'],['설치일','2027-01-20'],['과금 시작일','2027-02-05']].map(([n,v])=>`${n}${(REQ[s]||[]).includes(n)?'<b class="req">*</b>':''} <input class="fi sm" type="date" value="${v}">`).join(' ')}</span>`:'<span class="hint">공통 정보</span>'} ${extra}</td>
       <td class="num"><button class="btn sm" data-own="${c}">${own?'공통 정보로':'개별 설정'}</button></td></tr>`; }).join('');
@@ -200,9 +200,9 @@ function renderReg(){ const C=calc();
   if(S.lock) document.querySelectorAll('#secPick,#secInfo,#secQd,#secSum').forEach(e=>{ e.style.opacity=.45; e.style.pointerEvents='none'; }); }
 function renderList(){ const C=calc();
   $('crumbB').textContent='약국 서비스 목록';
-  const cur=`<tr data-v="v3"><td><button class="btn sm" data-open="v3">${S.open.has('v3')?'▾':'▸'}</button></td><td><span class="ver">v3</span><b>현재</b>${S.cmpDone?'':' <span class="tag chk">비교 필요</span>'}</td><td>${[...S.sel].map(c=>SV[c].n+(S.q[c]>1?' ×'+S.q[c]:'')+(S.stopped.has(c)?' <span class="tag stop">판매 중단</span>':'')).join(' · ')}</td><td>승인</td><td class="num"><b>${fmt(C.total)}</b></td><td>${VERS[0].who} · ${VERS[0].at}</td><td><button class="btn sm" data-pg="reg">서비스 수정</button> <button class="btn sm" data-toast="시안 — 해지일 · 해지 사유를 입력하면 전체 해지로 아카이브">서비스 해지</button></td></tr>`+
-   (S.open.has('v3')?`<tr><td></td><td colspan="6"><table class="t"><thead><tr><th>서비스</th><th>상태</th><th>일정</th><th class="num">결합 할인</th><th class="num">개별 할인</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${C.codes.map(c=>{ const l=C.L[c]; return `<tr><td>${SV[c].n}${l.q>1?' ×'+l.q:''}${S.stopped.has(c)?' <span class="tag stop">판매 중단</span>':''}</td><td>${S.st[c]||'승인'}</td><td class="hint">공통 정보</td><td class="num">${l.comb?'−'+fmt(l.comb):0}</td><td class="num">${l.xd?'−'+fmt(l.xd):0}</td><td class="num">${l.pct}%</td><td class="num">${fmt(l.amt)}</td></tr>`; }).join('')}</tbody></table></td></tr>`:'');
-  const arc=VERS.slice(1).map(v=>`<tr class="arc"><td></td><td><span class="ver" style="background:#98a2b3">v${v.v}</span>아카이브</td><td>${v.v===2?'키오스크 ×2 · 스마트 2D · 파머시 퍼스트 · 굿팜 POS':'키오스크 · 굿팜 POS'}</td><td>${v.v===2?'승인':'승인'}</td><td class="num">${v.v===2?'102,300':'49,500'}</td><td>${v.who} · ${v.at}</td><td class="hint">${v.memo} · 조회 전용</td></tr>`).join('');
+  const cur=`<tr data-v="v3"><td><button class="btn sm" data-open="v3">${S.open.has('v3')?'▾':'▸'}</button></td><td><span class="ver">v3</span><b>현재</b>${S.cmpDone?'':' <span class="tag chk">비교 필요</span>'}</td><td>${[...S.sel].map(c=>SV[c].n+(S.q[c]>1?' ×'+S.q[c]:'')+(S.stopped.has(c)?' <span class="tag stop">신규 판매 중단</span>':'')).join(' · ')}</td><td>승인</td><td class="num"><b>${fmt(C.total)}</b></td><td>${VERS[0].who} · ${VERS[0].at}</td><td><button class="btn sm" data-pg="reg">서비스 수정</button> <button class="btn sm" data-toast="시안 — 해지일 · 해지 사유를 입력하면 전체 해지로 아카이브">서비스 해지</button></td></tr>`+
+   (S.open.has('v3')?`<tr><td></td><td colspan="6"><table class="t"><thead><tr><th>서비스</th><th>상태</th><th>일정</th><th class="num">결합 할인</th><th class="num">개별 할인</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${C.codes.map(c=>{ const l=C.L[c]; return `<tr><td>${SV[c].n}${l.q>1?' ×'+l.q:''}${S.stopped.has(c)?' <span class="tag stop">신규 판매 중단</span>':''}</td><td>${S.st[c]||'승인'}</td><td class="hint">공통 정보</td><td class="num">${l.comb?'−'+fmt(l.comb):0}</td><td class="num">${l.xd?'−'+fmt(l.xd):0}</td><td class="num">${l.pct}%</td><td class="num">${fmt(l.amt)}</td></tr>`; }).join('')}</tbody></table></td></tr>`:'');
+  const arc=VERS.slice(1).map(v=>`<tr class="arc"><td></td><td><span class="ver" style="background:#98a2b3">v${v.v}</span>아카이브</td><td>${v.v===2?'키오스크 ×2 · 스마트2D · 파머시 퍼스트 · 굿팜 POS':'키오스크 · 굿팜 POS'}</td><td>${v.v===2?'승인':'승인'}</td><td class="num">${v.v===2?'102,300':'49,500'}</td><td>${v.who} · ${v.at}</td><td class="hint">${v.memo} · 조회 전용</td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="svcList"><div class="ph"><h3>약국 서비스 목록</h3><span class="chip ${S.vipPh?'on':''}">약국 VIP ${S.vipPh?'ON':'OFF'}</span><span class="chip ${S.vipSvc?'on':''}">서비스 VIP ${S.vipSvc?'ON':'OFF'}</span><span class="right"><button class="btn sm pri" data-pg="reg">서비스 등록</button></span></div>
     <table class="t"><thead><tr><th></th><th>버전</th><th>서비스</th><th>상태</th><th class="num">총 과금액(부가세 포함)</th><th>담당자 · 저장일시</th><th></th></tr></thead><tbody>${cur}${arc}</tbody></table>
     <div class="pb anote">* 총 과금액은 오늘 기준으로 다시 계산합니다(기타 할인 기간 반영)</div></div>`; }
@@ -302,9 +302,9 @@ function renderPartner(){
     <div class="dates">가입일 <b>2026-04-02</b> · 지원 패키지 <b>파머시 퍼스트 + AI 차트</b> · 약국 지원 <b>월 50,000원 (부가세 별도) — 가장 비싼 서비스에 적용</b> · DRS 지원 약국 <b>32 / 40곳</b> (넘으면 약국당 월 50,000원 DRS 청구)</div>
     <div class="anote">* 약국 부담 할인과 DRS에서 받는 정산 수입은 따로 관리합니다(정산 수입은 경영 통계)</div></div></div>`; }
 // 약국관리 › 약국 관리 목록(개편) — VIP · DRS 배지, 확인이 필요한 약국만 배지(데모 종료 · 미과금 · 비교 필요)
-const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',['키오스크 ×2 · 스마트 2D · 파머시 퍼스트 · 굿팜 POS','승인'],1,0,1,''],
+const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',['키오스크 ×2 · 스마트2D · 파머시 퍼스트 · 굿팜 POS','승인'],1,0,1,''],
  ['예시온누리약국','경기 수원시','123-45-00002','031-000-0002',['키오스크','승인'],0,1,1,''],
- ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',['스마트 2D','승인'],0,0,0,'데모 종료 · 미과금'],
+ ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',['스마트2D','승인'],0,0,0,'데모 종료 · 미과금'],
  ['예시늘봄약국','부산 해운대구','123-45-00004','051-000-0004',['스마트 OCR · 모바일 OCR','설치 예정'],0,0,0,''],
  ['예시중앙약국','대전 서구','123-45-00005','042-000-0005',['파머시 퍼스트','정지'],0,0,1,''],
  ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',['키오스크 · EDB 연동비','승인'],1,0,0,'']];
@@ -334,7 +334,7 @@ function renderEtcOpt(){
 
 // 운영 알림(1차 · 일정 확인 필요) — 담당자가 처리해야 할 일을 알림으로 모으고, 예약 · 발송 이력을 남긴다. 채널 : 카카오 알림톡 · 어드민 사이트 알림 · 발송 시점 · 받는 사람은 추가 기획
 const NT=[['결제 실패','정기 · 수기 결제가 실패했을 때','약국 결제 관리(결제 실패)'],['데모 종료 예정','기간 지정 데모의 종료일 전','약국 상세 › 서비스 등록'],['최초 정기 결제 예정','데모가 끝나 처음 정기 결제하기 전','약국 상세 › 정기 결제'],['데모 종료 · 미과금','데모가 끝났는데 최초 정기 결제가 안 됐을 때','약국 관리 목록(데모 종료 · 미과금)'],['결제 취소 반환금 입금 필요','정산 후 취소 요청 중일 때','약국 결제 관리(취소 요청 중)'],['기타 할인 종료 예정','종료일이 있는 기타 할인의 종료일 전','약국 상세 › 서비스 등록'],['계약 확인 필요','서비스 등록 금액과 결제 예정 금액이 다를 때','서비스 청구 통계(계약 확인 필요)'],['요금 변경 예정 <span class="tag chk">확인 필요</span>','서비스 관리에서 예약한 요금 변경의 적용 청구월 전(약국 안내 포함)','서비스 설정 › 서비스 관리']];
-const NL=[['2027-01-28 09:00','데모 종료 예정','예시새봄약국','스마트 2D · 종료일 2027-02-04','예약'],['2027-01-28 09:00','최초 정기 결제 예정','예시새봄약국','결제 예정일 2027-02-05 · 스마트 2D 외 1개 · 결합 할인 −15,000 · 결제 예정 금액 49,500원(부가세 포함)','예약'],['2027-01-20 10:05','결제 취소 반환금 입금 필요','예시온누리약국','반환금 49,500원 · 페이앱 계좌 입금 후 취소 완료','발송'],['2027-01-05 10:03','결제 실패','예시사랑약국','1월 서비스 이용료 71,500원 · 기타오류(8326 : 사용 한도 초과)','발송'],['2027-01-05 10:03','결제 실패','예시늘봄약국','1월 서비스 이용료 49,500원 · 기타오류(8324 : 거래 정지 카드)','발송'],['2026-12-30 14:20','데모 종료 예정','예시중앙약국','파머시 퍼스트 · 종료일 2027-01-10 → 일정 변경으로 취소','취소']];
+const NL=[['2027-01-28 09:00','데모 종료 예정','예시새봄약국','스마트2D · 종료일 2027-02-04','예약'],['2027-01-28 09:00','최초 정기 결제 예정','예시새봄약국','결제 예정일 2027-02-05 · 스마트2D 외 1개 · 결합 할인 −15,000 · 결제 예정 금액 49,500원(부가세 포함)','예약'],['2027-01-20 10:05','결제 취소 반환금 입금 필요','예시온누리약국','반환금 49,500원 · 페이앱 계좌 입금 후 취소 완료','발송'],['2027-01-05 10:03','결제 실패','예시사랑약국','1월 서비스 이용료 71,500원 · 기타오류(8326 : 사용 한도 초과)','발송'],['2027-01-05 10:03','결제 실패','예시늘봄약국','1월 서비스 이용료 49,500원 · 기타오류(8324 : 거래 정지 카드)','발송'],['2026-12-30 14:20','데모 종료 예정','예시중앙약국','파머시 퍼스트 · 종료일 2027-01-10 → 일정 변경으로 취소','취소']];
 function renderNoti(){
   $('crumbB').textContent='운영 알림';
   const st=x=>x==='예약'?'<span class="chip">예약</span>':x==='발송'?'<span class="chip on">발송</span>':'<span class="chip" style="color:#98a2b3;text-decoration:line-through">취소</span>';
@@ -344,7 +344,7 @@ function renderNoti(){
     <div class="pb anote">* 데모 일정을 바꾸거나 해지하면 예약된 알림이 바뀌거나 취소됩니다. 기간 미지정(무기한) 데모는 데모 종료 예정 · 최초 정기 결제 예정 알림 대상이 아닙니다</div></div>`; }
 function renderAudit(){
   $('crumbB').textContent='관리자 감사 이력';
-  const rows=[['2026-12-20 14:02','박관리','서비스 관리','스마트 OCR','최대 수량','2대','3대'],['2026-12-18 11:30','박관리','기타 할인 옵션 관리','스마트 OCR 신규 영업(1년)','옵션 추가','—','시작일 · 종료일 입력, 사용'],['2026-12-10 09:15','박관리','장비 관리','스캐너','장비비','15,000','15,000 (확인 필요)'],['2026-11-30 16:40','박관리','서비스 관리','풀패키지(키오스크)','사용','사용','신규 판매 중단']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td>${r[4]}</td><td class="hint">${r[5]}</td><td>${r[6]}</td></tr>`).join('');
+  const rows=[['2026-12-20 14:02','박관리','서비스 관리','스마트 OCR','최대 수량','2대','3대'],['2026-12-18 11:30','박관리','기타 할인 옵션 관리','스마트 OCR 신규 영업(1년)','옵션 추가','—','시작일 · 종료일 입력, 사용'],['2026-12-10 09:15','박관리','장비 관리','스캐너','장비비','15,000','15,000 (확인 필요)'],['2026-11-30 16:40','박관리','서비스 관리','풀패키지 (키오스크)','사용','사용','신규 판매 중단']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td>${r[4]}</td><td class="hint">${r[5]}</td><td>${r[6]}</td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="auList"><div class="ph"><h3>관리자 감사 이력</h3></div>${tbl(['일시','변경자','메뉴','대상','항목','변경 전','변경 후'],rows,'auTbl')}<div class="pb anote">* 단가 · 할인율 · 할인 옵션은 권한이 있는 관리자만 바꿀 수 있습니다</div></div>`; }
 function render(){ document.querySelectorAll('.demo [data-pg]').forEach(b=>b.classList.toggle('on',b.dataset.pg===S.pg)); const vb=document.querySelector('.demo [data-vip]'); vb.classList.toggle('on',!!S.vipPh);
   const P={list:renderList,reg:renderReg,partner:renderPartner,plist:renderPList,svcset:renderSvcSet,equip:renderEquip,etcopt:renderEtcOpt,audit:renderAudit,noti:renderNoti}; (P[S.pg]||renderReg)();
