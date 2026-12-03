@@ -87,8 +87,7 @@
       <td><span class="dates">신청일<b class="req">*</b> <input class="fi sm" type="date" value="2027-01-10"> 계약일<b class="req">*</b> <input class="fi sm" type="date" value="2027-01-12"> 설치 예정일 <input class="fi sm" type="date" value="2027-01-20"> 설치일<b class="req">*</b> <input class="fi sm" type="date" value="2027-01-20"> 과금 시작일<b class="req">*</b> <input class="fi sm" type="date" value="2027-02-05"></span> </td>
       <td class="num"><button class="btn sm" data-own="KIOSK">공통 정보로</button></td></tr><tr data-row="D2"><td><b>스마트 2D</b></td><td><select class="fi sm" data-st="D2"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option selected="">데모</option><option>승인</option><option>테스트</option><option>정지</option><option>해지</option></select></td>
       <td><span class="hint">공통 정보</span> <span class="dates" id="demoRow">데모 기간 <b>2027-01-05 ~ 2027-02-04</b> <label class="hint"><input type="checkbox" data-dinf=""> 기간 없음</label> <span class="hint">(30일 · 넘기면 연장 사유 필수 · 끝나면 승인으로 자동 전환, 다음 정기 결제일부터 과금)</span></span>
-      <span class="dates" id="demoCard">결제 카드 <b>등록됨 · 신한 **** 1234</b></span>
-      <span class="dates" id="demoNoti">종료 전 알림 <b>2027-01-28 (7일 전) · 2027-02-03 (1일 전)</b> <span class="hint">약국 알림톡 · 담당자 알림 — 데모 종료일 · 첫 결제일 2027-02-05 · 결제 예정 금액 · 등록 카드</span> <span class="tag chk">확인 필요</span></span></td>
+      <span class="dates" id="demoNoti">종료 전 알림 <b>2027-01-28 (7일 전) · 2027-02-03 (1일 전)</b> <span class="hint">약국 알림톡 · 담당자 알림 — 데모 종료일 · 첫 결제일 2027-02-05 · 결제 예정 금액 · 등록 카드</span> <span class="tag v2">2차 개발</span></span></td>
       <td class="num"><button class="btn sm" data-own="D2">개별 설정</button></td></tr><tr data-row="PF"><td><b>파머시 퍼스트</b></td><td><select class="fi sm" data-st="PF"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option>데모</option><option>승인</option><option>테스트</option><option selected="">정지</option><option>해지</option></select><div class="hint">과금 제외</div></td>
       <td><span class="hint">공통 정보</span> <span class="dates">정지 시작일 <input class="fi sm" type="date" value="2027-01-20"> 정지 사유 <input class="fi sm" placeholder="사유" value=""></span></td>
       <td class="num"><button class="btn sm" data-own="PF">개별 설정</button></td></tr><tr data-row="POS"><td><b>굿팜 POS</b></td><td><select class="fi sm" data-st="POS"><option>신청</option><option>설치 예정</option><option>2차 설치 예정</option><option>설치 완료</option><option>데모</option><option>승인</option><option>테스트</option><option>정지</option><option selected="">해지</option></select><div class="hint">과금 제외</div></td>
@@ -122,7 +121,8 @@
     <div class="line"></div><dl><dt>공급가액</dt><dd>90,000</dd><dt>부가세 (10%)</dt><dd>9,000</dd></dl>
     <div class="tot"><span>총 과금액</span><b>99,000원</b></div>
     <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>
-    <button class="btn pri" id="saveBtn" style="width:100%;margin-top:10px;height:38px" data-toast="시안 — 저장하면 새 버전(v4)이 되고 v3은 아카이브에 남습니다">저장</button></div></div></div></div>
+    <div class="dates" id="payCard" style="margin-top:10px">정기 결제 카드 <b>신한카드 · 뒤 4자리 1234</b> <span class="hint">약국 정기 결제 영역의 카드</span></div>
+    <button class="btn pri" id="saveBtn" style="width:100%;margin-top:10px;height:38px">저장</button></div></div></div></div>
   </div>
 </div>
 <div id="toast" style="display:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2f33;color:#fff;padding:10px 16px;border-radius:8px;font-size:12.5px;z-index:99"></div>
