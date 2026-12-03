@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap">
-  <aside class="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">약국관리</div><div class="side-item on">약국 관리</div><div class="side-item">신규 약국 관리</div><div class="side-item">약국 결제 관리</div><div class="side-grp">서비스 설정</div><div class="side-item" data-pg="svcset">서비스 관리</div><div class="side-item" data-pg="equip">장비 관리</div><div class="side-item" data-pg="etcopt">기타 할인 옵션 관리</div><div class="side-item" data-pg="audit">관리자 감사 이력</div><div class="side-grp">운영</div><div class="side-item" data-pg="noti">운영 알림</div></aside>
+  <aside class="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">약국관리</div><div class="side-item on">약국 관리</div><div class="side-item">신규 약국 관리</div><div class="side-item">약국 결제 관리</div><div class="side-grp">서비스 설정</div><div class="side-item" data-pg="svcset">서비스 관리</div><div class="side-item" data-pg="equip">장비 관리</div><div class="side-item" data-pg="etcopt">금액 할인 옵션 관리</div><div class="side-item" data-pg="audit">관리자 감사 이력</div><div class="side-grp">운영</div><div class="side-item" data-pg="noti">운영 알림</div></aside>
   <div class="main">
     <div class="topbar"><span class="crumb">약국관리 &gt; 약국 관리 &gt; 상세 &gt; <b id="crumbB">서비스 등록</b></span>
       <span class="demo">시안 화면 <button data-pg="plist">약국 목록</button><button data-pg="list">약국 서비스 목록</button><button data-pg="reg">서비스 등록 · 수정</button><button data-pg="partner">제휴 · 지원</button><button data-vip>약국 VIP</button></span></div>
@@ -111,7 +111,7 @@ const BILL=new Set(['승인','데모','설치 완료','설치 예정','2차 설�
 // 상태별 필수 일자 — 저장할 때 * 항목이 비어 있으면 저장 버튼 비활성. 승인일은 승인으로 바뀐 날로 자동 기록(데모 종료 시 자동 전환)
 const REQ={'신청':['신청일'],'설치 예정':['신청일','설치 예정일'],'2차 설치 예정':['신청일','설치일','설치 예정일(2차)'],'설치 완료':['신청일','설치일'],'데모':['신청일','설치일','데모 시작일','데모 종료일'],'승인':['신청일','계약일','설치일','과금 시작일'],'테스트':['신청일'],'정지':['정지 시작일','정지 사유'],'해지':['해지일','해지 사유']};
 const XR=['계약 할인','보상 · 테스트','기타'];
-// 기타 할인 옵션 — 서비스 설정 › 기타 할인 옵션 관리(시작일 · 종료일 입력 여부, 사유 직접 입력)
+// 금액 할인 옵션 — 서비스 설정 › 금액 할인 옵션 관리(시작일 · 종료일 입력 여부, 사유 직접 입력)
 const ETC=[['','없음',0,0,0],['프로모션 할인','프로모션 할인',1,1,0],['영구 할인','영구 할인',1,0,0],['이벤트 할인','이벤트 할인',0,1,0],['신규 영업 할인','스마트 OCR 신규 영업(1년)',1,1,0],['기존 요금 유지','기존 요금 유지(요금 변경 예외)',1,1,1],['기타','기타(직접 입력)',0,0,1]];
 const VERS=[{v:3,at:'2026-12-20 10:05',who:'김운영',memo:'굿팜 POS 개별 할인 등록'},{v:2,at:'2026-09-15 14:20',who:'김운영',memo:'POS 장비 교체 재설치'},{v:1,at:'2024-06-22 09:30',who:'이영업',memo:'최초 등록'}];
 const S={pg:'reg',stopped:new Set(),su:'',alertT:'',vipPh:0,vipSvc:0,lock:0,dInf:0,card:0,
@@ -170,25 +170,32 @@ function qd(C){
   const rows=C.codes.map(c=>{ const v=SV[c], l=C.L[c], x=S.xd[c]||{a:0,r:'',m:''};
     return `<tr data-q="${c}"><td><b>${v.n}</b>${v.rate===0?'<span class="tag ex">할인 제외</span>':''}${l.vip?'<span class="tag vip">VIP 지원 · 0원</span>':''}${l.drs?'<span class="tag drs">DRS 지원 −'+fmt(l.drs)+'</span>':''}</td>
       <td class="num">${fmt(v.svc+v.eq)}${v.eq?`<div class="hint">서비스 ${fmt(v.svc)} + 장비 ${fmt(v.eq)}</div>`:''}</td>
-      <td>${v.qty?`<span class="qty"><button data-qm="${c}">−</button><span>${S.q[c]||1}</span><button data-qp="${c}">+</button></span><div class="hint">최대 ${v.max}대</div>`:'1'}</td>
+      <td>${v.qty?`<span class="qty"><button data-qm="${c}">−</button><span>${S.q[c]||1}</span><button ${S.stopped.has(c)?'disabled style="opacity:.35;cursor:not-allowed"':`data-qp="${c}"`}>+</button></span><div class="hint">${S.stopped.has(c)?'신규 판매 중단 · 늘리기 불가':'최대 '+v.max+'대'}</div>`:'1'}</td>
       ${S.vipPh&&S.vipSvc?`<td>${v.vip?`<input type="checkbox" data-vipc="${c}" ${S.vipCode===c?'checked':''}>`:''}</td>`:''}
 
-      <td class="num">${l.comb?'<span class="red">−'+fmt(l.comb)+'</span>':'0'}${S.rateCase&&RATEH[c]?`<div id="oldRate" style="margin-top:3px"><span class="tag stop" style="margin:0">이전 할인율 ${v.rate}%</span><div class="hint">${RATEH[c].hist[0][1]} 기준 · 현재 ${RATEH[c].now}%</div></div>`:''}</td>
+      <td class="num">${l.comb?'<span class="red">−'+fmt(l.comb)+'</span>':'0'}${S.rateCase&&RATEH[c]?`<div id="oldRate" style="margin-top:3px"><span class="tag stop" style="margin:0">이전 할인율 ${v.rate}%</span><div class="hint">${RATEH[c].hist[0][1].replace('이전 : ','')} 등록 · 현재 ${RATEH[c].now}%</div></div>`:''}</td>
       <td>${v.rate===0?'<span class="hint">할인 제외</span>':`<input class="fi sm" style="width:90px;text-align:right" data-xd="${c}" value="${x.a?fmt(x.a):''}" placeholder="0"> <select class="fi sm" data-xr="${c}"><option value="">사유</option>${opt(XR,x.r)}</select>${x.r==='기타'?' <input class="fi sm" data-xm="'+c+'" style="width:110px" placeholder="메모 *" value="'+(x.m||'')+'">':''}<div class="hint">최대 ${fmt(l.list-l.comb-l.vip-l.drs)}</div>`}</td>
       <td class="num"><b>${l.pct}%</b><div class="hint">${l.comb||l.xd||l.drs?'−'+fmt(l.comb+l.xd+l.drs):''}</div></td>
       <td class="num"><b>${fmt(l.amt)}</b></td></tr>`; }).join('');
   const e=S.etc, eo=ETC.find(x=>x[0]===e.o)||ETC[0];
   return `<div class="panel" id="secQd"><div class="ph"><h3>3. 수량 및 할인</h3><span class="right"><button class="btn sm" id="cmpBtn">비교하기</button></span></div>
     <table class="t" id="qdTbl"><thead><tr><th>서비스</th><th class="num">정가</th><th>수량</th>${S.vipPh&&S.vipSvc?'<th>VIP 지원</th>':''}<th class="num">결합 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="pb" id="etcRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #eef0f2"><b style="width:70px">기타 할인</b>
+    <div class="pb" id="etcRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #eef0f2"><b style="width:70px">금액 할인</b>
       <select class="fi" id="etcO">${ETC.map(x=>`<option value="${x[0]}" ${x[0]===e.o?'selected':''}>${x[1]}</option>`).join('')}</select>
       ${eo[2]?`시작일 <input class="fi" type="date" id="etcF" value="${e.from}">`:''}${eo[3]?`종료일 <input class="fi" type="date" id="etcT" value="${e.to}">`:''}${eo[4]?`<input class="fi" id="etcM" placeholder="사유 *" value="${e.memo}">`:''}
       ${e.o?`<input class="fi" id="etcA" style="width:110px;text-align:right" value="${e.a?fmt(e.a):''}" placeholder="금액"> 원 ${C.etcSt?`<span class="tag ${C.etcSt==='적용 중'?'eq':'stop'}">${C.etcSt}</span>`:''}`:''}</div>
+    <div class="pb" id="pxRes" style="border-top:1px solid #eef0f2"><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><input type="checkbox" data-pxres ${S.pxRes?'checked':''}> 요금 변경 예약 (이 약국)</label>${S.pxRes?`
+      <div style="display:grid;grid-template-columns:120px 1fr;gap:6px 10px;align-items:center;margin-top:8px">
+        <span class="hint">서비스</span><span><select class="fi sm" style="width:160px">${C.codes.map(c=>`<option ${c===(S.rateCase?'PF':'')?'selected':''}>${SV[c].n}</option>`).join('')}</select></span>
+        <span class="hint">변경 내용</span><span><label style="margin-right:12px"><input type="radio" name="pxk" checked> 서비스 관리 현재 기준으로(요금 · 결합 할인율)</label><label><input type="radio" name="pxk"> 직접 입력</label>${S.rateCase?' <span class="hint">파머시 퍼스트 결합 할인율 50% → 40%</span>':''}</span>
+        <span class="hint">적용 시작 청구월</span><span><select class="fi sm" style="width:110px">${opt(['2027-02','2027-03','2027-04'],'2027-03')}</select> <span class="hint">그 달 정기 결제분부터</span></span>
+      </div>
+      <div class="anote" style="margin-top:6px">* 지난 청구월은 그대로이고, 적용 시작 청구월 정기 결제부터 바뀐 요금으로 결제됩니다</div>`:''}</div>
     <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div>`; }
 function sumPanel(C){
   return `<div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3></div><div class="pb">`+
     C.codes.map(c=>{ const l=C.L[c]; return `<div class="svc"><span>${SV[c].n}${l.q>1?' ×'+l.q:''}<small>${l.vip?'VIP 지원 0원':l.comb||l.xd||l.drs?`결합 ${fmt(l.comb)}${l.xd?' · 개별 '+fmt(l.xd):''}${l.drs?' · DRS '+fmt(l.drs):''} · 총 ${l.pct}%`:SV[c].rate===0?'할인 제외':'정가'}</small></span><b>${fmt(l.amt)}</b></div>`; }).join('')+
-    `<div class="line"></div><dl><dt>정가 합계</dt><dd>${fmt(C.list-C.vip)}</dd><dt>결합 할인</dt><dd class="red">${C.comb?'−'+fmt(C.comb):'0'}</dd><dt>개별 할인</dt><dd class="red">${C.xd?'−'+fmt(C.xd):'0'}</dd>${C.drs?`<dt>DRS 지원 할인</dt><dd class="red">−${fmt(C.drs)}</dd>`:''}<dt>기타 할인</dt><dd class="red">${C.etc?'−'+fmt(C.etc):'없음'}</dd></dl>
+    `<div class="line"></div><dl><dt>정가 합계</dt><dd>${fmt(C.list-C.vip)}</dd><dt>결합 할인</dt><dd class="red">${C.comb?'−'+fmt(C.comb):'0'}</dd><dt>개별 할인</dt><dd class="red">${C.xd?'−'+fmt(C.xd):'0'}</dd>${C.drs?`<dt>DRS 지원 할인</dt><dd class="red">−${fmt(C.drs)}</dd>`:''}<dt>금액 할인</dt><dd class="red">${C.etc?'−'+fmt(C.etc):'없음'}</dd></dl>
     <div class="line"></div><dl><dt>공급가액</dt><dd>${fmt(C.supply)}</dd><dt>부가세 (10%)</dt><dd>${fmt(C.vat)}</dd></dl>
     <div class="tot"><span>총 과금액</span><b>${fmt(C.total)}원</b></div>
     <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>
@@ -205,9 +212,9 @@ function renderList(){ const C=calc();
   const arc=VERS.slice(1).map(v=>`<tr class="arc"><td></td><td><span class="ver" style="background:#98a2b3">v${v.v}</span>아카이브</td><td>${v.v===2?'키오스크 ×2 · 스마트2D · 파머시 퍼스트 · 굿팜 POS':'키오스크 · 굿팜 POS'}</td><td>${v.v===2?'승인':'승인'}</td><td class="num">${v.v===2?'102,300':'49,500'}</td><td>${v.who} · ${v.at}</td><td class="hint">${v.memo} · 조회 전용</td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="svcList"><div class="ph"><h3>약국 서비스 목록</h3><span class="chip ${S.vipPh?'on':''}">약국 VIP ${S.vipPh?'ON':'OFF'}</span><span class="chip ${S.vipSvc?'on':''}">서비스 VIP ${S.vipSvc?'ON':'OFF'}</span><span class="right"><button class="btn sm pri" data-pg="reg">서비스 등록</button></span></div>
     <table class="t"><thead><tr><th></th><th>버전</th><th>서비스</th><th>상태</th><th class="num">총 과금액(부가세 포함)</th><th>담당자 · 저장일시</th><th></th></tr></thead><tbody>${cur}${arc}</tbody></table>
-    <div class="pb anote">* 총 과금액은 오늘 기준으로 다시 계산합니다(기타 할인 기간 반영)</div></div>`; }
+    <div class="pb anote">* 총 과금액은 오늘 기준으로 다시 계산합니다(금액 할인 기간 반영)</div></div>`; }
 
-/* ── 추가 화면 (12-02 회의 반영) ── 비교하기 · 제휴 · 지원 · 약국관리 목록 · 서비스 설정(서비스 관리 · 장비 관리 · 기타 할인 옵션 · 감사 이력) */
+/* ── 추가 화면 (12-02 회의 반영) ── 비교하기 · 제휴 · 지원 · 약국관리 목록 · 서비스 설정(서비스 관리 · 장비 관리 · 금액 할인 옵션 · 감사 이력) */
 const tbl=(h,rows,id)=>`<table class="t"${id?` id="${id}"`:''}><thead><tr>${h.map(x=>`<th${/^수량/.test(x)?' style="text-align:center"':/금액|요금|장비비|%|할인/.test(x)&&!/옵션|사유/.test(x)?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 const yn=v=>v?'<span class="chip on">사용</span>':'<span class="chip">미사용</span>';
 // 비교하기 — 기존(슈퍼어드민) 서비스와 작성 중 서비스를 같은 표 형식으로(이관 검증). '다시 보지 않기' → '비교 필요' 배지가 사라짐
@@ -219,17 +226,17 @@ function cardModal(){
   return box('cardNeed',`<div class="ph"><h3>결제 카드 등록</h3></div><div class="pb" style="padding-bottom:0"><div class="lock" style="margin:0">이 약국에 등록된 정기 결제 카드가 없습니다. 결제 카드를 등록해야 저장할 수 있습니다.</div></div>
     <div class="pb">${f('카드 별명')}${f('카드 번호','하이픈(-)을 제외하고 입력해주세요.')}${f('유효기간(월)','MM')}${f('유효기간(년)','YY')}${f('생년월일 6자리 또는 사업자번호')}${f('카드 비밀번호 앞 2자리')}${f('구매자명')}</div>
     <div class="pb" style="display:flex;gap:8px;justify-content:center;border-top:1px solid #eef0f2"><button class="btn sm" data-cardx>취소</button><button class="btn sm pri" data-cardok>등록</button></div>`); }
-// 서비스 설정 추가 · 수정 창 — 서비스 · 장비 · 기타 할인 옵션. 목록 행을 누르면 수정, 위 버튼은 추가. 삭제 대신 '사용 안 함'(이미 쓰는 약국 이력 보존)
+// 서비스 설정 추가 · 수정 창 — 서비스 · 장비 · 금액 할인 옵션. 목록 행을 누르면 수정, 위 버튼은 추가. 삭제 대신 '사용 안 함'(이미 쓰는 약국 이력 보존)
 // 사용 중(약국이 쓰는 중)이면 연결 장비 · 연결 서비스 · 기간 유형 · 사유 방식은 잠금 — 바꾸려면 새로 추가하고 기존 것은 사용 안 함. 요금 · 할인율 · 장비비는 적용 시작월(다음 청구월부터)
 // 저장하면 서비스 설정 › 관리자 감사 이력에 한 줄(일시 · 변경자 · 메뉴 · 대상 · 항목 · 변경 전 · 후)
 const EQ_OF={KIOSK:'키오스크',OCR:'스캐너'}, EQS=[['키오스크',15000,'키오스크',1,1],['스캐너',15000,'스마트 OCR',1,1],['라벨 프린터',10000,'',0,0,1]];   // [5]=1 : 등록만 하고 한 번도 사용으로 둔 적 없음(삭제 가능)
-// 요금 변경 예약 — 새 요금 · 적용 시작 청구월 · 적용 대상. 적용 월 정기 결제를 만들 때 약국마다 새 요금으로 다시 계산(결합 할인 다시 계산, 개별 · 기타 할인 금액 그대로, 지난 청구는 그대로)
+// 요금 변경 예약 — 새 요금 · 적용 시작 청구월 · 적용 대상. 적용 월 정기 결제를 만들 때 약국마다 새 요금으로 다시 계산(결합 할인 다시 계산, 개별 · 금액 할인 금액 그대로, 지난 청구는 그대로)
 // 결합 할인율 변경 이력 — 새 할인율은 새로 등록하는 약국부터. 약국 서비스마다 '적용 할인율 · 할인율 기준(적용 시작 청구월)'을 저장해 이전 / 현재 기준을 구분
 const RATEH={PF:{now:40,from:'2027-01',hist:[['50%','이전 : ~ 2026년 12월'],['40%','신규 : 2027년 1월 ~']]}};
-const RES={OCR:{fee:40000,from:'2027-03',tgt:'기존 + 신규 전체',n:318,before:15452250,hist:[['30,000','현재 : 2024년 6월 ~ 2027년 2월'],['40,000','예약 : 2027년 3월 ~']]}};
+const RES={OCR:{fee:40000,from:'2027-03',tgt:'신규 약국만',n:318,before:15452250,hist:[['30,000','현재 : 2024년 6월 ~ 2027년 2월'],['40,000','예약 : 2027년 3월 ~']]}};
 const SVD=[{n:'예시 신규 서비스',g:'basic',svc:20000,eq:0,rate:50}];   // 등록만 하고 한 번도 판매 중으로 둔 적 없는 서비스(삭제 가능 예시)
-const EOD=[['봄맞이 할인','봄맞이 할인',1,1,0]];   // 등록만 하고 한 번도 사용으로 둔 적 없는 기타 할인 옵션(삭제 가능 예시)
-const EOUSE={'프로모션 할인':12,'영구 할인':3,'이벤트 할인':0,'신규 영업 할인':8,'기타':5,'풀패키지 전환':21};   // 기타 할인 옵션을 쓰는 약국 수(예시)
+const EOD=[['봄맞이 할인','봄맞이 할인',1,1,0]];   // 등록만 하고 한 번도 사용으로 둔 적 없는 금액 할인 옵션(삭제 가능 예시)
+const EOUSE={'프로모션 할인':12,'영구 할인':3,'이벤트 할인':0,'신규 영업 할인':8,'기타':5,'풀패키지 전환':21};   // 금액 할인 옵션을 쓰는 약국 수(예시)
 const USE_N={KIOSK:412,OCR:318,D2:96,MOCR:57,PF:203,POS:388,EDB:24,ESL:9,MPH:140};   // 서비스를 쓰는 약국 수(예시)
 function resBlock(k,v){ const on=S.resOn==null?!!RES[k]:S.resOn, r=RES[k], wf=n=>Number(n).toLocaleString('ko-KR');
   return `<div id="fSvcRes" style="margin:6px 0 10px 160px;border:1px solid #e4e7ea;border-radius:8px;padding:10px 12px;background:#fafbfc">
@@ -237,11 +244,11 @@ function resBlock(k,v){ const on=S.resOn==null?!!RES[k]:S.resOn, r=RES[k], wf=n=
     <div style="display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center">
       <span class="hint">새 서비스 요금</span><span><input class="fi sm" style="width:100px" value="${r?wf(r.fee):''}" placeholder="0"> 원 <span class="hint">부가세 별도</span></span>
       <span class="hint">적용 시작 청구월</span><span><select class="fi sm" style="width:110px">${opt(['2027-02','2027-03','2027-04'],r?r.from:'2027-02')}</select> <span class="hint">그 달 정기 결제분부터</span></span>
-      <span class="hint">적용 대상</span><span><label style="margin-right:10px"><input type="radio" name="rt" ${!r||r.tgt==='신규 약국만'?'checked':''}> 신규 약국만</label><label style="margin-right:10px"><input type="radio" name="rt" ${r&&r.tgt==='기존 + 신규 전체'?'checked':''}> 기존 + 신규 전체</label><label><input type="radio" name="rt"> 기존 약국은 <input class="fi sm" style="width:40px" value="3"> 개월 뒤부터</label></span>
+      <span class="hint">적용 대상</span><span>새로 등록하는 약국</span>
     </div>
     ${r?`
     <table class="t" style="margin-top:8px"><thead><tr><th>서비스 요금</th><th>구분</th></tr></thead><tbody>${r.hist.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td></tr>`).join('')}</tbody></table>`:''}
-    <div class="anote" style="margin-top:6px">* 지난 청구월은 그대로이고, 적용 시작 청구월 정기 결제부터 새 요금으로 결제됩니다</div>`:''}</div>`; }
+    <div class="anote" style="margin-top:6px">* 이미 쓰는 약국은 약국 상세 › 서비스 등록에서 약국별로 요금 변경을 예약합니다</div>`:''}</div>`; }
 function setDlg(){
   const row=(l,body,req,id)=>`<label${id?` id="${id}"`:''} style="display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;margin:9px 0"><span>${l}${req?'<b class="req">*</b>':''}</span><span>${body}</span></label>`;
   const inp=(ph,w,v,dis)=>`<input class="fi" style="width:${w||'100%'}" placeholder="${ph||''}" value="${v==null?'':v}" ${dis?'disabled':''}>`;
@@ -274,7 +281,7 @@ function setDlg(){
     row('연결 서비스',use?`<b>${r[2]}</b> ${lock} <span class="hint">사용 중 · 변경 불가</span>`:`<select class="fi" style="width:200px"><option>선택</option>${others.map(x=>`<option>${x}</option>`).join('')}</select>`)+
     row('사용',rad('eu',['사용','사용 안 함'],dr?'사용 안 함':'사용'),1)+audit,dr); }
   if(S.dlg==='eo'||S.dlg==='eoE'){ const dr=ed&&String(key).startsWith('D'), r=!ed?null:dr?EOD[+String(key).slice(1)]:ETC[key], n=ed?(EOUSE[r[0]]||0):0, use=n>0, pt=!ed?'시작일 + 종료일':r[2]&&r[3]?'시작일 + 종료일':r[2]?'시작일만':r[3]?'종료일만':'기간 없음';
-    return box(ed?'dlgEoE':'dlgEo',ed?'기타 할인 옵션 수정 · '+r[1]:'기타 할인 옵션 추가',
+    return box(ed?'dlgEoE':'dlgEo',ed?'금액 할인 옵션 수정 · '+r[1]:'금액 할인 옵션 추가',
     (use?`<div class="lock" style="margin:0 0 8px">사용 중인 약국이 있어 기간 유형 · 사유 방식은 변경할 수 없습니다 — 바꾸려면 새 옵션을 추가하고 이 옵션은 사용 안 함으로 두세요</div>`:'')+
     row('옵션명',inp('예: 프로모션 할인','',ed?r[1]:''),1)+
     row('기간 유형',use?`<b data-lkalert="변경" style="cursor:pointer">${pt}</b> ${lock}`:rad('ep',['시작일 + 종료일','시작일만','종료일만','기간 없음'],pt),1,'fEoPer')+
@@ -286,7 +293,7 @@ function setDlg(){
 function cmpModal(C){
   const OLD=[['키오스크',45000,2,'0%',75000],['스마트2D',30000,1,'50%',15000],['파머시 퍼스트',40000,1,'50%',20000],['굿팜 POS',20000,1,'100%',0]], ot=OLD.reduce((a,r)=>a+r[4],0)-4000;
   const L=`<table class="t"><thead><tr><th>옵션</th><th class="num">금액</th><th class="num">수량</th><th class="num">할인</th><th class="num">총액</th></tr></thead><tbody>${OLD.map(r=>`<tr><td>${r[0]}</td><td class="num">${fmt(r[1])}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${fmt(r[4])}</td></tr>`).join('')}<tr><td colspan="4">금액 할인</td><td class="num red">−4,000</td></tr><tr><td colspan="4"><b>공급가액 · 부가세 포함</b></td><td class="num"><b>${fmt(ot)} · ${fmt(ot*1.1)}</b></td></tr></tbody></table>`;
-  const R=`<table class="t"><thead><tr><th>서비스</th><th class="num">정가</th><th class="num">수량</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${C.codes.map(c=>{ const l=C.L[c]; return `<tr><td>${SV[c].n}</td><td class="num">${fmt(SV[c].svc+SV[c].eq)}</td><td class="num">${l.q}</td><td class="num">${l.pct}%</td><td class="num">${fmt(l.amt)}</td></tr>`; }).join('')}<tr><td colspan="4">기타 할인</td><td class="num red">${C.etc?'−'+fmt(C.etc):'0'}</td></tr><tr><td colspan="4"><b>공급가액 · 부가세 포함</b></td><td class="num"><b>${fmt(C.supply)} · ${fmt(C.total)}</b></td></tr></tbody></table>`;
+  const R=`<table class="t"><thead><tr><th>서비스</th><th class="num">정가</th><th class="num">수량</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${C.codes.map(c=>{ const l=C.L[c]; return `<tr><td>${SV[c].n}</td><td class="num">${fmt(SV[c].svc+SV[c].eq)}</td><td class="num">${l.q}</td><td class="num">${l.pct}%</td><td class="num">${fmt(l.amt)}</td></tr>`; }).join('')}<tr><td colspan="4">금액 할인</td><td class="num red">${C.etc?'−'+fmt(C.etc):'0'}</td></tr><tr><td colspan="4"><b>공급가액 · 부가세 포함</b></td><td class="num"><b>${fmt(C.supply)} · ${fmt(C.total)}</b></td></tr></tbody></table>`;
   const same=ot===C.supply;
   return `<div id="cmpDlg" style="position:fixed;inset:0;background:rgba(17,24,39,.38);display:flex;align-items:center;justify-content:center;z-index:50"><div class="panel" style="width:min(1000px,96%)"><div class="ph"><h3>비교하기 — 기존 서비스 · 작성 중 서비스</h3><span class="right"><button class="btn sm" data-cmpx>닫기</button></span></div>
     <div class="pb" style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div><b>기존 (슈퍼어드민)</b>${L}</div><div><b>작성 중</b>${R}</div></div>
@@ -327,13 +334,13 @@ function renderEquip(){
   $('content').innerHTML=`<div class="panel" id="eqList"><div class="ph"><h3>장비 관리</h3><span class="right"><button class="btn sm pri" data-dlg="eq">장비 추가</button></span></div>${tbl(['장비','장비비 (부가세 별도)','연결 서비스','사용'],rows,'eqTbl')}
     <div class="pb anote" id="eqNote">* 행을 누르면 수정 창이 열립니다. 장비 마스터(장비 · 장비비 · 연결 서비스)를 관리하고, 약국별 설치 수량은 서비스 등록의 수량으로 관리합니다<br>* 약국별 설치 · 교체 · 회수 이력은 별도 장비 관리 메뉴에서 관리합니다 <span class="tag v2">2차 개발</span></div></div>`; }
 function renderEtcOpt(){
-  $('crumbB').textContent='기타 할인 옵션 관리';
+  $('crumbB').textContent='금액 할인 옵션 관리';
   const rows=ETC.map((r,i)=>i?`<tr data-edit="eoE:${i}" style="cursor:pointer"><td><b>${r[1]}</b></td><td>${r[2]?'입력':'—'}</td><td>${r[3]?'입력':'—'}</td><td>${r[4]?'입력':'—'}</td><td>${r[3]?'종료 7일 전 담당자':'—'}</td><td>${yn(1)}</td></tr>`:'').join('')+`<tr><td><b>풀패키지 전환</b></td><td>입력</td><td>—</td><td>—</td><td>—</td><td>${yn(1)}</td></tr>`+EOD.map((r,i)=>`<tr data-edit="eoE:D${i}" style="cursor:pointer"><td><b>${r[1]}</b></td><td>입력</td><td>입력</td><td>—</td><td>종료 7일 전 담당자</td><td>${yn(0)}</td></tr>`).join('');
-  $('content').innerHTML=`<div class="panel" id="eoList"><div class="ph"><h3>기타 할인 옵션 관리</h3><span class="right"><button class="btn sm pri" data-dlg="eo">옵션 추가</button></span></div>${tbl(['옵션','시작일','종료일','사유 직접 입력','종료 알림 <span class="tag chk">1차 개발 포함 여부 확인 필요</span>','사용'],rows,'eoTbl')}
+  $('content').innerHTML=`<div class="panel" id="eoList"><div class="ph"><h3>금액 할인 옵션 관리</h3><span class="right"><button class="btn sm pri" data-dlg="eo">옵션 추가</button></span></div>${tbl(['옵션','시작일','종료일','사유 직접 입력','종료 알림 <span class="tag chk">1차 개발 포함 여부 확인 필요</span>','사용'],rows,'eoTbl')}
     <div class="pb anote">* 행을 누르면 수정 창이 열립니다. 사용 중인 약국이 있는 옵션은 기간 유형 · 사유 방식을 바꾸거나 삭제하려 하면 '사용 중인 약국이 있어 변경할 수 없습니다' 알림이 뜹니다(이미 받은 종료 알림 · 적용 기간과 어긋나지 않게)<br>* 사용을 끄면 새로 고를 때만 빠지고, 이미 저장된 약국에는 그대로 보입니다</div></div>`; }
 
 // 운영 알림(1차 · 일정 확인 필요) — 담당자가 처리해야 할 일을 알림으로 모으고, 예약 · 발송 이력을 남긴다. 채널 : 카카오 알림톡 · 어드민 사이트 알림 · 발송 시점 · 받는 사람은 추가 기획
-const NT=[['결제 실패','정기 · 수기 결제가 실패했을 때','약국 결제 관리(결제 실패)'],['데모 종료 예정','기간 지정 데모의 종료일 전','약국 상세 › 서비스 등록'],['최초 정기 결제 예정','데모가 끝나 처음 정기 결제하기 전','약국 상세 › 정기 결제'],['데모 종료 · 미과금','데모가 끝났는데 최초 정기 결제가 안 됐을 때','약국 관리 목록(데모 종료 · 미과금)'],['결제 취소 반환금 입금 필요','정산 후 취소 요청 중일 때','약국 결제 관리(취소 요청 중)'],['기타 할인 종료 예정','종료일이 있는 기타 할인의 종료일 전','약국 상세 › 서비스 등록'],['계약 확인 필요','서비스 등록 금액과 결제 예정 금액이 다를 때','서비스 청구 통계(계약 확인 필요)'],['요금 변경 예정 <span class="tag chk">확인 필요</span>','서비스 관리에서 예약한 요금 변경의 적용 청구월 전(약국 안내 포함)','서비스 설정 › 서비스 관리']];
+const NT=[['결제 실패','정기 · 수기 결제가 실패했을 때','약국 결제 관리(결제 실패)'],['데모 종료 예정','기간 지정 데모의 종료일 전','약국 상세 › 서비스 등록'],['최초 정기 결제 예정','데모가 끝나 처음 정기 결제하기 전','약국 상세 › 정기 결제'],['데모 종료 · 미과금','데모가 끝났는데 최초 정기 결제가 안 됐을 때','약국 관리 목록(데모 종료 · 미과금)'],['결제 취소 반환금 입금 필요','정산 후 취소 요청 중일 때','약국 결제 관리(취소 요청 중)'],['금액 할인 종료 예정','종료일이 있는 금액 할인의 종료일 전','약국 상세 › 서비스 등록'],['계약 확인 필요','서비스 등록 금액과 결제 예정 금액이 다를 때','서비스 청구 통계(계약 확인 필요)'],['요금 변경 예정 <span class="tag chk">확인 필요</span>','서비스 관리에서 예약한 요금 변경의 적용 청구월 전(약국 안내 포함)','서비스 설정 › 서비스 관리']];
 const NL=[['2027-01-28 09:00','데모 종료 예정','예시새봄약국','스마트2D · 종료일 2027-02-04','예약'],['2027-01-28 09:00','최초 정기 결제 예정','예시새봄약국','결제 예정일 2027-02-05 · 스마트2D 외 1개 · 결합 할인 −15,000 · 결제 예정 금액 49,500원(부가세 포함)','예약'],['2027-01-20 10:05','결제 취소 반환금 입금 필요','예시온누리약국','반환금 49,500원 · 페이앱 계좌 입금 후 취소 완료','발송'],['2027-01-05 10:03','결제 실패','예시사랑약국','1월 서비스 이용료 71,500원 · 기타오류(8326 : 사용 한도 초과)','발송'],['2027-01-05 10:03','결제 실패','예시늘봄약국','1월 서비스 이용료 49,500원 · 기타오류(8324 : 거래 정지 카드)','발송'],['2026-12-30 14:20','데모 종료 예정','예시중앙약국','파머시 퍼스트 · 종료일 2027-01-10 → 일정 변경으로 취소','취소']];
 function renderNoti(){
   $('crumbB').textContent='운영 알림';
@@ -344,7 +351,7 @@ function renderNoti(){
     <div class="pb anote">* 데모 일정을 바꾸거나 해지하면 예약된 알림이 바뀌거나 취소됩니다. 기간 미지정(무기한) 데모는 데모 종료 예정 · 최초 정기 결제 예정 알림 대상이 아닙니다</div></div>`; }
 function renderAudit(){
   $('crumbB').textContent='관리자 감사 이력';
-  const rows=[['2026-12-20 14:02','박관리','서비스 관리','스마트 OCR','최대 수량','2대','3대'],['2026-12-18 11:30','박관리','기타 할인 옵션 관리','스마트 OCR 신규 영업(1년)','옵션 추가','—','시작일 · 종료일 입력, 사용'],['2026-12-10 09:15','박관리','장비 관리','스캐너','장비비','15,000','15,000 (확인 필요)'],['2026-11-30 16:40','박관리','서비스 관리','풀패키지 (키오스크)','사용','사용','신규 판매 중단']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td>${r[4]}</td><td class="hint">${r[5]}</td><td>${r[6]}</td></tr>`).join('');
+  const rows=[['2026-12-20 14:02','박관리','서비스 관리','스마트 OCR','최대 수량','2대','3대'],['2026-12-18 11:30','박관리','금액 할인 옵션 관리','스마트 OCR 신규 영업(1년)','옵션 추가','—','시작일 · 종료일 입력, 사용'],['2026-12-10 09:15','박관리','장비 관리','스캐너','장비비','15,000','15,000 (확인 필요)'],['2026-11-30 16:40','박관리','서비스 관리','풀패키지 (키오스크)','사용','사용','신규 판매 중단']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td>${r[4]}</td><td class="hint">${r[5]}</td><td>${r[6]}</td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="auList"><div class="ph"><h3>관리자 감사 이력</h3></div>${tbl(['일시','변경자','메뉴','대상','항목','변경 전','변경 후'],rows,'auTbl')}<div class="pb anote">* 단가 · 할인율 · 할인 옵션은 권한이 있는 관리자만 바꿀 수 있습니다</div></div>`; }
 function render(){ document.querySelectorAll('.demo [data-pg]').forEach(b=>b.classList.toggle('on',b.dataset.pg===S.pg)); const vb=document.querySelector('.demo [data-vip]'); vb.classList.toggle('on',!!S.vipPh);
   const P={list:renderList,reg:renderReg,partner:renderPartner,plist:renderPList,svcset:renderSvcSet,equip:renderEquip,etcopt:renderEtcOpt,audit:renderAudit,noti:renderNoti}; (P[S.pg]||renderReg)();
@@ -362,6 +369,7 @@ function bind(){
   document.querySelectorAll('[data-dlg]').forEach(b=>b.onclick=()=>{ S.dlg=b.dataset.dlg; S.dlgKey=''; S.rateOn=null; render(); });
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ S.resOn=null; S.rateOn=null; const [d,k]=b.dataset.edit.split(':'); S.dlg=d; S.dlgKey=d==='svcE'||k.startsWith('D')?k:+k; render(); });
   document.querySelectorAll('[data-dlgx]').forEach(b=>b.onclick=()=>{ S.dlg=''; render(); });
+  document.querySelectorAll('[data-pxres]').forEach(x=>x.onchange=()=>{ S.pxRes=x.checked; render(); });
   document.querySelectorAll('[data-reson]').forEach(x=>x.onchange=()=>{ S.resOn=x.checked; render(); });
   document.querySelectorAll('[data-rateon]').forEach(x=>x.onchange=()=>{ S.rateOn=x.checked; render(); });
   document.querySelectorAll('[data-lkalert]').forEach(b=>b.onclick=e=>{ e.preventDefault(); S.alertT=b.dataset.lkalert; render(); });
