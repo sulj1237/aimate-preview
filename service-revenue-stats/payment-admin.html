@@ -601,5 +601,12 @@ const P0=new URLSearchParams(location.search).get('p'); if(['sub','cancel','bank
 setTimeout(()=>{ const h=location.hash&&document.getElementById(location.hash.slice(1)); if(h) h.scrollIntoView({block:'start'}); },60);
 const FS=new URLSearchParams(location.search).get('f')||S.f2; if(FS) fScene(FS); else render();
 </script>
+
+<script>/* 사이드 메뉴 — 이번 기획 화면은 그 화면으로 이동, 그 외 메뉴는 기존 어드민 화면(시안 없음) */
+(function(){ var NAV={'약국 관리':function(){ location.href='service-register.html#plist'; },'약국 결제 관리':function(){ location.href='index.html#pay'; }};
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('button');
+  if(b&&!b.onclick&&!b.disabled&&!Object.keys(b.dataset).length){ var bt=b.textContent.trim(); if(bt==='서비스등록'){ location.href='service-register.html#reg'; return; } if(['수정','A/S 등록','등록하기','수정하기','태블릿 등록','등록','카드 등록'].indexOf(bt)>=0){ toast('기존 약국 상세 기능 — 이번 개편에서 바뀌지 않음'); return; } }
+  var s=e.target.closest&&e.target.closest('.side-item'); if(!s||s.dataset.pg) return; var t=s.textContent.replace(/NEW|2차/g,'').trim(); if(NAV[t]) NAV[t](); });
+var st=document.createElement('style'); st.textContent='.side-item{cursor:pointer}'; document.head.appendChild(st); })();</script>
 </body>
 </html>

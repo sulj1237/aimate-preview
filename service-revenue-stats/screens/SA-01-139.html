@@ -371,7 +371,7 @@
   .mtag{display:inline-block;font-size:11px;font-weight:700;color:#475467;background:#f2f4f7;border:1px solid #d0d5dd;border-radius:3px;padding:0 4px;line-height:15px;vertical-align:1px}   /* 0원 청구 비고 */
   .vipb{display:inline-block;font-size:11px;font-weight:800;color:#0f6f65;background:#e6f7f4;border:1px solid #1fb6a6;border-radius:3px;padding:0 4px;line-height:15px;vertical-align:1px}   /* 광동 VIP 지원 옵션 배지 */
 </style>
-</head>
+<style>.side-item{cursor:pointer}</style></head>
 <body>
 <div class="wrap">
   <aside class="side" id="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">약국관리</div><div class="side-item">약국 관리</div><div class="side-item">신규 약국 관리</div><div class="side-item">약국 A/S</div><div class="side-item on">약국 결제 관리</div><div class="side-item">태블릿 관리</div></aside>
@@ -390,17 +390,17 @@
     <div class="panel pay-f" style="display: none;">
       <div class="frow">
         <span class="flabel">기간</span><span class="din" id="pFrom">2026-12-09</span>~<span class="din">2027-01-23</span>
-        <button class="qbtn " data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">당일</button><button class="qbtn " data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">1주일</button><button class="qbtn on" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">1개월</button><button class="qbtn " data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">3개월</button><button class="qbtn " data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">6개월</button>
+        <button class="qbtn " data-pper="당일">당일</button><button class="qbtn " data-pper="1주일">1주일</button><button class="qbtn on" data-pper="1개월">1개월</button><button class="qbtn " data-pper="3개월">3개월</button><button class="qbtn " data-pper="6개월">6개월</button>
         <span class="gap"></span><span class="flabel" style="width:auto">결제 상태</span>
         <span id="pRes"><span class="rad " data-pf="all"><i></i>전체 <b class="pc">677</b></span><span class="rad on" data-pf="paid"><i></i>결제 완료 <b class="pc">667</b></span><span class="rad " data-pf="unpaid"><i></i>결제 실패 <b class="pc">8</b></span><span class="rad " data-pf="cx"><i></i>취소 <b class="pc">2</b></span></span>
       </div>
       <div class="frow">
-        <span class="flabel">검색</span><select class="sel"><option selected="">약국명</option><option>사업자번호</option></select><input class="din" style="width:140px" value="">
+        <span class="flabel">검색</span><select class="sel" id="pQk"><option value="name" selected="">약국명</option><option value="biz">사업자번호</option></select><input class="din" id="pQ" style="width:140px" value="">
         <span class="gap"></span><span class="flabel" style="width:auto">결제 방식</span><select class="sel" id="pWay"><option value="all" selected="">전체</option><option value="auto">정기</option><option value="man">수기</option></select>
         <span class="gap"></span><span class="flabel" style="width:auto">결제 사유</span><select class="sel" id="pRsn"><option value="all" selected="">전체</option><option value="정기 결제">정기 결제</option><option value="미납분 결제">미납분 결제</option><option value="청구 누락분 결제">청구 누락분 결제</option><option value="취소 후 재결제">취소 후 재결제</option><option value="요금제 변경">요금제 변경</option><option value="개국">개국</option><option value="MRO">MRO</option><option value="서비스 외 결제">서비스 외 결제</option><option value="기타">기타</option></select>
         <span class="gap"></span><span class="flabel">업체명</span><select class="sel"><option selected="">전체</option></select>
       </div>
-      <div class="acts"><button class="btn" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">초기화</button><button class="btn pri" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">검색</button></div>
+      <div class="acts"><button class="btn" id="pReset">초기화</button><button class="btn pri" id="pSearch">검색</button></div>
     </div>
     
     <div class="pay-top"><span>결제 완료 <span class="cnt">667건</span> <span style="color:#8a929a;font-size:12px">약국 × 청구월</span></span>
@@ -438,6 +438,8 @@
 </div>
 <aside class="rv" id="rv" aria-label="설명 · 확인 사항"></aside>
 <div class="toast" id="toast"></div>
+
+
 
 
 

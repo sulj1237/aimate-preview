@@ -508,6 +508,8 @@ function render(){
   bind();
 }
 function bind(){
+  // 기준월 — 시안 예시 데이터는 2027-01만 있음. 다른 달을 고르면 안내 후 2027-01로 둠
+  ['dMonth','kMonth','mMonth'].forEach(id=>{ const s=$(id); if(s) s.onchange=()=>{ toast('시안 예시 데이터는 2027-01 기준입니다 — 실제 화면은 고른 달로 다시 조회'); s.value='2027-01'; }; });
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.kp=1;render();});
   document.querySelectorAll('[data-ss]').forEach(h=>h.onclick=()=>{ const k=h.dataset.ss; if(S.ss!==k){ S.ss=k; S.sd='desc'; } else if(S.sd==='desc') S.sd='asc'; else { S.ss=null; S.sd=null; } render(); });
   document.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const k=b.dataset.tog; S.open.has(k)?S.open.delete(k):S.open.add(k); render();});
@@ -542,5 +544,10 @@ document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>go(b.dataset.
 const P0=new URLSearchParams(location.search).get('p'); if(['dash','stats','kd','mgmt','upload','err'].includes(P0)) S.page=P0==='stats'?'dash':P0;
 render();
 </script>
+
+<script>/* 사이드 메뉴 — 이번 기획 화면은 그 화면으로 이동, 그 외 메뉴는 기존 어드민 화면(시안 없음) */
+(function(){ var NAV={'경영 요약':function(){ go('dash'); },'광동 VIP 정산':function(){ go('kd'); },'VAN 정산 관리':function(){ go('mgmt'); },'서비스 청구 통계':function(){ location.href='index.html'; },'약국 관리':function(){ location.href='service-register.html#plist'; },'약국 결제 관리':function(){ location.href='index.html#pay'; }};
+document.addEventListener('click',function(e){ var s=e.target.closest&&e.target.closest('.side-item'); if(!s||s.dataset.pg) return; var t=s.textContent.replace(/NEW|2차/g,'').trim(); if(NAV[t]) NAV[t](); });
+var st=document.createElement('style'); st.textContent='.side-item{cursor:pointer}'; document.head.appendChild(st); })();</script>
 </body>
 </html>

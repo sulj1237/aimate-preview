@@ -935,6 +935,9 @@ const equipOf = (name, ym) => { const p=PH_BY[name]; if(!p||!p.sub) return []; c
 const S = { payOpen:new Set(), att:new Set(), sc:'cmp', month:'2027-01', tab:'paid', cause:'all', man:false, qk:'name', adv:false, flt:{cls:new Set(),equip:'',funnel:'',prog:'',ocr:'',way:''}, nos:false, rf:false, eq:'all', cf:'all', cpage:1, opts:new Set(), optOpen:false, pp:10, expAll:null, tog:new Set(), q:'', sort:null, dir:'desc', page:'stats' };
 // 약국 결제 관리 이동 화면 — 조회일 기준 최근 1개월 결제 실패 중 아직 결제되지 않은 청구 (재시도 성공 · 이후 결제분 제외, 마지막 실패 시도 1건)
 const PAY_FROM='2026-12-09', PAY_TO=TODAY_S;
+// 기간 버튼 — 조회일 기준 당일 · 1주일 · 1개월 · 3개월 · 6개월(기본 1개월)
+const PAY_P={'당일':0,'1주일':7,'1개월':0,'3개월':0,'6개월':0}, PAY_M={'1개월':1,'3개월':3,'6개월':6};
+function payFrom(){ const p=S.payP||'1개월'; if(p==='1개월') return PAY_FROM; const d=new Date(PAY_TO+'T00:00:00'); if(PAY_M[p]) d.setMonth(d.getMonth()-PAY_M[p]); else d.setDate(d.getDate()-PAY_P[p]); if(p!=='당일') d.setDate(d.getDate()+1); return d.toISOString().slice(0,10); }
 const PAY_FAILS = (()=>{ const last={};
   PAYS.forEach(x=>{ const k=x.name+'|'+x.bm; if(!last[k] || x.date>=last[k].date) last[k]=x; });
   return Object.values(last).filter(x=>!x.ok && x.date>=PAY_FROM && x.date<=PAY_TO).sort((a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name))
@@ -1336,7 +1339,7 @@ const cxAmt=x=>cxOut(x)?'<span class="red">−'+fmt(x.amt)+'</span><div class="h
 const cxRs=x=>!x.cx?'':'<div class="rs"><b>'+({done:'취소',req:'취소 요청',fail:'취소 실패',man:'수기 취소'})[x.cx]+'</b> '+rsnH(x.cxWhy)+(x.cx==='man'?' · 입금일 '+x.bm.slice(0,4)+'-'+x.cxD:'')+'</div>';
 const stTag=x=>{ const [c,t]=pSt(x); return '<span class="st '+c+'">'+t+'</span>'+(x.cx==='man'?' <span class="ctag">수기 취소</span>':''); };
 function payGroups(){
-  const g={}; PAYS.filter(x=>x.date>=PAY_FROM && x.date<=PAY_TO).forEach(x=>{ (g[x.name+'|'+x.bm]=g[x.name+'|'+x.bm]||[]).push(x); });
+  const g={}; PAYS.filter(x=>x.date>=payFrom() && x.date<=PAY_TO).forEach(x=>{ (g[x.name+'|'+x.bm]=g[x.name+'|'+x.bm]||[]).push(x); });
   return Object.values(g).map(rs=>{ rs.sort((a,b)=>payDT(a)<payDT(b)?-1:1); const ok=rs.filter(x=>x.ok&&!cxOut(x)), last=rs[rs.length-1];
     return {name:rs[0].name, bm:rs[0].bm, rs, ok, st:ok.length?'paid':rs.some(cxOut)?'cx':'unpaid', last}; })
     .sort((a,b)=>payDT(b.last)<payDT(a.last)?-1:1);
@@ -1383,7 +1386,7 @@ function renderPay(){
   const q=['당일','1주일','1개월','3개월','6개월'], F=S.payF||'unpaid', W=S.payW||'all';
   // 결제 사유 필터(12-03) — 정기 결제 / 수기 결제 사유(PAY_CAT). 그 사유의 결제가 하나라도 있는 약국 × 청구월
   const RS=S.payR||'all', catOf=x=>wayOf(x)!=='수기'?'정기 결제':((/^\[([^\]]+)\]/.exec(x.reason||'')||[])[1]||'기타');
-  const all=payGroups(), list=all.filter(g=>(!S.payQ||g.name===S.payQ) && (F==='all'||g.st===F) && (W==='all'||g.rs.some(x=>(wayOf(x)==='수기'?'man':'auto')===W)) && (RS==='all'||g.rs.some(x=>catOf(x)===RS)));
+  const all=payGroups(), list=all.filter(g=>(!S.payQ||(S.payQk==='biz'?person(NAMES.indexOf(g.name)+1000).biz.replace(/-/g,'').includes(S.payQ.replace(/-/g,'')):g.name.includes(S.payQ))) && (F==='all'||g.st===F) && (W==='all'||g.rs.some(x=>(wayOf(x)==='수기'?'man':'auto')===W)) && (RS==='all'||g.rs.some(x=>catOf(x)===RS)));
   const cnt=k=>all.filter(g=>k==='all'||g.st===k).length;
   const SL={all:'전체',paid:'결제 완료',unpaid:'결제 실패',cx:'취소'};
   // 한 줄 = 약국 × 청구월 1건. 결제가 2건 이상이면 맨 오른쪽 '결제 이력' 열에 '결제 N건 ▾'(1건이면 빈칸) → 그 행 바로 아래 같은 열에 하위 줄로 그 약국 · 청구월 결제 이력(결제 최신순, 11-30)
@@ -1401,18 +1404,18 @@ function renderPay(){
     <h2 class="pay-h">약국 결제 관리</h2>
     <div class="panel pay-f">
       <div class="frow">
-        <span class="flabel">기간</span><span class="din" id="pFrom">${PAY_FROM}</span>~<span class="din">${PAY_TO}</span>
-        ${q.map(x=>`<button class="qbtn ${x==='1개월'?'on':''}" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">${x}</button>`).join('')}
+        <span class="flabel">기간</span><span class="din" id="pFrom">${payFrom()}</span>~<span class="din">${PAY_TO}</span>
+        ${q.map(x=>`<button class="qbtn ${x===(S.payP||'1개월')?'on':''}" data-pper="${x}">${x}</button>`).join('')}
         <span class="gap"></span><span class="flabel" style="width:auto">결제 상태</span>
         <span id="pRes">${Object.keys(SL).map(k=>`<span class="rad ${F===k?'on':''}" data-pf="${k}"><i></i>${SL[k]} <b class="pc">${cnt(k)}</b></span>`).join('')}</span>
       </div>
       <div class="frow">
-        <span class="flabel">검색</span><select class="sel"><option>약국명</option><option>사업자번호</option></select><input class="din" style="width:140px" value="${esc(S.payQ||'')}">
+        <span class="flabel">검색</span><select class="sel" id="pQk"><option value="name" ${S.payQk!=='biz'?'selected':''}>약국명</option><option value="biz" ${S.payQk==='biz'?'selected':''}>사업자번호</option></select><input class="din" id="pQ" style="width:140px" value="${esc(S.payQ||'')}">
         <span class="gap"></span><span class="flabel" style="width:auto">결제 방식</span><select class="sel" id="pWay">${[['all','전체'],['auto','정기'],['man','수기']].map(([k,t])=>`<option value="${k}" ${W===k?'selected':''}>${t}</option>`).join('')}</select>
         <span class="gap"></span><span class="flabel" style="width:auto">결제 사유</span><select class="sel" id="pRsn">${[['all','전체'],['정기 결제','정기 결제']].concat(PAY_CAT.map(c=>[c[0],c[0]])).map(([k,t])=>`<option value="${k}" ${RS===k?'selected':''}>${t}</option>`).join('')}</select>
         <span class="gap"></span><span class="flabel">업체명</span><select class="sel"><option>전체</option></select>
       </div>
-      <div class="acts"><button class="btn" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">초기화</button><button class="btn pri" data-toast="데모 — 이동 직후 조회 조건만 보여줍니다">검색</button></div>
+      <div class="acts"><button class="btn" id="pReset">초기화</button><button class="btn pri" id="pSearch">검색</button></div>
     </div>
     
     <div class="pay-top"><span>${SL[F]} <span class="cnt">${list.length}건</span> <span style="color:#8a929a;font-size:12px">약국 × 청구월</span></span>
@@ -1427,6 +1430,10 @@ function renderPay(){
   document.querySelectorAll('[data-pf]').forEach(r=>r.onclick=()=>{ S.payF=r.dataset.pf; renderPay(); });
   const pw=document.getElementById('pWay'); if(pw) pw.onchange=()=>{ S.payW=pw.value; renderPay(); };
   const pr2=document.getElementById('pRsn'); if(pr2) pr2.onchange=()=>{ S.payR=pr2.value; renderPay(); };
+  document.querySelectorAll('[data-pper]').forEach(b=>b.onclick=()=>{ S.payP=b.dataset.pper; renderPay(); });
+  const doQ=()=>{ S.payQ=document.getElementById('pQ').value.trim(); S.payQk=document.getElementById('pQk').value; renderPay(); };
+  document.getElementById('pSearch').onclick=doQ; document.getElementById('pQ').onkeydown=e=>{ if(e.key==='Enter') doQ(); };
+  document.getElementById('pReset').onclick=()=>{ S.payQ=''; S.payQk='name'; S.payP='1개월'; S.payF='unpaid'; S.payW='all'; S.payR='all'; renderPay(); };
 }
 
 /* ───────── 화면 이동 ─────────
@@ -1796,5 +1803,10 @@ function render(){
 }
 render();
 </script>
+
+<script>/* 사이드 메뉴 — 이번 기획 화면은 그 화면으로 이동, 그 외 메뉴는 기존 어드민 화면(시안 없음) */
+(function(){ var NAV={'서비스 청구 통계':function(){ if(S.page!=='stats'){ S.page='stats'; history.pushState({page:'stats'},'',location.pathname+location.search); render(); window.scrollTo(0,0); } },'약국 결제 관리':function(){ if(S.page!=='pay') goPay(); },'약국 관리':function(){ location.href='service-register.html#plist'; }};
+document.addEventListener('click',function(e){ var s=e.target.closest&&e.target.closest('.side-item'); if(!s||s.dataset.pg) return; var t=s.textContent.replace(/NEW|2차/g,'').trim(); if(NAV[t]) NAV[t](); });
+var st=document.createElement('style'); st.textContent='.side-item{cursor:pointer}'; document.head.appendChild(st); })();</script>
 </body>
 </html>
