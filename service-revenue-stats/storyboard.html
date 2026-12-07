@@ -218,10 +218,10 @@ var FLOWS=[
  {p:'stat',f:'svc',t:'서비스 청구 통계',pf:'슈퍼어드민 · 통계 › 서비스 청구 통계',ids:['SA-01-001','SA-01-101','SA-01-102','SA-01-109','SA-01-187','SA-01-106','SA-01-107','SA-01-186','SA-01-188','SA-01-112','SA-01-113','SA-01-114','SA-01-115','SA-01-116','SA-01-117','SA-01-118','SA-01-119','SA-01-160','SA-01-164','SA-01-190','SA-01-191','SA-01-192','SA-01-193','SA-01-197','SA-01-194','SA-01-198','SA-01-167','SA-01-172','SA-01-174','SA-01-189'],main:['SA-01-001'],sub:[{"t": "목록 상태", "ids": ["SA-01-101", "SA-01-102", "SA-01-109", "SA-01-187"]}, {"t": "상세 창", "ids": ["SA-01-106", "SA-01-107", "SA-01-186", "SA-01-188"]}, {"t": "약국 케이스", "ids": ["SA-01-112", "SA-01-113", "SA-01-114", "SA-01-115", "SA-01-116", "SA-01-117", "SA-01-118", "SA-01-119", "SA-01-160", "SA-01-164", "SA-01-190", "SA-01-191", "SA-01-192", "SA-01-193", "SA-01-197", "SA-01-194", "SA-01-198", "SA-01-167", "SA-01-172", "SA-01-174", "SA-01-189"]}],
   as:'서비스별 청구 · 결제 현황은 약국 결제 관리 목록에서 직접 확인',
   tb:'청구월 기준 매출 항목별 청구 · 결제 완료 · 미결제와 약국별 청구. 매출 항목을 누르면 약국별 청구 목록에 그 항목 이용 약국만 남음'},
- {p:'stat',f:'dash',v2:1,t:'경영 요약',pf:'슈퍼어드민 · 통계 › 경영 요약',ids:['SA-03-001','SA-02-001','SA-03-101','SA-03-102','SA-03-103','SA-03-104','SA-03-105','SA-03-106','SA-02-101','SA-02-102','SA-02-103'],main:['SA-03-001','SA-02-001'],sub:[{"t": "상태 · 동작", "ids": ["SA-03-101", "SA-03-102", "SA-03-103", "SA-03-104", "SA-03-105", "SA-03-106"]}, {"t": "약국별 총수익 — 탭 · 펼침", "ids": ["SA-02-101", "SA-02-102", "SA-02-103"]}],
+ {p:'v2',f:'dash',v2:1,t:'경영 요약',pf:'슈퍼어드민 · 통계 › 경영 요약',ids:['SA-03-001','SA-02-001','SA-03-101','SA-03-102','SA-03-103','SA-03-104','SA-03-105','SA-03-106','SA-02-101','SA-02-102','SA-02-103'],main:['SA-03-001','SA-02-001'],sub:[{"t": "상태 · 동작", "ids": ["SA-03-101", "SA-03-102", "SA-03-103", "SA-03-104", "SA-03-105", "SA-03-106"]}, {"t": "약국별 총수익 — 탭 · 펼침", "ids": ["SA-02-101", "SA-02-102", "SA-02-103"]}],
   as:'매출 전체 · 객단가를 한 화면에서 보는 통계 없음, 약국이 낸 이용료만 확인(VAN · 기타 판매 수익은 약국별로 볼 수 없음)',
   tb:'월별 추이(그래프)를 맨 위에서 보고, 총매출(이용료 · VAN · 기타 판매 · 광동 VIP) · 객단가(평균 · 최대 · 최소) · 미수금 · 매출 항목 구성비, 같은 화면 아래 약국별 총수익(구 약국 수익 통계)까지 내려가며 확인'},
- {p:'stat',f:'kd',v2:1,t:'광동 VIP 정산',pf:'슈퍼어드민 · 통계 › 광동 VIP 정산',ids:['SA-03-002','SA-03-111','SA-03-112','SA-03-114','SA-03-113'],main:['SA-03-002'],sub:[{"t": "탭", "ids": ["SA-03-111", "SA-03-112", "SA-03-114", "SA-03-113"]}],
+ {p:'v2',f:'kd',v2:1,t:'광동 VIP 정산',pf:'슈퍼어드민 · 통계 › 광동 VIP 정산',ids:['SA-03-002','SA-03-111','SA-03-112','SA-03-114','SA-03-113'],main:['SA-03-002'],sub:[{"t": "탭", "ids": ["SA-03-111", "SA-03-112", "SA-03-114", "SA-03-113"]}],
   as:'광동 밴피 관리(엑셀 업로드 · 정산 하기) — 2024-08 이후 쓰지 않음 → 메뉴 · 화면 삭제 대상(광동 VIP 정산 · VAN 정산 관리로 대체)',
   tb:'광동 약정 약국 목록(엑셀)을 올리면 굿팜 VIP처와 사업자번호로 대조해 청구 대상 · VIP 해제 필요 · VIP 설정 필요 · 미등록 · 광동 목록에 없음으로 나눔'},
  {p:'pharm',f:'paylist',t:'약국 결제 관리',pf:'슈퍼어드민 · 약국관리 › 약국 결제 관리',ids:['SA-01-002','SA-01-125','SA-01-131','SA-01-132','SA-01-200','SA-01-133','SA-01-134','SA-01-135','SA-01-136','SA-01-137','SA-01-138','SA-01-130','SA-01-196','SA-01-139','SA-01-140','SA-01-199'],main:['SA-01-002'],sub:[{"t": "결제 상태", "ids": ["SA-01-125"]}, {"t": "결제 케이스", "ids": ["SA-01-131", "SA-01-132", "SA-01-200", "SA-01-133", "SA-01-134", "SA-01-135", "SA-01-136", "SA-01-137", "SA-01-138"]}, {"t": "처리 창", "ids": ["SA-01-130", "SA-01-196", "SA-01-139", "SA-01-140", "SA-01-199"]}],
@@ -235,7 +235,7 @@ var FLOWS=[
   chain:['SA-05-001','SA-05-002'],
   as:'서비스 · 옵션 단가와 할인이 서비스 등록 안에 섞여 있고, 장비비 · 할인 옵션 · 변경자 기록이 따로 없음',
   tb:'서비스 관리 · 장비 관리(장비 마스터, 서버 연결) · 금액 할인 옵션 관리(4유형 · 종료 알림) · 관리자 감사 이력 — 권한자만 변경'},
-  {p:'pharm',f:'noti',v2:1,t:'운영 알림',pf:'슈퍼어드민 · 운영 › 운영 알림',ids:['SA-06-001'],main:['SA-06-001'],sub:[],
+  {p:'v2',f:'noti',v2:1,t:'운영 알림',pf:'슈퍼어드민 · 운영 › 운영 알림',ids:['SA-06-001'],main:['SA-06-001'],sub:[],
   chain:['SA-06-001'],
   as:'결제 실패 · 최초 결제 예정 같은 처리할 일을 담당자가 화면마다 직접 찾아봐야 함',
   tb:'담당자가 처리할 일(결제 실패 · 최초 결제 예정 · 반환금 입금 · 할인 종료 · 계약 확인)을 알림으로 모으고 예약 · 발송 이력을 남긴다. 채널(카카오 알림톡 · 어드민 알림) 외 발송 시점 · 받는 사람은 추가 기획'},
@@ -243,12 +243,12 @@ var FLOWS=[
   chain:['SA-01-004',['SA-01-005','SA-01-006']],
   as:'결제 취소는 페이앱 관리자에서 따로, 수기 결제는 몇 월분인지 · 사유 없이 저장',
   tb:'정기 결제 내역에서 결제 취소(전액) · 수기 취소 처리 · 수기 결제(청구월 · 결제 사유)를 남겨 통계에 바로 반영'},
- {p:'pharm',f:'van',v2:1,t:'VAN 정산 관리',pf:'슈퍼어드민 · 약국관리 › VAN 정산 관리',ids:['SA-02-002','SA-02-003','SA-02-004','SA-02-111','SA-02-112'],main:['SA-02-002','SA-02-003','SA-02-004'],sub:[{"t": "대체 · 일부 연결 안 됨", "ids": ["SA-02-111", "SA-02-112"]}],
+ {p:'v2',f:'van',v2:1,t:'VAN 정산 관리',pf:'슈퍼어드민 · 약국관리 › VAN 정산 관리',ids:['SA-02-002','SA-02-003','SA-02-004','SA-02-111','SA-02-112'],main:['SA-02-002','SA-02-003','SA-02-004'],sub:[{"t": "대체 · 일부 연결 안 됨", "ids": ["SA-02-111", "SA-02-112"]}],
   chain:['SA-02-002',['SA-02-003','SA-02-004']],
   as:'광동처 VAN만 광동 밴피 관리에 업로드 — 2024-08 이후 쓰지 않음 → 메뉴 · 화면 삭제 대상(VAN 정산 관리로 대체)',
   tb:'매달 VAN 정산 파일을 올리면 사업자번호로 약국에 자동 연결해 반영, 연결 안 되는 행이 있으면 오류 창으로 안내'}
 ];
-var PT={stat:'통계',pharm:'약국관리'};
+var PT={stat:'통계',pharm:'약국관리',v2:'2차 개발'};
 // 흐름별 프로토타입 — 흐름 머리 오른쪽 위 '프로토타입 보기' (같은 창)
 var PROTO={pharmlist:'index.html#pharm',dash:'van-fee.html?p=dash',svc:'index.html',kd:'van-fee.html?p=kd',paylist:'index.html#pay',svcreg:'payment-admin.html?f=mod',svcnew:'service-register.html',svcset:'service-register.html',noti:'service-register.html#noti',pay:'payment-admin.html',van:'van-fee.html?p=mgmt'};
 var BY={}; SC.forEach(function(x){ BY[x.id]=x; });
@@ -256,9 +256,9 @@ function link(t){ return t.replace(/SA-\d\d-\d\d\d/g,function(m){ return '<a hre
 
 /* 탭 */
 var ptabs=document.getElementById('ptabs'), subs=document.getElementById('subs'), flows=document.getElementById('flows');
-['stat','pharm'].forEach(function(p){ var n=FLOWS.filter(function(f){return f.p===p;}).reduce(function(a,f){return a+f.ids.length;},0);
+['stat','pharm','v2'].forEach(function(p){ var n=FLOWS.filter(function(f){return f.p===p;}).reduce(function(a,f){return a+f.ids.length;},0);
   ptabs.insertAdjacentHTML('beforeend','<button class="pt" data-p="'+p+'">'+PT[p]+'<small>'+n+'</small></button>');
-  subs.insertAdjacentHTML('beforeend','<div class="subtabs" data-p="'+p+'" hidden>'+FLOWS.filter(function(f){return f.p===p;}).map(function(f){ return '<button class="ft" data-f="'+f.f+'">'+f.t+(f.v2?'<span class="v2b">2차 개발</span>':'')+(f.cur?'<span class="v2b" style="background:#eef0f3;color:#5b6168">현행 · 개편 전</span>':'')+'</button>'; }).join('')+'</div>'); });
+  subs.insertAdjacentHTML('beforeend','<div class="subtabs" data-p="'+p+'" hidden>'+FLOWS.filter(function(f){return f.p===p;}).map(function(f){ return '<button class="ft" data-f="'+f.f+'">'+f.t+(f.v2&&f.p!=='v2'?'<span class="v2b">2차 개발</span>':'')+(f.cur?'<span class="v2b" style="background:#eef0f3;color:#5b6168">현행 · 개편 전</span>':'')+'</button>'; }).join('')+'</div>'); });
 ptabs.insertAdjacentHTML('beforeend','<span class="edbar"><button class="tgl2" id="edTgl" type="button">설명 편집</button><button class="tgl2 edx" id="edCopy" type="button">편집 내용 복사</button><button class="tgl2 edx" id="edReset" type="button">편집 되돌리기</button></span><button class="tgl" id="tgl" type="button"><i></i><span>디스크립션 숨기기</span></button>');
 
 /* 흐름 · 화면 */
