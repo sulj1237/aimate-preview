@@ -118,7 +118,7 @@ const XR=['계약 할인','보상 · 테스트','기타'];
 // 금액 할인 옵션 — 서비스 설정 › 금액 할인 옵션 관리(시작일 · 종료일 입력 여부, 사유 직접 입력)
 const ETC=[['','없음',0,0,0],['프로모션 할인','프로모션 할인',1,1,0],['영구 할인','영구 할인',1,0,0],['이벤트 할인','이벤트 할인',0,1,0],['신규 영업 할인','스마트 OCR 신규 영업(1년)',1,1,0],['풀패키지 전환','풀패키지 전환',1,0,0],['기타','기타(직접 입력)',0,0,1]];
 const VERS=[{v:3,at:'2026-12-20 10:05',who:'김운영',memo:'굿팜 POS 개별 할인 등록'},{v:2,at:'2026-09-15 14:20',who:'김운영',memo:'POS 장비 교체 재설치',ct:'2026-09-14'},{v:1,at:'2024-06-22 09:30',who:'이영업',memo:'최초 등록',ct:'2024-06-22'}];
-const S={pg:'reg',dReason:'',stopped:new Set(),su:'',alertT:'',vipPh:0,vipSvc:0,lock:0,dInf:0,card:0,
+const S={pg:'reg',dReason:'',bChg:[],stopped:new Set(),su:'',alertT:'',vipPh:0,vipSvc:0,lock:0,dInf:0,card:0,
   sel:new Set(['KIOSK','D2','PF','POS']), q:{KIOSK:2,OCR:1},
   st:{KIOSK:'승인',D2:'승인',PF:'승인',POS:'승인',OCR:'승인'}, own:new Set(),
   xd:{PF:{a:4000,r:'계약 할인',m:''}}, vipCode:'', drsCode:'', drsPh:0,
@@ -165,10 +165,10 @@ function pick(){
 function info(){
   const rows=[...S.sel].map(c=>{ const s=S.st[c]||'승인', own=S.own.has(c);
     const extra=s==='데모'?`<span class="dates" id="demoRow">데모 기간 <label class="hint"><input type="radio" name="dp" data-dinf="0" ${S.dInf?'':'checked'}> 기간 지정</label> <label class="hint"><input type="radio" name="dp" data-dinf="1" ${S.dInf?'checked':''}> 기간 미지정(무기한)</label>
-        시작일<b class="req">*</b> <input class="fi sm" type="date" value="2027-01-05">${S.dInf?' <span class="hint">과금 시작일 없음 · 결제 카드 없이 저장 · 알림 대상 아님</span>':` 과금 시작일<b class="req">*</b> <select class="fi sm" style="width:120px">${opt(['2027-02-05','2027-03-05','2027-04-05'],'2027-02-05')}</select> <span class="hint">매월 5일(정기 결제일) 중 선택 · 과금 시작일 전날까지 데모(0원), 과금 시작일에 최초 결제 · 승인 전환</span>`}</span>
-      `:s==='정지'?`<span class="dates">정지 시작일 <input class="fi sm" type="date" value="2027-01-20"> 정지 사유 <input class="fi sm" placeholder="사유"></span>`:s==='해지'?`<span class="dates">해지일 <input class="fi sm" type="date" value="2027-01-31"> 해지 사유 <select class="fi sm">${opt(['폐업','양도양수','타사 이전','기타'],'')}</select></span>`:'';
+        시작일<b class="req">*</b> <input class="fi sm" type="date" value="2027-01-05">${S.dInf?' <span class="hint">과금 시작일 없음 · 결제 카드 없이 저장 · 알림 대상 아님</span>':` 과금 시작일<b class="req">*</b> <select class="fi sm" style="width:120px" data-bd="${c}">${opt(['2027-02-05','2027-03-05','2027-04-05'],'2027-02-05')}</select> <span class="hint">매월 5일(정기 결제일) 중 선택 · 과금 시작일 전날까지 데모(0원), 과금 시작일에 최초 결제 · 승인 전환</span>`}</span>
+      `:s==='정지'?`<span class="dates">정지 시작일 <input class="fi sm" type="date" value="2027-01-20"> 정지 사유<b class="req">*</b> <input class="fi sm" placeholder="사유"></span>`:s==='해지'?`<span class="dates">해지일 <input class="fi sm" type="date" value="2027-01-31"> 해지 사유 <select class="fi sm">${opt(['폐업','양도양수','타사 이전','기타'],'')}</select></span>`:'';
     return `<tr data-row="${c}"><td><b>${SV[c].n}</b></td><td><select class="fi sm" data-st="${c}">${ST.map(x=>`<option ${x===s?'selected':''}>${x}</option>`).join('')}</select>${BILL.has(s)?'':'<div class="hint">과금 제외</div>'}</td>
-      <td>${own?`<span class="dates">${[['신청일','2027-01-10'],['계약일','2027-01-12'],['설치 예정일','2027-01-20'],['설치일','2027-01-20'],['과금 시작일','2027-02-05']].filter(([n])=>!(s==='데모'&&n==='과금 시작일')).map(([n,v])=>`${n}${(REQ[s]||[]).includes(n)?'<b class="req">*</b>':''} <input class="fi sm" type="date" value="${v}">`).join(' ')}</span>`:(s==='해지'||s==='정지')?`<span class="dates" id="${s==='해지'?'cxDates':'stDates'}">기존 일정 — 신청일 <b>2026-12-28</b> · 계약일 <b>2027-01-02</b> · 설치 예정일 <b>2027-01-05</b> · 설치일 <b>2027-01-05</b> · 과금 시작일 <b>2027-02-05</b></span>`:'<span class="hint">공통 정보</span>'} ${extra}</td>
+      <td>${own?`<span class="dates">${[['신청일','2027-01-10'],['계약일','2027-01-12'],['설치 예정일','2027-01-20'],['설치일','2027-01-20'],['과금 시작일','2027-02-05']].filter(([n])=>!(s==='데모'&&n==='과금 시작일')).map(([n,v])=>`${n}${(REQ[s]||[]).includes(n)?'<b class="req">*</b>':''} <input class="fi sm" type="date" value="${v}"${n==='과금 시작일'?` data-bd="${c}"`:''}>`).join(' ')}</span>`:(s==='해지'||s==='정지')?`<span class="dates" id="${s==='해지'?'cxDates':'stDates'}">기존 일정 — 신청일 <b>2026-12-28</b> · 계약일 <b>2027-01-02</b> · 설치 예정일 <b>2027-01-05</b> · 설치일 <b>2027-01-05</b> · 과금 시작일 <b>2027-02-05</b></span>`:'<span class="hint">공통 정보</span>'} ${extra}</td>
       <td class="num"><button class="btn sm" data-own="${c}">${own?'공통 정보로':'개별 설정'}</button></td></tr>`; }).join('');
   return `<div class="panel" id="secInfo"><div class="ph"><h3>2. 서비스 정보</h3></div><div class="pb">
     <div class="dates" id="comInfo" style="margin-bottom:10px">공통 정보 — 신청일 <b>2026-12-28</b> · 계약일 <b>2027-01-02</b> · 설치 예정일 <b>2027-01-05</b> · 설치일 <b>2027-01-05</b> · 과금 시작일 <b>2027-02-05</b></div>
@@ -221,12 +221,16 @@ const yn=v=>v?'<span class="chip on">사용</span>':'<span class="chip">사용 �
 // 비교하기 — 기존(슈퍼어드민) 서비스와 작성 중 서비스를 같은 표 형식으로(이관 검증). '확인 완료 저장' → '금액 비교 전' 배지가 사라짐
 // 정기 결제 카드 — 약국 공통(약국 상세 › 정기 결제 영역의 카드). 기간 있는 데모 · 과금 서비스가 있는데 카드가 없으면 저장할 때 결제 카드 등록 창(안내 + 카드 입력 한 창)
 const needDr=()=>{ const C=calc(); return C.xd>0||(S.etc.o&&(S.etc.a||0)>0); };
+// 과금 변경 — 데모로 바꾸기 · 데모 기간 · 과금 시작일 · 광동 VIP · DRS 지원 서비스를 바꾸면 저장할 때 같은 사유 창(12-07). 정지는 정지 사유*, 해지는 해지 사유*를 그 자리에서 받음
+const addB=t=>{ S.bChg=S.bChg.filter(x=>x.split(' : ')[0]!==t.split(' : ')[0]); S.bChg.push(t); };
+const needRsn=()=>(S.dChg&&needDr())||S.bChg.length>0;
 const needCard=()=>[...S.sel].some(c=>{ const st=S.st[c]||'승인'; return st==='데모'?!S.dInf:BILL.has(st); });
-function drModal(){ const C=calc();
-  return `<div id="drAsk" style="position:fixed;inset:0;background:rgba(17,24,39,.38);display:flex;align-items:center;justify-content:center;z-index:50"><div class="panel" style="width:min(440px,94%)"><div class="ph"><h3>할인 적용 사유</h3></div>
-    <div class="pb">추가 할인이 적용되었습니다. 할인 제공에 대한 상세 사유를 입력해 주세요.
-    <dl style="display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:12px 0;padding:10px 12px;background:#fafbfc;border:1px solid #eef0f2;border-radius:8px"><dt>개별 할인</dt><dd style="margin:0;text-align:right">${fmt(C.xd)}원</dd><dt>금액 할인</dt><dd style="margin:0;text-align:right">${fmt(C.etc)}원</dd><dt><b>총 추가 할인</b></dt><dd style="margin:0;text-align:right"><b>${fmt(C.xd+C.etc)}원</b></dd></dl>
-    <b>상세 사유 <span class="req">*</span></b><textarea class="fi" id="drTxt" rows="3" style="width:100%;margin-top:4px" placeholder="이 약국에 추가 할인을 준 배경을 입력해 주세요">${S.dReason||''}</textarea>
+function drModal(){ const C=calc(), dsc=S.dChg&&needDr(), bl=S.bChg.length>0;
+  return `<div id="drAsk" style="position:fixed;inset:0;background:rgba(17,24,39,.38);display:flex;align-items:center;justify-content:center;z-index:50"><div class="panel" style="width:min(440px,94%)"><div class="ph"><h3>${dsc&&!bl?'할인 적용 사유':'변경 사유'}</h3></div>
+    <div class="pb">${dsc&&!bl?'추가 할인이 적용되었습니다. 할인 제공에 대한 상세 사유를 입력해 주세요.':dsc?'추가 할인과 청구 금액 · 과금 시점이 바뀌었습니다. 변경 사유를 입력해 주세요.':'청구 금액 · 과금 시점이 바뀌었습니다. 변경 사유를 입력해 주세요.'}
+    ${bl?`<div id="bChgList" style="margin:12px 0;padding:10px 12px;background:#fafbfc;border:1px solid #eef0f2;border-radius:8px"><b style="font-size:12px;color:#5b6168">바뀐 항목</b>${S.bChg.map(x=>`<div style="margin-top:4px">${x}</div>`).join('')}</div>`:''}
+    ${dsc?`<dl style="display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:12px 0;padding:10px 12px;background:#fafbfc;border:1px solid #eef0f2;border-radius:8px"><dt>개별 할인</dt><dd style="margin:0;text-align:right">${fmt(C.xd)}원</dd><dt>금액 할인</dt><dd style="margin:0;text-align:right">${fmt(C.etc)}원</dd><dt><b>총 추가 할인</b></dt><dd style="margin:0;text-align:right"><b>${fmt(C.xd+C.etc)}원</b></dd></dl>`:''}
+    <b>상세 사유 <span class="req">*</span></b><textarea class="fi" id="drTxt" rows="3" style="width:100%;margin-top:4px" placeholder="${dsc&&!bl?'이 약국에 추가 할인을 준 배경을 입력해 주세요':'왜 바꿨는지 입력해 주세요'}">${S.dReason||''}</textarea>
     <div class="anote" style="margin-top:6px">* 작성한 사유는 서비스 변경 이력(약국 서비스 목록 아카이브)에 저장됩니다</div></div>
     <div class="pb" style="display:flex;gap:8px;justify-content:center;border-top:1px solid #eef0f2"><button class="btn sm" data-drx>취소</button><button class="btn sm pri" data-drok>저장</button></div></div></div>`; }
 // 서비스 설정 추가 · 수정 창 — 서비스 · 장비 · 금액 할인 옵션. 목록 행을 누르면 수정, 위 버튼은 추가. 삭제 대신 '사용 안 함'(이미 이용 중인 약국 이력 보존)
@@ -395,9 +399,10 @@ function num(v){ return +String(v).replace(/\D/g,'')||0; }
 function bind(){
   document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ S.pg=b.dataset.pg; S.dlg=''; render(); });
   document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{ const c=b.dataset.sv; if(!c) return; S.sel.has(c)?S.sel.delete(c):S.sel.add(c); S.st[c]=S.st[c]||'승인'; render(); });
-  document.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{ S.st[x.dataset.st]=x.value; S.own.add(x.dataset.st); render(); });   // 상태를 바꾸면 그 서비스는 개별 설정으로 열림
-  document.querySelectorAll('[data-dinf]').forEach(x=>x.onchange=()=>{ S.dInf=+x.dataset.dinf; render(); });
-  const sb=$('saveBtn'); if(sb) sb.onclick=()=>{ if(S.dChg&&needDr()&&!S.drOk){ S.drAsk=1; render(); return; } S.drOk=0; S.dChg=0; const t=$('toast'); t.textContent='시안 — 저장하면 새 버전(v4)이 되고 v3은 아카이브에 남습니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); };
+  document.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{ S.st[x.dataset.st]=x.value; S.own.add(x.dataset.st); if(x.value==='데모') addB(SV[x.dataset.st].n+' 상태 : 데모로 변경'); render(); });
+  document.querySelectorAll('[data-bd]').forEach(x=>x.onchange=()=>{ addB(SV[x.dataset.bd].n+' 과금 시작일 : '+x.value); render(); });   // 상태를 바꾸면 그 서비스는 개별 설정으로 열림
+  document.querySelectorAll('[data-dinf]').forEach(x=>x.onchange=()=>{ S.dInf=+x.dataset.dinf; addB('데모 기간 : '+(S.dInf?'기간 미지정(무기한)':'기간 지정')); render(); });
+  const sb=$('saveBtn'); if(sb) sb.onclick=()=>{ if(needRsn()&&!S.drOk){ S.drAsk=1; render(); return; } S.drOk=0; S.dChg=0; S.bChg=[]; const t=$('toast'); t.textContent='시안 — 저장하면 새 버전(v4)이 되고 v3은 아카이브에 남습니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); };
   document.querySelectorAll('[data-dlg]').forEach(b=>b.onclick=()=>{ S.dlg=b.dataset.dlg; S.dlgKey=''; S.rateOn=null; render(); });
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ S.resOn=null; S.rateOn=null; const [d,k]=b.dataset.edit.split(':'); S.dlg=d; S.dlgKey=d==='svcE'||k.startsWith('D')?k:+k; render(); });
   document.querySelectorAll('[data-dlgx]').forEach(b=>b.onclick=()=>{ S.dlg=''; render(); });
@@ -415,8 +420,8 @@ function bind(){
   document.querySelectorAll('[data-dlgok]').forEach(b=>b.onclick=()=>{ if(S.dlg==='svcE'&&S.su==='신규 판매 중단'&&!S.stopped.has(S.dlgKey)){ S.stopAsk=1; render(); return; } if(S.dlg.endsWith('E')&&!S.rsnOk){ S.rsnAsk=1; render(); return; } S.rsnOk=0; if(S.dlg==='svcE'&&S.su==='판매 중') S.stopped.delete(S.dlgKey); S.su=''; S.dlg=''; render(); const t=$('toast'); t.textContent='저장했습니다 — 서비스 설정 › 관리자 감사 이력에 남았습니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); });
   document.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{ const c=b.dataset.own; S.own.has(c)?S.own.delete(c):S.own.add(c); render(); });
   document.querySelectorAll('[data-qp],[data-qm]').forEach(b=>b.onclick=()=>{ const c=b.dataset.qp||b.dataset.qm, v=SV[c]; S.q[c]=Math.max(1,(S.q[c]||1)+(b.dataset.qp?1:-1)); render(); });
-  document.querySelectorAll('[data-vipc]').forEach(x=>x.onchange=()=>{ S.vipCode=x.checked?x.dataset.vipc:''; render(); });
-  document.querySelectorAll('[data-drsc]').forEach(x=>x.onchange=()=>{ S.drsCode=x.dataset.drsc; render(); });
+  document.querySelectorAll('[data-vipc]').forEach(x=>x.onchange=()=>{ S.vipCode=x.checked?x.dataset.vipc:''; addB('광동 VIP 지원 서비스 : '+(S.vipCode?SV[S.vipCode].n:'없음')); render(); });
+  document.querySelectorAll('[data-drsc]').forEach(x=>x.onchange=()=>{ S.drsCode=x.dataset.drsc; addB('DRS 지원 서비스 : '+SV[S.drsCode].n); render(); });
   document.querySelectorAll('[data-drsph]').forEach(x=>x.onclick=()=>{ S.drsPh=S.drsPh?0:1; render(); });
   document.querySelectorAll('[data-xd]').forEach(x=>x.onchange=()=>{ const c=x.dataset.xd; S.xd[c]={...(S.xd[c]||{r:'',m:''}),a:num(x.value)}; S.dChg=1; render(); });
   document.querySelectorAll('[data-xr]').forEach(x=>x.onchange=()=>{ const c=x.dataset.xr; S.xd[c]={...(S.xd[c]||{a:0,m:''}),r:x.value}; S.dChg=1; render(); });
