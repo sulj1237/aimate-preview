@@ -141,7 +141,7 @@ function calc(){
     if(u.rate>0 && u!==top) l.comb+=u.svc*u.rate/100; });
   codes.forEach(c=>{ const l=L[c], left=l.list-l.comb-l.vip;
     // DRS 지원 — 약국 단위 월 50,000원(부가세 별도). 가장 비싼 서비스(정가로 받는 1대)에 먼저 적용해 그 서비스를 무료로
-    // VIP 지원과 함께 적용(확인 필요 · Q35) — VIP 지원 1대를 뺀 나머지 중 가장 비싼 서비스에 적용
+    // VIP 지원과 함께 적용(12-07 확정) — VIP 지원 1대를 뺀 나머지 중 가장 비싼 서비스에 월 50,000원까지, 남는 지원액은 넘기지 않음
     const drsC=S.drsCode&&dis.some(u=>u.c===S.drsCode)?S.drsCode:(drsTop&&drsTop.c);
     if(S.drsPh&&drsC===c){ l.drs=Math.min(50000,SV[c].svc+SV[c].eq,left); }
     const x=S.xd[c]; l.xd=x?Math.min(x.a||0,left-l.drs):0;
