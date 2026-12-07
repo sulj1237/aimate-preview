@@ -1219,10 +1219,10 @@ function renderMain(){
   const sh=(k,t)=>`<th class="num sort ${S.sort===k?'on':''}" data-sort="${k}">${t}<span class="ar">${S.sort===k?(S.dir==='desc'?'▼':'▲'):'↕'}</span></th>`;
   const prevCell=r=>first?NA:amtCell(pv(r,T),r.fp), curCell=r=>amtCell(r[T].cur,r.fc);
   // 옵션별 금액 — 미등록 청구(등록 서비스 없음)는 0원, 광동 지원 상품은 0원 + 이용 금액
-  // 결제 완료 · 미결제 카드(12-07 다시 추가) — 기준월 전체 금액. 목록 위 합계는 검색 · 필터 반영
+  // 결제 완료 · 미결제 카드(12-07 다시 추가) — 기준월 전체 금액, 부가세 포함(작은 글씨 부가세 별도). 목록 위 합계는 검색 · 필터 반영
   const tabHtml=TABS.filter(x=>!x.fix).map(x=>{ const v=TT[x.k];
-    return `<div class="bcell"><div class="bk">${x.t}</div><div class="bv">${mS(v.cur)}<small> 원</small></div>
-      <div class="bs">부가세 포함 ${fmt(v.cur)} · ${fmt(v.ph)}곳 · ${kpiDelta(Math.round(v.cur/1.1),Math.round((v.prev||0)/1.1),'원')}</div></div>`; }).join('');
+    return `<div class="bcell"><div class="bk">${x.t}</div><div class="bv">${fmt(v.cur)}<small> 원</small></div>
+      <div class="bs">부가세 별도 ${mS(v.cur)} · ${fmt(v.ph)}곳 · ${kpiDelta(v.cur,v.prev||0,'원')}</div></div>`; }).join('');   // 결제 금액은 실제 받은 돈(부가세 포함)이 기준, 부가세 별도는 작은 글씨
   const discHtml=[['결합 할인','svc','svcPh'],['개별 할인','xd','xdPh'],['금액 할인','amt','amtPh']].map(([t,k,c])=>`<div class="bcell dsc"><div class="bk">${t}</div><div class="bv">${DC[k]?'−':''}${mS(DC[k])}<small> 원</small></div>
       <div class="bs">${fmt(DC[c])}곳 · ${kpiDelta(Math.round(DC[k]/1.1),Math.round((DP[k]||0)/1.1),'원')}</div></div>`).join('');
   CALC_G=Object.fromEntries(phPage.map(g=>[g.name,{g,rows:rowsOf[g.name]||g.rows,T,first,pm:M.prev}]));
