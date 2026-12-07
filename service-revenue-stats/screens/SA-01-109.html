@@ -421,9 +421,7 @@
 
     <div class="panel" id="phPanel" style="margin-top: 0px;">
       <div class="ph"><h3>약국별 청구 <span class="tip" data-tip="증감 · 증감률 = 전월 같은 항목 금액 대비 당월. 전월은 한 달 전체 기준 (예: 1월에 보는 12월 결제 완료 = 12월분으로 결제된 모든 건)">i</span></h3></div>
-      <div class="brow" style="display: none;"><div class="bcell"><div class="bk">결제 완료</div><div class="bv">32,005,000<small> 원</small></div>
-      <div class="bs">부가세 포함 35,205,500 · 628곳 · <span class="upc">▲ 505,000원 +1.6%</span></div></div><div class="bcell"><div class="bk">미결제</div><div class="bv">495,000<small> 원</small></div>
-      <div class="bs">부가세 포함 544,500 · 10곳 · <span class="upc">▲ 385,000원 +350.0%</span></div></div><span class="bsep"></span><div class="bcell dsc"><div class="bk">결합 할인</div><div class="bv">−4,155,000<small> 원</small></div>
+      <div class="brow" style="display: none;"><div class="bcell dsc"><div class="bk">결합 할인</div><div class="bv">−4,155,000<small> 원</small></div>
       <div class="bs">183곳 · <span class="upc">▲ 120,000원 +3.0%</span></div></div><div class="bcell dsc"><div class="bk">개별 할인</div><div class="bv">−237,500<small> 원</small></div>
       <div class="bs">12곳 · <span class="flat"> 0원 +0.0%</span></div></div><div class="bcell dsc"><div class="bk">금액 할인</div><div class="bv">−50,000<small> 원</small></div>
       <div class="bs">2곳 · <span class="upc">▲ 40,000원 +400.0%</span></div></div></div>
@@ -442,7 +440,7 @@
           </div>
           <select class="fsel " data-f="equip" id="fEquip" title="약국에 설치된 장비(VAN 포함)"><option value="" selected="">설치 장비</option><option value="모바일 OCR">모바일 OCR</option><option value="파머시 퍼스트">파머시 퍼스트</option><option value="키오스크">키오스크</option><option value="스캐너">스캐너</option><option value="스마트2D">스마트2D</option><option value="VAN">VAN</option></select>
           <button class="btn sm" id="expAll">모두 접기</button><select class="sel sm" id="pp"><option value="10" selected="">10건씩 보기</option><option value="30">30건씩 보기</option><option value="50">50건씩 보기</option></select></span></div>
-      <div class="pnote" id="splitNote" style="display:flex;align-items:center"><span>결제월 기준 · 금액 부가세 별도 <span class="tip" data-tip="실결제 금액 = 기준월에 실제 결제된 금액(지난 청구월분 포함) · 다른 청구월분은 비고의 결제 사유에 몇 월분인지 표시 · 결제 예정 금액 = 약국에 등록된 기준월 정기 결제 금액 · 옵션별 금액 = 등록 옵션 금액(결합 할인 후)">i</span></span><span class="lsum" id="listSum" style="margin-left:auto">미결제 합계 <b>495,000원</b> · 부가세 포함 544,500원</span></div>
+      <div class="pnote" id="splitNote" style="display:flex;align-items:center"><span>결제월 기준 · 금액 부가세 별도 <span class="tip" data-tip="실결제 금액 = 기준월에 실제 결제된 금액(지난 청구월분 포함) · 다른 청구월분은 비고의 결제 사유에 몇 월분인지 표시 · 결제 예정 금액 = 약국에 등록된 기준월 정기 결제 금액 · 옵션별 금액 = 등록 옵션 금액(결합 할인 후)">i</span></span><span class="lsum" id="listSum" style="margin-left:auto">미결제 합계 <b>544,500원</b> (부가세 포함)</span></div>
       <div class="tblwrap"><table class="tbl pht">
         <thead><tr><th>약국명</th><th>사업자번호</th><th>전화번호</th><th>서비스 옵션</th><th class="num">수량</th><th class="num">옵션별 금액<span class="tip" data-tip="등록 옵션 금액(결합 할인 후) · 약국 행은 옵션 총액">i</span></th><th class="num">금액 할인</th><th class="num">할인 후 요금<span class="tip" data-tip="옵션 총액 − 금액 할인">i</span></th><th class="num sort " data-sort="plan">결제 예정 금액<span class="ar">↕</span></th><th class="num sort " data-sort="paid">실결제 금액<span class="ar">↕</span></th><th class="num sort " data-sort="date">결제 시도일시<span class="ar">↕</span></th><th>비고</th></tr></thead>
         <tbody><tr class="ph-row" data-ph="이음프라자약국"><td><span class="sid">(대구 수성구 · ID 20549)</span><span class="tg">▾</span><span class="link" data-open="payment-admin.html" title="약국 상세 열기">이음프라자약국</span></td><td class="dt">414-27-37579</td><td class="dt">053-437-5795</td>
