@@ -258,10 +258,10 @@ function setDlg(){
   const ed=S.dlg.endsWith('E'), key=S.dlgKey;
   if(S.dlg==='svc'||S.dlg==='svcE'){ const dr=ed&&!SV[key]&&String(key).startsWith('D'), v=!ed?null:dr?SVD[+String(key).slice(1)]:SV[key], use=ed&&!dr&&!v.free&&v.g!=='full', eq=ed&&!dr?(EQ_OF[key]||'없음'):'없음';
     return box(ed?'dlgSvcE':'dlgSvc',ed?'서비스 수정 · '+v.n:'서비스 추가',
-    (use?'<div class="lock" style="margin:0 0 8px">이용 중인 약국이 있어 '+(eq==='없음'?'연결 장비는 새로 추가만 할 수 있습니다.':'연결 장비는 변경할 수 없습니다.')+' '+'서비스 요금 · 결합 할인율은 새로 등록하는 약국부터 적용됩니다.'+'</div>':'')+
+    (use?'<div class="lock" style="margin:0 0 8px">이용 중인 약국이 있어 '+(eq==='없음'?'연결 장비는 새로 추가만 할 수 있습니다.':'연결 장비는 변경할 수 없습니다.')+' '+'서비스 요금은 다음 정기 결제부터 모든 약국에, 결합 할인율은 새로 등록하는 약국부터 적용됩니다.'+'</div>':'')+
     row('서비스명',inp('예: 스마트 OCR','',ed?v.n:''),1)+
     row('구분',rad('sg',['개별 서비스(결합 할인 가능)','부가 서비스(할인 제외)'],ed&&v.g==='addon'?'부가 서비스(할인 제외)':'개별 서비스(결합 할인 가능)'),1)+
-    row('서비스 요금',inp('0','120px',ed?fmt(v.svc):'')+' 원 <span class="hint">부가세 별도 · 장비비 제외</span>'+(use?'<div class="anote" style="margin-top:3px">* 요금을 바꾸면 새로 등록하는 약국부터 적용됩니다</div>':''),1,'fSvcFee')+
+    row('서비스 요금',inp('0','120px',ed?fmt(v.svc):'')+' 원 <span class="hint">부가세 별도 · 장비비 제외</span>'+(use?'<div class="anote" style="margin-top:3px">* 요금을 바꾸면 다음 정기 결제부터 이용 중인 약국까지 모두 적용됩니다</div>':''),1,'fSvcFee')+
     row('결합 할인',(()=>{ const ron=S.rateOn==null?(!ed||v.rate>0):S.rateOn; return `<label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" data-rateon ${ron?'checked':''}> 결합 할인 적용</label>${ron?` ${inp('50','64px',ed?(RATEH[key]?RATEH[key].now:v.rate):'')} %`:' <span class="hint">할인 제외</span>'}`; })()+(use?'<div class="anote" style="margin-top:3px">* 할인율을 바꾸면 새로 등록하는 약국부터 적용됩니다</div>'+(RATEH[key]?`<table class="t" style="margin-top:6px"><thead><tr><th>결합 할인율</th><th>구분</th></tr></thead><tbody>${RATEH[key].hist.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td></tr>`).join('')}</tbody></table>`:''):''),0,'fSvcRate')+
     row('연결 장비',use&&eq!=='없음'?`<b>${eq}</b> ${lock} <span class="hint">사용 중 · 변경 불가</span>`:use?`<select class="fi" style="width:160px">${opt(['없음','키오스크','스캐너'],eq)}</select> <div class="hint" style="margin-top:4px">장비를 새로 연결하면 이미 이용 중인 약국에도 그 장비가 연결됩니다 · 장비비는 새로 등록하는 약국부터 청구(Q31 확정)</div>`:`<select class="fi" style="width:160px">${opt(['없음','키오스크','스캐너'],eq)}</select> <span class="hint">장비비는 장비 관리의 그 장비에서 불러옴 · 약국이 쓰기 시작하면 변경 불가</span>`,0,'fSvcEq')+
     row('지원',chk('광동 VIP',ed&&v.vip)+chk('DRS',ed&&v.drs),0,'fSvcPt')+
