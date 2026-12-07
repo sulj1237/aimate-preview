@@ -144,12 +144,12 @@
     <div class="line"></div><dl><dt>공급가액</dt><dd>61,000</dd><dt>부가세 (10%)</dt><dd>6,100</dd></dl>
     <div class="tot"><span>총 과금액</span><b>67,100원</b></div>
     <div class="anote">* 저장하면 이 금액이 정기 결제 금액으로 반영됩니다</div>
-    <button class="btn pri" id="saveBtn" style="width:100%;margin-top:10px;height:38px">저장</button></div></div></div><div id="drAsk" style="position:fixed;inset:0;background:rgba(17,24,39,.38);display:flex;align-items:center;justify-content:center;z-index:50"><div class="panel" style="width:min(440px,94%)"><div class="ph"><h3>변경 사유</h3></div>
+    <button class="btn pri" id="saveBtn" style="width:100%;margin-top:10px;height:38px">저장</button></div></div></div><div id="drAsk" style="position:fixed;inset:0;background:rgba(17,24,39,.38);display:flex;align-items:center;justify-content:center;z-index:50"><div class="panel" style="width:min(560px,94%);max-height:92vh;overflow:auto"><div class="ph"><h3>변경 사유</h3></div>
     <div class="pb">청구 금액 · 과금 시점이 바뀌었습니다. 변경 사유를 입력해 주세요.
-    <div id="bChgList" style="margin:12px 0;padding:10px 12px;background:#fafbfc;border:1px solid #eef0f2;border-radius:8px"><b style="font-size:12px;color:#5b6168">바뀐 항목</b><div style="margin-top:4px">키오스크 과금 시작일 : 2027-03-05</div><div style="margin-top:4px">DRS 지원 서비스 : 스마트 OCR</div></div>
+    <div id="bChgList" style="margin:12px 0;padding:10px 12px;background:#fafbfc;border:1px solid #eef0f2;border-radius:8px"><b style="font-size:12px;color:#5b6168">바뀐 항목 5건</b><table class="t" style="margin-top:6px;background:#fff"><thead><tr><th>항목</th><th>변경 전</th><th>변경 후</th></tr></thead><tbody><tr><td>키오스크 상태</td><td class="hint">승인</td><td><b>데모</b></td></tr><tr><td>데모 기간</td><td class="hint">기간 지정</td><td><b>기간 미지정(무기한)</b></td></tr><tr><td>키오스크 과금 시작일</td><td class="hint">2027-01-05</td><td><b>2027-03-05</b></td></tr><tr><td>스마트2D 과금 시작일</td><td class="hint">2027-01-05</td><td><b>2027-02-05</b></td></tr><tr><td>DRS 지원 서비스</td><td class="hint">없음</td><td><b>스마트 OCR</b></td></tr></tbody></table></div>
     
-    <b>상세 사유 <span class="req">*</span></b><textarea class="fi" id="drTxt" rows="3" style="width:100%;margin-top:4px" placeholder="왜 바꿨는지 입력해 주세요"></textarea>
-    <div class="anote" style="margin-top:6px">* 작성한 사유는 서비스 변경 이력(약국 서비스 목록 아카이브)에 저장됩니다</div></div>
+    <div style="display:flex;justify-content:space-between"><b>상세 사유 <span class="req">*</span></b><span class="hint" id="drCnt">0 / 200자</span></div><textarea class="fi" id="drTxt" rows="3" maxlength="200" style="width:100%;margin-top:4px" placeholder="왜 바꿨는지 입력해 주세요"></textarea>
+    <div class="anote" style="margin-top:6px">* 바뀐 항목과 사유는 서비스 변경 이력(약국 서비스 목록 › 변경 내용)에 저장됩니다</div></div>
     <div class="pb" style="display:flex;gap:8px;justify-content:center;border-top:1px solid #eef0f2"><button class="btn sm" data-drx="">취소</button><button class="btn sm pri" data-drok="">저장</button></div></div></div></div>
   </div>
 </div>
