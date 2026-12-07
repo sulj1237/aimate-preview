@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>굿팜 솔루션 서비스 관리 · 청구 통계 개편 — 영업 · 재경 기획 리뷰</title>
+<style>
+:root{--teal:#1f8a7e;--teal-soft:#e8f6f4;--ink:#1f2933;--sub:#46505b;--muted:#6b7580;--line:#e3e7ec;--bg:#eef1f4;--sales:#2563eb;--sales-soft:#eaf1fe;--fin:#b45309;--fin-soft:#fdf3e4}
+*{box-sizing:border-box}
+html{scroll-snap-type:y mandatory}
+body{margin:0;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+.s{scroll-snap-align:center;width:min(1120px,94vw);aspect-ratio:16/9;margin:4vh auto;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(17,24,39,.08);padding:52px 64px 44px;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.s .pg{position:absolute;right:28px;bottom:18px;font-size:12px;color:var(--muted)}
+.s .who{position:absolute;left:64px;bottom:18px;font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:6px;padding:2px 10px;margin-bottom:10px;align-self:flex-start}
+.t-all{background:var(--teal-soft);color:#14675e}.t-sales{background:var(--sales-soft);color:var(--sales)}.t-fin{background:var(--fin-soft);color:var(--fin)}
+h1{font-size:40px;line-height:1.3;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:28px;line-height:1.35;margin:0 0 22px;letter-spacing:-.01em}
+.lead{font-size:18px;color:var(--sub);margin:0}
+.cover{justify-content:center}
+.cover .meta{margin-top:36px;font-size:15px;color:var(--muted)}
+ul.b{margin:0;padding-left:22px;font-size:18px}ul.b li{margin:8px 0}ul.b li b{color:var(--ink)}
+ul.b ul{padding-left:20px;font-size:16px;color:var(--sub)}ul.b ul li{margin:4px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#fbfcfd}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p,.card li{font-size:15px;color:var(--sub);margin:4px 0}
+.card ul{margin:0;padding-left:18px}
+.card .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:14px;margin-bottom:8px}
+.prob .card{border-left:4px solid #d9480f}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-size:13.5px;color:var(--muted);font-weight:700;background:#f7f9fa}
+td.num{text-align:right;white-space:nowrap}
+.flow{display:flex;align-items:stretch;gap:10px;margin-bottom:22px}
+.flow div{flex:1;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfd;font-size:15px;color:var(--sub)}
+.flow div b{display:block;color:var(--ink);font-size:16.5px;margin-bottom:2px}
+.flow i{align-self:center;font-style:normal;color:var(--muted);font-size:20px}
+.ex{margin-top:auto;padding:12px 16px;border-radius:10px;background:var(--teal-soft);font-size:15px;color:var(--ink)}
+.ex b{color:var(--teal)}
+.ask li{margin:10px 0}
+.ask .k{display:inline-block;min-width:52px;font-size:13px;font-weight:800;border-radius:5px;padding:1px 8px;margin-right:8px;text-align:center}
+.links a{display:block;padding:14px 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);margin-bottom:10px;font-size:17px}
+.links a span{display:block;font-size:13.5px;color:var(--muted)}
+.links a:hover{border-color:var(--teal);background:var(--teal-soft)}
+.nav{position:fixed;right:18px;bottom:18px;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+@media print{html{scroll-snap-type:none}body{background:#fff}.s{width:100%;margin:0;box-shadow:none;border-radius:0;page-break-after:always}.nav{display:none}@page{size:landscape;margin:0}}
+@media (max-width:900px){.s{aspect-ratio:auto;padding:32px 24px 44px}.g2,.g3,.g4{grid-template-columns:1fr}.flow{flex-direction:column}.flow i{display:none}h1{font-size:30px}h2{font-size:22px}}
+</style>
+</head>
+<body>
+
+<section class="s cover">
+  <span class="tag t-all">기획 리뷰 · 영업팀 · 재경팀</span>
+  <h1>굿팜 솔루션 서비스 관리 ·<br>청구 통계 개편</h1>
+  <p class="lead">약국에 서비스를 등록하는 방식과, 청구 · 결제를 보는 통계를 함께 바꿉니다.<br>오늘은 두 팀 업무에 닿는 기준만 확인합니다.</p>
+  <div class="meta">2026-12 · 슈퍼어드민 · 약국관리 › 약국 상세 · 서비스 설정 · 통계 › 서비스 청구 통계</div>
+</section>
+
+<section class="s prob">
+  <span class="tag t-all">왜 바꾸나</span>
+  <h2>지금은 등록한 서비스와 실제 결제가 따로 움직입니다</h2>
+  <div class="g3">
+    <div class="card"><h3>계약 금액 확인이 어렵다</h3><p>약국 서비스에 등록한 금액과 정기 결제 금액이 달라도 알 수 없습니다. 실데이터에서 52곳이 어긋나 있었습니다.</p></div>
+    <div class="card"><h3>할인 이유가 남지 않는다</h3><p>누가 언제 왜 할인했는지 기록이 없어, 금액이 다른 약국마다 사람에게 물어봐야 합니다.</p></div>
+    <div class="card"><h3>서비스별 매출을 직접 센다</h3><p>서비스별 청구 · 결제 현황은 결제 목록을 내려받아 따로 계산하고 있습니다.</p></div>
+  </div>
+  <div class="ex"><b>개편 방향</b> — 서비스 등록이 곧 청구 기준이 되고, 바꿀 때마다 사유와 이력이 남고, 통계는 그 값을 그대로 보여 줍니다.</div>
+  <span class="pg">2</span>
+</section>
+
+<section class="s">
+  <span class="tag t-all">무엇이 바뀌나</span>
+  <h2>화면 4곳이 바뀝니다</h2>
+  <div class="g4">
+    <div class="card"><div class="n">1</div><h3>서비스 등록</h3><p>서비스 · 상태 · 일자 · 수량 · 할인을 한 화면에서 넣고, 금액을 바로 계산해 보여 줍니다.</p></div>
+    <div class="card"><div class="n">2</div><h3>약국 서비스 목록</h3><p>저장할 때마다 버전이 쌓여, 언제 · 누가 · 왜 바꿨는지 봅니다.</p></div>
+    <div class="card"><div class="n">3</div><h3>서비스 설정</h3><p>서비스 요금 · 장비비 · 결합 할인율 · 금액 할인 옵션을 한곳에서 관리합니다.</p></div>
+    <div class="card"><div class="n">4</div><h3>서비스 청구 통계</h3><p>서비스별 · 약국별 청구와 결제 완료 · 미결제를 한 화면에서 봅니다.</p></div>
+  </div>
+  <div class="ex" style="margin-top:22px"><b>영업팀</b>은 1 · 2 · 3 화면을, <b style="color:var(--fin)">재경팀</b>은 4번 화면의 금액 기준을 중심으로 봐 주시면 됩니다.</div>
+  <span class="pg">3</span>
+</section>
+
+<section class="s">
+  <span class="tag t-sales">영업팀 · 서비스 등록</span>
+  <h2>등록은 네 단계, 지금 적용 중인 내용이 미리 채워져 있습니다</h2>
+  <div class="flow">
+    <div><b>① 서비스 선택</b>쓰는 서비스를 고름</div><i>›</i>
+    <div><b>② 서비스 정보</b>상태 · 신청일 · 설치일 · 과금 시작일</div><i>›</i>
+    <div><b>③ 수량 및 할인</b>대수 · 개별 할인 · 금액 할인 · VIP · DRS 지원</div><i>›</i>
+    <div><b>④ 요금 상세</b>정가 → 할인 → 부가세 → 결제 예정 금액</div>
+  </div>
+  <ul class="b">
+    <li>바꿀 부분만 고쳐 저장합니다. 저장하면 그 금액이 정기 결제 금액이 됩니다.</li>
+    <li>추가 할인이나 과금에 영향을 주는 항목(데모 · 과금 시작일 · 지원 서비스)을 바꾸면 <b>변경 사유</b>를 받습니다(최대 200자).</li>
+    <li>바뀐 항목(변경 전 → 후)과 사유는 약국 서비스 목록의 버전마다 남습니다.</li>
+  </ul>
+  <span class="pg">4</span>
+</section>
+
+<section class="s">
+  <span class="tag t-sales">영업팀 · 할인</span>
+  <h2>할인은 세 가지로 나눕니다</h2>
+  <table>
+    <tr><th style="width:18%">구분</th><th style="width:30%">언제 쓰나</th><th>기준</th></tr>
+    <tr><td><b>결합 할인</b><br><span style="font-size:13px;color:var(--muted)">자동 계산</span></td><td>2개 이상 함께 쓰거나 같은 서비스를 2대 이상 쓸 때</td><td>가장 비싼 서비스 1개는 정상가, 나머지는 서비스 비용 50%. 장비비는 할인 없음</td></tr>
+    <tr><td><b>개별 할인</b></td><td>특정 서비스만 더 깎아 줄 때(POS 무상 · 오류 보상 등)</td><td>옵션마다 금액(부가세 별도) + 사유(계약 할인 · 보상 · 테스트 · 기타)</td></tr>
+    <tr><td><b>금액 할인</b></td><td>약국 전체를 기간 동안 깎아 줄 때(프로모션 · 계약 기간)</td><td>약국 단위 한 건, 시작일 · 종료일. 종료되면 다음 청구분부터 할인 없는 금액으로 돌아감</td></tr>
+  </table>
+  <div class="ex"><b>예</b> — 키오스크 + 스마트2D : 키오스크 45,000(정상가) + 스마트2D 15,000(50%) = 60,000원(부가세 별도)<br>개별 · 금액 할인을 넣거나 바꾸면 <b>할인 적용 사유</b>를 꼭 적어야 저장됩니다.</div>
+  <span class="pg">5</span>
+</section>
+
+<section class="s">
+  <span class="tag t-sales">영업팀 · 데모 · 과금 시작</span>
+  <h2>과금 시작일(매월 5일)이 데모 끝을 정합니다</h2>
+  <div class="g2">
+    <div class="card"><h3>기간 지정 데모</h3><ul>
+      <li>데모 시작일 + 과금 시작일(매월 5일 정기 결제일 중 선택)</li>
+      <li>과금 시작일 전날까지 그 서비스는 0원</li>
+      <li>과금 시작일에 한 달 요금으로 첫 결제, 결제가 되면 자동으로 승인</li>
+      <li>일할 계산은 하지 않음</li></ul></div>
+    <div class="card"><h3>기간 미지정(무기한) 데모</h3><ul>
+      <li>데모 시작일만 넣고 0원으로 계속 사용</li>
+      <li>과금을 시작할 때 기간 지정으로 바꾸고 과금 시작일을 넣음</li></ul>
+      <h3 style="margin-top:14px">정기 결제 카드</h3><ul>
+      <li>계약서로 카드 정보를 받아 약국 상세 › 정기 결제에서 등록</li>
+      <li>과금 시작일 전까지 등록돼 있어야 첫 결제가 진행됨</li></ul></div>
+  </div>
+  <span class="pg">6</span>
+</section>
+
+<section class="s">
+  <span class="tag t-sales">영업팀 · 광동 VIP · DRS</span>
+  <h2>지원 서비스는 서비스 등록에서 직접 고릅니다</h2>
+  <div class="g2">
+    <div class="card"><h3>광동 VIP</h3><ul>
+      <li>키오스크 · 스마트 OCR · 스마트2D 중 1개가 지원 서비스</li>
+      <li>지원 서비스 49,500원(부가세 포함)은 광동에 청구, 약국 결제 0원</li>
+      <li>나머지 서비스는 서비스 비용 50%, 장비비는 그대로</li>
+      <li>중도에 VIP로 바뀐 약국도 바뀐 다음 청구분부터 VIP 요금</li></ul></div>
+    <div class="card"><h3>DRS</h3><ul>
+      <li>약국당 월 50,000원(부가세 별도) 지원</li>
+      <li>기본은 가장 비싼 서비스 1대, 다른 서비스로 바꿔 고를 수 있음</li>
+      <li>지원 약국은 계약 기본 40곳, 넘으면 약국당 월 50,000원을 DRS에 청구</li>
+      <li>광동 VIP와 동시 적용 가능 — 서비스마다 지원을 나눔</li></ul></div>
+  </div>
+  <div class="ex">약국 정보에서 광동 VIP · DRS를 체크하면 서비스 등록에 지원 칸이 열립니다. 지원 서비스를 바꾸면 변경 사유를 받습니다.</div>
+  <span class="pg">7</span>
+</section>
+
+<section class="s">
+  <span class="tag t-fin">재경팀 · 금액 기준</span>
+  <h2>결제한 달에 한 번 집계하고, 원래 청구월은 함께 표시합니다</h2>
+  <ul class="b">
+    <li><b>표시 금액</b> : 화면 금액은 부가세 별도(공급가액)이고, 부가세 포함 금액을 함께 적습니다. 목록 위 실결제 · 미결제 합계는 부가세 포함입니다.</li>
+    <li><b>결제월 귀속</b> : 12월 이용료를 1월에 받으면 1월 결제 완료에 들어가고, 비고에 <b>미납분 결제 12월분</b>으로 표시합니다.</li>
+    <li><b>미결제</b> : 청구월 기준으로 남고, 나중에 결제되면 그 달 미결제에서 빠집니다. 월 마감은 따로 두지 않고 조회할 때마다 그때까지의 결제 · 취소로 계산합니다.</li>
+    <li><b>할인 집계</b> : 결합 할인 · 개별 할인 · 금액 할인을 따로 합계와 약국 수로 보여 줍니다.</li>
+  </ul>
+  <div class="ex"><b>예</b> — 결제액 49,500원 = 공급가액 45,000 + 부가세 4,500 (공급가액 = 결제액 ÷ 1.1, 원 단위 반올림)</div>
+  <span class="pg">8</span>
+</section>
+
+<section class="s">
+  <span class="tag t-fin">재경팀 · 취소 · 환불</span>
+  <h2>취소는 결제 건 전액, 매출은 취소 완료일의 달에서 뺍니다</h2>
+  <table>
+    <tr><th style="width:24%">경우</th><th>처리</th></tr>
+    <tr><td><b>일부만 돌려줄 때</b></td><td>전액 취소한 뒤, 받을 금액을 같은 청구월로 다시 결제(취소 후 재결제)</td></tr>
+    <tr><td><b>정산 전 취소</b></td><td>바로 취소 완료</td></tr>
+    <tr><td><b>정산 후 취소</b></td><td>취소 요청 중 → 운영팀이 페이앱 계좌로 반환금 입금 → 페이앱 알림으로 취소 완료</td></tr>
+    <tr><td><b>페이앱에서 취소 불가</b></td><td>약국 계좌로 취소금 입금 → 정기 결제 내역에서 수기 취소 처리</td></tr>
+  </table>
+  <div class="ex">서비스 청구 통계는 그 결제가 들어간 달 결제 완료에서 취소 금액을 뺍니다. 매출은 <b>취소 완료일의 달</b>(수기 취소는 취소금 입금일의 달)에서 뺍니다. 처리한 관리자는 자동으로 기록됩니다.</div>
+  <span class="pg">9</span>
+</section>
+
+<section class="s">
+  <span class="tag t-fin">재경팀 · 계약 확인 필요</span>
+  <h2>등록 금액과 실제 청구가 다르면 통계에서 바로 보입니다</h2>
+  <div class="g2">
+    <div class="card"><h3>등록에 없는 결제</h3><ul>
+      <li>등록 서비스 없이 결제만 됨</li><li>EDB 연동비 누락</li><li>솔루션 외 서비스가 함께 결제</li><li>해지했는데 결제가 이어짐</li></ul>
+      <p style="margin-top:8px"><b>→ 서비스를 등록해 맞춤</b></p></div>
+    <div class="card"><h3>등록 금액과 다른 결제</h3><ul>
+      <li>할인으로 0원인데 정가로 결제</li><li>서비스 · 금액 변경이 등록에 반영 안 됨</li><li>청구 부족(결제 예정 금액이 더 작음)</li><li>광동 VIP 전환 전 일반 요금 결제</li></ul>
+      <p style="margin-top:8px"><b>→ 등록 금액이나 결제를 맞춤</b></p></div>
+  </div>
+  <div class="ex">현재 어긋난 52곳은 원인 분류 시트로 정리하고, 이후 생기는 건은 서비스 등록에서 바로 고칩니다. 고친 기록은 서비스 변경 이력에 남습니다.</div>
+  <span class="pg">10</span>
+</section>
+
+<section class="s">
+  <span class="tag t-all">영업 · 재경 공통 · 요금 변경</span>
+  <h2>요금을 바꾸면 적용 시점이 항목마다 다릅니다</h2>
+  <table>
+    <tr><th style="width:26%">바꾸는 것</th><th style="width:34%">적용</th><th>예</th></tr>
+    <tr><td><b>서비스 요금(기본 단가)</b></td><td>다음 정기 결제부터 이용 중인 약국 모두</td><td>스마트 OCR 45,000 → 55,000(2027-01 첫 정기 결제부터)</td></tr>
+    <tr><td><b>결합 할인율 · 장비비</b></td><td>새로 등록하는 약국부터</td><td>기존 약국은 등록할 때 값 그대로</td></tr>
+    <tr><td><b>약국마다 다른 금액</b></td><td>그 약국 서비스 등록에서 금액 할인(기간)</td><td>스마트 OCR 신규 영업 1년 45,000원</td></tr>
+  </table>
+  <div class="ex">서비스 설정을 바꿀 때마다 변경 사유를 받고 관리자 감사 이력에 남깁니다. 감사 이력은 경영진 권한의 관리자만 봅니다.</div>
+  <span class="pg">11</span>
+</section>
+
+<section class="s">
+  <span class="tag t-all">확인 요청</span>
+  <h2>아래 기준으로 진행합니다. 다른 부분만 알려 주세요</h2>
+  <ul class="b ask">
+    <li><span class="k t-sales">영업</span>데모 과금 시작일은 매월 5일 중에서만 고르고, 일할 계산은 하지 않습니다.</li>
+    <li><span class="k t-sales">영업</span>DRS 지원은 기본으로 가장 비싼 서비스 1대에 적용합니다.</li>
+    <li><span class="k t-sales">영업</span>프로모션 · 계약 기간 할인은 모두 금액 할인(기간)으로 넣습니다.</li>
+    <li><span class="k t-fin">재경</span>결제 실적은 결제한 달에 집계하고, 원래 청구월은 비고로 구분합니다.</li>
+    <li><span class="k t-fin">재경</span>매출 차감은 취소 완료일의 달(수기 취소는 취소금 입금일의 달)로 합니다.</li>
+  </ul>
+  <div class="ex"><b>함께 정할 것</b> — 광동 VIP 전환 전 일반 요금으로 이미 받은 결제분 처리(환불 여부), 첫 결제 실패 때 서비스를 계속 쓰게 할지(Q37)</div>
+  <span class="pg">12</span>
+</section>
+
+<section class="s">
+  <span class="tag t-all">자료</span>
+  <h2>화면과 상세 기준은 아래에서 확인할 수 있습니다</h2>
+  <div class="links">
+    <a href="guide.html">안내 페이지<span>페이지별 목적 · 확인할 부분 · 스토리보드 보는 법</span></a>
+    <a href="storyboard.html">스토리보드<span>화면별 설명 · 흐름 전체</span></a>
+    <a href="https://docs.google.com/spreadsheets/d/1lLyeDRPiCSWm7qbJnt1xYQaKM1n0DbfDVy7DttJtVMw/edit#gid=920000" target="_blank" rel="noopener">요구사항 시트 › 핵심 확인<span>확인이 필요한 항목 전체</span></a>
+  </div>
+  <span class="pg">13</span>
+</section>
+
+<div class="nav">↑ ↓ 키로 넘기기</div>
+<script>
+document.addEventListener('keydown',function(e){ var S=[].slice.call(document.querySelectorAll('.s')), y=window.scrollY+innerHeight/2, i=S.findIndex(function(s){ var r=s.getBoundingClientRect(); return r.top+scrollY<=y&&r.bottom+scrollY>=y; });
+  if(i<0) i=0; var k=e.key, d=(k==='ArrowDown'||k==='PageDown'||k===' '||k==='ArrowRight')?1:(k==='ArrowUp'||k==='PageUp'||k==='ArrowLeft')?-1:0;
+  if(!d) return; e.preventDefault(); var t=S[Math.max(0,Math.min(S.length-1,i+d))]; t.scrollIntoView({behavior:'smooth',block:'center'}); });
+</script>
+</body></html>
