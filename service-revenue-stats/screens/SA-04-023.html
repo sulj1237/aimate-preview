@@ -1,0 +1,111 @@
+<!-- 정적 화면: 스토리보드용 스냅샷. 동작은 프로토타입에서 확인 -->
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>약국 서비스 등록 (개편)</title>
+<!--
+  약국 상세 › 약국 서비스 — 개편 시안(12-02). 기준: 서비스 개편안(서비스 선택 → 서비스 정보 → 수량 및 할인 + 요금 상세) + 12-01 · 12-02 회의 확정 · 추가 필요 부분.
+  확정: 풀패키지 신규 판매 중단(기존 약국은 개별 서비스로 나눠 10만 원에 맞춤) · 데모 일할 과금 없음(데모 끝나면 다음 정기 결제일) · 결합 할인 명칭 · 개별 할인 · 총 할인율.
+  확인 필요: 스캐너 장비비 금액.
+  금액은 부가세 별도, 스마트 OCR은 이전 요금(30,000 + 장비 15,000). 약국명 · 사업자번호는 예시값.
+-->
+<style>
+  :root{--teal:#1fb6a6;--teal-d:#159b8d;--teal-soft:#e6f7f4;--ink:#2b2f33;--muted:#565c63;--line:#e3e6ea;--bg:#f4f5f7;--side:#33383d;--side-line:#454b52;--up:#d6453d;--warn:#b54708}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);font-size:13px;line-height:1.5}
+  button,input,select{font-family:inherit}
+  .wrap{display:flex;min-height:100vh}
+  .side{width:188px;flex:none;background:var(--side);color:#cdd2d7}
+  .side-logo{display:flex;align-items:center;gap:7px;padding:16px;border-bottom:1px solid var(--side-line)}
+  .side-mark{width:18px;height:18px;border-radius:7px 7px 7px 2px;background:var(--teal);transform:rotate(8deg)}
+  .side-word{font-size:16px;font-weight:800;color:#fff}
+  .side-grp{font-size:12px;color:#a5abb1;padding:14px 16px 6px}
+  .side-item{padding:8px 16px 8px 26px;font-size:12px;color:#c3c8cd;cursor:pointer}
+  .side-item.on{background:var(--teal);color:#fff;font-weight:700}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{height:46px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:12px}
+  .pag{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 22px} .paf{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:8px;min-height:34px} .pal{color:var(--muted);font-size:12.5px}
+  textarea.fi{font-family:inherit;font-size:13px;line-height:1.5}
+  .crumb{font-size:12px;color:var(--muted)} .crumb b{color:var(--ink)}
+  .demo{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px dashed #c7cbd0;border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
+  .demo button{height:24px;border:1px solid var(--line);background:#fff;border-radius:4px;font-size:12px;padding:0 8px;cursor:pointer;color:#4b5158}
+  .demo button.on{background:#4b5158;border-color:#4b5158;color:#fff}
+  .content{padding:18px;display:flex;flex-direction:column;gap:14px;max-width:1320px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:8px}
+  .ph{display:flex;align-items:center;gap:10px;padding:14px 18px 10px;border-bottom:1px solid #f0f2f4}
+  .ph h3{margin:0;font-size:14px} .ph .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .pb{padding:14px 18px}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:12px;color:#4b5158;cursor:pointer}
+  .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+  .btn.sm{height:26px;padding:0 10px;font-size:12px}
+  .chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);color:#4b5158;background:#fff}
+  .chip.on{background:#ecfdf3;border-color:#abefc6;color:#067647}
+  .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+  /* 창이 화면보다 길면 잘리지 않고 페이지가 길어지게(위에서부터 · 스크롤) */
+  #dlgSvc,#dlgSvcE,#dlgEq,#dlgEqE,#dlgEo,#dlgEoE,#cardNeed,#cmpDlg{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;min-height:100%;align-items:flex-start!important;padding:24px 0;box-sizing:border-box}
+  #dlgSvc>.panel,#dlgSvcE>.panel,#dlgEq>.panel,#dlgEqE>.panel,#dlgEo>.panel,#dlgEoE>.panel,#cardNeed>.panel,#cmpDlg>.panel{max-height:none!important;overflow:visible!important}
+  .tag.eq{background:#eef2ff;color:#3b5bdb}.tag.ex{background:#fef3f2;color:#b42318}.tag.stop{background:#f2f4f7;color:#475467}.req{color:#d92d20;margin-left:1px}.tag.v2{background:#f3e8ff;color:#7c3aed}.tag.chk{background:#fffaeb;color:var(--warn)}.tag.vip{background:#f4ebff;color:#6941c6}.tag.drs{background:#e0f2fe;color:#026aa2}
+  .grp{margin-bottom:12px}.grp h4{margin:0 0 8px;font-size:12.5px}.grp h4 small{font-weight:500;color:var(--muted);margin-left:6px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .card{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}
+  .card.on{border-color:var(--teal);background:var(--teal-soft)}
+  .card.dis{background:#f7f8fa;color:#5b6168;cursor:not-allowed}
+  .card .nm{font-weight:700}.card .pr{margin-left:auto;font-weight:700}
+  .ck{width:16px;height:16px;border:1.5px solid #c7cbd0;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none}
+  .card.on .ck{background:var(--teal);border-color:var(--teal)}
+  table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.t th{font-size:12px;color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;background:#f7f9fa;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.t td{padding:9px 10px;border-bottom:1px solid #eef0f2;vertical-align:top}
+  table.t .num{text-align:right;white-space:nowrap}
+  .fi{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12.5px;background:#fff}
+  .fi.sm{height:26px;font-size:12px}
+  .red{color:var(--up)} .hint{font-size:12px;color:var(--muted)}
+  .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .qty button{width:26px;height:26px;border:0;background:#f7f9fa;cursor:pointer}.qty span{width:30px;text-align:center}
+  .grid2{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
+  .sum dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0;font-size:12.5px}
+  .sum dt{color:#4b5158}.sum dd{margin:0;text-align:right;font-weight:600}
+  .sum .line{border-top:1px solid var(--line);margin:10px 0}
+  .sum .tot{display:flex;justify-content:space-between;align-items:center;background:var(--teal-soft);border-radius:8px;padding:12px 14px;margin-top:10px}
+  .sum .tot b{font-size:20px;color:var(--teal-d)}
+  .sum .svc{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed #eef0f2}
+  .sum .svc small{display:block;color:var(--muted);font-size:12px}
+  .anote{font-size:12px;color:var(--muted);margin-top:10px}
+  .lock{display:flex;align-items:center;gap:10px;background:#fffaeb;border:1px solid #fedf89;border-radius:8px;padding:10px 14px;color:var(--warn);font-weight:700}
+  .dates{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#4b5158}.dates b{font-weight:600;color:var(--ink)}
+  .ver{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:#4b5158;border-radius:4px;padding:0 6px;margin-right:6px}
+  tr.arc td{color:#6b7178;background:#fafbfc}
+  .schip{display:inline-flex;align-items:center;gap:6px;height:24px;border:1px solid #e4e7ea;border-radius:6px;padding:0 8px;background:#fff;font-weight:700}.schip .s{font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;line-height:18px;background:#e6f6f3;color:#0f8a74}.schip.dmo{border-color:#bcd0fb;background:#f5f8ff}.schip.dmo .s{background:#2f5bd6;color:#fff}.schip.stp .s{background:#f1f3f5;color:#5b6168}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">약국관리</div><div class="side-item on">약국 관리</div><div class="side-item">신규 약국 관리</div><div class="side-item">약국 결제 관리</div><div class="side-grp">서비스 설정</div><div class="side-item" data-pg="svcset">서비스 관리</div><div class="side-item" data-pg="equip">장비 관리</div><div class="side-item" data-pg="etcopt">금액 할인 옵션 관리</div><div class="side-item" data-pg="audit">관리자 감사 이력</div><div class="side-grp">운영</div><div class="side-item" data-pg="noti">운영 알림 <span style="font-size:10px;font-weight:800;color:#a86b00;background:#fff3d6;border-radius:999px;padding:0 6px">2차</span></div></aside>
+  <div class="main">
+    <div class="topbar"><span class="crumb"><span id="crumbA">약국관리 &gt; 약국 관리 &gt; </span><b id="crumbB">약국 등록</b></span>
+      <span class="demo">시안 화면 <button data-pg="plist">약국 목록</button><button data-pg="list">약국 서비스 목록</button><button data-pg="reg" class="">서비스 등록 · 수정</button><button data-pg="partner">제휴 · 지원</button><button data-vip="">광동 VIP off</button><button data-drsd="">DRS off</button></span></div>
+    <div class="content" id="content"><div class="panel" id="paForm"><div class="ph"><h3>약국 정보</h3></div><div class="pb"><div class="pag">
+    <div class="paf"><span class="pal">스토어 아이디</span><span><span class="hint">자동 생성</span></span></div><div class="paf"><span class="pal">약국명<b class="req">*</b></span><span><input class="fi" style="width:100%" placeholder="약국명을 검색해 주세요" value=""></span></div><div class="paf"><span class="pal">사업자번호<b class="req">*</b></span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div>
+    <div class="paf"><span class="pal">요양기관번호</span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div><div class="paf"><span class="pal">전화번호</span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div><div class="paf"><span class="pal">주소</span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div>
+    <div class="paf"><span class="pal">상세주소</span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div><div class="paf"><span class="pal">청구 프로그램</span><span><select class="fi" style="width:140px"><option selected="">팜IT3000</option><option>기타</option></select></span></div><div class="paf"><span class="pal">처방전</span><span><select class="fi" style="width:140px"><option selected="">없음</option><option>있음</option></select></span></div>
+    <div class="paf"><span class="pal">설치 장비</span><span><select class="fi" style="width:140px"><option selected="">없음</option><option>키오스크</option><option>스캐너</option></select></span></div><div class="paf"><span class="pal">면허 번호</span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div><div class="paf"><span class="pal">굿팜오더등록번호</span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div>
+    <div class="paf"><span class="pal">PayApp 계약 여부</span><span><select class="fi" style="width:140px"><option selected="">계약 안됨</option><option>계약</option></select></span></div><div class="paf"><span class="pal">굿팜 담당자</span><span><select class="fi" style="width:140px"><option selected="">선택 안함</option></select></span></div><div class="paf"><span class="pal">광동 담당자</span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div>
+    <div class="paf"><span class="pal">광동 VIP</span><span><input type="checkbox"></span></div><div class="paf"><span class="pal">CS 업체</span><span><input type="checkbox"></span></div><div class="paf"><span class="pal">DRS</span><span><input type="checkbox"></span></div>
+    </div>
+    <div class="pag" id="paVan" style="margin-top:6px;padding:10px 0 2px;border-top:1px dashed #e3e6ea">
+    <div class="paf" id="paVanCo"><span class="pal">VAN사</span><span><select class="fi" style="width:140px"><option selected="">선택 안함</option><option>VAN사 A</option><option>VAN사 B</option></select></span></div><div class="paf" id="paVanMg"><span class="pal">VAN 관리 업체</span><span><select class="fi" style="width:140px"><option selected="">선택 안함</option><option>관리 업체 A</option><option>관리 업체 B</option></select></span></div><div class="paf" id="paVanEnd"><span class="pal">약정 만료일</span><span><input class="fi" type="date" style="width:160px" value=""></span></div>
+    </div>
+    <div class="paf" style="margin-top:8px"><span class="pal">비고</span><span><textarea class="fi" rows="3" style="width:100%"></textarea></span></div></div></div>
+  <div class="panel" id="paPh"><div class="ph"><h3>약사 정보</h3></div><div class="pb"><div class="pag">
+    <div class="paf"><span class="pal">대표명<b class="req">*</b></span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div><div class="paf"><span class="pal">핸드폰 번호<b class="req">*</b></span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div><div class="paf"><span class="pal">E-mail</span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div>
+    <div class="paf"><span class="pal">생년월일</span><span><input class="fi" style="width:100%" placeholder="생년월일 6자리" value=""></span></div><div></div><div class="paf"><span class="pal">비밀번호<b class="req">*</b></span><span><input class="fi" style="width:100%" placeholder="" value=""></span></div>
+  </div></div></div>
+  <div style="display:flex;gap:8px;justify-content:center;margin:14px 0"><button class="btn" data-pg="plist">취소</button><button class="btn pri" data-toast="시안 — 저장하면 약국이 등록되고 약국 관리 목록으로 돌아갑니다">등록</button></div></div>
+  </div>
+</div>
+<div id="toast" style="display:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2f33;color:#fff;padding:10px 16px;border-radius:8px;font-size:12.5px;z-index:99"></div>
+
+
+
+</body></html>
