@@ -165,7 +165,7 @@ function pick(){
 function info(){
   const rows=[...S.sel].map(c=>{ const s=S.st[c]||'승인', own=S.own.has(c);
     const extra=s==='데모'?`<span class="dates" id="demoRow">데모 기간 <label class="hint"><input type="radio" name="dp" data-dinf="0" ${S.dInf?'':'checked'}> 기간 지정</label> <label class="hint"><input type="radio" name="dp" data-dinf="1" ${S.dInf?'checked':''}> 기간 미지정(무기한)</label>
-        시작일<b class="req">*</b> <input class="fi sm" type="date" value="2027-01-05">${S.dInf?' <span class="hint">과금 시작일 없음 · 결제 카드 없이 저장 · 알림 대상 아님</span>':` 과금 시작일<b class="req">*</b> <select class="fi sm" style="width:120px" data-bd="${c}">${opt(['2027-02-05','2027-03-05','2027-04-05'],'2027-02-05')}</select> <span class="hint">매월 5일(정기 결제일) 중 선택 · 과금 시작일 전날까지 데모(0원), 과금 시작일에 최초 결제 · 승인 전환</span>`}</span>
+        시작일<b class="req">*</b> <input class="fi sm" type="date" value="2027-01-05">${S.dInf?' <span class="hint">과금 시작일 없음 · 알림 대상 아님</span>':` 과금 시작일<b class="req">*</b> <select class="fi sm" style="width:120px" data-bd="${c}">${opt(['2027-02-05','2027-03-05','2027-04-05'],'2027-02-05')}</select> <span class="hint">매월 5일(정기 결제일) 중 선택 · 과금 시작일 전날까지 데모(0원), 과금 시작일에 최초 결제 · 승인 전환</span>`}</span>
       `:s==='정지'?`<span class="dates">정지 시작일 <input class="fi sm" type="date" value="2027-01-20"> 정지 사유<b class="req">*</b> <input class="fi sm" placeholder="사유"></span>`:s==='해지'?`<span class="dates">해지일 <input class="fi sm" type="date" value="2027-01-31"> 해지 사유 <select class="fi sm">${opt(['폐업','양도양수','타사 이전','기타'],'')}</select></span>`:'';
     return `<tr data-row="${c}"><td><b>${SV[c].n}</b></td><td><select class="fi sm" data-st="${c}">${ST.map(x=>`<option ${x===s?'selected':''}>${x}</option>`).join('')}</select>${BILL.has(s)?'':'<div class="hint">과금 제외</div>'}</td>
       <td>${own?`<span class="dates">${[['신청일','2027-01-10'],['계약일','2027-01-12'],['설치 예정일','2027-01-20'],['설치일','2027-01-20'],['과금 시작일','2027-02-05']].filter(([n])=>!(s==='데모'&&n==='과금 시작일')).map(([n,v])=>`${n}${(REQ[s]||[]).includes(n)?'<b class="req">*</b>':''} <input class="fi sm" type="date" value="${v}"${n==='과금 시작일'?` data-bd="${c}"`:''}>`).join(' ')}</span>`:(s==='해지'||s==='정지')?`<span class="dates" id="${s==='해지'?'cxDates':'stDates'}">기존 일정 — 신청일 <b>2026-12-28</b> · 계약일 <b>2027-01-02</b> · 설치 예정일 <b>2027-01-05</b> · 설치일 <b>2027-01-05</b> · 과금 시작일 <b>2027-02-05</b></span>`:'<span class="hint">공통 정보</span>'} ${extra}</td>
@@ -195,7 +195,7 @@ function qd(C){
       ${e.o?`<input class="fi" id="etcA" style="width:110px;text-align:right" value="${e.a?fmt(e.a):''}" placeholder="금액"> 원 ${C.etcSt?`<span class="tag ${C.etcSt==='적용 중'?'eq':'stop'}">${C.etcSt}</span>`:''}`:''}</div>
     <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div>`; }
 function sumPanel(C){
-  return `<div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3>${S.card?'':'<span class="right"><span class="tag chk" id="payCard" style="margin:0">카드 미등록</span></span>'}</div><div class="pb">`+
+  return `<div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3></div><div class="pb">`+
     C.codes.map(c=>{ const l=C.L[c]; return `<div class="svc"><span><span class="schip ${({'데모':'dmo','정지':'stp','해지':'stp'})[S.st[c]||'승인']||''}">${SV[c].n}${l.q>1?' ×'+l.q:''}<span class="s">${S.st[c]||'승인'}</span></span><small>${l.vip||l.comb||l.xd||l.drs?[l.vip?'VIP 지원':'',l.comb?'결합 '+fmt(l.comb):'',l.xd?'개별 '+fmt(l.xd):'',l.drs?'DRS 지원 '+fmt(l.drs):'',l.comb||l.xd||l.drs?'총 '+l.pct+'%':''].filter(Boolean).join(' · '):SV[c].rate===0?'할인 제외':'정가'}</small></span><b>${fmt(l.amt)}</b></div>`; }).join('')+
     `<div class="line"></div><dl><dt>정가 합계</dt><dd>${fmt(C.list-C.vip)}</dd><dt>결합 할인</dt><dd class="red">${C.comb?'−'+fmt(C.comb):'0'}</dd><dt>개별 할인</dt><dd class="red">${C.xd?'−'+fmt(C.xd):'0'}</dd>${C.drs?`<dt>DRS 지원 할인</dt><dd class="red">−${fmt(C.drs)}</dd>`:''}${C.demo?`<dt id="demoSum">데모 (과금 시작일 전 0원)</dt><dd class="red">−${fmt(C.demo)}</dd>`:''}<dt>금액 할인</dt><dd class="red">${C.etc?'−'+fmt(C.etc):'없음'}</dd></dl>
     <div class="line"></div><dl><dt>공급가액</dt><dd>${fmt(C.supply)}</dd><dt>부가세 (10%)</dt><dd>${fmt(C.vat)}</dd></dl>
@@ -223,7 +223,7 @@ function renderList(){ const C=calc();
 const tbl=(h,rows,id)=>`<table class="t"${id?` id="${id}"`:''}><thead><tr>${h.map(x=>`<th${/^수량/.test(x)?' style="text-align:center"':/금액|요금|장비비|%|할인/.test(x)&&!/옵션|사유/.test(x)?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 const yn=v=>v?'<span class="chip on">사용</span>':'<span class="chip">사용 안 함</span>';
 // 비교하기 — 기존(슈퍼어드민) 서비스와 작성 중 서비스를 같은 표 형식으로(이관 검증). '확인 완료 저장' → '금액 비교 전' 배지가 사라짐
-// 정기 결제 카드 — 약국 공통(약국 상세 › 정기 결제 영역의 카드). 기간 있는 데모 · 과금 서비스가 있는데 카드가 없으면 저장할 때 결제 카드 등록 창(안내 + 카드 입력 한 창)
+// 정기 결제 카드 — 서비스 계약 때 계약서로 받아 약국 상세 › 정기 결제에서 등록(12-07). 서비스 등록은 카드와 관계없이 저장
 const needDr=()=>{ const C=calc(); return C.xd>0||(S.etc.o&&(S.etc.a||0)>0); };
 // 과금 변경 — 데모로 바꾸기 · 데모 기간 · 과금 시작일 · 광동 VIP · DRS 지원 서비스를 바꾸면 저장할 때 같은 사유 창(12-07). 정지는 정지 사유*, 해지는 해지 사유*를 그 자리에서 받음
 const addB=(k,b,a)=>{ const o=S.bChg.find(x=>x.k===k); if(o){ o.a=a; if(o.a===o.b) S.bChg=S.bChg.filter(x=>x!==o); } else if(b!==a) S.bChg.push({k,b,a}); };
