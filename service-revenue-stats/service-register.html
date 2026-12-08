@@ -372,9 +372,8 @@ const plEx=r=>{ const b=r[9], pay=b.b.some(([t,d])=>['정상 과금','과금 예
 const plFree=r=>r[9].b.every(([t,d])=>t==='무료 이용'||(t==='데모'&&!d));   // 결제 대상 무료 = 약국 전체 결제 예정 금액 0원(굿팜 3.0만 이용 · 상시 무료 · 기간 미지정 데모). 과금 유예는 재개 예정이라 유료
 const plPay=r=>plFree(r)?'무료':'유료';
 const plEqOf=r=>r[4].map(([n])=>(Object.values(SV).find(v=>v.n===n.replace(/ ×\d+$/,''))||{}).equip).filter(Boolean);   // 설치장비 = 등록된 서비스의 연결 장비
-// 결제 · 과금 상태 열(12-08) — 배지 대신 글씨 두 열. 결제 = 유료 · 무료 + 결제 가능 여부(과금 예외면 빨강), 과금 상태 = 한 줄에 하나, 예정일 함께
+// 결제 열(12-08) — 배지 대신 글씨. 유료 · 무료 + 결제 가능 여부(과금 예외면 빨강). 과금 상태는 목록에 두지 않고 약국 상세에서 봄(필터만 상세 검색)
 const plPayCell=r=>plFree(r)?'무료':`유료 · <span${plEx(r).length?' style="color:#b42318;font-weight:700"':''}>${plCan(r)}</span>`;
-const plBsCell=r=>[...r[9].b].sort((x,y)=>PLB.indexOf(x[0])-PLB.indexOf(y[0])).map(([t,d,n])=>`<div>${t}${d?' · '+plMD(d)+(t==='데모'||t==='과금 예정'?' 과금 시작':' 과금 재개'):''}${n?` <span class="hint">${n}</span>`:''}</div>`).join('');
 function renderPList(){
   crumb('약국 관리');
   // 금액 비교 전 = 기존 서비스와 금액 비교를 아직 안 한 약국(이관). 계약 금액 불일치는 서비스 청구 통계 '계약 확인 필요', 결제 실패 · 미결제는 약국 결제 관리에서 봄
@@ -390,7 +389,7 @@ function renderPList(){
   // 약국 분류 — 광동 VIP · DRS 체크 시 해당 약국만(여러 개면 하나라도 해당). 그 외 분류는 시안 데이터 없음
   const plCls=S.plCls||(S.plCls=new Set()), plClsOk=r=>!(plCls.has('광동 VIP')||plCls.has('광동 VIP (할인 없음)')||plCls.has('DRS'))||(plCls.has('광동 VIP')&&r[5]===1)||(plCls.has('광동 VIP (할인 없음)')&&r[5]===2)||(plCls.has('DRS')&&r[6]);   // 광동 VIP (할인 없음) = late VIP(굿팜을 쓰다가 VIP로 바뀐 약국), 요금은 일반 약국과 같음(12-08 회의 — 유료처)
   const list=PL.filter(r=>(!S.plChk||why(r).length)&&plClsOk(r)&&plOk(r));
-  const rows2=list.map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">${r[5]===2?'VIP 할인 없음':'VIP'}</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b data-pg="list" style="cursor:pointer;text-decoration:underline" title="약국 상세">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${why(r).map(([t])=>`<span class="tag chk" style="margin:0">${t}</span>`).join('')}${plChips(r)}</div></td><td style="white-space:nowrap">${plPayCell(r)}</td><td style="font-size:12.5px;line-height:1.6">${plBsCell(r)}</td><td></td></tr>`).join('');
+  const rows2=list.map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">${r[5]===2?'VIP 할인 없음':'VIP'}</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b data-pg="list" style="cursor:pointer;text-decoration:underline" title="약국 상세">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${why(r).map(([t])=>`<span class="tag chk" style="margin:0">${t}</span>`).join('')}${plChips(r)}</div></td><td style="white-space:nowrap">${plPayCell(r)}</td><td></td></tr>`).join('');
   const SEL=(l,arr,id)=>`<span class="pfl">${l}</span><select class="fi sm"${id?` id="${id}"`:''}>${opt(arr,(id&&S[id])||arr[0])}</select>`;
   const CLS=['심사평가원 비맵핑 약국','광동 VIP','광동 VIP (할인 없음)','CS 업체','테스트','DRS'];   // 무료 약국은 기본 검색 '결제 대상 무료'로 찾음
   const advN=['plBs','plEq'].filter(k=>!F(k)).length+((S.plDueF||S.plDueT)?1:0)+((S.plInsF||S.plInsT)?1:0)+(S.plChk?1:0);
@@ -404,7 +403,7 @@ function renderPList(){
       <div class="pgh">확인 필터</div><label class="pck" id="plChkBox"><input type="checkbox" data-plchk ${S.plChk?'checked':''}> 금액 비교 전</label></div>`:''}
     </div></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px"><span>전체 <b>${list.length}개</b></span><span style="display:flex;gap:6px"><select class="fi sm" style="width:80px">${opt(['10개','30개','50개','100개'],'10개')}</select><button class="btn sm" data-toast="시안 — 지금 목록(필터 · 검색 반영)을 엑셀로 내려받습니다">엑셀 내보내기</button><button class="btn sm pri" data-pg="padd">약국 등록</button></span></div>
-    <div class="panel" id="plList">${tbl(['약국명','주소','사업자번호','전화번호','서비스 · 상태','결제','과금 상태','문서 발송'],rows2,'plTbl')}</div>`; }
+    <div class="panel" id="plList">${tbl(['약국명','주소','사업자번호','전화번호','서비스 · 상태','결제','문서 발송'],rows2,'plTbl')}</div>`; }
 // 굿팜 서비스 관리 › 서비스 관리 — 서비스 요금 · 할인율 · 연결 장비 · 수량 · VIP 지원 · 판매. 변경은 권한자만, 감사 이력에 남음
 function renderSvcSet(){
   crumb('서비스 관리');
