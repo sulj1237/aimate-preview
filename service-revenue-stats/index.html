@@ -1208,7 +1208,7 @@ function renderMain(){
   // 광동 VIP 무료처 · 유료처(12-08 회의, 1차) — 그 달 약국 결제 예정 금액 0원이면 무료처, 있으면 유료처(광동 할인 적용 · VIP 할인 없음 약국)
   const kdFP=S.flt.cls.has('kdF')||S.flt.cls.has('kdP'), oCls=[...S.flt.cls].filter(k=>k!=='kdF'&&k!=='kdP');
   const phList=Object.values(byPh).map(g=>mkG(g.name, rowsOf[g.name]||g.rows, S.month, T, first, g.rows))
-    .filter(g=>!kdFP||oCls.some(k=>(pinfo(g.name).cls||{})[k])||(S.flt.cls.has('kdF')&&g.a.plan===0)||(S.flt.cls.has('kdP')&&g.a.plan>0))
+    .filter(g=>!kdFP||oCls.some(k=>(pinfo(g.name).cls||{})[k])||((pinfo(g.name).cls||{}).kd&&((S.flt.cls.has('kdF')&&g.a.plan===0)||(S.flt.cls.has('kdP')&&g.a.plan>0))))
     // 기본 정렬 = 결제 일시(미결제 탭은 결제 시도일시) 최신순 > 미결제 청구월이 오래된 순 > 금액 큰 순(결제 완료 = 실결제, 미결제 = 결제 예정)
     .sort(S.sort ? (a,b)=>(S.dir==='desc'?1:-1)*(SORTKEY[S.sort](b)-SORTKEY[S.sort](a)) || b.cur-a.cur
                  : (a,b)=>SORTKEY.date(b)-SORTKEY.date(a) || unpOld(a.name).localeCompare(unpOld(b.name)) || b.cur-a.cur || a.name.localeCompare(b.name));
