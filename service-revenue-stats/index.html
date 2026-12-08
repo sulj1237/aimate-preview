@@ -1163,8 +1163,8 @@ function renderMain(){
     const pm=MONTHS[S.month].prev, fee=(f,ym,n)=>f&&!isPre(PH_BY[n],ym)?(f.amt||0)+(f.dsc||0):0;
     const ph=st=>new Set(rs.filter(r=> st==='new' ? fee(r.fc,S.month,r.name)>0 && !fee(r.fp,pm,r.name) : fee(r.fp,pm,r.name)>0 && !r.fc).map(r=>r.name)).size;
     // 사용처수 — 유료 = 옵션 금액(서비스별 할인 후) > 0 · 무료 = 0원(광동 VIP 지원 제외) · VIP = 광동 VIP 지원으로 0원 · 총 사용수 = 이용 약국
-    const reg=r=>r.fc.reg!=null?r.fc.reg:(r.fc.amt||0)+(r.fc.dsc||0), ns=f=>new Set(rs.filter(r=>r.fc&&!isPre(PH_BY[r.name],S.month)&&r.fc.t!=='데모 기간 무료'&&f(r)).map(r=>r.name)).size;   // 데모 기간은 사용 수에서 뺌(과금 시작 후부터, 12-08)
-    return {s, use:ns(()=>true), pay:ns(r=>reg(r)>0), free:ns(r=>reg(r)===0 && !isKdFree(r.fc)), vip:ns(r=>reg(r)===0 && isKdFree(r.fc)), nw:ph('new'), stop:ph('stop'), gross:rs.reduce((a,r)=>a+grossOf(r),0), bill:rs.reduce((a,r)=>a+(r.fc && !isPre(PH_BY[r.name],S.month) ? r.fc.amt||0 : 0),0), xd:rs.reduce((a,r)=>a+(r.fc && !isPre(PH_BY[r.name],S.month) ? r.fc.dsc||0 : 0),0)}; })
+    const reg=r=>r.fc.reg!=null?r.fc.reg:(r.fc.amt||0)+(r.fc.dsc||0), ns=f=>new Set(rs.filter(r=>r.fc&&f(r)).map(r=>r.name)).size, demo=r=>isPre(PH_BY[r.name],S.month)||r.fc.t==='데모 기간 무료';   // 데모(과금 시작 전)는 무료로 셈 — 약국별 청구에는 과금 시작 후부터(12-08)
+    return {s, use:ns(()=>true), pay:ns(r=>reg(r)>0 && !demo(r)), free:ns(r=>(reg(r)===0 && !isKdFree(r.fc)) || demo(r)), vip:ns(r=>reg(r)===0 && isKdFree(r.fc) && !demo(r)), nw:ph('new'), stop:ph('stop'), gross:rs.reduce((a,r)=>a+grossOf(r),0), bill:rs.reduce((a,r)=>a+(r.fc && !isPre(PH_BY[r.name],S.month) ? r.fc.amt||0 : 0),0), xd:rs.reduce((a,r)=>a+(r.fc && !isPre(PH_BY[r.name],S.month) ? r.fc.dsc||0 : 0),0)}; })
     .filter(x=>x.use||x.bill||x.stop).sort((a,b)=>b.use-a.use || b.bill-a.bill);
   // 신규 · 해지 = 서비스별 청구 기준(약국 수)
   const cnt=(n,cls)=>first?'<span class="flat">−</span>':n?'<span class="'+cls+'">'+fmt(n)+'</span>':'<span class="flat">0</span>';
@@ -1241,7 +1241,7 @@ function renderMain(){
           <th>매출 항목</th>
           <th class="num">총 사용수<span class="tip" data-tip="유료 + 무료 + VIP">i</span></th>
           <th class="num">유료<span class="tip" data-tip="옵션 금액(결합 할인 후)이 0원보다 큰 약국">i</span></th>
-          <th class="num">무료<span class="tip" data-tip="옵션 금액이 0원인 약국 (광동 VIP 지원 제외)">i</span></th>
+          <th class="num">무료<span class="tip" data-tip="옵션 금액이 0원인 약국 (광동 VIP 지원 제외) · 과금 시작 전 데모 서비스">i</span></th>
           <th class="num">VIP<span class="tip" data-tip="광동 VIP 지원으로 약국 결제 0원인 약국">i</span></th>
           <th class="num">금액<span class="tip" data-tip="옵션 정가 × 수량의 합계">i</span></th>
           <th class="num">결합 할인<span class="tip" data-tip="결합 할인 · 2대째 할인 · 광동 VIP 할인">i</span></th>
