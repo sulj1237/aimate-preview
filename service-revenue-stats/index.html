@@ -1364,13 +1364,13 @@ function openAct(k){ const {kind,x,g}=PACT[k], o=(a,v)=>a.map(([t])=>`<option ${
     const mine=PAYS.filter(x=>x.name===g.name&&x.date<=TODAY_S), bmsAll=[...new Set(mine.map(x=>x.bm).concat([now]))].sort().reverse();
     const st=bmsAll.map(m=>{ const ps=mine.filter(x=>x.bm===m), ok=ps.filter(x=>x.ok&&!cxOut(x)), fl=ps.filter(x=>!x.ok); return {m, ok:ok.length>0, fl:fl[fl.length-1], amt:(fl[fl.length-1]||{}).amt}; }).filter(x=>!x.ok&&x.fl);
     const cxL=mine.filter(x=>x.cx&&cxOut(x)).sort((x,y)=>y.date.localeCompare(x.date));   // 취소 후 재결제 — 취소한 결제 건을 보여 주고 골라 그 청구월로 재결제
-    const cxR=cxL.map((x,k)=>`<label class="aunp"><input type="radio" name="aCxR" ${k===0?'checked':''}> ${x.bm} · ${x.date.slice(5)} 결제 ${fmt(x.amt)}원 · 취소 ${x.cxD||''}${x.cxWhy?' · '+x.cxWhy.replace(/^\[([^\]]+)\].*$/,'$1'):''}</label>`).join('')||'<span class="aro aEmpty">결제 취소 건 없음 — 재결제할 결제가 없어요</span>';
+    const cxR=cxL.map((x,k)=>`<label class="aunp"><input type="radio" name="aCxR" ${k===0?'checked':''}> ${x.bm} · ${x.date.slice(5)} 결제 ${fmt(x.amt)}원 · 취소 ${x.cxD||''}${x.cxWhy?' · '+x.cxWhy.replace(/^\[([^\]]+)\].*$/,'$1'):''}</label>`).join('');
     const pick=(st.find(x=>x.m===g.bm)||st[0]||{}).m;
-    const unp=st.map(x=>`<label class="aunp"><input type="radio" name="aUnpR" data-amt="${x.amt||0}" ${x.m===pick?'checked':''}> ${x.m} · ${fmt(x.amt||0)}원 · ${x.fl.date.slice(5)} 결제 실패</label>`).join('')||'<span class="aro aEmpty">미결제 청구월 없음 — 결제할 미납분이 없어요</span>';
+    const unp=st.map(x=>`<label class="aunp"><input type="radio" name="aUnpR" data-amt="${x.amt||0}" ${x.m===pick?'checked':''}> ${x.m} · ${fmt(x.amt||0)}원 · ${x.fl.date.slice(5)} 결제 실패</label>`).join('');   // 미결제 청구월이 없으면 '미납분 결제' · 취소한 결제가 없으면 '취소 후 재결제'를 사유 목록에서 뺌(12-08)
     const selBm=(id,a,emp)=>a.length?`<select class="fi" id="${id}">${a.map((m,k)=>`<option>${m}${k===0&&m===now?' (이번 달)':''}</option>`).join('')}</select>`:`<span class="aro aEmpty">${emp}</span>`;
     const amtIn='<input class="fi aAmtIn" placeholder="예: 22,000">';
     body=fr('결제 카드','<span class="aro">등록 카드 · 뒤 4자리 ****</span>')+
-      fr('결제 사유',`<select class="fi aCat" id="aPayCat">${o(PAY_CAT,'미납분 결제')}</select>`,'aCatRow')+
+      fr('결제 사유',`<select class="fi aCat" id="aPayCat">${o(PAY_CAT.filter(([t])=>!(t==='미납분 결제'&&!st.length)&&!(t==='취소 후 재결제'&&!cxL.length)),'미납분 결제')}</select>`,'aCatRow')+
       `<div class="aunpw" data-cats="미납분 결제" id="aUnpBox">`+fr('미결제 청구월','<div class="aunpl">'+unp+'</div>','aUnpRow')+fr('금액',`<span class="aro"><b id="aUnpAmt">${fmt((st.find(x=>x.m===pick)||{}).amt||0)}원</b> (고른 청구월 미결제 금액)</span>`,'aAmtRow')+`</div>`+
       `<div class="aunpw" data-cats="청구 누락분 결제|기타" id="aMissBox" style="display:none">`+fr('대상 청구월',selBm('aMissBm',bmsAll,''),'aMissBmRow')+fr('추가 결제 금액',amtIn,'aMissAmtRow')+`</div>`+
       `<div class="aunpw" data-cats="취소 후 재결제" id="aCxBox" style="display:none">`+fr('취소한 결제','<div class="aunpl">'+cxR+'</div>','aCxBmRow')+fr('청구월',`<span class="aro">고른 결제의 청구월로 저장</span>`,'aCxBmInfo')+fr('재결제 금액','<input class="fi aAmtIn" placeholder="취소 금액 이하 — 예: 49,500">','aCxAmtRow')+`</div>`+
@@ -1393,7 +1393,7 @@ function openAct(k){ const {kind,x,g}=PACT[k], o=(a,v)=>a.map(([t])=>`<option ${
   const c=w.querySelector('.aCat'), r=w.querySelector('#aMemoRow .areq'); if(c&&r&&kind!=='bank') c.onchange=()=>{ r.style.display=c.value==='기타'||c.value==='청구 누락분 결제'?'inline':'none';
     w.querySelectorAll('.aunpw[data-cats]').forEach(b=>{ b.style.display=b.dataset.cats.split('|').includes(c.value)?'':'none'; });
     const btn=w.querySelector('.af .btn.pri'), emp=[...w.querySelectorAll('.aunpw[data-cats]')].some(b=>b.style.display!=='none'&&b.querySelector('.aEmpty')); if(btn){ btn.disabled=emp; btn.style.opacity=emp?.45:''; } };
-  if(kind==='man'&&c&&c.onchange){ const d=S.manCat||(g.st==='cx'?'취소 후 재결제':''); if(d) c.value=d; c.onchange(); }   // 결제 사유 기본값 — 결제 실패 행 = 미납분 결제, 취소 행 = 취소 후 재결제. 고를 청구월이 없으면 결제 버튼 비활성
+  if(kind==='man'&&c&&c.onchange){ const d=S.manCat||(g.st==='cx'?'취소 후 재결제':''); if(d&&[...c.options].some(op=>op.value===d)) c.value=d; c.onchange(); }   // 결제 사유 기본값 — 결제 실패 행 = 미납분 결제, 취소 행 = 취소 후 재결제, 미납분이 없으면 목록 첫 사유
   w.querySelectorAll('input[name=aUnpR]').forEach(x=>x.onchange=()=>{ const a=w.querySelector('#aUnpAmt'); if(a) a.textContent=fmt(+x.dataset.amt)+'원'; });
   }
 // 매출전표 보기(2차 개발, 12-07) — 카드 결제 완료 건 결제액 아래, 페이앱 결제 통보 때 받은 매출전표 주소를 새 창으로
