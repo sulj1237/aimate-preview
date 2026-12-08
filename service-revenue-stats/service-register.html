@@ -152,7 +152,7 @@ function calc(){
   const sum=k=>codes.reduce((a,c)=>a+L[c][k],0);
   const e=S.etc, eo=ETC.find(x=>x[0]===e.o)||ETC[0], act=e.o&&(!eo[2]||!e.from||e.from<=TODAY)&&(!eo[3]||!e.to||TODAY<=e.to);
   const sub=sum('amt'), etc=act?(e.full?sub:Math.min(e.a||0,sub)):0, supply=sub-etc, vat=Math.floor(supply*0.1);
-  return {drsC:S.drsPh?(S.drsCode&&dis.some(u=>u.c===S.drsCode)?S.drsCode:(drsTop&&drsTop.c)):'',codes,L,list:sum('list'),comb:sum('comb'),vip:sum('vip'),xd:sum('xd'),drs:sum('drs'),demo:codes.reduce((a,c)=>a+(L[c].demoAmt||0),0),etc,etcSt:!e.o?'':act?'적용 중':(eo[2]&&e.from>TODAY?'시작 전 · 미적용':'기간 만료 · 미적용'),supply,vat,total:supply+vat};
+  return {drsC:S.drsPh?(S.drsCode&&dis.some(u=>u.c===S.drsCode)?S.drsCode:(drsTop&&drsTop.c)):'',codes,L,list:sum('list'),comb:sum('comb'),vip:sum('vip'),xd:sum('xd'),drs:sum('drs'),demo:codes.reduce((a,c)=>a+(L[c].demoAmt||0),0),etc,supply,vat,total:supply+vat};
 }
 const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
 function head(){ const pv=S.vipPh?'on':'', sv=S.vipSvc?'on':'';
@@ -194,7 +194,7 @@ function qd(C){
     <div class="pb" id="etcRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #eef0f2"><b style="width:70px">금액 할인</b>
       <select class="fi" id="etcO">${ETC.map(x=>`<option value="${x[0]}" ${x[0]===e.o?'selected':''}>${x[1]}</option>`).join('')}</select>
       ${eo[2]?`시작일 <input class="fi" type="date" id="etcF" value="${e.from}">`:''}${eo[3]?`종료일 <input class="fi" type="date" id="etcT" value="${e.to}">`:''}${eo[4]?`<input class="fi" id="etcM" placeholder="사유 *" value="${e.memo}">`:''}
-      ${e.o?`<input class="fi" id="etcA" style="width:110px;text-align:right" value="${e.full?fmt(C.supply+C.etc):e.a?fmt(e.a):''}" placeholder="금액" ${e.full?'disabled':''}> 원 <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600"><input type="checkbox" id="etcFull" ${e.full?'checked':''}> 전액</label> ${C.etcSt?`<span class="tag ${C.etcSt==='적용 중'?'eq':'stop'}">${C.etcSt}</span>`:''}`:''}</div>
+      ${e.o?`<input class="fi" id="etcA" style="width:110px;text-align:right" value="${e.full?fmt(C.supply+C.etc):e.a?fmt(e.a):''}" placeholder="금액" ${e.full?'disabled':''}> 원 <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600"><input type="checkbox" id="etcFull" ${e.full?'checked':''}> 전액</label>`:''}</div>
     <div class="pb anote" style="margin:0;padding-top:0">* 총 할인 = (결합 할인 + 개별 할인) ÷ 정가 · 장비비와 할인 제외 서비스는 결합 할인이 없습니다</div></div>`; }
 function sumPanel(C){
   return `<div class="panel sum" id="secSum"><div class="ph"><h3>요금 상세</h3></div><div class="pb">`+
