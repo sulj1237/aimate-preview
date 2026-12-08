@@ -849,7 +849,7 @@ const pinfo = n => { const i=PH.findIndex(p=>p.name===n); if(i<0) return {}; con
   return {biz:String(101+z(37,800))+'-'+String(10+z(13,89))+'-'+String(10000+z(7919,89999)).padStart(5,'0'),
     tel:(TELA[rg]||'02')+'-'+String(200+z(53,780))+'-'+String(1000+z(271,8999)),
     equip:EQUIPS[z(3,EQUIPS.length)], funnel:FUNNELS[z(5,5)], prog:PROGS[z(7,4)], ocr:OCRS[z(11,2)],
-    cls:{card:z(3,4)>0, hira:z(17,23)===0, kd:!!(PH[i].x&&PH[i].x.vip), cs:z(19,29)===0, test:false, drs:z(23,31)===0||!!(PH[i].x&&PH[i].x.drsS)}}; };
+    cls:{card:z(3,4)>0, hira:z(17,23)===0, kd:!!(PH[i].x&&PH[i].x.vip), kdF:!!(PH[i].x&&PH[i].x.vip), kdP:!!(PH[i].x&&PH[i].x.vip), cs:z(19,29)===0, test:false, drs:z(23,31)===0||!!(PH[i].x&&PH[i].x.drsS)}}; };
 const infoLine = n => { const f=pinfo(n); return f.biz?f.biz+' · '+f.tel:''; };
 const QK={name:'약국명',biz:'사업자번호',tel:'전화번호',sid:'스토어 ID'};
 const matchQ = n => { const q=S.q.trim(); if(!q) return true; const f=pinfo(n), d=v=>String(v||'').replace(/[-\s]/g,'');
@@ -1205,7 +1205,10 @@ function renderMain(){
   const byPh={}; list.forEach(r=>{ (byPh[r.name]=byPh[r.name]||{name:r.name,rows:[]}).rows.push(r); });
   const rowsOf={}; allRows.forEach(r=>{ (rowsOf[r.name]=rowsOf[r.name]||[]).push(r); });
   // 금액 할인 = 옵션에 붙은 금액 할인 + 옵션을 정하지 않은 금액 할인(금액 할인 행), 메모 = 금액 할인 사유
+  // 광동 VIP 무료처 · 유료처(12-08 회의, 1차) — 그 달 약국 결제 예정 금액 0원이면 무료처, 있으면 유료처(광동 할인 적용 · VIP 할인 없음 약국)
+  const kdFP=S.flt.cls.has('kdF')||S.flt.cls.has('kdP'), oCls=[...S.flt.cls].filter(k=>k!=='kdF'&&k!=='kdP');
   const phList=Object.values(byPh).map(g=>mkG(g.name, rowsOf[g.name]||g.rows, S.month, T, first, g.rows))
+    .filter(g=>!kdFP||oCls.some(k=>(pinfo(g.name).cls||{})[k])||(S.flt.cls.has('kdF')&&g.a.plan===0)||(S.flt.cls.has('kdP')&&g.a.plan>0))
     // 기본 정렬 = 결제 일시(미결제 탭은 결제 시도일시) 최신순 > 미결제 청구월이 오래된 순 > 금액 큰 순(결제 완료 = 실결제, 미결제 = 결제 예정)
     .sort(S.sort ? (a,b)=>(S.dir==='desc'?1:-1)*(SORTKEY[S.sort](b)-SORTKEY[S.sort](a)) || b.cur-a.cur
                  : (a,b)=>SORTKEY.date(b)-SORTKEY.date(a) || unpOld(a.name).localeCompare(unpOld(b.name)) || b.cur-a.cur || a.name.localeCompare(b.name));
@@ -1269,7 +1272,7 @@ function renderMain(){
           <div class="msel"><button class="btn sm ${S.opts.size?'on':''}" id="optBtn">매출 항목 · ${S.opts.size? (S.opts.size===1?SVC_NAME[[...S.opts][0]]:SVC_NAME[[...S.opts][0]]+' 외 '+(S.opts.size-1)) : '전체'} ▾</button>
           ${S.optOpen?`<div class="mpanel">${ALL_OPTS.map(o=>`<label><input type="checkbox" data-opt="${o}" ${S.opts.has(o)?'checked':''}>${SVC_NAME[o]}</label>`).join('')}
             <div class="mfoot"><button class="btn sm" id="optClear">초기화</button></div></div>`:''}</div>
-          <span class="ckgrp" id="fCls" title="약국 분류 — 광동 VIP · DRS 지원처만 모아 보기(결제 0원 약국 포함)"><span class="cklab">약국 분류</span>${[['kd','광동 VIP'],['drs','DRS']].map(([k,t])=>`<label class="ckf"><input type="checkbox" data-cls="${k}" ${S.flt.cls.has(k)?'checked':''}> ${t}</label>`).join('')}</span>
+          <span class="ckgrp" id="fCls" title="약국 분류 — 광동 VIP · DRS 지원처만 모아 보기(결제 0원 약국 포함)"><span class="cklab">약국 분류</span>${[['kd','광동 VIP'],['kdF','광동 VIP 무료처'],['kdP','광동 VIP 유료처'],['drs','DRS']].map(([k,t])=>`<label class="ckf"><input type="checkbox" data-cls="${k}" ${S.flt.cls.has(k)?'checked':''}> ${t}</label>`).join('')}</span>
           <div class="msel" id="fEquip" title="약국에 설치된 장비(VAN 포함)"><button class="btn sm ${S.flt.eqs.size?'on':''}" id="eqBtn">설치 장비 · ${S.flt.eqs.size?(S.flt.eqs.size===1?[...S.flt.eqs][0]:[...S.flt.eqs][0]+' 외 '+(S.flt.eqs.size-1)):'전체'} ▾</button>${S.eqOpen?`<div class="mpanel">${EQUIPS.map(e=>`<label><input type="checkbox" data-eq="${e}" ${S.flt.eqs.has(e)?'checked':''}>${e}</label>`).join('')}<div class="mfoot"><button class="btn sm" id="eqClear">초기화</button></div></div>`:''}</div>
           <button class="btn sm" id="expAll">${pageAllOpen?'모두 접기':'모두 펼치기'}</button><select class="sel sm" id="pp">${[10,30,50].map(n=>`<option value="${n}" ${S.pp===n?'selected':''}>${n}건씩 보기</option>`).join('')}</select></span></div>
       <div class="pnote" id="splitNote" style="display:flex;align-items:center"><span>결제월 기준 · 금액 부가세 별도 <span class="tip" data-tip="실결제 금액 = 기준월에 실제 결제된 금액(지난 청구월분 포함) · 다른 청구월분은 비고의 결제 사유에 몇 월분인지 표시 · 결제 예정 금액 = 약국에 등록된 기준월 정기 결제 금액 · 옵션별 금액 = 등록 옵션 금액(결합 할인 후)">i</span></span><span class="lsum" id="listSum" style="margin-left:auto">${(()=>{ const t=phList.reduce((a,g)=>a+(T==='unpaid'?g.a.unpaid:g.a.paid),0); const sup=(S.flt.cls.has('kd')||S.flt.cls.has('drs'))&&T==='paid'?(()=>{   // 지원처 약국 수(12-08) — 금액은 표시하지 않음: 광동 · DRS 정산은 계약 조건(정액 · 상한)으로 정해져 서비스 금액 합과 다름 → 처별 정산 화면(2차 개발)에서
