@@ -793,7 +793,7 @@ let CALC_G = {};
 // 금액 할인 사유(메모) — 약국 행들에서 모음
 const discWhy=(rows,side)=>[...new Set(rows.map(r=>{ const f=sideF(r,side); return f&&f.why&&(f.why.match(/(?:금액|개별) 할인 사유 `([^`]+)`/)||[])[1]; }).filter(Boolean))].join(' · ');
 function calcTable(rows, ym, side){ const name=rows[0]&&rows[0].name, p=PH_BY[name], pre=p&&isPre(p,ym), w=fmt;
-  const A=phSum(name, rows, ym, side), svc=rows.filter(r=>!NOSVC_C.includes(r.svc)&&sideF(r,side));
+  const A=phSum(name, rows, ym, side), svc=rows.filter(r=>!NOSVC_C.includes(r.svc)&&sideF(r,side)&&sideF(r,side).t!=='데모 기간 무료');   // 데모 기간 서비스는 과금 시작 후부터(12-08)
   // 개별 할인 = 옵션 줄 '개별 할인' 열, 금액 할인 줄 = 약국 단위 할인만
   const optD=pre?0:svc.reduce((a,r)=>a+(sideF(r,side).dsc||0),0), etcP=A.etc-optD;
   const red=v=>v?'<span class="red">−'+w(v)+'</span>':'<span class="flat">0</span>';
