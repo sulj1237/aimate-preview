@@ -154,7 +154,7 @@ function calc(){
 }
 const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
 function head(){ const pv=S.vipPh?'on':'', sv=S.vipSvc?'on':'';
-  return `<div class="panel"><div class="ph"><h3>서비스 등록</h3><span class="chip ${pv||'off'}" id="phVip" title="${S.vipPh?'광동 VIP 회원':'광동 VIP 회원 아님'}">광동 VIP</span><span class="chip ${S.drsPh?'on':'off'}" id="phDrs" title="${S.drsPh?'DRS 회원':'DRS 회원 아님'}">DRS</span>
+  return `<div class="panel"><div class="ph"><h3>서비스 등록</h3>${S.vipPh?'<span class="chip on" id="phVip" title="광동 VIP 회원">광동 VIP</span>':''}${S.drsPh?'<span class="chip on" id="phDrs" title="DRS 회원">DRS</span>':''}
     <span class="right"><span class="hint">담당자 김운영(로그인 관리자)</span><button class="btn sm" data-pg="list">취소</button></span></div>
   </div>`; }
 function pick(){
@@ -218,7 +218,7 @@ function renderList(){ const C=calc();
   const arc=VERS.slice(1).map(v=>`<tr class="arc"><td></td><td style="white-space:nowrap"><span class="ver" style="background:#98a2b3">v${v.v}</span>${ctB(v)}</td><td>${v.v===2?'키오스크 ×2 · 스마트2D · 파머시 퍼스트 · 굿팜 POS':'키오스크 · 굿팜 POS'}</td><td style="white-space:nowrap">승인</td><td class="num">${v.v===2?'102,300':'49,500'}</td><td>${v.who} · ${v.at}</td>${rsnTd(v)}<td></td>${chgTd(v)}</tr>`+chgRow(v)).join('');
   const P0=PL[0], ctx=(id,t,body)=>`<div class="panel" id="${id}" style="opacity:.55"><div class="ph"><h3>${t}</h3><span class="right hint">기존 화면</span></div><div class="pb" style="font-size:12.5px;color:var(--muted)">${body}</div></div>`;
   $('content').innerHTML=`<div class="panel" id="phHead"><div class="ph"><h3>약국 상세 · ${P0[0]}</h3><span class="right"><button class="btn sm" data-pg="plist">목록으로</button></span></div><div class="pb" style="display:flex;gap:28px;flex-wrap:wrap;font-size:12.5px"><span>지역 <b>${P0[1]}</b></span><span>사업자번호 <b>${P0[2]}</b></span><span>전화번호 <b>${P0[3]}</b></span><span>스토어 ID <b>20194</b></span></div></div>
-    <div class="panel" id="svcList"><div class="ph"><h3>약국 서비스 목록</h3><span id="svcChips" style="display:inline-flex;gap:6px"><span class="chip ${S.vipPh?'on':'off'}" title="${S.vipPh?'광동 VIP 회원':'광동 VIP 회원 아님'}">광동 VIP</span><span class="chip ${S.drsPh?'on':'off'}" title="${S.drsPh?'DRS 회원':'DRS 회원 아님'}">DRS</span></span><span class="right"><button class="btn sm pri" data-pg="reg">서비스 등록</button></span></div>
+    <div class="panel" id="svcList"><div class="ph"><h3>약국 서비스 목록</h3><span id="svcChips" style="display:inline-flex;gap:6px">${S.vipPh?'<span class="chip on" title="광동 VIP 회원">광동 VIP</span>':''}${S.drsPh?'<span class="chip on" title="DRS 회원">DRS</span>':''}</span><span class="right"><button class="btn sm pri" data-pg="reg">서비스 등록</button></span></div>
     <table class="t"><thead><tr><th></th><th>버전</th><th>서비스</th><th>상태</th><th class="num">총 과금액(부가세 포함)</th><th>담당자 · 저장일시</th><th>변경 사유</th><th></th><th></th></tr></thead><tbody>${cur}${chgRow(VERS[0])}${arc}</tbody></table>
     <div class="pb anote">* 총 과금액은 오늘 기준으로 다시 계산합니다(금액 할인 기간 반영)</div></div>
     ${ctx('phPay','정기 결제','결제 카드 · 정기 결제일 · 최근 결제 내역')}${ctx('phPartner','제휴 · 지원 정보','광동 VIP · DRS 자격 · 지원 서비스 · 변경 이력')}`; }
@@ -317,12 +317,18 @@ function renderPartner(){
     <div class="dates">가입일 <b>2026-04-02</b> · 지원 패키지 <b>파머시 퍼스트 + AI 차트</b></div>
     </div></div>`; }
 // 약국관리 › 약국 관리 목록(개편) — VIP · DRS 배지, 기존 서비스와 금액 비교를 아직 안 한 약국만 '확인 필요' 배지 · 체크박스 필터
-const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',['키오스크 ×2 · 스마트2D · 파머시 퍼스트 · 굿팜 POS','승인'],1,0,1,[]],
- ['예시온누리약국','경기 수원시','123-45-00002','031-000-0002',['키오스크','승인'],0,1,1,[]],
- ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',['스마트2D','데모'],0,0,0,[]],
- ['예시늘봄약국','부산 해운대구','123-45-00004','051-000-0004',['스마트 OCR · 모바일 OCR','설치 예정'],0,0,0,[]],
- ['예시중앙약국','대전 서구','123-45-00005','042-000-0005',['파머시 퍼스트','정지'],0,0,1,[['금액 할인 종료 예정','01-30']]],
- ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',['키오스크 · EDB 연동비','승인'],1,0,0,[['계약 금액 불일치','']]]];
+// 서비스 · 상태 = 서비스마다 [서비스명, 상태, 신청일, 설치일, 데모 과금 시작일('' = 기간 미지정)] — 서비스 등록의 서비스별 정보(12-08)
+const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',[['키오스크 ×2','승인','2024-06-22','2024-07-02'],['스마트2D','승인','2024-06-22','2024-07-02'],['파머시 퍼스트','승인','2025-02-10','2025-02-17'],['굿팜 POS','승인','2024-06-22','2024-07-02']],1,0,1,[]],
+ ['예시온누리약국','경기 수원시','123-45-00002','031-000-0002',[['키오스크','승인','2025-03-11','2025-03-20'],['모바일 OCR','데모','2026-12-28','2027-01-05','']],0,1,1,[]],
+ ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',[['스마트2D','데모','2026-12-28','2027-01-05','2027-02-05']],0,0,0,[]],
+ ['예시늘봄약국','부산 해운대구','123-45-00004','051-000-0004',[['스마트 OCR','설치 예정','2027-01-02',''],['모바일 OCR','설치 예정','2027-01-02','']],0,0,0,[]],
+ ['예시중앙약국','대전 서구','123-45-00005','042-000-0005',[['파머시 퍼스트','승인','2025-08-19','2025-08-25'],['스마트 OCR','정지','2025-08-19','2025-08-25']],0,0,1,[['금액 할인 종료 예정','01-30']]],
+ ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',[['키오스크','승인','2026-04-02','2026-04-10'],['EDB 연동비','승인','2026-04-02','2026-04-10']],1,0,0,[['계약 금액 불일치','']]]];
+// 서비스 칩 — 서비스명 + 상태. 데모는 기간(과금 시작일 전날까지 · 기간 미지정), 마우스를 올리면 그 서비스의 신청일 · 설치일
+const plMD=d=>d?d.slice(5).replace('-','-'):'', plPrev=d=>{ const t=new Date(d+'T00:00:00'); t.setDate(t.getDate()-1); return String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
+const plChips=r=>r[4].map(([n,st,ap,ins,bd])=>`<span class="schip ${({'데모':'dmo','정지':'stp','해지':'stp'})[st]||''}" style="font-weight:600" title="신청일 ${ap||'—'} · 설치일 ${ins||'—'}">${n}<span class="s">${st}${st==='데모'?(bd?' · '+plPrev(bd)+'까지':' · 기간 미지정'):''}</span></span>`).join('');
+// 신청일 · 설치일 열 = 약국의 서비스 중 가장 이른 날짜(약국이 처음 신청 · 설치한 날), 서비스별 날짜는 칩에 마우스를 올려 확인
+const plFirst=(r,k)=>r[4].map(x=>x[k]).filter(Boolean).sort()[0]||'—';
 // 약국관리 › 약국 관리 › 약국 등록 — 실서버 약국 등록 양식 그대로 + VAN 정보(선택) 3개 추가(12-07)
 function renderPAdd(){
   crumb('약국 등록');
@@ -352,13 +358,12 @@ function renderPList(){
   // 확인 필요 = 금액 비교 전(이관) · 금액 할인 종료 예정(종료 7일 전부터) · 계약 금액 불일치(서비스 등록 금액 ≠ 정기 결제 금액)
   const why=r=>(r[7]?[]:[['금액 비교 전','']]).concat(r[8]||[]);
   // 약국 분류 — 광동 VIP · DRS 체크 시 해당 약국만(여러 개면 하나라도 해당). 그 외 분류는 시안 데이터 없음
-  const plD=v=>String(v).replace(/-/g,''), plQOk=r=>(!S.plQ||(S.plQk==='사업자번호'?plD(r[2]).includes(plD(S.plQ)):S.plQk==='전화번호'?plD(r[3]).includes(plD(S.plQ)):r[0].includes(S.plQ)))&&(!S.plSvc||S.plSvc==='전체'||r[4][0].split(' · ').some(n=>n.replace(/ ×\d+$/,'')===S.plSvc))&&(!S.plSt||S.plSt==='전체'||r[4][1]===S.plSt);
+  const plD=v=>String(v).replace(/-/g,''), plQOk=r=>(!S.plQ||(S.plQk==='사업자번호'?plD(r[2]).includes(plD(S.plQ)):S.plQk==='전화번호'?plD(r[3]).includes(plD(S.plQ)):r[0].includes(S.plQ)))&&(!S.plSvc||S.plSvc==='전체'||r[4].some(x=>x[0].replace(/ ×\d+$/,'')===S.plSvc))&&(!S.plSt||S.plSt==='전체'||r[4].some(x=>x[1]===S.plSt));
   const plCls=S.plCls||(S.plCls=new Set()), plClsOk=r=>!(plCls.has('광동 VIP')||plCls.has('온비타민(DRS)'))||(plCls.has('광동 VIP')&&r[5])||(plCls.has('온비타민(DRS)')&&r[6]);
-  const rows=PL.filter(r=>(!S.plChk||why(r).length)&&plClsOk(r)&&plQOk(r)).map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">VIP</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b data-pg="list" style="cursor:pointer;text-decoration:underline" title="약국 상세">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><div style="display:flex;flex-wrap:wrap;gap:4px">${r[4][0].split(' · ').map(n=>`<span class="schip ${({'데모':'dmo','정지':'stp','해지':'stp'})[r[4][1]]||''}" style="font-weight:600">${n}<span class="s">${r[4][1]}</span></span>`).join('')}</div>${why(r).length?`<div style="margin-top:4px">${why(r).map(([t])=>`<span class="tag chk" style="margin:0 4px 0 0">${t}</span>`).join('')}</div>`:''}</td></tr>`).join('');
+  const rows=PL.filter(r=>(!S.plChk||why(r).length)&&plClsOk(r)&&plQOk(r)).map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">VIP</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b data-pg="list" style="cursor:pointer;text-decoration:underline" title="약국 상세">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><div style="display:flex;flex-wrap:wrap;gap:4px">${plChips(r)}</div>${why(r).length?`<div style="margin-top:4px">${why(r).map(([t,d])=>`<span class="tag chk" style="margin:0 4px 0 0">${t}${d?' · '+d:''}</span>`).join('')}</div>`:''}</td></tr>`).join('');
   const SEL=(l,arr,id)=>`<span class="pfl">${l}</span><select class="fi sm"${id?` id="${id}"`:''}>${opt(arr,arr[0])}</select>`;
   const CLS=['카드 등록 약국','심사평가원 비맵핑 약국','광동 VIP','CS 업체','테스트','온비타민(DRS)'];
-  const DT=['2024-06-22','2025-03-11','2026-12-28','2027-01-02','2025-08-19','2026-04-02'], DI=['2024-07-02','2025-03-20','2027-01-05','—','2025-08-25','2026-04-10'];
-  const rows2=PL.filter(r=>(!S.plChk||why(r).length)&&plClsOk(r)&&plQOk(r)).map(r=>{ const i=PL.indexOf(r); return `<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">VIP</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b data-pg="list" style="cursor:pointer;text-decoration:underline" title="약국 상세">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><div style="display:flex;flex-wrap:wrap;gap:4px">${r[4][0].split(' · ').map(n=>`<span class="schip ${({'데모':'dmo','정지':'stp','해지':'stp'})[r[4][1]]||''}" style="font-weight:600">${n}<span class="s">${r[4][1]}</span></span>`).join('')}</div>${why(r).length?`<div style="margin-top:4px">${why(r).map(([t])=>`<span class="tag chk" style="margin:0 4px 0 0">${t}</span>`).join('')}</div>`:''}</td><td>${DT[i]}</td><td>${DI[i]}</td><td></td></tr>`; }).join('');
+  const rows2=PL.filter(r=>(!S.plChk||why(r).length)&&plClsOk(r)&&plQOk(r)).map(r=>{ const i=PL.indexOf(r); return `<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">VIP</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b data-pg="list" style="cursor:pointer;text-decoration:underline" title="약국 상세">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><div style="display:flex;flex-wrap:wrap;gap:4px">${plChips(r)}</div>${why(r).length?`<div style="margin-top:4px">${why(r).map(([t,d])=>`<span class="tag chk" style="margin:0 4px 0 0">${t}${d?' · '+d:''}</span>`).join('')}</div>`:''}</td><td>${plFirst(r,2)}</td><td>${plFirst(r,3)}</td><td></td></tr>`; }).join('');
   $('content').innerHTML=`<style>.pgh{font-size:12px;color:#5b6168;font-weight:700;margin:12px 0 6px}.pgrid{display:grid;grid-template-columns:repeat(4,auto 1fr);gap:8px 12px;align-items:center}.pfl{font-size:12.5px;font-weight:700}.pck{display:inline-flex;align-items:center;gap:5px;margin-right:20px;font-size:12.5px;font-weight:600}</style>
     <div class="panel" id="plFilter"><div class="pb">
       <div style="display:flex;gap:6px;align-items:center"><select class="fi sm" id="plQk" style="width:120px">${opt(['약국명','사업자번호','전화번호','스토어 ID'],S.plQk||'약국명')}</select><input class="fi sm" id="plQ" style="width:320px" placeholder="${S.plQk||'약국명'} 입력" value="${S.plQ||''}"><button class="btn sm pri" id="plGo">검색</button><button class="btn sm" id="plReset">초기화</button></div>
