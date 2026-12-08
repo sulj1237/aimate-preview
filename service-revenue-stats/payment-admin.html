@@ -146,8 +146,8 @@ const DISC_CAT=[ // 금액 할인 사유 — 화면 안내 문구 (근거 데이
   ['보상 · 테스트','서비스 오류 보상 · 테스트로 할인할 때'],
   ['기타','위에 해당하지 않을 때 — 메모에 이유 입력']];
 const PAY_CAT=[ // 수기 결제 사유
-  ['미납분 결제','결제되지 않은 청구분(밀린 대금)을 결제할 때'],
-  ['청구 누락분 결제','정기 결제에 빠진 금액(서비스 추가 · 금액 누락)을 추가로 결제할 때'],
+  ['미납분 결제','청구됐지만 결제되지 않은 금액을 결제할 때 (당월 결제 실패 · 전월 미납)'],
+  ['청구 누락분 결제','이용 중인 서비스 요금이 청구 금액에서 빠져 추가로 결제할 때'],
   ['취소 후 재결제','결제 취소 뒤 받을 금액을 다시 결제할 때 (차액 · 일할 · 반값)'],
   ['요금제 변경','요금제를 바꾸면서 결제할 때'],
   ['개국','개국하면서 결제할 때'],
@@ -350,9 +350,10 @@ function paybackModal(){
 
 /* 사유 기타 → 메모 필수: 라벨에 필수 표시, 비어 있으면 저장 · 결제 · 취소 막음 */
 function memoReq(catId,memoId,reqId,btn,always){
-  const u=()=>{ const on=always||$(catId).value==='기타'; $(reqId).classList.toggle('on',on); $(memoId).classList.toggle('need',on&&!$(memoId).value.trim()); };
+  const need=()=>typeof always==='function'?always():(always||$(catId).value==='기타');   // 함수면 사유별 필수(수기 결제 = 기타 · 청구 누락분 결제)
+  const u=()=>{ const on=need(); $(reqId).classList.toggle('on',on); $(memoId).classList.toggle('need',on&&!$(memoId).value.trim()); };
   $(catId).addEventListener('change',u); $(memoId).addEventListener('input',u); u();
-  if(btn) btn.addEventListener('click',e=>{ if((always||$(catId).value==='기타')&&!$(memoId).value.trim()){ e.stopImmediatePropagation(); toast(always?'메모를 입력해야 합니다':'기타를 고르면 메모를 입력해야 합니다'); $(memoId).focus(); } },true);
+  if(btn) btn.addEventListener('click',e=>{ if(need()&&!$(memoId).value.trim()){ e.stopImmediatePropagation(); toast(always?'메모를 입력해야 합니다':'기타를 고르면 메모를 입력해야 합니다'); $(memoId).focus(); } },true);
 }
 
 /* 청구월 선택지 — 항상 표시. 미결제 청구월 = 정기 결제 내역에서 실패만 있고 성공(정기 · 수기)이 없는 달 */
@@ -364,6 +365,9 @@ const bmDefault=()=>NOW;   // 기본값 = 이번 달. 지난 미결제 달은 �
 const bmOpts=()=>{ const u=unpaid(), o=m=>`<option value="${m}" ${m===bmDefault()?'selected':''}>${m}${u.includes(m)?' (미결제)':''}</option>`;
   // 선택지 = 이번 달(기본) + 아직 메우지 못한 미결제 청구월만 — 이번 달에 청구되는 결제라 전체 기간은 두지 않음(11-25)
   return o(NOW)+(u.length?`<optgroup label="미결제 청구월">${u.filter(m=>m!==NOW).map(o).join('')}</optgroup>`:''); };
+// 수기 결제 창(12-08) — 결제 사유를 먼저 고르면 사유마다 청구월 선택지가 바뀜(약국 결제 관리 수기 결제 창과 같은 창)
+const MP_BM=c=>{ const all=[...new Set([NOW].concat(HIST.map(h=>h[2])))].sort().reverse();
+  return c==='미납분 결제'?unpaid().slice().sort().reverse():(c==='청구 누락분 결제'||c==='기타')?all:c==='취소 후 재결제'?[...new Set(HIST.filter(h=>h[3]==='cx').map(h=>h[2]))].sort().reverse():(c==='요금제 변경'||c==='개국')?[NOW]:[]; };
 const bmHint=()=>`기본값은 이번 달(${NOW})`+(unpaid().length?` · 미결제 ${unpaid().join(' · ')}은 목록에서 고름`:'')+' · 두 달 치는 달마다 한 건씩 결제';
 
 /* ③ 수기 결제 창 */
@@ -371,9 +375,9 @@ function manualModal(){
   return `<div class="dim"></div><div class="mdl" id="mpMdl"><div class="mh"><h3>수기 결제</h3><button class="x" data-close>×</button></div>
   <div class="mb">
     <div class="fr"><span class="fl">결제 카드</span><div class="ro">${PH.card}</div></div>
-    <div class="fr" id="mpBmRow"><span class="fl">청구월</span><div><select class="fi" id="mpBm">${bmOpts()}</select></div></div>
-    <div class="fr" id="mpLinkRow"><span class="fl">결제 실패 월</span><div class="ro" id="mpLink"></div></div>
     <div class="fr" id="mpCatRow"><span class="fl">결제 사유</span><div><select class="fi" id="mpCat">${opt(PAY_CAT,'미납분 결제')}</select></div></div>
+    <div class="fr" id="mpBmRow"><span class="fl">청구월</span><div><select class="fi" id="mpBm"></select></div></div>
+    <div class="fr" id="mpLinkRow"><span class="fl">결제 실패 건</span><div class="ro" id="mpLink"></div></div>
     <div class="fr" id="mpAmtRow"><span class="fl">금액</span><div><input class="fi" id="mpAmt" value="71,500"></div></div>
     <div class="fr" id="mpMemoRow"><span class="fl">메모<span class="req" id="mpReq">*</span></span><div><input class="fi" id="mpMemo" value="카드 변경 후 결제" placeholder="기타 사유를 입력하세요"></div></div>
     <div class="fr" id="mpWhoRow"><span class="fl">등록자</span><div class="ro">김운영</div></div>
@@ -401,13 +405,19 @@ function bindAll(){
   if($('cxCat')){ const h=view().find(x=>x[0]===S.cid)||HIST[0], max=h[4]-h[5];
     const u=()=>{ if($('cxHint')) $('cxHint').textContent=hintOf(CANCEL_CAT,$('cxCat').value); };
     $('cxCat').onchange=u; u(); $('cxGo').onclick=()=>toast(S.page==='bank'?'시안 — 수기 취소 처리는 저장되지 않습니다':'시안 — 페이앱 취소 요청은 진행되지 않습니다'); }
-  if($('mpCat')){ const u=()=>{ const c=$('mpCat').value, m=$('mpMemo').value.trim(), bm=$('mpBm').value,
-        f=HIST.filter(h=>h[2]===bm&&h[3]==='fail'&&!paidBy(h)).pop();
-      $('mpLink').innerHTML=f?`<b>${f[1].slice(0,10)} · ${fmt(f[4])}원 · ${esc(f[6])}</b>`
-        :'<span class="anote">* 이 청구월은 미결제 건이 없어 새 결제로 저장돼요</span>';
+  if($('mpCat')){ let c0=null, e0=null;
+    const u=()=>{ const c=$('mpCat').value, unp=c==='미납분 결제';
+      if(c!==c0){ const L=MP_BM(c); $('mpBm').innerHTML=L.map((m,k)=>`<option value="${m}">${m}${m===NOW?' (이번 달)':''}</option>`).join('')||'<option value="">'+(unp?'미결제 청구월 없음':'결제 취소 건 없음')+'</option>'; $('mpBm').disabled=L.length<2&&!unp&&c!=='취소 후 재결제'; c0=c; e0=null;
+        const pb=document.querySelector('#mpMdl .btn.pri'), emp=!L.length&&(unp||c==='취소 후 재결제'); if(pb){ pb.disabled=emp; pb.style.opacity=emp?.45:''; } }   // 고를 청구월이 없으면 결제 버튼 비활성
+      $('mpBmRow').style.display=(c==='MRO'||c==='서비스 외 결제')?'none':'';   // 결제한 날짜로 집계 · 서비스 청구 통계 제외
+      const cxr=c==='취소 후 재결제'; $('mpLinkRow').style.display=unp||cxr?'':'none'; $('mpAmt').readOnly=unp;
+      $('mpLinkRow').querySelector('.fl').textContent=cxr?'취소한 결제':'결제 실패 건';
+      const bm=$('mpBm').value, f=unp?HIST.filter(h=>h[2]===bm&&h[3]==='fail'&&!paidBy(h)).pop():null;
+      const cx=cxr?HIST.filter(h=>h[2]===bm&&h[3]==='cx'):[];
+      $('mpLink').innerHTML=f?`<b>${f[1].slice(0,10)} · ${fmt(f[4])}원 · ${esc(f[6])}</b>`:cx.length?cx.map(h=>`<b>${h[1].slice(0,10)} · 결제 ${fmt(h[4])}원 · 취소 ${fmt(h[5])}원 · ${esc((h[8]||'').replace(/^\[([^\]]+)\].*$/,'$1'))}</b>`).join('<br>'):'';
       if(f && e0!==bm){ $('mpAmt').value=fmt(f[4]); e0=bm; }
       if($('mpHint')) $('mpHint').textContent=hintOf(PAY_CAT,c); };
-    let e0=null; ['mpCat','mpBm','mpMemo'].forEach(id=>{ $(id).oninput=u; $(id).onchange=u; }); u(); }
+    ['mpCat','mpBm','mpMemo'].forEach(id=>{ $(id).oninput=u; $(id).onchange=u; }); u(); }
 }
 
 /* ───────── 흐름 예시(흐름도 3번) — 새봄약국 · 굿팜 솔루션 (NEW) 신규 계약 ─────────
@@ -591,7 +601,7 @@ function renderBase(){
   if($('dCat')) memoReq('dCat','dMemo','dReq',document.querySelector('#svcMdl .btn.pri'));
   if($('fCat')){ const u=()=>{ if($('fCatHint')) $('fCatHint').textContent=hintOf(DISC_CAT,$('fCat').value); }; $('fCat').addEventListener('change',u); u(); memoReq('fCat','fMemo','fReq',document.querySelector('[data-foptsave]')); }   // 새 버전 수정 창 — 할인 사유 · 메모(기타면 필수)
   if($('cxCat')) memoReq('cxCat','cxMemo','cxReq',$('cxGo'),S.page==='bank');   // 수기 취소 처리는 메모 항상 필수
-  if($('mpCat')) memoReq('mpCat','mpMemo','mpReq',document.querySelector('#mpMdl .btn.pri'));
+  if($('mpCat')) memoReq('mpCat','mpMemo','mpReq',document.querySelector('#mpMdl .btn.pri'),()=>['기타','청구 누락분 결제'].includes($('mpCat').value));
 }
 // 약국 서비스 수정은 최신 버전(공통 일정 · 옵션별 상태 · 일정 변경 이력, 새봄약국 예시)으로 연다 — 옛 회차 버전은 쓰지 않음(11-26)
 function go(p){ if(p==='svc'){ fScene('mod'); return; } S.f=0; if(p!=='svc') S.sedit=0; S.page=p; if(p==='cancel'&&!S.cid) S.cid=6; render(); }
