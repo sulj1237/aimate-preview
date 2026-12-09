@@ -404,7 +404,7 @@ const VAT = v => Math.round(v*1.1);
 // 서비스(통합 서비스명) — 약국 관리 기준
 const SERVICES = [
   {code:'KIOSK', name:'키오스크'}, {code:'SMART_OCR', name:'스마트 OCR'}, {code:'PHARMACY_FIRST', name:'파머시 퍼스트'},
-  {code:'SMART2D', name:'스마트2D'}, {code:'MOBILE_OCR', name:'모바일 OCR'}, {code:'FULL_PACKAGE', name:'풀패키지'},
+  {code:'SMART2D', name:'스마트2D'}, {code:'MOBILE_OCR', name:'모바일 OCR'},
   {code:'ESL', name:'ESL'}, {code:'EDB', name:'EDB 연동비'},
   {code:'POS', name:'굿팜 POS'}, {code:'MBF', name:'모바일 바코드프리'},
   {code:'OFF', name:'미등록 청구'}, {code:'DISC', name:'금액 할인'}, {code:'UNALLOC', name:'미등록 청구'} ];   // 실제 청구액이 계약 합계보다 많은 금액 (계약 확인 필요)
@@ -414,18 +414,15 @@ const SVC_NAME = Object.fromEntries(SERVICES.map(s=>[s.code,s.name]));
 const FEE = {KIOSK:[30000,15000], SMART_OCR:[30000,15000], PHARMACY_FIRST:[40000,0], SMART2D:[30000,0], MOBILE_OCR:[15000,0]};
 const FE = i => FEE[i.c];   // 스마트 OCR 요금 변경(2027-01 55,000)은 추후 반영 — 지금은 이전 요금(12-01)
 const FEE_ORDER = ['KIOSK','SMART_OCR','PHARMACY_FIRST','SMART2D','MOBILE_OCR'];
-const FIXED = {FULL_PACKAGE:100000, ESL:180000, EDB:20000, SMART2D_KD:45000};   // 정액 · 할인 불가 · 제휴가
+const FIXED = {ESL:180000, EDB:20000, SMART2D_KD:45000};   // 할인 불가 · 제휴가
 
 // 약국 × 월 이용 서비스 → 서비스별 청구 금액(부가세 포함) · 요금 기준 · 옵션명
 function bill(sub){
   const out = {};
-  const comb = sub.filter(i=>i.c in FEE && !i.kd && !i.fp && !(i.c==='MOBILE_OCR' && sub.some(j=>j.c==='SMART_OCR')));
+  const comb = sub.filter(i=>i.c in FEE && !i.kd && !(i.c==='MOBILE_OCR' && sub.some(j=>j.c==='SMART_OCR')));
   const top = comb.slice().sort((a,b)=>(FE(b)[0]+FE(b)[1])-(FE(a)[0]+FE(a)[1]) || FEE_ORDER.indexOf(a.c)-FEE_ORDER.indexOf(b.c))[0];
   sub.forEach(i=>{ const q=i.q||1; let amt, t='정상가', opt, why='', gross=null;
-    // 풀패키지와 함께 등록한 0원 옵션 — 풀패키지 정액에 포함, 어떤 장비 · 서비스를 쓰는지 보이도록 옵션 한 줄로
-    if(i.fp){ const fpk=sub.find(j=>j.c==='FULL_PACKAGE'); amt=0; t='풀패키지 포함'; opt=SVC_NAME[i.c]; why='<b class="db">풀패키지 포함</b><br>풀패키지 ('+((fpk&&fpk.v)||'키오스크')+') 정액에 포함 · 0원'; }
-    else if(i.c==='POS'){ amt=0; t='무료'; opt='굿팜 POS'; why='<b class="db">굿팜 POS 무료</b><br>결제 없음 · 함께 쓰는 서비스에만 청구'; }
-    else if(i.c==='FULL_PACKAGE'){ amt=FIXED.FULL_PACKAGE; t='정액'; opt='풀패키지 ('+(i.v||'키오스크')+')'; }
+    if(i.c==='POS'){ amt=0; t='무료'; opt='굿팜 POS'; why='<b class="db">굿팜 POS 무료</b><br>결제 없음 · 함께 쓰는 서비스에만 청구'; }
     else if(i.c==='ESL' || i.c==='EDB'){ amt=FIXED[i.c]; t='할인 불가'; opt=i.c==='EDB'?'EDB 연동비':'ESL'; }
     else if(i.kd){ amt=FIXED.SMART2D_KD; t='제휴가'; opt='스마트2D (광동)'; }
     else if(i.c==='MOBILE_OCR' && sub.some(j=>j.c==='SMART_OCR')){ amt=0; t='스마트 OCR 기본 제공'; opt='모바일 OCR'; why='<b class="db">스마트 OCR 기본 제공</b><br>모바일 OCR 15,000 → 0원'; }
@@ -459,13 +456,13 @@ const CAUSE_KEYS = ['1-1','1-2','1-3','1-4','2','3','4-1','4-2','4-3','5','6']; 
 const CAUSE_GRP = [...new Set(CAUSE_KEYS.map(k=>CAUSE[k][0]))];
 const CB = k => '<b class="xb">'+CAUSE[k][0]+'</b>'+CAUSE[k][1]+'<br>';
 // 금액 할인 사유 → 원인 분류
-const discCause = (c, why) => /풀패키지 전환/.test(why) ? '4-2' : c==='POS' ? '4-1' : /온비타|drs|중복|파머시/i.test(why) ? '4-2' : /pos/i.test(why) ? '4-1' : /오류|테스트/.test(why) ? '4-3' : '5';
+const discCause = (c, why) => /기존 요금 유지/.test(why) ? '4-2' : c==='POS' ? '4-1' : /온비타|drs|중복|파머시/i.test(why) ? '4-2' : /pos/i.test(why) ? '4-1' : /오류|테스트/.test(why) ? '4-3' : '5';
 // 금액 할인 사유 카테고리 (서비스 등록에서 고른 값) — 계약 할인 · 보상 · 테스트 · 기타
 const discCat = why => ({'4-2':'계약 할인','4-3':'보상 · 테스트'})[discCause('',why)] || '기타';
 const ctag = (cat, memo) => '<span class="ctag">'+cat+'</span>'+esc(memo||'');
 // 결제 이유 표시 — 수기 결제는 '[결제 사유 카테고리] 메모'로 저장 → 카테고리는 작은 네모(태그), 메모는 일반 글자. 정기 결제는 'N월 서비스 이용료'
 const rsnH = t => { const m=/^\[([^\]]+)\]\s*(.*)$/.exec(t||''); return m?ctag(m[1],m[2]):esc(t||''); };
-const LIST = i => i.c==='POS'||i.fp ? 0 : i.c==='FULL_PACKAGE' ? FIXED.FULL_PACKAGE : i.c==='ESL'||i.c==='EDB' ? FIXED[i.c] : i.kd ? FIXED.SMART2D_KD : (FE(i)[0]+FE(i)[1])*(i.q||1);
+const LIST = i => i.c==='POS' ? 0 : i.c==='ESL'||i.c==='EDB' ? FIXED[i.c] : i.kd ? FIXED.SMART2D_KD : (FE(i)[0]+FE(i)[1])*(i.q||1);
 function billX(p, bm){
   const x=(bm==='2027-01'&&p.x27)||p.x, sub=p.sub[bm], canon=bill(sub), out={}, w=fmt, B=t=>'<b class="xb">'+t+'</b>';
   const ct = x.ct.slice(), ct0 = x.ct.slice(), note = sub.map(()=>[]), cat = sub.map(()=>[]);
@@ -561,11 +558,10 @@ function person(seed){ const r=rng(seed), g=()=>GIVN[Math.floor(r()*GIVN.length)
 // ───────── 약국 · 이용 서비스 (2026-12 기준 구성) ─────────
 // 구성 = 청구 설정 실데이터(옵션별 납부액 2026-10-16) 중 요금표대로 청구되는 약국의 서비스 조합 · 약국 수
 const K={c:'KIOSK'}, O={c:'SMART_OCR'}, PF={c:'PHARMACY_FIRST'}, D2={c:'SMART2D'}, D2K={c:'SMART2D',kd:1}, MO={c:'MOBILE_OCR'}, EDB={c:'EDB'}, ESL={c:'ESL'};
-const POS={c:'POS'}, FPK={c:'FULL_PACKAGE',v:'키오스크'}, FPO={c:'FULL_PACKAGE',v:'스마트 OCR'}, K2={c:'KIOSK',q:2}, O2={c:'SMART_OCR',q:2};
-const MOf={c:'MOBILE_OCR',fp:1}, PFf={c:'PHARMACY_FIRST',fp:1}, D2f={c:'SMART2D',fp:1};   // 풀패키지와 함께 등록한 0원 옵션
+const POS={c:'POS'}, K2={c:'KIOSK',q:2}, O2={c:'SMART_OCR',q:2};
 const MIX = [
   [66,[K]], [2,[K,POS]], [231,[O]], [43,[K,PF]], [41,[O,PF]], [14,[K,EDB]], [2,[O,EDB]], [19,[PF]], [38,[MO]], [17,[O,MO]], [15,[D2]],
-  [14,[D2,EDB]], [10,[D2,PF,EDB]], [7,[D2,PF]], [3,[FPK,PFf,MOf]], [2,[FPK,D2f]], [1,[FPK]], [1,[FPO,MOf]], [6,[K,O]], [5,[K,PF,MO]], [4,[K,PF,EDB]], [3,[K,MO]],
+  [14,[D2,EDB]], [10,[D2,PF,EDB]], [7,[D2,PF]], [3,[K,PF,MO]], [2,[K,D2]], [1,[K]], [1,[O,MO]], [6,[K,O]], [5,[K,PF,MO]], [4,[K,PF,EDB]], [3,[K,MO]],
   [3,[O,PF,MO]], [3,[K,D2]], [3,[K,D2,PF]], [3,[PF,MO]], [2,[O2]], [1,[K2,PF]], [1,[EDB]], [1,[K,D2,EDB]],
   [1,[O,PF,EDB]], [1,[D2,MO]], [1,[O,D2,MO]], [1,[K,MO,EDB]], [1,[K,D2,PF,EDB]], [1,[D2,PF,MO,EDB]], [1,[K,PF,MO,EDB]],
   [1,[D2,PF,MO]], [1,[K,O,PF]], [1,[{c:'KIOSK',q:3}]] ];   // 마지막 = 키오스크 3대 (요금표 정석 케이스)
@@ -601,7 +597,7 @@ const XMIX = [
   [1,'contract',[[K,45000],[PF,20000]],60500,{disc:[['',10000,'사유 없음']]}],
   [1,'contract',[[PF,20000],[EDB,20000],[D2K,0]],44000], [1,'contract',[[D2,15000],[PF,40000],[EDB,20000],[MO,0]],82500],
   // 굿팜 POS 계약 약국 — 계약 당시 유료 약국만 POS 결제, 나머지는 금액 할인으로 POS 0원
-  [1,'contract',[[K2,75000],[PF,20000],[EDB,20000],[POS,10000]],126500,{disc:[['POS',10000,'풀패키지 포스 비용 할인']]}], [1,'contract',[[ESL,180000],[POS,20000]],198000,{disc:[['POS',20000,'pos 무료']]}],
+  [1,'contract',[[K2,75000],[PF,20000],[EDB,20000],[POS,10000]],126500,{disc:[['POS',10000,'POS 비용 할인']]}], [1,'contract',[[ESL,180000],[POS,20000]],198000,{disc:[['POS',20000,'pos 무료']]}],
   [1,'contract',[[MO,15000],[POS,20000]],16500,{disc:[['POS',20000,'pos 무상']]}],
   [1,'contract',[[K,45000],[O,22500],[D2,15000],[MO,0],[POS,10000]],82500,{disc:[['SMART_OCR',17500,'OCR 테스트']]}],
   [1,'contract',[[POS,10000],[PF,40000],[ESL,180000]],198000,{disc:[['PHARMACY_FIRST',40000,'파머시퍼스트, 굿팜pos 무상제공'],['POS',10000,'파머시퍼스트, 굿팜pos 무상제공']]}],
@@ -630,16 +626,16 @@ setSub(byIdx(0,20), ['2026-11'], [K,PF]);                                       
 PH.push({name:EXTRA[7], sub:{'2026-11':[], '2026-12':[], '2027-01':[{...O}]}});     // 신규 가입
 [0,1].forEach(i=>setSub(byIdx(0,30+i), ['2027-01'], [K,PF]));                      // 1월 중간 파머시 퍼스트 가입 2곳 (미결제분 결제)
 setSub(byIdx(0,40), ['2027-01'], [K,EDB]);                                         // EDB 연동비 추가
-setSub(byIdx(1,10), ['2027-01'], [{c:'FULL_PACKAGE',v:'스마트 OCR'},{c:'MOBILE_OCR',fp:1}]);              // 스마트 OCR → 풀패키지 전환
+setSub(byIdx(1,10), ['2027-01'], [{c:'SMART_OCR',q:2}]);                          // 스마트 OCR 1대 → 2대
 setSub(byIdx(0,50), ['2027-01'], [{c:'KIOSK',q:2}]);                               // 키오스크 1대 → 2대
 setSub(byIdx(7,0), ['2027-01'], [O,MO]);                                           // 모바일 OCR → 스마트 OCR 가입 (모바일 OCR 기본 제공 0원)
 [[0,60],[1,60],[7,5]].forEach(([m,i])=>setSub(byIdx(m,i), ['2027-01'], []));       // 해지 3곳
 setSub(byIdx(2,10), ['2027-01'], [K]);                                             // 파머시 퍼스트만 해지
-// 풀패키지 기존 약국 전환(12-02 확정) — 2027-01부터 실제 서비스 · 장비 수량대로 개별 등록, 약국 단위 할인 '풀패키지 전환'으로 이용료 10만 원(부가세 별도)에 맞춤
-{ const fi=MIX.findIndex(m=>m[1][0]===FPK&&m[1].length===3), p=byIdx(fi,0);
-  setSub(p,['2027-01'],[{c:'KIOSK',q:2},{c:'SMART_OCR'},{c:'SMART2D'},{c:'PHARMACY_FIRST'},{c:'MOBILE_OCR'}]);
+// 기존 요금 유지(12-09) — 실제 서비스 · 장비 수량대로 개별 등록, 약국 단위 할인 '기존 요금 유지'로 이용료 10만 원(부가세 별도)에 맞춤
+{ const fi=MIX.findIndex(m=>m[0]===3&&m[1].length===3&&m[1][0]===K&&m[1][1]===PF&&m[1][2]===MO), p=byIdx(fi,0);
+  setSub(p,['2026-11','2026-12','2027-01'],[{c:'KIOSK',q:2},{c:'SMART_OCR'},{c:'SMART2D'},{c:'PHARMACY_FIRST'},{c:'MOBILE_OCR'}]);
   const b=bill(p.sub['2027-01']), ct=p.sub['2027-01'].map(i=>Math.round(b[i.c].amt/1.1)), tot=ct.reduce((a,v)=>a+v,0);
-  p.x27={k:'contract',ct,billed:VAT(100000),disc:[['',tot-100000,'풀패키지 전환 · 기존 이용료 10만 원 유지']]}; p.fpConv=1; }
+  p.x={k:'contract',ct,billed:VAT(100000),disc:[['',tot-100000,'기존 요금 유지 · 이용료 10만 원']]}; p.keepFee=1; }
 
 // ───────── 결제 (약국 결제 관리 결제 행) ─────────
 // 결제 1건 = 약국 × 청구월, 금액 = 그 달 이용 서비스 합계. 정기 결제 = 매월 5일
@@ -931,7 +927,7 @@ const ME = '운영팀 관리자', NOW = String(TODAY.m).padStart(2,'0')+'-'+Stri
 // 설치 장비 — 서비스 등록의 서비스 연결 장비 + VAN은 약국 정보 VAN사(12-08) (프로토타입: 이용 서비스로 만든 가상 값, VAN은 일부 약국)
 const EQUIPS = ['모바일 OCR','파머시 퍼스트','키오스크','스캐너','스마트2D','VAN'];
 const equipOf = (name, ym) => { const p=PH_BY[name]; if(!p||!p.sub) return []; const sub=(p.sub[ym]&&p.sub[ym].length?p.sub[ym]:p.sub['2026-12'])||[], o=new Set();
-  sub.forEach(i=>{ if(i.c==='KIOSK') o.add('키오스크'); else if(i.c==='SMART_OCR') o.add('스캐너'); else if(i.c==='MOBILE_OCR') o.add('모바일 OCR'); else if(i.c==='PHARMACY_FIRST') o.add('파머시 퍼스트'); else if(i.c==='SMART2D') o.add('스마트2D'); else if(i.c==='FULL_PACKAGE') o.add(/OCR/.test(i.v||'')?'스캐너':'키오스크'); });
+  sub.forEach(i=>{ if(i.c==='KIOSK') o.add('키오스크'); else if(i.c==='SMART_OCR') o.add('스캐너'); else if(i.c==='MOBILE_OCR') o.add('모바일 OCR'); else if(i.c==='PHARMACY_FIRST') o.add('파머시 퍼스트'); else if(i.c==='SMART2D') o.add('스마트2D'); });
   if(PH.indexOf(p)%9===4) o.add('VAN'); return EQUIPS.filter(e=>o.has(e)); };
 const S = { payOpen:new Set(), att:new Set(), sc:'cmp', month:'2027-01', tab:'paid', cause:'all', man:false, qk:'name', adv:false, flt:{cls:new Set(),eqs:new Set(),funnel:'',prog:'',ocr:'',way:''}, nos:false, rf:false, eq:'all', cf:'all', cpage:1, opts:new Set(), optOpen:false, pp:10, expAll:null, tog:new Set(), q:'', sort:null, dir:'desc', page:'stats' };
 // 약국 결제 관리 이동 화면 — 조회일 기준 최근 1개월 결제 실패 중 아직 결제되지 않은 청구 (재시도 성공 · 이후 결제분 제외, 마지막 실패 시도 1건)
@@ -1010,8 +1006,6 @@ const isKdFree = f => !!(f && (f.vip===1 || (f.opt==='스마트2D (광동)' && !
 const etcMemoR=rows=>[...new Set(rows.map(r=>r.fc&&r.fc.why&&(r.fc.why.match(/(?:금액|개별) 할인 사유 `([^`]+)`/)||[])[1]).filter(Boolean))].join(' · ');
 function mkG(name, all, ym, T, first, listRows){ const pm=MONTHS[ym].prev, pv=(r,m)=>first?0:r[m].prev, g={name, rows:(listRows||all).slice()};
   g.rows.sort((a,b)=>Math.abs(b[T].cur-pv(b,T))-Math.abs(a[T].cur-pv(a,T)));
-  // 풀패키지 포함 옵션은 풀패키지 바로 아래에 모아 보여 줌
-  { const inF=r=>r.fc&&r.fc.t==='풀패키지 포함', fi=g.rows.findIndex(r=>r.svc==='FULL_PACKAGE'); if(fi>=0&&g.rows.some(inF)){ const f=g.rows.filter(inF), rest=g.rows.filter(r=>!inF(r)), k=rest.findIndex(r=>r.svc==='FULL_PACKAGE'); rest.splice(k+1,0,...f); g.rows=rest; } }
   // 목록 = 이번 달 청구 옵션만 — 해지로 빠진 옵션 행은 두지 않음(약국 행 비고 '서비스 변경', 계산 내역 전월 표에서 확인)
   if(g.rows.some(r=>r.status!=='stop')) g.rows=g.rows.filter(r=>r.status!=='stop');
   g.vis=g.rows.filter(r=>r.svc!=='DISC'&&r.svc!=='OFF'); if(!g.vis.length) g.vis=g.rows.filter(r=>r.svc!=='DISC'); if(!g.vis.length) g.vis=g.rows;
@@ -1026,7 +1020,7 @@ function phRowHtml(g, c){
   const NA='<span class="flat">−</span>', first=c.first;
   const dl=d=>first?NA:(d===0?'<span class="flat">0</span>':`<span class="${d>0?'upc':'downc'}">${d>0?'+':'−'}${mS(Math.abs(d))}</span>`);
   const orig=r=>r.fc && !isPre(PH_BY[r.name],c.ym) ? (r.fc.amt||0)+(r.fc.dsc||0) : 0;
-  const optCell=r=>(r.svc==='UNALLOC'?'0':mS(orig(r)))+(isKdFree(r.fc)?'<div class="dsv" style="white-space:nowrap;color:#5b6168;font-weight:500"><span class="vipb">VIP 할인</span> (원가: '+fmt(45000)+')</div>':isDrsFree(r.fc)?'<div class="dsv" style="white-space:nowrap;color:#5b6168;font-weight:500"><span class="vipb">DRS 지원</span> (원가: '+mS(r.fc.gross)+')</div>':r.fc&&r.fc.t==='풀패키지 포함'?'<div class="dsv" style="white-space:nowrap;color:#5b6168;font-weight:500">풀패키지 포함</div>':'')   // 광동 VIP 지원 = 배지 + 원가(11-26);
+  const optCell=r=>(r.svc==='UNALLOC'?'0':mS(orig(r)))+(isKdFree(r.fc)?'<div class="dsv" style="white-space:nowrap;color:#5b6168;font-weight:500"><span class="vipb">VIP 할인</span> (원가: '+fmt(45000)+')</div>':isDrsFree(r.fc)?'<div class="dsv" style="white-space:nowrap;color:#5b6168;font-weight:500"><span class="vipb">DRS 지원</span> (원가: '+mS(r.fc.gross)+')</div>':'')   // 광동 VIP 지원 = 배지 + 원가(11-26);
   const attN=attempts(g.name,c.ym).length, attOn=attN>1&&S.att.has(g.name+'|'+c.ym), attR=attOn?attHtml(g.name,c.ym):'';
   const nm=`${clsBadge(g.name)}<span class="link" data-open="payment-admin.html" title="약국 상세 열기">${g.name}</span>`;
   // 약국 정보 — 사업자번호 · 전화번호를 열로 (약국 관리와 같은 값)
@@ -1072,11 +1066,9 @@ const CASE_GROUPS=[
   ['서비스 구성', [
     ['결합 할인', '2개 이상 함께 이용. 가장 비싼 서비스 외 50%. 계산 아이콘으로 결합 할인 금액 확인', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>r.fc&&r.fc.t==='결합 할인 50%') && !s.diff && !s.etc && s.paid>0],
     ['같은 서비스 2대 이상', '장비가 있는 서비스 2대 이상. 2대째부터 50%, 장비비는 할인 없음', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>r.fc&&r.qty>1&&/결합 할인/.test(r.fc.t)) && s.paid>0],
-    ['풀패키지', '정액 상품. 옵션명 풀패키지 + 정액 금액', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>r.fc&&r.fc.t==='정액') && s.paid>0],
     ['할인 불가 서비스', 'EDB 연동비 · ESL은 결합해도 정가', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>r.fc&&r.fc.t==='할인 불가') && s.paid>0],
     ['굿팜 POS 무료', 'POS는 함께 쓰는 서비스에만 청구. POS 옵션 0원', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>r.fc&&r.fc.t==='무료') && s.paid>0],
     ['스마트 OCR 기본 제공', '스마트 OCR을 쓰면 모바일 OCR 0원', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>r.fc&&r.fc.t==='스마트 OCR 기본 제공') && s.paid>0],
-    ['풀패키지 포함', '풀패키지와 함께 등록한 옵션 0원. 풀패키지로 쓰는 장비 · 서비스 확인', 'paid', '2027-01', (n,by,s)=>by[n].filter(r=>r.fc&&r.fc.t==='풀패키지 포함').length>1 && s.paid>0],
     ['광동 VIP', '광동 지원 서비스 1개는 약국 결제 0원 + 이용 금액 표기, 그 외 서비스는 50% 할인(장비비 별도)', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>isKdFree(r.fc)) && s.paid>0 && !PH.find(p=>p.name===n).x.vnd],
     ['광동 VIP 할인 없음', '굿팜 가입 뒤 VIP로 바뀐 약국(late VIP). 표시만 VIP이고 요금은 일반 약국과 같음 — 지원 서비스도 정가, 결합 할인은 일반 규칙', 'paid', '2027-01', (n,by,s)=>!!(PH.find(p=>p.name===n)||{x:{}}).x.vnd && s.paid>0] ]],
   ['전월 대비', [
@@ -1536,10 +1528,8 @@ function renderGuide(){
     ['단건 (정상가)','서비스 1개만 이용','금액만 표시', r=>r.fc&&r.fc.t==='정상가'&&r.qty===1, 'amt'],
     ['결합 할인','2개 이상 함께 이용 → 가장 비싼 서비스 외 50%','약국 행 계산 아이콘 → 계산 내역에 옵션별 결합 할인 금액 + 부가세', r=>r.fc&&r.fc.t==='결합 할인 50%', 'amt'],
     ['같은 서비스 2대 이상','장비가 있는 서비스를 2대 이상 이용 → 2대째부터 50%','`2대째` / `2대째부터` 결합 할인 + 장비비(할인 없음)', r=>r.fc&&r.qty>1&&/결합 할인/.test(r.fc.t), 'amt'],
-    ['풀패키지','정액 상품','`풀패키지 (키오스크)` 옵션명 + 정액 금액', r=>r.fc&&r.fc.t==='정액', 'amt'],
     ['굿팜 POS 무료','POS는 함께 쓰는 서비스에만 청구','0원 + `굿팜 POS 무료`', r=>r.fc&&r.fc.t==='무료', 'amt'],
     ['스마트 OCR 기본 제공','스마트 OCR을 쓰면 모바일 OCR 0원','0원 + `스마트 OCR 기본 제공`', r=>r.fc&&r.fc.t==='스마트 OCR 기본 제공', 'amt'],
-    ['풀패키지 포함','풀패키지와 함께 등록한 옵션 → 풀패키지 정액에 포함','0원 + `풀패키지 포함`', r=>r.fc&&r.fc.t==='풀패키지 포함', 'amt'],
     ['신규','전월에 없던 서비스를 이번 달 시작','비고 `서비스 변경`. 전월 대비 필터 `신규`', r=>r.status==='new', 'q'],
     ['해지','전월에 쓰던 서비스를 이번 달 해지','약국 행 비고 `서비스 변경` · 전월 대비 필터 `금액 변동` · 계산 내역 전월 표', r=>r.status==='stop'&&r.qtyPrev, 'q'],
     ['여러 항목 약국','한 약국이 서비스 2개 이상','약국 행 = 합계 + `N개 항목`, 눌러서 펼치면 서비스별 행', null, 'multi'] ];
@@ -1634,7 +1624,7 @@ function renderInputs(){
         <label class="fl">금액 할인 금액</label><input class="fi" id="idAmt" value="10,000">
         <label class="fl">적용 기간</label><div style="display:flex;gap:6px;align-items:center"><input class="fi" id="idFrom" type="month" value="2027-02"> ~ <input class="fi" id="idTo" type="month" value=""></div>
         <label class="fl">할인 사유</label><select class="fi" id="idCat">${opt(DISC_CAT,'계약 할인')}</select>
-        <label class="fl">메모 <span style="color:var(--up,#e5484d);font-weight:800">*</span></label><input class="fi" id="idMemo" value="풀패키지 포스 비용 할인">
+        <label class="fl">메모 <span style="color:var(--up,#e5484d);font-weight:800">*</span></label><input class="fi" id="idMemo" value="POS 비용 할인">
         <div class="pv"><span class="mlab">서비스 청구 통계 계산 내역 '금액 할인' 줄에 보이는 내용</span><br><span id="idPv"></span></div>
         <div class="acts"><button class="btn">취소</button><button class="btn pri" data-toast="시안 — 저장되지 않습니다">저장</button></div>
       </div>

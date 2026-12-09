@@ -6,7 +6,7 @@
 <title>약국 서비스 등록 (개편)</title>
 <!--
   약국 상세 › 약국 서비스 — 개편 시안(12-02). 기준: 서비스 개편안(서비스 선택 → 서비스 정보 → 수량 및 할인 + 요금 상세) + 12-01 · 12-02 회의 확정 · 추가 필요 부분.
-  확정: 풀패키지 신규 판매 중단(기존 약국은 개별 서비스로 나눠 10만 원에 맞춤) · 데모 일할 과금 없음(데모 끝나면 다음 정기 결제일) · 결합 할인 명칭 · 개별 할인 · 총 할인율.
+  확정: 기존 요금 유지(개별 서비스로 등록하고 금액 할인으로 기존 이용료에 맞춤) · 데모 일할 과금 없음(데모 끝나면 다음 정기 결제일) · 결합 할인 명칭 · 개별 할인 · 총 할인율.
   확인 필요: 스캐너 장비비 금액.
   금액은 부가세 별도, 스마트 OCR은 이전 요금(30,000 + 장비 15,000). 약국명 · 사업자번호는 예시값.
 -->
@@ -95,8 +95,6 @@ const TODAY='2027-01-23';
 // 사이드 메뉴 = 실서버 메뉴 순서(약국관리 · 굿팜 서비스 관리) + 이번 기획 신규 메뉴(장비 관리 · 금액 할인 옵션 관리 · 관리자 감사 이력, '신규' 표시). 이름만 있는 메뉴는 기존 화면 그대로(12-08)
 // 서비스 마스터 — 서비스 관리(서비스 요금 · 결합 할인 · 제휴 지원 대상 광동 VIP · DRS)와 장비 관리(장비 · 장비비)를 연결해 불러온 값. 금액 부가세 별도
 const SV={
-  FULL_K:{n:'풀패키지 (키오스크)',g:'full',svc:100000,eq:0,rate:0},
-  FULL_O:{n:'풀패키지 (스마트 OCR)',g:'full',svc:100000,eq:0,rate:0},
   EDB:{n:'EDB 연동비',g:'addon',svc:20000,eq:0,rate:0},
   ESL:{n:'ESL',g:'addon',svc:180000,eq:0,rate:0},
   KIOSK:{n:'키오스크',g:'basic',svc:30000,eq:15000,equip:'키오스크',rate:50,qty:1,max:5,vip:1,drs:1},
@@ -107,7 +105,7 @@ const SV={
   POS:{n:'굿팜 POS',g:'basic',svc:0,eq:0,rate:50,free:1},
   PF:{n:'파머시 퍼스트',g:'basic',svc:40000,eq:0,rate:50,drs:1},
   FREE:{n:'무료 사용',g:'basic',svc:0,eq:0,rate:50}};
-const GRP=[['full','풀패키지','신규 판매 중단 — 기존 약국은 개별 서비스로 나눠 등록'],['addon','부가 서비스(할인 제외)',''],['basic','개별 서비스(결합 할인 가능)','가장 비싼 1대 정가, 나머지 서비스 요금 결합 할인(서비스 관리 할인율) · 장비비 할인 없음']];
+const GRP=[['addon','부가 서비스(할인 제외)',''],['basic','개별 서비스(결합 할인 가능)','가장 비싼 1대 정가, 나머지 서비스 요금 결합 할인(서비스 관리 할인율) · 장비비 할인 없음']];
 // 서비스 상태 — 실서버 상태값 그대로 + 정지 추가(12-03 회의). 2차 설치 예정은 추가 여부 확인 필요(Q41)
 const ST=['신청','설치일자 조율','설치 예정','설치 보류','2차 영업 필요','설치 완료','데모','승인','무료 승인','테스트','정지','해지'];   // 실서버 상태값 그대로 + 정지(12-03 회의) + 무료 승인(12-09 — 승인 중 종료일 없이 0원인 서비스, 자동)
 const LEGACY=['설치일자 조율','2차 영업 필요','설치 보류'];
@@ -117,7 +115,7 @@ const BILL=new Set(['승인','데모','설치 완료','설치 예정','테스트
 const REQ={'신청':['신청일'],'설치일자 조율':['신청일'],'설치 보류':['신청일'],'2차 영업 필요':['신청일'],'설치 예정':['신청일','설치 예정일'],'설치 완료':['신청일','설치일'],'데모':['신청일','설치일','데모 시작일','과금 시작일'],'승인':['신청일','계약일','설치일','과금 시작일'],'테스트':['신청일'],'정지':['정지 시작일','정지 사유'],'해지':['해지일','해지 사유']};
 const XR=['계약 할인','보상 · 테스트','기타'];
 // 금액 할인 옵션 — 굿팜 서비스 관리 › 금액 할인 옵션 관리(시작일 · 종료일 입력 여부, 사유 직접 입력)
-const ETC=[['','없음',0,0,0],['프로모션 할인','프로모션 할인',1,1,0],['영구 할인','영구 할인',1,0,0],['이벤트 할인','이벤트 할인',0,1,0],['신규 영업 할인','스마트 OCR 신규 영업(1년)',1,1,0],['풀패키지 전환','풀패키지 전환',1,0,0],['과금 유예','과금 유예',1,1,1],['상시 무료','상시 무료',1,0,1],['기타','기타(직접 입력)',0,0,1]];
+const ETC=[['','없음',0,0,0],['프로모션 할인','프로모션 할인',1,1,0],['영구 할인','영구 할인',1,0,0],['이벤트 할인','이벤트 할인',0,1,0],['신규 영업 할인','스마트 OCR 신규 영업(1년)',1,1,0],['기존 요금 유지','기존 요금 유지',1,0,0],['과금 유예','과금 유예',1,1,1],['상시 무료','상시 무료',1,0,1],['기타','기타(직접 입력)',0,0,1]];
 const VERS=[{v:3,at:'2026-12-20 10:05',who:'김운영',rsn:'장기 이용 약국 보상 — 원장님 요청으로 파머시 퍼스트 월 4,000원 추가 할인(영업팀 승인)',chg:[['파머시 퍼스트 개별 할인','0원','4,000원 · 보상']]},{v:2,at:'2026-09-15 14:20',who:'김운영',ct:'2026-09-14',rsn:'POS 장비 교체로 재설치 — 설치 확인 기간은 데모로 두고 10월 정기 결제부터 과금',chg:[['키오스크 상태','승인','데모'],['데모 기간','—','2026-09-15 ~ 2026-10-04'],['키오스크 과금 시작일','2024-07-05','2026-10-05']]},{v:1,at:'2024-06-22 09:30',who:'이영업',ct:'2024-06-22'}];
 const S={pg:'reg',dReason:'',bChg:[],stopped:new Set(),su:'',alertT:'',vipPh:0,vipSvc:0,lock:0,dInf:0,card:0,
   sel:new Set(['KIOSK','D2','PF','POS']), q:{KIOSK:2,OCR:1},
@@ -160,7 +158,7 @@ function head(){ const pv=S.vipPh?'on':'', sv=S.vipSvc?'on':'';
   </div>`; }
 function pick(){
   return `<div class="panel" id="secPick"><div class="ph"><h3>1. 서비스 선택</h3><span class="right hint">${S.sel.size}개 선택</span></div><div class="pb">`+
-  GRP.filter(([g])=>g!=='full').map(([g,t,d])=>`<div class="grp"><h4>${t}<small>${d}</small></h4><div class="cards">`+Object.entries(SV).filter(([,v])=>v.g===g).map(([c,v])=>{ const on=S.sel.has(c), stop=g==='full'||S.stopped.has(c), dis=g==='full'||(S.stopped.has(c)&&!on);
+  GRP.map(([g,t,d])=>`<div class="grp"><h4>${t}<small>${d}</small></h4><div class="cards">`+Object.entries(SV).filter(([,v])=>v.g===g).map(([c,v])=>{ const on=S.sel.has(c), stop=S.stopped.has(c), dis=S.stopped.has(c)&&!on;
     return `<div class="card ${on?'on':''} ${dis?'dis':''}" data-sv="${dis?'':c}"><span class="ck">${on?'✓':''}</span><span class="nm">${v.n}${v.equip?`<span class="tag eq" title="장비 관리 · ${v.equip}">장비 · ${v.equip}</span>`:''}${v.rate===0?'<span class="tag ex">할인 제외</span>':''}${stop?'<span class="tag stop">신규 판매 중단</span>':''}${S.stopped.has(c)&&on?'<span class="hint" style="display:block;font-weight:500">이미 쓰는 서비스 · 체크를 풀면 해지(다시 고를 수 없음)</span>':''}</span><span class="pr">${v.free?'무료':fmt(v.svc+v.eq)+'원'}</span></div>`; }).join('')+`</div></div>`).join('')+
   `</div></div>`; }
 function info(){
@@ -254,7 +252,7 @@ const EQ_OF={KIOSK:'키오스크',OCR:'스캐너'}, EQS=[['키오스크',15000,'
 const RATEH={PF:{now:40,from:'2027-01',hist:[['50%','이전 : ~ 2026년 12월'],['40%','신규 : 2027년 1월 ~']]}};
 const SVD=[{n:'예시 신규 서비스',g:'basic',svc:20000,eq:0,rate:50}];   // 등록만 하고 한 번도 판매 중으로 둔 적 없는 서비스(삭제 가능 예시)
 const EOD=[['봄맞이 할인','봄맞이 할인',1,1,0]];   // 등록만 하고 한 번도 사용으로 둔 적 없는 금액 할인 옵션(삭제 가능 예시)
-const EOUSE={'프로모션 할인':12,'영구 할인':3,'이벤트 할인':0,'신규 영업 할인':8,'기타':5,'풀패키지 전환':21,'과금 유예':4,'상시 무료':9};   // 금액 할인 옵션을 이용 중인 약국 수(예시)
+const EOUSE={'프로모션 할인':12,'영구 할인':3,'이벤트 할인':0,'신규 영업 할인':8,'기타':5,'기존 요금 유지':21,'과금 유예':4,'상시 무료':9};   // 금액 할인 옵션을 이용 중인 약국 수(예시)
 const USE_N={KIOSK:412,OCR:318,D2:96,MOCR:57,PF:203,POS:388,EDB:24,ESL:9,MPH:140};   // 서비스를 이용 중인 약국 수(예시)
 function setDlg(){
   const row=(l,body,req,id)=>`<label${id?` id="${id}"`:''} style="display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;margin:9px 0"><span>${l}${req?'<b class="req">*</b>':''}</span><span>${body}</span></label>`;
@@ -267,7 +265,7 @@ function setDlg(){
   const audit='';   // 저장 시 관리자 감사 이력 기록 — 안내는 스토리보드 설명에
   const others=Object.values(SV).filter(v=>v.g==='basic').map(v=>v.n);
   const ed=S.dlg.endsWith('E'), key=S.dlgKey;
-  if(S.dlg==='svc'||S.dlg==='svcE'){ const dr=ed&&!SV[key]&&String(key).startsWith('D'), v=!ed?null:dr?SVD[+String(key).slice(1)]:SV[key], use=ed&&!dr&&!v.free&&v.g!=='full', eq=ed&&!dr?(EQ_OF[key]||'없음'):'없음';
+  if(S.dlg==='svc'||S.dlg==='svcE'){ const dr=ed&&!SV[key]&&String(key).startsWith('D'), v=!ed?null:dr?SVD[+String(key).slice(1)]:SV[key], use=ed&&!dr&&!v.free, eq=ed&&!dr?(EQ_OF[key]||'없음'):'없음';
     return box(ed?'dlgSvcE':'dlgSvc',ed?'서비스 수정 · '+v.n:'서비스 추가',
     (use?'<div class="lock" style="margin:0 0 8px">이용 중인 약국이 있어 '+(eq==='없음'?'연결 장비는 새로 추가만 할 수 있습니다.':'연결 장비는 변경할 수 없습니다.')+' '+'서비스 요금은 다음 정기 결제부터 모든 약국에, 결합 할인율은 새로 등록하는 약국부터 적용됩니다.'+'</div>':'')+
     row('서비스명',inp('예: 스마트 OCR','',ed?v.n:''),1)+
@@ -324,15 +322,15 @@ function renderPartner(){
 // 서비스 · 상태 = 서비스마다 [서비스명, 상태, 신청일, 설치일, 데모 과금 시작일('' = 기간 미지정)] — 서비스 등록의 서비스별 정보(12-08)
 // 결제 · 과금(12-08) — r[9] = {c 카드 정보 등록, g 정기결제 등록(매월 5일 예약), m 수기 결제 이력, b [[과금 상태, 과금 시작·재개 예정일, 메모]]}
 // 과금 상태는 서비스마다 생기므로 약국에 여러 개일 수 있음 — 필터는 하나라도 해당하면 검색
-const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',[['키오스크 ×2','승인','2024-06-22','2024-07-02'],['스마트2D','승인','2024-06-22','2024-07-02'],['파머시 퍼스트','승인','2025-02-10','2025-02-17'],['굿팜 POS','무료 승인','2024-06-22','2024-07-02']],1,0,1,[],{c:1,g:1,m:0,b:[['정상 과금']]}],
- ['예시온누리약국','경기 수원시','123-45-00002','031-000-0002',[['키오스크','승인','2025-03-11','2025-03-20'],['모바일 OCR','데모','2026-12-28','2027-01-05','']],0,1,1,[],{c:1,g:1,m:0,b:[['정상 과금'],['데모','','기간 미지정']]}],
- ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',[['스마트2D','데모','2026-12-28','2027-01-05','2027-02-05']],0,0,0,[],{c:0,g:0,m:0,b:[['데모','2027-02-05']]}],
- ['예시늘봄약국','부산 해운대구','123-45-00004','051-000-0004',[['스마트 OCR','설치 예정','2027-01-02',''],['모바일 OCR','설치 예정','2027-01-02','']],0,0,0,[],{c:0,g:0,m:0,b:[['과금 예정','2027-02-05']]}],
- ['예시중앙약국','대전 서구','123-45-00005','042-000-0005',[['파머시 퍼스트','승인','2025-08-19','2025-08-25'],['스마트 OCR','정지','2025-08-19','2025-08-25']],0,0,1,[],{c:1,g:0,m:1,b:[['기간 할인','2027-02-05','01-30 할인 종료']]}],
- ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',[['키오스크','승인','2026-04-02','2026-04-10'],['EDB 연동비','승인','2026-04-02','2026-04-10']],2,0,0,[],{c:1,g:1,m:0,b:[['정상 과금']]}],
- ['예시나눔약국','광주 북구','123-45-00007','062-000-0007',[['스마트 OCR','무료 승인','2025-06-02','2025-06-12']],0,0,1,[],{c:0,g:0,m:0,b:[['무료 이용','','상시 무료']]}],
- ['예시봄날약국','대구 수성구','123-45-00008','053-000-0008',[['키오스크','승인','2026-09-14','2026-09-22']],0,0,1,[],{c:0,g:0,m:0,b:[['과금 유예','2027-03-05','02-28까지 전액 할인']]}],
- ['예시하늘약국','전북 전주시','123-45-00009','063-000-0009',[['무료 사용','무료 승인','2025-11-03','2025-11-03']],0,0,1,[],{c:0,g:0,m:0,b:[['무료 이용','','무료 사용만 이용']]}]];
+const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',[['키오스크 ×2','승인','2024-06-22','2024-07-02'],['스마트2D','승인','2024-06-22','2024-07-02'],['파머시 퍼스트','승인','2025-02-10','2025-02-17'],['굿팜 POS','무료 승인','2024-06-22','2024-07-02']],1,0,1,[],{c:1,g:1,m:0,b:[['정상 과금','','',['키오스크','스마트2D','파머시 퍼스트','굿팜 POS']]]}],
+ ['예시온누리약국','경기 수원시','123-45-00002','031-000-0002',[['키오스크','승인','2025-03-11','2025-03-20'],['모바일 OCR','데모','2026-12-28','2027-01-05','']],0,1,1,[],{c:1,g:1,m:0,b:[['정상 과금','','',['키오스크']],['데모','','기간 미지정',['모바일 OCR']]]}],
+ ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',[['스마트2D','데모','2026-12-28','2027-01-05','2027-02-05']],0,0,0,[],{c:0,g:0,m:0,b:[['데모','2027-02-05','',['스마트2D']]]}],
+ ['예시늘봄약국','부산 해운대구','123-45-00004','051-000-0004',[['스마트 OCR','설치 예정','2027-01-02',''],['모바일 OCR','설치 예정','2027-01-02','']],0,0,0,[],{c:0,g:0,m:0,b:[['과금 예정','2027-02-05','',['스마트 OCR','모바일 OCR']]]}],
+ ['예시중앙약국','대전 서구','123-45-00005','042-000-0005',[['파머시 퍼스트','승인','2025-08-19','2025-08-25'],['스마트 OCR','정지','2025-08-19','2025-08-25']],0,0,1,[],{c:1,g:0,m:1,b:[['기간 할인','2027-02-05','01-30 할인 종료',['파머시 퍼스트']]]}],
+ ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',[['키오스크','승인','2026-04-02','2026-04-10'],['EDB 연동비','승인','2026-04-02','2026-04-10']],2,0,0,[],{c:1,g:1,m:0,b:[['정상 과금','','',['키오스크','EDB 연동비']]]}],
+ ['예시나눔약국','광주 북구','123-45-00007','062-000-0007',[['스마트 OCR','무료 승인','2025-06-02','2025-06-12']],0,0,1,[],{c:0,g:0,m:0,b:[['무료 이용','','상시 무료',['스마트 OCR']]]}],
+ ['예시봄날약국','대구 수성구','123-45-00008','053-000-0008',[['키오스크','승인','2026-09-14','2026-09-22']],0,0,1,[],{c:0,g:0,m:0,b:[['과금 유예','2027-03-05','02-28까지 전액 할인',['키오스크']]]}],
+ ['예시하늘약국','전북 전주시','123-45-00009','063-000-0009',[['무료 사용','무료 승인','2025-11-03','2025-11-03']],0,0,1,[],{c:0,g:0,m:0,b:[['무료 이용','','무료 사용만 이용',['무료 사용']]]}]];
 
 // 서비스 칩 — 서비스명 + 상태. 데모는 기간(과금 시작일 전날까지 · 기간 미지정), 마우스를 올리면 그 서비스의 신청일 · 설치일
 // 버전 줄 서비스 칩 — 서비스마다 상태(약국 관리 목록과 같은 모양), 데모는 기간(bd = 과금 시작일, '' = 기간 미지정)
@@ -396,16 +394,17 @@ function renderPList(){
   const plEqS=S.plEqS||(S.plEqS=new Set()), EQI=EQS.map(e=>e[0]), dueOn=['과금 예정','데모','기간 할인','과금 유예'].includes(S.plBs);   // 설치장비 선택지 = 장비 관리 장비 목록(장비가 추가되면 자동으로 늘어남). 과금 시작·재개 예정일 = 날짜가 있는 과금 상태(과금 예정 · 데모 · 기간 할인 · 과금 유예)를 고를 때만 보임
   const CLS=['심사평가원 비맵핑 약국','광동 VIP','광동 VIP (할인 없음)','CS 업체','테스트','DRS'], CLSI=CLS.concat(['분류 없음']);   // 분류 없음 = 일반 약국. 무료 약국은 결제 대상 '무료'로 찾음
   const plSvcs=S.plSvcs||(S.plSvcs=new Set()), svcN=x=>x[0].replace(/ ×\d+$/,''), svcQ=x=>+((x[0].match(/ ×(\d+)$/)||[])[1]||1), svcHit=x=>(!plSvcs.size||plSvcs.has(svcN(x)))&&(!S.plStS||S.plStS.has(x[1]));
+  const bsHit=(r,sv)=>r[4].some(x=>svcHit(x)&&(sv||[]).includes(svcN(x)));   // 과금 상태 · 예정일 · 설치일 = 서비스명 · 서비스 상태로 고른 서비스 기준(12-09). 서비스 필터가 없으면 약국의 서비스 전체
   const plOk=r=>(!S.plQ||(S.plQk==='사업자번호'?plD(r[2]).includes(plD(S.plQ)):S.plQk==='전화번호'?plD(r[3]).includes(plD(S.plQ)):r[0].includes(S.plQ)))
     &&((!plSvcs.size&&!S.plStS)||r[4].some(svcHit))
     &&(F('plPay')||plPay(r)===S.plPay)&&(!plCanS.size||plCanS.has(plCan(r)))
-    &&(F('plBs')||r[9].b.some(([t])=>t===S.plBs))
-    &&(!dueOn||!(S.plDueF||S.plDueT)||r[9].b.some(([t,d])=>t===S.plBs&&d&&(!S.plDueF||d>=S.plDueF)&&(!S.plDueT||d<=S.plDueT)))   // 과금 시작·재개 예정일 = 하나라도 기간 안
+    &&(F('plBs')||r[9].b.some(([t,,,sv])=>t===S.plBs&&bsHit(r,sv)))
+    &&(!dueOn||!(S.plDueF||S.plDueT)||r[9].b.some(([t,d,,sv])=>t===S.plBs&&bsHit(r,sv)&&d&&(!S.plDueF||d>=S.plDueF)&&(!S.plDueT||d<=S.plDueT)))   // 과금 시작·재개 예정일 = 하나라도 기간 안
     &&(!plEqS.size||plEqOf(r).some(e=>plEqS.has(e)))
-    &&(!(S.plInsF||S.plInsT)||r[4].some(x=>x[3]&&(!S.plInsF||x[3]>=S.plInsF)&&(!S.plInsT||x[3]<=S.plInsT)));   // 설치일 = 서비스 중 하나라도 기간 안
+    &&(!(S.plInsF||S.plInsT)||r[4].some(x=>svcHit(x)&&x[3]&&(!S.plInsF||x[3]>=S.plInsF)&&(!S.plInsT||x[3]<=S.plInsT)));   // 설치일 = 서비스 중 하나라도 기간 안
   // 약국 분류 — 시안 데이터는 광동 VIP · 광동 VIP (할인 없음) · DRS만 있음(12-09). 광동 VIP (할인 없음) = late VIP(굿팜을 쓰다가 VIP로 바뀐 약국), 요금은 일반 약국과 같음(12-08 회의 — 유료처). 그 외 분류는 시안 데이터 없음
   const clsOf=(r,c)=>c==='광동 VIP'?r[5]===1:c==='광동 VIP (할인 없음)'?r[5]===2:c==='DRS'?!!r[6]:false, plClsS=S.plClsS||(S.plClsS=new Set()), plCanS=S.plCanS||(S.plCanS=new Set()), plClsOf=r=>{ const c=CLS.filter(x=>clsOf(r,x)); return c.length?c:['분류 없음']; }, plPmOf=r=>r[9].g?'시스템 정기결제':r[9].m?'수기 정기결제(레거시)':'결제 안함', plPmOk=r=>F('plPm')||plPmOf(r)===S.plPm, plClsOk=r=>!plClsS.size||plClsOf(r).every(c=>plClsS.has(c));   // 약국 분류 — 엑셀식(12-09) : 처음엔 전체 체크(분류 없음 포함), 끈 분류에 하나라도 해당하면 빠짐. 위 적용된 필터 줄 = 실서버와 같은 걸어 둔 조건 칩(× 로 해제)
-  const SVI=(()=>{const q={};PL.forEach(r=>r[4].forEach(x=>{const k=svcN(x);q[k]=(q[k]||0)+svcQ(x)}));return Object.values(SV).filter(v=>v.g!=='full').map(v=>v.n).sort((a,b)=>(q[b]||0)-(q[a]||0))})(), CANI=['결제 가능','카드 미등록','정기결제 미등록'];   // 서비스명 선택지 = 서비스 수 많은 순
+  const SVI=(()=>{const q={};PL.forEach(r=>r[4].forEach(x=>{const k=svcN(x);q[k]=(q[k]||0)+svcQ(x)}));return Object.values(SV).map(v=>v.n).sort((a,b)=>(q[b]||0)-(q[a]||0))})(), CANI=['결제 가능','카드 미등록','정기결제 미등록'];   // 서비스명 선택지 = 서비스 수 많은 순
   const list=PL.filter(r=>(!S.plChk||why(r).length)&&plClsOk(r)&&plPmOk(r)&&plOk(r));
   const rows2=list.map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">${r[5]===2?'VIP 할인 없음':'VIP'}</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b data-pg="list" style="cursor:pointer;text-decoration:underline" title="약국 상세">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${why(r).map(([t])=>`<span class="tag chk" style="margin:0">${t}</span>`).join('')}${plChips(r)}</div></td><td style="white-space:nowrap">${plPayCell(r)}</td><td></td></tr>`).join('');
   const SEL=(l,arr,id)=>`<span class="pfl">${l}</span><select class="fi sm"${id?` id="${id}"`:''}>${opt(arr,(id&&S[id])||arr[0])}</select>`;
@@ -425,7 +424,7 @@ function renderPList(){
 // 굿팜 서비스 관리 › 서비스 관리 — 서비스 요금 · 할인율 · 연결 장비 · 수량 · VIP 지원 · 판매. 변경은 권한자만, 감사 이력에 남음
 function renderSvcSet(){
   crumb('서비스 관리');
-  const rows=Object.entries(SV).filter(([,v])=>v.g!=='full').map(([c,v])=>`<tr data-edit="svcE:${c}" style="cursor:pointer"><td><b>${v.n}</b></td><td>${({full:'풀패키지',addon:'부가 서비스(할인 제외)',basic:'개별 서비스(결합 할인 가능)'})[v.g]}</td><td class="num">${v.free?'0 (기본 무료)':fmt(v.svc)}</td><td class="num">${(RATEH[c]?RATEH[c].now:v.rate)?(RATEH[c]?RATEH[c].now:v.rate)+'%':'<span class="hint">할인 제외</span>'}${RATEH[c]?`<div class="hint">${RATEH[c].hist[0][1].replace(' : ',' '+RATEH[c].hist[0][0]+' · ')}</div>`:''}</td><td>${EQ_OF[c]?`<b>${EQ_OF[c]}</b>`:'<span class="hint">없음</span>'}</td><td>${[v.vip?'광동 VIP':'',v.drs?'DRS':''].filter(Boolean).join(' · ')}</td><td>${v.g==='full'||S.stopped.has(c)?'<span class="chip">신규 판매 중단</span>':'<span class="chip on">판매 중</span>'}</td></tr>`).join('')+SVD.map((v,i)=>`<tr data-edit="svcE:D${i}" style="cursor:pointer"><td><b>${v.n}</b></td><td>개별 서비스(결합 할인 가능)</td><td class="num">${fmt(v.svc)}</td><td class="num">${v.rate}%</td><td><span class="hint">없음</span></td><td></td><td><span class="chip">판매 전</span></td></tr>`).join('');
+  const rows=Object.entries(SV).map(([c,v])=>`<tr data-edit="svcE:${c}" style="cursor:pointer"><td><b>${v.n}</b></td><td>${({addon:'부가 서비스(할인 제외)',basic:'개별 서비스(결합 할인 가능)'})[v.g]}</td><td class="num">${v.free?'0 (기본 무료)':fmt(v.svc)}</td><td class="num">${(RATEH[c]?RATEH[c].now:v.rate)?(RATEH[c]?RATEH[c].now:v.rate)+'%':'<span class="hint">할인 제외</span>'}${RATEH[c]?`<div class="hint">${RATEH[c].hist[0][1].replace(' : ',' '+RATEH[c].hist[0][0]+' · ')}</div>`:''}</td><td>${EQ_OF[c]?`<b>${EQ_OF[c]}</b>`:'<span class="hint">없음</span>'}</td><td>${[v.vip?'광동 VIP':'',v.drs?'DRS':''].filter(Boolean).join(' · ')}</td><td>${v.g==='full'||S.stopped.has(c)?'<span class="chip">신규 판매 중단</span>':'<span class="chip on">판매 중</span>'}</td></tr>`).join('')+SVD.map((v,i)=>`<tr data-edit="svcE:D${i}" style="cursor:pointer"><td><b>${v.n}</b></td><td>개별 서비스(결합 할인 가능)</td><td class="num">${fmt(v.svc)}</td><td class="num">${v.rate}%</td><td><span class="hint">없음</span></td><td></td><td><span class="chip">판매 전</span></td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="ssList"><div class="ph"><h3>서비스 관리</h3><span class="right"><button class="btn sm pri" data-dlg="svc">서비스 추가</button></span></div>${tbl(['서비스','구분','서비스 요금','결합 할인','연결 장비','지원','판매'],rows,'ssTbl')}
     <div class="pb anote" id="ssNote">* 행을 누르면 수정 창이 열립니다</div></div>`; }
 function renderEquip(){
