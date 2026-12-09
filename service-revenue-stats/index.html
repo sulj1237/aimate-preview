@@ -458,7 +458,7 @@ const CB = k => '<b class="xb">'+CAUSE[k][0]+'</b>'+CAUSE[k][1]+'<br>';
 // 금액 할인 사유 → 원인 분류
 const discCause = (c, why) => /기존 요금 유지/.test(why) ? '4-2' : c==='POS' ? '4-1' : /온비타|drs|중복|파머시/i.test(why) ? '4-2' : /pos/i.test(why) ? '4-1' : /오류|테스트/.test(why) ? '4-3' : '5';
 // 금액 할인 사유 카테고리 (서비스 등록에서 고른 값) — 계약 할인 · 보상 · 테스트 · 기타
-const discCat = why => ({'4-2':'계약 할인','4-3':'보상 · 테스트'})[discCause('',why)] || '기타';
+const discCat = why => /^기존 요금 유지/.test(why||'') ? '기존 요금 유지' : ({'4-2':'계약 할인','4-3':'보상 · 테스트'})[discCause('',why)] || '기타';
 const ctag = (cat, memo) => '<span class="ctag">'+cat+'</span>'+esc(memo||'');
 // 결제 이유 표시 — 수기 결제는 '[결제 사유 카테고리] 메모'로 저장 → 카테고리는 작은 네모(태그), 메모는 일반 글자. 정기 결제는 'N월 서비스 이용료'
 const rsnH = t => { const m=/^\[([^\]]+)\]\s*(.*)$/.exec(t||''); return m?ctag(m[1],m[2]):esc(t||''); };
@@ -593,7 +593,7 @@ const XMIX = [
   [2,'contract',[[K,45000],[PF,20000],[EDB,20000]],71500,{disc:[['PHARMACY_FIRST',20000,ONV]]}],
   [1,'contract',[[K,45000],[D2,15000],[PF,20000]],66000,{disc:[['PHARMACY_FIRST',20000,ONV]]}],
   [1,'contract',[[O,45000],[PF,20000]],49500,{disc:[['PHARMACY_FIRST',20000,'온비타']]}], [1,'contract',[[O,45000],[PF,20000]],49500,{disc:[['PHARMACY_FIRST',20000,'drs 가입처']]}],
-  [1,'contract',[[O,45000]],44000,{disc:[['SMART_OCR',5000,'스캐너 인식 오류 (대표님 승인) · 3개월 보상']]}], [1,'contract',[[O,45000]],33000,{disc:[['SMART_OCR',15000,'사유 없음']]}],
+  [1,'contract',[[O,45000]],44000,{disc:[['',5000,'스캐너 인식 오류 (대표님 승인) · 3개월 보상']]}], [1,'contract',[[O,45000]],33000,{disc:[['SMART_OCR',15000,'사유 없음']]}],
   [1,'contract',[[K,45000],[PF,20000]],60500,{disc:[['',10000,'사유 없음']]}],
   [1,'contract',[[PF,20000],[EDB,20000],[D2K,0]],44000], [1,'contract',[[D2,15000],[PF,40000],[EDB,20000],[MO,0]],82500],
   // 굿팜 POS 계약 약국 — 계약 당시 유료 약국만 POS 결제, 나머지는 금액 할인으로 POS 0원
@@ -813,7 +813,7 @@ function calcTable(rows, ym, side){ const name=rows[0]&&rows[0].name, p=PH_BY[na
   // 적용 기간 — 종료월(선택)을 넣은 할인은 '기간: 시작 ~ 종료', 비워 두면 '시작: 시작 ~'(예시: 보상 · 테스트 할인은 종료월 설정)
   const enM=etcP&&why&&discCat(why)==='보상 · 테스트'?'2027-03':'', stM2=stM||(enM?'2026-12':'');
   const since=etcP?'<div class="dsv" style="margin-top:3px;color:#5b6168">'+(stM2?(enM?'기간: '+stM2+' ~ '+enM:'시작: '+stM2+' ~'):'시작월 미확인')+' · <button class="lnk" style="margin:0" data-open="service-register.html#list" title="약국 상세 › 서비스 변경 이력 열기">변경 이력 보기</button></div>':'';
-  h+='<tr class="etc"><td colspan="6">금액 할인'+(why?' <span style="margin-left:6px">'+ctag(discCat(why),why)+'</span>':'')+since+'</td><td class="num">'+red(SP(etcP))+'</td></tr>'+
+  h+='<tr class="etc"><td colspan="6">금액 할인'+(why?' <span style="margin-left:6px">'+ctag(discCat(why),why.replace(/^기존 요금 유지 · /,''))+'</span>':'')+since+'</td><td class="num">'+red(SP(etcP))+'</td></tr>'+
     '<tr class="sub"><td colspan="6">할인 후 공급가액</td><td class="num">'+w(SP(A.after))+'</td></tr>'+
     '<tr><td colspan="6">부가세 (10%)</td><td class="num">'+w(A.after-SP(A.after))+'</td></tr>'+
     '<tr class="tot"><td colspan="6">할인 후 요금 (부가세 포함)</td><td class="num">'+w(A.after)+'원</td></tr>';
@@ -838,7 +838,7 @@ const clsBadge = n => { const p=PH_BY[n]||{}, x=p.x||{}, c=(pinfo(n).cls||{}), b
   return b.join(''); };
 const sidLine = n => '('+regionOf(n)+' · ID '+storeId(n)+')';
 // 약국 정보(약국 관리와 같은 항목) — 프로토타입용 가상값. 실서비스는 약국 관리 데이터(사업자번호 · 전화번호 · 유입경로 · 설치 장비 등)를 그대로 연결
-const FUNNELS=['영업','홈페이지','지인 소개','광동','박람회'], PROGS=['유팜','팜IT3000','온누리','PM+20'], OCRS=['지킴','이지다큐'];
+const FUNNELS=['영업','홈페이지','지인 소개','광동','박람회'], PROGS=['유팜','팜IT3000','온누리','PM+20'], OCRS=['지킴','이지닷큐'];
 const TELA={'서울':'02','경기':'031','인천':'032','부산':'051','대구':'053','광주':'062','대전':'042','울산':'052','충북':'043','충남':'041','전북':'063','전남':'061','경북':'054','경남':'055','강원':'033','제주':'064'};
 const pinfo = n => { const i=PH.findIndex(p=>p.name===n); if(i<0) return {}; const z=(k,m)=>((i+1)*k)%m;
   const rg=regionOf(n).split(' ')[0];
@@ -1073,7 +1073,7 @@ const CASE_GROUPS=[
     ['광동 VIP 할인 없음', '굿팜 가입 뒤 VIP로 바뀐 약국(late VIP). 표시만 VIP이고 요금은 일반 약국과 같음 — 지원 서비스도 정가, 결합 할인은 일반 규칙', 'paid', '2027-01', (n,by,s)=>!!(PH.find(p=>p.name===n)||{x:{}}).x.vnd && s.paid>0] ]],
   ['전월 대비', [
     ['신규', '이번 달 처음 요금이 발생. 전월 0원 · 증감 +', 'paid', '2027-01', (n,by,s,ym,pm)=>s.paid>0 && by[n].some(r=>feeIn(r.fc,ym,n)>0 && !feeIn(r.fp,pm,n))],
-    ['해지', '해지 후 이번 달 처음 청구가 중단. 해지 옵션 행은 목록에 두지 않고 약국 행 비고 `서비스 변경`, 전월 대비 `금액 변동`, 계산 내역 전월 표에서 확인', 'paid', '2027-01', (n,by,s,ym,pm)=>by[n].some(r=>feeIn(r.fp,pm,n)>0 && !r.fc && r.qtyPrev) && by[n].some(r=>r.fc)],
+    ['해지', '해지 후 이번 달 처음 청구가 중단. 해지 옵션 행은 빠지고 약국 행 비고 `서비스 변경`, 전월 대비 `금액 변동`, 계산 내역 전월 표에서 확인', 'paid', '2027-01', (n,by,s,ym,pm)=>by[n].some(r=>feeIn(r.fp,pm,n)>0 && !r.fc && r.qtyPrev) && by[n].some(r=>r.fc)],
     ['금액 변동', '같은 서비스인데 금액이 바뀜. 비고에 바뀐 내용, 계산 아이콘에서 두 달 계산 내역', 'paid', '2027-01', (n,by,s,ym,pm)=>{ const p=phSum(n,by[n],pm,'prev'); return s.paid>0 && p.paid>0 && s.paid!==p.paid && by[n].every(r=>r.fc&&r.fp) && by[n].some(r=>(r.fc.q||0)!==(r.fp.q||0)||baseAmt(r.fc)!==baseAmt(r.fp)||(r.fc.dsc||0)!==(r.fp.dsc||0)); }] ]],
   ['금액 할인', [
     ['금액 할인', '약국 단위 할인. 금액 할인 칸에 금액 + 사유 태그, 메모 전문은 계산 아이콘(계산 내역 금액 할인 줄). 할인 후 요금 = 결제 예정 금액', 'paid', '2027-01', (n,by,s)=>s.etc>0 && !s.diff && s.paid>0 && !catHas(by[n],'5')],

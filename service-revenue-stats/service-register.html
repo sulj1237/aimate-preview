@@ -186,7 +186,7 @@ function qd(C){
       <td class="num"><b>${l.pct}%</b><div class="hint">${l.comb||l.xd||l.drs?'−'+fmt(l.comb+l.xd+l.drs):''}</div></td>
       <td class="num"><b>${fmt(l.amt)}</b>${l.demoAmt!=null?`<div class="hint">데모 기간 0원 · 끝나면 ${fmt(l.demoAmt)}</div>`:''}</td></tr>`; }).join('');
   const e=S.etc, eo=ETC.find(x=>x[0]===e.o)||ETC[0];
-  return `<div class="panel" id="secQd"><div class="ph"><h3>3. 수량 및 할인</h3><span class="right"><button class="btn sm" id="cmpBtn">비교하기</button></span></div>
+  return `<div class="panel" id="secQd"><div class="ph"><h3>3. 수량 및 할인</h3><span class="right">${S.cmpDone?'':'<button class="btn sm" id="cmpBtn">비교하기</button>'}</span></div>
     <table class="t" id="qdTbl"><thead><tr><th>서비스</th><th class="num">정가</th><th>수량</th>${S.vipPh&&S.vipSvc?'<th>VIP 지원</th>':''}${S.drsPh?'<th id="drsCol">DRS 지원</th>':''}<th class="num">결합 할인</th><th>개별 할인 (부가세 별도)</th><th class="num">총 할인</th><th class="num">금액</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="pb" id="etcRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #eef0f2"><b style="width:70px">금액 할인</b>
       <select class="fi" id="etcO">${ETC.map(x=>`<option value="${x[0]}" ${x[0]===e.o?'selected':''}>${x[1]}</option>`).join('')}</select>${eo[4]?`<input class="fi" id="etcM" placeholder="사유 *" value="${e.memo}">`:''}
@@ -322,7 +322,7 @@ function renderPartner(){
 // 서비스 · 상태 = 서비스마다 [서비스명, 상태, 신청일, 설치일, 데모 과금 시작일('' = 기간 미지정)] — 서비스 등록의 서비스별 정보(12-08)
 // 결제 · 과금(12-08) — r[9] = {c 카드 정보 등록, g 정기결제 등록(매월 5일 예약), m 수기 결제 이력, b [[과금 상태, 과금 시작·재개 예정일, 메모]]}
 // 과금 상태는 서비스마다 생기므로 약국에 여러 개일 수 있음 — 필터는 하나라도 해당하면 검색
-const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',[['키오스크 ×2','승인','2024-06-22','2024-07-02'],['스마트2D','승인','2024-06-22','2024-07-02'],['파머시 퍼스트','승인','2025-02-10','2025-02-17'],['굿팜 POS','무료 승인','2024-06-22','2024-07-02']],1,0,1,[],{c:1,g:1,m:0,b:[['정상 과금','','',['키오스크','스마트2D','파머시 퍼스트','굿팜 POS']]]}],
+const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',[['키오스크 ×2','승인','2024-06-22','2024-07-02'],['스마트2D','승인','2024-06-22','2024-07-02'],['파머시 퍼스트','승인','2025-02-10','2025-02-17'],['굿팜 POS','무료 승인','2024-06-22','2024-07-02']],1,0,1,[],{c:1,g:1,m:0,b:[['정상 과금','','',['키오스크','스마트2D','파머시 퍼스트']],['무료 이용','','0원 서비스',['굿팜 POS']]]}],
  ['예시온누리약국','경기 수원시','123-45-00002','031-000-0002',[['키오스크','승인','2025-03-11','2025-03-20'],['모바일 OCR','데모','2026-12-28','2027-01-05','']],0,1,1,[],{c:1,g:1,m:0,b:[['정상 과금','','',['키오스크']],['데모','','기간 미지정',['모바일 OCR']]]}],
  ['예시새봄약국','서울 강서구','123-45-00003','02-000-0003',[['스마트2D','데모','2026-12-28','2027-01-05','2027-02-05']],0,0,0,[],{c:0,g:0,m:0,b:[['데모','2027-02-05','',['스마트2D']]]}],
  ['예시늘봄약국','부산 해운대구','123-45-00004','051-000-0004',[['스마트 OCR','설치 예정','2027-01-02',''],['모바일 OCR','설치 예정','2027-01-02','']],0,0,0,[],{c:0,g:0,m:0,b:[['과금 예정','2027-02-05','',['스마트 OCR','모바일 OCR']]]}],
@@ -362,7 +362,7 @@ function renderPAdd(){
     ${f('생년월일',tx('생년월일 6자리'))}<div></div>${f('비밀번호',tx(),1)}
   </div></div></div>
   <div style="display:flex;gap:8px;justify-content:center;margin:14px 0"><button class="btn" data-pg="plist">취소</button><button class="btn pri" data-toast="시안 — 저장하면 약국이 등록되고 약국 관리 목록으로 돌아갑니다">등록</button></div>`; }
-// 과금 상태 = 상세 검색 필터 값(서비스 상태 · 과금 시작일 · 금액 할인으로 자동). 결제 열 빨간 글씨 = 유료 + 결제 불가(12-09)
+// 과금 상태 = 결제 · 과금 필터 값(서비스 상태 · 과금 시작일 · 금액 할인으로 자동). 결제 열 빨간 글씨 = 유료 + 결제 불가(12-09)
 const PLB=['과금 유예','데모','기간 할인','과금 예정','무료 이용','정상 과금'], PLX=['결제 불가'];
 const plCan=r=>!r[9].c?'카드 미등록':!r[9].g?'정기결제 미등록':'결제 가능';   // 결제 가능 = 카드 등록 + 결제 방식 시스템 정기결제(실서버 12-08 확인)(12-08 — 결제 방식 대신 받을 수 있는 상태로 봄)
 const plDays=d=>(new Date(d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5;
@@ -371,7 +371,7 @@ const plFree=r=>r[9].b.every(([t,d])=>t==='무료 이용'||(t==='데모'&&!d)); 
 const plPay=r=>plFree(r)?'무료':'유료';
 const plEqOf=r=>r[4].map(([n])=>(Object.values(SV).find(v=>v.n===n.replace(/ ×\d+$/,''))||{}).equip).filter(Boolean);   // 설치장비 = 등록된 서비스의 연결 장비
 // 서비스명 선택지 순서 = 등록된 서비스 수(수량 합)가 많은 순(12-09)
-// 결제 열(12-08) — 배지 대신 글씨. 유료 · 무료 + 결제 가능 여부(유료 + 결제 불가면 빨강). 과금 상태는 목록에 두지 않고 약국 상세에서 봄(필터만 상세 검색)
+// 결제 열(12-08) — 배지 대신 글씨. 유료 · 무료 + 결제 가능 여부(유료 + 결제 불가면 빨강). 과금 상태는 약국 상세에서 보고, 목록에서는 결제 · 과금 필터로 찾음
 const plPayCell=r=>plFree(r)?'무료':`유료 · <span${plEx(r).length?' style="color:#b42318;font-weight:700"':''}>${plCan(r)}</span>`;
 // 멀티 선택(공통) — 칸을 누르면 체크 창. 체크는 임시, '적용'을 눌러야 반영 · '초기화'는 체크만 비움 · 바깥을 누르면 바꾼 체크 버리고 닫힘. 서비스명 · 약국 분류 · 결제 가능에 씀(12-09)
 const MSK={plSvc:'plSvcs',plCls:'plClsS',plCan:'plCanS',plSt:'plStS',plEq:'plEqS'}, MSX={plSt:1,plSvc:1,plCan:1,plEq:1,plCls:1}, MSI={};   // MSX = 엑셀식(12-09) : 처음엔 전체 체크, 체크를 끈 항목만 빠짐. 전체 체크면 '전체'(조건 없음)로 저장.
@@ -476,7 +476,7 @@ function renderAdmAcct(){
   $('content').innerHTML=`<div class="panel" id="admList"><div class="ph"><h3>운영자 계정 관리</h3><div class="right"><button class="btn sm pri" id="admSave" data-toast="시안 — 저장하면 결제 관리자 권한이 바로 바뀌고 관리자 감사 이력에 남습니다">저장</button></div></div>${tbl(['이름','아이디','부서','권한 그룹','결제 관리자','최근 로그인'],rows,'admTbl')}<div class="pb anote" id="admNote">* 결제 관리자 : 결제 취소 · 수기 취소 처리를 할 수 있는 관리자</div></div>`; }
 function renderAudit(){
   crumb('관리자 감사 이력');
-  const rows=[['2026-12-20 14:02','박관리','서비스 관리','스마트 OCR','지원','광동 VIP','광동 VIP · DRS','DRS 지원 대상에 스캐너 서비스 추가(12-03 회의)'],['2026-12-18 11:30','박관리','금액 할인 옵션 관리','스마트 OCR 신규 영업(1년)','옵션 추가','—','시작일 · 종료일 입력, 사용','신규 가입 약국 1년 45,000원 영업 정책'],['2026-12-10 09:15','박관리','장비 관리','라벨 프린터','장비 추가','—','10,000 · 사용 안 함','라벨 프린터 판매 검토용 등록']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td>${r[4]}</td><td class="hint">${r[5]}</td><td>${r[6]}</td><td style="white-space:normal">${r[7]}</td></tr>`).join('');
+  const rows=[['2026-12-21 10:15','김대표','운영자 계정 관리','박관리','결제 관리자','—','체크','결제 취소 · 수기 취소 처리 담당 지정(12-08 회의)'],['2026-12-20 14:02','박관리','서비스 관리','스마트 OCR','지원','광동 VIP','광동 VIP · DRS','DRS 지원 대상에 스캐너 서비스 추가(12-03 회의)'],['2026-12-18 11:30','박관리','금액 할인 옵션 관리','스마트 OCR 신규 영업(1년)','옵션 추가','—','시작일 · 종료일 입력, 사용','신규 가입 약국 1년 45,000원 영업 정책'],['2026-12-10 09:15','박관리','장비 관리','라벨 프린터','장비 추가','—','10,000 · 사용 안 함','라벨 프린터 판매 검토용 등록']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td><td>${r[4]}</td><td class="hint">${r[5]}</td><td>${r[6]}</td><td style="white-space:normal">${r[7]}</td></tr>`).join('');
   $('content').innerHTML=`<div class="panel" id="auList"><div class="ph"><h3>관리자 감사 이력</h3></div>${tbl(['일시','변경자','메뉴','대상','항목','변경 전','변경 후','변경 사유'],rows,'auTbl')}<div class="pb anote">* 단가 · 할인율 · 할인 옵션은 권한이 있는 관리자만 바꿀 수 있습니다</div></div>`; }
 function render(){ document.querySelectorAll('.demo [data-pg]').forEach(b=>b.classList.toggle('on',b.dataset.pg===S.pg)); S.vipSvc=S.vipPh; S.lock=0;   // 광동 VIP · DRS는 약국 정보의 체크(시안 바 on/off)로만 정함
   const vb=document.querySelector('.demo [data-vip]'); vb.classList.toggle('on',!!S.vipPh); vb.textContent='광동 VIP '+(S.vipPh?'on':'off'); const db=document.querySelector('.demo [data-drsd]'); db.classList.toggle('on',!!S.drsPh); db.textContent='DRS '+(S.drsPh?'on':'off');
