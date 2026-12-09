@@ -104,7 +104,6 @@ const SV={
   D2:{n:'스마트2D',g:'basic',svc:30000,eq:0,rate:50,vip:1},
   MOCR:{n:'모바일 OCR',g:'basic',svc:15000,eq:0,rate:50},
   MPH:{n:'모바일 약국',g:'basic',svc:0,eq:0,rate:50},
-  G3:{n:'굿팜 3.0',g:'addon',svc:0,eq:0,rate:0,free:1,base:1},   // 기본 무료 서비스(0원) — 이용 약국 모두 승인으로 등록, 유료 서비스를 해지해도 승인이면 굿팜 3.0 이용 유지(12-08)
   POS:{n:'굿팜 POS',g:'basic',svc:0,eq:0,rate:50,free:1},
   PF:{n:'파머시 퍼스트',g:'basic',svc:40000,eq:0,rate:50,drs:1},
   FREE:{n:'무료 사용',g:'basic',svc:0,eq:0,rate:50}};
@@ -121,8 +120,8 @@ const XR=['계약 할인','보상 · 테스트','기타'];
 const ETC=[['','없음',0,0,0],['프로모션 할인','프로모션 할인',1,1,0],['영구 할인','영구 할인',1,0,0],['이벤트 할인','이벤트 할인',0,1,0],['신규 영업 할인','스마트 OCR 신규 영업(1년)',1,1,0],['풀패키지 전환','풀패키지 전환',1,0,0],['과금 유예','과금 유예',1,1,1],['상시 무료','상시 무료',1,0,1],['기타','기타(직접 입력)',0,0,1]];
 const VERS=[{v:3,at:'2026-12-20 10:05',who:'김운영',rsn:'장기 이용 약국 보상 — 원장님 요청으로 파머시 퍼스트 월 4,000원 추가 할인(영업팀 승인)',chg:[['파머시 퍼스트 개별 할인','0원','4,000원 · 보상']]},{v:2,at:'2026-09-15 14:20',who:'김운영',ct:'2026-09-14',rsn:'POS 장비 교체로 재설치 — 설치 확인 기간은 데모로 두고 10월 정기 결제부터 과금',chg:[['키오스크 상태','승인','데모'],['데모 기간','—','2026-09-15 ~ 2026-10-04'],['키오스크 과금 시작일','2024-07-05','2026-10-05']]},{v:1,at:'2024-06-22 09:30',who:'이영업',ct:'2024-06-22'}];
 const S={pg:'reg',dReason:'',bChg:[],stopped:new Set(),su:'',alertT:'',vipPh:0,vipSvc:0,lock:0,dInf:0,card:0,
-  sel:new Set(['G3','KIOSK','D2','PF','POS']), q:{KIOSK:2,OCR:1},
-  st:{G3:'승인',KIOSK:'승인',D2:'승인',PF:'승인',POS:'승인',OCR:'승인'}, own:new Set(),
+  sel:new Set(['KIOSK','D2','PF','POS']), q:{KIOSK:2,OCR:1},
+  st:{KIOSK:'승인',D2:'승인',PF:'승인',POS:'승인',OCR:'승인'}, own:new Set(),
   xd:{PF:{a:4000,r:'계약 할인',m:''}}, vipCode:'', drsCode:'', drsPh:0,
   etc:{o:'',a:0,from:'',to:'',memo:''}, open:new Set(['v3'])};
 // 요금 계산 — 결합 할인: 과금 대상 개별 서비스 단위 중 가장 비싼 1대 정가, 나머지는 서비스 요금 × 할인율(장비비 제외). VIP 지원 1대는 단가 0원, 이때 정가 규칙 없이 모두 할인율
@@ -333,8 +332,8 @@ const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',[['키
  ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',[['키오스크','승인','2026-04-02','2026-04-10'],['EDB 연동비','승인','2026-04-02','2026-04-10']],2,0,0,[],{c:1,g:1,m:0,b:[['정상 과금']]}],
  ['예시나눔약국','광주 북구','123-45-00007','062-000-0007',[['스마트 OCR','무료 승인','2025-06-02','2025-06-12']],0,0,1,[],{c:0,g:0,m:0,b:[['무료 이용','','상시 무료']]}],
  ['예시봄날약국','대구 수성구','123-45-00008','053-000-0008',[['키오스크','승인','2026-09-14','2026-09-22']],0,0,1,[],{c:0,g:0,m:0,b:[['과금 유예','2027-03-05','02-28까지 전액 할인']]}],
- ['예시하늘약국','전북 전주시','123-45-00009','063-000-0009',[],0,0,1,[],{c:0,g:0,m:0,b:[['무료 이용','','굿팜 3.0만 이용']]}]];
-PL.forEach(r=>r[4].unshift(['굿팜 3.0','무료 승인',(r[4][0]||[])[2]||'2025-11-03',(r[4][0]||[])[3]||'2025-11-03']));   // 굿팜 3.0 = 이용 약국 모두 무료 승인(0원 기본 서비스, 12-09)
+ ['예시하늘약국','전북 전주시','123-45-00009','063-000-0009',[['무료 사용','무료 승인','2025-11-03','2025-11-03']],0,0,1,[],{c:0,g:0,m:0,b:[['무료 이용','','무료 사용만 이용']]}]];
+
 // 서비스 칩 — 서비스명 + 상태. 데모는 기간(과금 시작일 전날까지 · 기간 미지정), 마우스를 올리면 그 서비스의 신청일 · 설치일
 // 버전 줄 서비스 칩 — 서비스마다 상태(약국 관리 목록과 같은 모양), 데모는 기간(bd = 과금 시작일, '' = 기간 미지정)
 const vChip=(n,st,bd)=>`<span class="schip ${({'데모':'dmo','정지':'stp','해지':'stp'})[st]||''}" style="font-weight:600">${n}<span class="s">${st}${st==='데모'?(bd?' · '+plPrev(bd)+'까지':' · 기간 미지정'):''}</span></span>`;
@@ -370,10 +369,10 @@ const PLB=['과금 유예','데모','기간 할인','과금 예정','무료 이�
 const plCan=r=>!r[9].c?'카드 미등록':!r[9].g?'정기결제 미등록':'결제 가능';   // 결제 가능 = 카드 등록 + 결제 방식 시스템 정기결제(실서버 12-08 확인)(12-08 — 결제 방식 대신 받을 수 있는 상태로 봄)
 const plDays=d=>(new Date(d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5;
 const plEx=r=>!plFree(r)&&plCan(r)!=='결제 가능'?[PLX[0]]:[];   // 빨간 글씨 = 유료 + 결제 불가(12-09 — 과금 예외 필터 대신 결제 대상 유료 + 결제 가능 '결제 불가'로 찾음)
-const plFree=r=>r[9].b.every(([t,d])=>t==='무료 이용'||(t==='데모'&&!d));   // 결제 대상 무료 = 약국 전체 결제 예정 금액 0원(굿팜 3.0만 이용 · 상시 무료 · 기간 미지정 데모). 과금 유예는 재개 예정이라 유료
+const plFree=r=>r[9].b.every(([t,d])=>t==='무료 이용'||(t==='데모'&&!d));   // 결제 대상 무료 = 약국 전체 결제 예정 금액 0원(0원 서비스만 이용 · 상시 무료 · 기간 미지정 데모). 과금 유예는 재개 예정이라 유료
 const plPay=r=>plFree(r)?'무료':'유료';
 const plEqOf=r=>r[4].map(([n])=>(Object.values(SV).find(v=>v.n===n.replace(/ ×\d+$/,''))||{}).equip).filter(Boolean);   // 설치장비 = 등록된 서비스의 연결 장비
-// 서비스명 선택지 순서 = 등록된 서비스 수(수량 합)가 많은 순, 굿팜 3.0은 선택지에서 뺌(지금 없는 서비스)(12-09)
+// 서비스명 선택지 순서 = 등록된 서비스 수(수량 합)가 많은 순(12-09)
 // 결제 열(12-08) — 배지 대신 글씨. 유료 · 무료 + 결제 가능 여부(유료 + 결제 불가면 빨강). 과금 상태는 목록에 두지 않고 약국 상세에서 봄(필터만 상세 검색)
 const plPayCell=r=>plFree(r)?'무료':`유료 · <span${plEx(r).length?' style="color:#b42318;font-weight:700"':''}>${plCan(r)}</span>`;
 function renderPList(){
@@ -392,7 +391,7 @@ function renderPList(){
     &&(!(S.plInsF||S.plInsT)||r[4].some(x=>x[3]&&(!S.plInsF||x[3]>=S.plInsF)&&(!S.plInsT||x[3]<=S.plInsT)));   // 설치일 = 서비스 중 하나라도 기간 안
   // 약국 분류 — 광동 VIP · DRS 체크 시 해당 약국만(여러 개면 하나라도 해당). 그 외 분류는 시안 데이터 없음
   // 약국 분류 — 분류 하나를 고르고 '만 보기' · '빼고 보기'(12-09). 광동 VIP (할인 없음) = late VIP(굿팜을 쓰다가 VIP로 바뀐 약국), 요금은 일반 약국과 같음(12-08 회의 — 유료처). 그 외 분류는 시안 데이터 없음
-  const clsOf=(r,c)=>c==='광동 VIP'?r[5]===1:c==='광동 VIP (할인 없음)'?r[5]===2:c==='DRS'?!!r[6]:false, plClsOk=r=>F('plClsV')||(S.plClsM==='빼고 보기'?!clsOf(r,S.plClsV):clsOf(r,S.plClsV));
+  const clsOf=(r,c)=>c==='광동 VIP'?r[5]===1:c==='광동 VIP (할인 없음)'?r[5]===2:c==='DRS'?!!r[6]:false, plClsS=S.plClsS||(S.plClsS=new Set()), plClsHit=r=>[...plClsS].some(c=>clsOf(r,c)), plClsOk=r=>!plClsS.size||(S.plClsM==='빼고 보기'?!plClsHit(r):plClsHit(r));   // 약국 분류 — 여러 개 체크 후 만 보기(하나라도 해당) · 빼고 보기(모두 해당 없음)(12-09)
   const list=PL.filter(r=>(!S.plChk||why(r).length)&&plClsOk(r)&&plOk(r));
   const svcCnt=plSvcs.size?list.reduce((a,r)=>a+r[4].filter(svcHit).reduce((b,x)=>b+svcQ(x),0),0):0, svcBy=[...plSvcs].map(n=>[n,list.reduce((a,r)=>a+r[4].filter(x=>svcN(x)===n&&svcHit(x)).reduce((b,x)=>b+svcQ(x),0),0)]);
   const rows2=list.map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">${r[5]===2?'VIP 할인 없음':'VIP'}</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b data-pg="list" style="cursor:pointer;text-decoration:underline" title="약국 상세">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${why(r).map(([t])=>`<span class="tag chk" style="margin:0">${t}</span>`).join('')}${plChips(r)}</div></td><td style="white-space:nowrap">${plPayCell(r)}</td><td></td></tr>`).join('');
@@ -402,8 +401,8 @@ function renderPList(){
   $('content').innerHTML=`<style>.pgh{font-size:12px;color:#5b6168;font-weight:700;margin:12px 0 6px}.pgrid{display:grid;grid-template-columns:repeat(4,auto 1fr);gap:8px 12px;align-items:center}.pfl{font-size:12.5px;font-weight:700}.pck{display:inline-flex;align-items:center;gap:5px;margin-right:20px;font-size:12.5px;font-weight:600}#plAdv{margin-top:12px;padding-top:2px;border-top:1px dashed #e3e6ea}</style>
     <div class="panel" id="plFilter"><div class="pb">
       <div style="display:flex;gap:6px;align-items:center"><select class="fi sm" id="plQk" style="width:120px">${opt(['약국명','사업자번호','전화번호','스토어 ID'],S.plQk||'약국명')}</select><input class="fi sm" id="plQ" style="width:320px" placeholder="${S.plQk||'약국명'} 입력" value="${S.plQ||''}"><button class="btn sm pri" id="plGo">검색</button><button class="btn sm" id="plReset">초기화</button><button class="btn sm" id="plAdvBtn" style="margin-left:auto">상세 검색${advN?' ('+advN+')':''} ${S.plAdv?'▴':'▾'}</button></div>
-      <div class="pgh">약국 분류</div><div id="plCls" style="display:flex;gap:6px;align-items:center"><select class="fi sm" id="plClsV" style="width:220px">${opt(['전체'].concat(CLS),S.plClsV||'전체')}</select><select class="fi sm" id="plClsM" style="width:120px" ${F('plClsV')?'disabled':''}>${opt(['만 보기','빼고 보기'],S.plClsM||'만 보기')}</select></div>
-      <div class="pgh">기본 검색</div><div class="pgrid" id="plBasic"><span class="pfl">서비스명</span><span style="position:relative"><button class="fi sm" id="plSvcBtn" style="text-align:left;width:100%;background:#fff;cursor:pointer">${plSvcs.size?[...plSvcs][0]+(plSvcs.size>1?' 외 '+(plSvcs.size-1):''):'전체'} ▾</button>${S.plSvcOpen?`<div id="plSvcPop" style="position:absolute;z-index:5;top:100%;left:0;margin-top:4px;background:#fff;border:1px solid #d5d9de;border-radius:8px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.08);min-width:200px">${(()=>{const q={};PL.forEach(r=>r[4].forEach(x=>{const k=svcN(x);q[k]=(q[k]||0)+svcQ(x)}));return Object.values(SV).filter(v=>v.g!=='full').map(v=>v.n).filter(n=>n!=='굿팜 3.0').sort((a,b)=>(q[b]||0)-(q[a]||0))})().map(n=>`<label class="pck" style="display:flex;margin:4px 0"><input type="checkbox" data-plsvc="${n}" ${plSvcs.has(n)?'checked':''}> ${n}</label>`).join('')}</div>`:''}</span>${SEL('서비스 상태',['전체'].concat(ST),'plSt')}${SEL('결제 대상',['전체','유료','무료'],'plPay')}<span class="pfl">결제 가능</span><select class="fi sm" id="plCan">${[['전체','전체'],['결제 가능','결제 가능'],['결제 불가','결제 불가 (전체)'],['카드 미등록','　└ 카드 미등록'],['정기결제 미등록','　└ 정기결제 미등록']].map(([v,t])=>`<option value="${v}" ${(S.plCan||'전체')===v?'selected':''}>${t}</option>`).join('')}</select><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="pgh">약국 분류</div><div id="plCls" style="display:flex;gap:6px;align-items:center"><span style="position:relative;width:220px"><button class="fi sm" id="plClsBtn" style="text-align:left;width:100%;background:#fff;cursor:pointer">${plClsS.size?[...plClsS][0]+(plClsS.size>1?' 외 '+(plClsS.size-1):''):'전체'} ▾</button>${S.plClsOpen?`<div id="plClsPop" style="position:absolute;z-index:5;top:100%;left:0;margin-top:4px;background:#fff;border:1px solid #d5d9de;border-radius:8px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.08);min-width:220px">${CLS.map(n=>`<label class="pck" style="display:flex;margin:4px 0"><input type="checkbox" data-plcls="${n}" ${plClsS.has(n)?'checked':''}> ${n}</label>`).join('')}</div>`:''}</span><select class="fi sm" id="plClsM" style="width:120px" ${plClsS.size?'':'disabled'}>${opt(['만 보기','빼고 보기'],S.plClsM||'만 보기')}</select></div>
+      <div class="pgh">기본 검색</div><div class="pgrid" id="plBasic"><span class="pfl">서비스명</span><span style="position:relative"><button class="fi sm" id="plSvcBtn" style="text-align:left;width:100%;background:#fff;cursor:pointer">${plSvcs.size?[...plSvcs][0]+(plSvcs.size>1?' 외 '+(plSvcs.size-1):''):'전체'} ▾</button>${S.plSvcOpen?`<div id="plSvcPop" style="position:absolute;z-index:5;top:100%;left:0;margin-top:4px;background:#fff;border:1px solid #d5d9de;border-radius:8px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.08);min-width:200px">${(()=>{const q={};PL.forEach(r=>r[4].forEach(x=>{const k=svcN(x);q[k]=(q[k]||0)+svcQ(x)}));return Object.values(SV).filter(v=>v.g!=='full').map(v=>v.n).sort((a,b)=>(q[b]||0)-(q[a]||0))})().map(n=>`<label class="pck" style="display:flex;margin:4px 0"><input type="checkbox" data-plsvc="${n}" ${plSvcs.has(n)?'checked':''}> ${n}</label>`).join('')}</div>`:''}</span>${SEL('서비스 상태',['전체'].concat(ST),'plSt')}${SEL('결제 대상',['전체','유료','무료'],'plPay')}<span class="pfl">결제 가능</span><select class="fi sm" id="plCan">${[['전체','전체'],['결제 가능','결제 가능'],['결제 불가','결제 불가 (전체)'],['카드 미등록','　└ 카드 미등록'],['정기결제 미등록','　└ 정기결제 미등록']].map(([v,t])=>`<option value="${v}" ${(S.plCan||'전체')===v?'selected':''}>${t}</option>`).join('')}</select><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
       ${S.plAdv?`<div id="plAdv"><div class="pgh">결제 · 과금</div><div class="pgrid">${SEL('과금 상태',['전체'].concat(['정상 과금','과금 예정','데모','기간 할인','과금 유예','무료 이용']),'plBs')}<span class="pfl">과금 시작·재개 예정일</span><span style="display:flex;gap:4px;align-items:center"><input class="fi sm" type="date" id="plDueF" value="${S.plDueF||''}">~<input class="fi sm" type="date" id="plDueT" value="${S.plDueT||''}"></span><span></span><span></span><span></span><span></span></div>
       <div class="pgh">조건 필터</div><div class="pgrid">${SEL('업체명',['전체'])}${SEL('청구프로그램',['전체'])}${SEL('설치장비',['전체','키오스크','스캐너'],'plEq')}<span class="pfl">설치일</span><span style="display:flex;gap:4px;align-items:center"><input class="fi sm" type="date" id="plInsF" value="${S.plInsF||''}">~<input class="fi sm" type="date" id="plInsT" value="${S.plInsT||''}"></span>${SEL('유입경로',['전체'])}${SEL('계약서 상태',['전체','서명 완료','없음'])}${SEL('OCR 엔진',['전체'])}<span></span><span></span></div>
       <div class="pgh">확인 필터</div><label class="pck" id="plChkBox"><input type="checkbox" data-plchk ${S.plChk?'checked':''}> 금액 비교 전</label></div>`:''}
@@ -518,9 +517,9 @@ function bind(){
   document.querySelectorAll('[data-cmpdone]').forEach(b=>b.onclick=()=>{ S.cmp=0; S.cmpDone=1; S.pg='list'; render(); });
   document.querySelectorAll('[data-plchk]').forEach(x=>x.onchange=()=>{ S.plChk=x.checked; render(); });
   { const q=$('plQ'); if(q){ const go=()=>{ S.plQ=q.value.trim(); S.plQk=$('plQk').value; ['plInsF','plInsT','plDueF','plDueT'].forEach(k=>{ if($(k)) S[k]=$(k).value; }); render(); }; $('plGo').onclick=go; q.onkeydown=e=>{ if(e.key==='Enter') go(); }; $('plQk').onchange=()=>{ q.placeholder=$('plQk').value+' 입력'; };
-    $('plReset').onclick=()=>{ S.plQ=''; S.plQk='약국명'; ['plSt','plPay','plCan','plBs','plEq','plClsV'].forEach(k=>S[k]='전체'); S.plClsM='만 보기'; S.plChk=false; S.plSvcs=new Set(); S.plSvcOpen=false; S.plInsF=''; S.plInsT=''; S.plDueF=''; S.plDueT=''; render(); };
+    $('plReset').onclick=()=>{ S.plQ=''; S.plQk='약국명'; ['plSt','plPay','plCan','plBs','plEq'].forEach(k=>S[k]='전체'); S.plClsM='만 보기'; S.plClsS=new Set(); S.plClsOpen=false; S.plChk=false; S.plSvcs=new Set(); S.plSvcOpen=false; S.plInsF=''; S.plInsT=''; S.plDueF=''; S.plDueT=''; render(); };
     $('plAdvBtn').onclick=()=>{ S.plAdv=!S.plAdv; render(); };
-    ['plSt','plPay','plCan','plBs','plEq','plClsV','plClsM'].forEach(k=>{ const e=$(k); if(e) e.onchange=()=>{ S[k]=e.value; render(); }; });
+    $('plClsBtn').onclick=e=>{ e.preventDefault(); S.plClsOpen=!S.plClsOpen; render(); };     document.querySelectorAll('[data-plcls]').forEach(x=>x.onchange=()=>{ x.checked?S.plClsS.add(x.dataset.plcls):S.plClsS.delete(x.dataset.plcls); render(); });     ['plSt','plPay','plCan','plBs','plEq','plClsM'].forEach(k=>{ const e=$(k); if(e) e.onchange=()=>{ S[k]=e.value; render(); }; });
     $('plSvcBtn').onclick=e=>{ e.preventDefault(); S.plSvcOpen=!S.plSvcOpen; render(); };
     document.querySelectorAll('[data-plsvc]').forEach(x=>x.onchange=()=>{ x.checked?S.plSvcs.add(x.dataset.plsvc):S.plSvcs.delete(x.dataset.plsvc); render(); }); } }
   document.querySelectorAll('[data-admpay]').forEach(x=>x.onchange=()=>{ S.adm[+x.dataset.admpay]=x.checked?1:0; });
