@@ -31,6 +31,7 @@ ol,ul{margin:0;padding-left:20px}li{margin:4px 0}
 .note{font-size:13px;color:var(--muted);margin-top:10px}
 footer{margin-top:28px;font-size:12.5px;color:var(--muted)}
 .fix h3{font-size:15.5px;margin:18px 0 6px}.fix h3:first-child{margin-top:0}.fix h3 a{margin-left:8px;font-size:12.5px;color:var(--teal);text-decoration:none}.fix ul ul{margin-top:2px;color:var(--sub)}
+.fixd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}.fixd>summary::-webkit-details-marker{display:none}.fixd>summary::before{content:"▸";color:var(--muted);font-size:14px;margin-top:24px;transition:transform .15s}.fixd[open]>summary::before{transform:rotate(90deg)}.fixd>summary h2{display:inline}
 </style>
 </head>
 <body><div class="wrap">
@@ -47,7 +48,8 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted)}
   <a href="policy.html"><b>정책서</b><span>용어 · 계산 기준 · 확정 정책</span></a>
 </div>
 
-<h2>서비스 개편 및 청구 통계 수정사항 공유 <span style="font-size:13px;font-weight:400;color:var(--muted)">12-08 회의 · 12-09 피드백 반영</span></h2>
+<details class="fixd" open>
+<summary><h2>서비스 개편 및 청구 통계 수정사항 공유 <span style="font-size:13px;font-weight:400;color:var(--muted)">12-08 회의 · 12-09 피드백 반영</span></h2></summary>
 <section class="fix">
 <h3>1. 약국 관리 목록 필터 <a href="storyboard.html#SA-04-010">스토리보드 ›</a></h3>
 <ul>
@@ -111,6 +113,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted)}
 <li>Q53. 주요 필터 조합 프리셋 제공 여부</li>
 </ul>
 </section>
+</details>
 
 <h2>스토리보드 보는 법</h2>
 <section>
