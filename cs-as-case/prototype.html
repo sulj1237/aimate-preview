@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>슈퍼어드민 · A/S 관리 프로토타입</title>
+<style>
+  :root{--teal:#1fb6a6;--teal-d:#128577;--teal-soft:#e6f7f4;--ink:#2b2f33;--muted:#737b84;--line:#e3e6ea;--bg:#f4f5f7;--side:#33383d;--red:#d6453d;--blue:#2f6fd6}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);font-size:13px;line-height:1.5;word-break:keep-all}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+  .wrap{display:flex;height:100vh;overflow:hidden}
+  .side{width:176px;flex:none;background:var(--side);color:#cdd2d7}
+  .logo{padding:15px 16px;font-size:16px;font-weight:800;color:#fff;border-bottom:1px solid #454b52}
+  .grp{font-size:11px;color:#a3a9b0;padding:14px 16px 6px}
+  .mi{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 16px 9px 26px;font-size:12.5px;color:#cdd2d7;cursor:pointer}
+  .mi:hover{background:#3d4349}.mi.on{background:var(--teal-d);color:#fff;font-weight:700}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{height:48px;flex:none;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:10px}
+  .crumb{color:var(--muted);font-size:12px}
+  .demo{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px dashed #b9bec4;border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
+  .body{flex:1;overflow:auto;padding:18px}
+  h1{font-size:19px;margin:0 0 12px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+  .in,.sel{height:32px;border:1px solid #d5d9de;border-radius:6px;padding:0 10px;background:#fff;font-size:12.5px}
+  .sel{padding-right:6px}.in.err{border-color:var(--red)}
+  .btn{height:32px;padding:0 14px;border:1px solid #d5d9de;background:#fff;border-radius:6px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .btn:hover:not(:disabled){border-color:#9aa1a8}
+  .btn.pri{background:var(--teal-d);border-color:var(--teal-d);color:#fff;font-weight:700}
+  .btn.del{color:var(--red);border-color:#efc4c1}.btn.delp{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+  .btn.sm{height:26px;padding:0 10px;font-size:12px}
+  .btn:disabled,.chip:disabled{opacity:.45;cursor:not-allowed}
+  .chip{height:28px;border:1px solid #d5d9de;border-radius:999px;background:#fff;padding:0 11px;font-size:12px;cursor:pointer;white-space:nowrap}
+  .chip.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal-d);font-weight:700}
+  .fbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#eef8f6;border-radius:8px;padding:8px 14px;margin-bottom:8px;font-size:12px}
+  .fbar b{color:var(--teal-d)}.fbar span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+  .adv{display:grid;grid-template-columns:64px 1fr;gap:9px;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+  .adv>b{font-size:12px;color:#5b6168}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{background:#f8f9fa;color:#5b6168;font-size:12px;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th button{border:0;background:none;font-weight:700;cursor:pointer;padding:0;color:var(--teal-d)}
+  td{padding:9px 10px;border-bottom:1px solid #eff1f3;vertical-align:top}
+  tr.c{cursor:pointer}tr.c:hover td{background:#f4faf9}tr.sel td{background:var(--teal-soft)}
+  .nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rg{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap}.ph{font-weight:700;white-space:nowrap}
+  .two{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:130px}
+  .tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:700;line-height:19px;white-space:nowrap}
+  .t-open{background:#fdf2dc;color:#8a5c00}.t-done{background:#e3f4eb;color:#1a7348}.t-no{background:#eceef0;color:#555d66}.t-new{background:var(--red);color:#fff}.t-miss{background:#fdeeda;color:#935800}
+  .mut{color:var(--muted)}.empty{padding:34px;text-align:center;color:var(--muted)}
+  .pager{display:flex;align-items:center;gap:4px;margin-top:12px}
+  .pg{min-width:28px;height:28px;border:1px solid transparent;background:none;border-radius:6px;cursor:pointer}.pg.on{background:var(--teal-d);color:#fff}.pg:disabled{opacity:.35}
+  .dim{position:fixed;inset:0;background:rgba(40,44,48,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .dim.up{z-index:20}
+  .mdl{background:#fff;border-radius:10px;width:100%;max-width:920px;max-height:100%;display:flex;flex-direction:column}
+  .mdl.s{max-width:440px}
+  .mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line);font-size:15px;font-weight:800}
+  .mh small{font-size:12px;color:var(--muted);font-weight:500}.mh .x{margin-left:auto;border:0;background:none;font-size:17px;cursor:pointer;padding:0 6px}
+  .mb{padding:16px 18px;overflow:auto}.mf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .sec{background:#f8f9fa;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .sec h3{display:flex;align-items:center;justify-content:space-between;height:26px;margin:0 0 10px;font-size:13px}
+  .kv{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center}
+  .lb{font-weight:700;color:#4b5158;font-size:12.5px}.kv+.lb,.lb.g{display:block;margin:12px 0 5px}.req{color:var(--red)}
+  textarea{width:100%;border:1px solid #d5d9de;border-radius:6px;padding:8px 10px;min-height:66px;resize:vertical;background:#fff;font-size:12.5px;display:block}
+  .ro{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:40px;white-space:pre-wrap}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:16px 0 12px}
+  .tabs button{border:0;background:none;padding:8px 14px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--teal-d);border-color:var(--teal-d)}
+  .hist{padding:8px 0;border-bottom:1px solid #eff1f3;white-space:pre-wrap}.hist small{display:block;color:var(--muted);font-size:11.5px}
+  .ck{display:inline-flex;gap:6px;align-items:center;margin-top:10px;cursor:pointer}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2f33;color:#fff;border-radius:8px;padding:10px 18px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}#toast.on{opacity:1}
+  @media(max-width:760px){.side{display:none}.cols{grid-template-columns:1fr}.mobnav{display:flex!important}.crumb{display:none}.body{padding:12px}}
+  .mobnav{display:none;gap:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side"><div class="logo">굿팜 어드민</div><div class="grp">약국</div><button class="mi" data-a="page" data-v="pharm">약국 관리</button><div class="grp">운영</div><button class="mi" data-a="page" data-v="list">A/S 관리</button></aside>
+  <div class="main">
+    <div class="top"><span class="crumb" id="crumb"></span><span class="mobnav"><button class="btn sm" data-a="page" data-v="pharm">약국 관리</button><button class="btn sm" data-a="page" data-v="list">A/S 관리</button></span>
+      <label class="demo">보는 사람 <select class="sel" id="me" style="height:26px"></select></label></div>
+    <div class="body" id="body"></div>
+  </div>
+</div>
+<div id="modal"></div><div id="sub"></div><div id="toast" role="status"></div>
+<script>
+/* ---------- 예시 데이터 (모두 가상) ---------- */
+const U={hong:['홍길동','운영팀'],lee:['이수진','운영팀'],kim:['김철수','개발팀'],young:['이영희','개발팀'],park:['박영업','영업팀']};
+const P=[['p1','솔아약국','경기 성남시 분당구','031-123-4567'],['p2','한일약국','서울 성동구','02-123-4567'],['p3','푸른약국','경기 화성시','031-987-6543'],['p4','행복약국','서울 강남구','02-987-6543'],['p5','온누리샘약국','전북 고창군','063-123-4567']].map(([id,name,region,tel])=>({id,name,region,tel}));
+const CATS=['팜, 피엠','청구','3.0','향정','스캐너','1.0','기기','2.0','키오스크','모바일OCR','모바일약국','기타'];
+const M=6e4,H=36e5,D=864e5,T0=Date.now();
+let seq=0;
+function mk(o){return Object.assign({id:++seq,content:'',note:'',notes:[],result:'',fail:false,eng:o.cs,status:'확인중',recv:o.reg,proc:o.reg,done:null,moved:0,unread:null,logs:[],deleted:null},o)}
+function seed(p,cat,content,ago,cs,x={}){
+  const reg=T0-ago,a=mk({p,cat,content,reg,cs});
+  a.logs.push({t:reg,e:'A/S 등록',d:'담당 '+U[cs][0],u:cs});
+  if(x.eng){a.eng=x.eng;a.moved=1;a.logs.push({t:reg+10*M,e:'엔지니어 이관',d:U[cs][0]+' → '+U[x.eng][0],u:cs});if(x.unread)a.unread=x.eng}
+  (x.notes||[]).forEach((n,i)=>{const t=reg+(15+i*8)*M,u=x.unread?cs:x.eng||cs;a.notes.push({t,u,v:n});a.note=n;a.logs.push({t,e:'진행내역 저장',d:n,u})});
+  if(x.done){a.status='처리완료';a.done=a.proc=reg+x.done;a.result=x.result||'';a.fail=!!x.fail;a.logs.push({t:a.done,e:'처리완료',d:x.fail?'처리 불가':'해결',u:a.eng})}
+  return a}
+let A=[
+ seed('p1','기기','카드 결제를 누르면 반응 없음',2*H,'hong',{eng:'kim',unread:true,notes:['단말 연동 문제로 보임']}),
+ seed('p2','키오스크','',100*M,'hong'),
+ seed('p4','3.0','포인트 사용 후 금액 불일치',26*H,'hong',{eng:'young',notes:['배포 이력 확인 중']}),
+ seed('p3','모바일약국','신규 기능 사용 요금 문의',50*H,'hong',{eng:'park'}),
+ seed('p5','스캐너','처방전 스캔 시 글자가 깨짐',5*H,'lee',{notes:['원격으로 스캐너 해상도 확인 중. 드라이버 재설치 예정이며 안 되면 장비 교체 필요']}),
+ seed('p5','팜, 피엠','',4*H,'lee'),
+ seed('p3','향정','향정 보고 전송 실패',28*H,'lee',{notes:['재전송 후 정상 확인'],done:40*M,result:'재전송 후 정상 접수 확인'}),
+ seed('p4','2.0','구버전 영수증 양식 변경 요청',3*D,'lee',{eng:'young',notes:['구버전은 양식 변경 지원 종료'],done:5*H,result:'구버전 지원 종료로 변경 불가 안내',fail:true}),
+ seed('p2','기기','현금영수증 발행 오류',4*D,'hong',{eng:'kim',notes:['결제 모듈 재설치'],done:3*H,result:'결제 모듈 재설치 후 정상'}),
+ seed('p1','청구','월 청구 자료 전송',12*D,'lee',{notes:['청구 완료'],done:2*H,result:'청구 프로그램에서 전송 완료'}),
+ seed('p1','기기','카드단말 인식 안 됨',20*D,'hong',{notes:['USB 포트 변경'],done:30*M,result:'USB 포트 변경 후 인식'}),
+ seed('p1','기기','카드 결제 오류',40*D,'lee',{eng:'kim',notes:['결제 모듈 재설치'],done:90*M,result:'결제 모듈 재설치 후 정상'}),
+ seed('p3','청구','월 청구 자료 전송',15*D,'lee',{done:H,result:'전송 완료'}),
+ seed('p5','기타','약국 전화번호 변경 요청',75*D,'hong',{done:10*M,result:'약국 정보 수정'})
+];
+/* ---------- 상태 ---------- */
+const base=()=>({k:'name',q:'',st:'',rs:'',eng:'',cat:'',mon:6,from:'',to:''});
+let S={me:'hong',page:'list',f:base(),adv:false,quick:'',target:'',size:10,pg:1,asc:false,open:null,tab:'note',same:true,edit:false,ph:'p1',pq:'',pk:'name'};
+let reg=null;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const dt=t=>day(t).slice(2)+' '+hm(t),local=t=>day(t)+'T'+hm(t);
+const dur=ms=>{const m=Math.max(0,Math.round(ms/M));return m<60?m+'분':m<1440?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):Math.floor(m/1440)+'일'+(Math.floor(m%1440/60)?' '+Math.floor(m%1440/60)+'시간':'')};
+const who=u=>U[u][1]+' '+U[u][0],ph=id=>P.find(p=>p.id===id),get=id=>A.find(a=>a.id===+id),digits=s=>s.replace(/\D/g,'');
+const opts=(list,v,first)=>(first?`<option value="">${first}</option>`:'')+list.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
+const userOpts=(v,first,skip)=>opts(Object.keys(U).filter(u=>u!==skip).map(u=>[u,who(u)]),v,first),catOpts=(v,first)=>opts(CATS.map(c=>[c,c]),v,first);
+const log=(a,e,d)=>a.logs.push({t:Date.now(),e,d,u:S.me});
+const match=(p,k,q)=>!q||(k==='tel'?digits(q)!==''&&digits(p.tel).includes(digits(q)):p.name.includes(q));
+function range(){if(S.f.mon){const d=new Date();d.setMonth(d.getMonth()-S.f.mon);return[day(d),day(Date.now())]}return[S.f.from,S.f.to]}
+const badge=a=>a.status==='확인중'?'<span class="tag t-open">확인중</span>':'<span class="tag t-done">처리완료</span> '+(a.fail?'<span class="tag t-no">처리 불가</span>':'<span class="tag t-done">해결</span>');
+const isQ={sent:a=>a.status==='확인중'&&a.cs===S.me&&a.eng!==S.me,unread:a=>a.status==='확인중'&&a.unread===S.me,blank:a=>a.status==='확인중'&&!a.content};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.x);toast.x=setTimeout(()=>t.classList.remove('on'),2000)}
+/* ---------- 목록 ---------- */
+function filtered(){const f=S.f,[from,to]=range();return A.filter(a=>!a.deleted&&match(ph(a.p),f.k,f.q)&&(!f.st||a.status===f.st)&&(!f.rs||(a.status==='처리완료'&&(f.rs==='처리 불가')===a.fail))&&(!f.eng||a.eng===f.eng)&&(!f.cat||a.cat===f.cat)&&(!from||day(a.recv)>=from)&&(!to||day(a.recv)<=to))}
+const inTarget=a=>!S.target||(S.target[0]==='t'?U[a.eng][1]===S.target.slice(2):a.eng===S.target.slice(2));
+function rows(){let r=filtered();if(S.quick)r=r.filter(isQ[S.quick]);if(S.quick==='sent')r=r.filter(inTarget);const asc=S.quick==='sent'||S.asc;return r.sort((a,b)=>asc?a.recv-b.recv:b.recv-a.recv)}
+function renderList(){
+  const f=S.f,all=filtered(),off=f.st==='처리완료'||!!f.rs;if(off)S.quick='';
+  let r=rows();const pages=Math.max(1,Math.ceil(r.length/S.size));S.pg=Math.min(S.pg,pages);
+  const view=r.slice((S.pg-1)*S.size,S.pg*S.size),sent=all.filter(isQ.sent),[from,to]=range();
+  const ap=[['기간',f.mon?f.mon+'개월':(from||'처음')+' ~ '+(to||'오늘')]];if(f.q)ap.push([f.k==='tel'?'전화번호':'약국명',f.q]);if(f.st)ap.push(['상태',f.st]);if(f.rs)ap.push(['결과',f.rs]);if(f.eng)ap.push(['엔지니어',U[f.eng][0]]);if(f.cat)ap.push(['카테고리',f.cat]);
+  const chip=(a,v,l,on,dis)=>`<button class="chip${on?' on':''}" data-a="${a}" data-v="${esc(v)}"${dis?' disabled':''} aria-pressed="${!!on}">${l}</button>`;
+  const cnt=(k)=>all.filter(isQ[k]).length;
+  const grp=fn=>Object.entries(sent.reduce((o,a)=>(o[fn(a)]=(o[fn(a)]||0)+1,o),{}));
+  $('#body').innerHTML=`<h1>A/S 관리</h1>
+  <div class="fbar"><b>적용된 필터 ${ap.length}</b>${ap.map(x=>`<span>${x[0]} ${esc(x[1])}</span>`).join('')}</div>
+  <div class="panel"><form class="row" id="sf"><select class="sel" id="fk" aria-label="검색 조건">${opts([['name','약국명'],['tel','전화번호']],f.k)}</select><input class="in sp" id="fq" aria-label="검색어" value="${esc(f.q)}" placeholder="검색어를 입력하세요"><button class="btn pri">검색</button><button type="button" class="btn" data-a="reset">초기화</button><button type="button" class="btn" data-a="adv">상세 ${S.adv?'▲':'▼'}</button></form>
+  ${S.adv?`<div class="adv"><b>상태</b><div class="row">${[['','전체'],['확인중','확인중'],['처리완료','처리완료']].map(x=>chip('st',x[0],x[1],f.st===x[0]&&!f.rs)).join('')}${['해결','처리 불가'].map(x=>chip('rs',x,'결과 · '+x,f.rs===x)).join('')}</div>
+  <b>엔지니어</b><div><select class="sel" data-c="feng" aria-label="엔지니어">${userOpts(f.eng,'전체')}</select></div><b>카테고리</b><div><select class="sel" data-c="fcat" aria-label="카테고리">${catOpts(f.cat,'전체')}</select></div>
+  <b>접수일</b><div class="row"><input type="date" class="in" data-c="from" aria-label="시작일" value="${from}"> ~ <input type="date" class="in" data-c="to" aria-label="종료일" value="${to}">${[1,3,6].map(m=>chip('mon',m,m+'개월',f.mon===m)).join('')}</div></div>`:''}</div>
+  <div class="panel"><div class="row" style="margin-bottom:10px"><span>전체 <b style="color:var(--teal-d)">${r.length}</b>건</span>${chip('quick','sent','넘긴 건 '+sent.length,S.quick==='sent',off)}${chip('quick','unread','미확인 '+cnt('unread'),S.quick==='unread',off)}${chip('quick','blank','내용 미작성 '+cnt('blank'),S.quick==='blank',off)}<span class="sp"></span><select class="sel" data-c="size" aria-label="페이지당 개수">${opts([10,30,50,100].map(n=>[String(n),n+'개']),String(S.size))}</select><button class="btn" data-a="xls">엑셀 내보내기</button></div>
+  ${S.quick==='sent'?`<div class="row" style="margin-bottom:10px"><b class="lb">대상</b>${chip('target','','전체 '+sent.length,!S.target)}${grp(a=>U[a.eng][1]).map(x=>chip('target','t:'+x[0],x[0]+' '+x[1],S.target==='t:'+x[0])).join('')}${grp(a=>a.eng).map(x=>chip('target','u:'+x[0],U[x[0]][0]+' '+x[1],S.target==='u:'+x[0])).join('')}</div>`:''}
+  <div class="tw"><table><thead><tr><th>약국명</th><th>카테고리</th><th>접수내용</th><th>진행내역</th><th>담당</th><th>${S.quick==='sent'?'접수일자 ▲':`<button data-a="sort">접수일자 ${S.asc?'▲':'▼'}</button>`}</th><th>처리일자</th>${S.quick==='sent'?'<th>경과</th>':''}<th>상태</th></tr></thead><tbody>
+  ${view.map(a=>{const p=ph(a.p);return`<tr class="c" data-a="open" data-v="${a.id}" tabindex="0"><td><span class="rg">${esc(p.region)}</span><span class="ph">${esc(p.name)}</span> ${isQ.unread(a)?'<span class="tag t-new">NEW</span>':''}</td><td class="nw">${esc(a.cat)}</td><td><div class="two">${a.content?esc(a.content):a.status==='확인중'?'<span class="tag t-miss">내용 미작성</span>':'–'}</div></td><td data-a="opennote" data-v="${a.id}"><div class="two" title="${esc(a.note)}">${esc(a.note)||'–'}</div></td><td class="nw">${U[a.cs][0]}${a.eng!==a.cs?' → <b>'+U[a.eng][0]+'</b>':''}</td><td class="nw">${day(a.recv).slice(2)}</td><td class="nw">${dt(a.proc)}</td>${S.quick==='sent'?`<td class="nw">${dur(Date.now()-sentAt(a))}</td>`:''}<td class="nw">${badge(a)}</td></tr>`}).join('')||`<tr><td colspan="9" class="empty">조건에 맞는 A/S가 없습니다.</td></tr>`}
+  </tbody></table></div><div class="pager"><span class="mut">${S.pg} / ${pages} 페이지</span><span class="sp"></span><button class="pg" data-a="pg" data-v="${S.pg-1}" aria-label="이전"${S.pg<2?' disabled':''}>‹</button>${Array.from({length:pages},(_,i)=>`<button class="pg${i+1===S.pg?' on':''}" data-a="pg" data-v="${i+1}">${i+1}</button>`).join('')}<button class="pg" data-a="pg" data-v="${S.pg+1}" aria-label="다음"${S.pg>=pages?' disabled':''}>›</button></div></div>`;
+}
+const sentAt=a=>(a.logs.filter(l=>l.e==='엔지니어 이관'||l.e==='A/S 등록').pop()||{t:a.reg}).t;
+/* ---------- 약국 관리 ---------- */
+function renderPharm(){
+  const list=P.filter(p=>match(p,S.pk,S.pq));if(!list.some(p=>p.id===S.ph))S.ph=list[0]?.id||'';
+  const rec=A.filter(a=>!a.deleted&&a.p===S.ph).sort((a,b)=>b.recv-a.recv).slice(0,3);
+  $('#body').innerHTML=`<h1>약국 관리</h1><div class="panel"><form class="row" id="pf"><select class="sel" id="pk" aria-label="검색 조건">${opts([['name','약국명'],['tel','전화번호']],S.pk)}</select><input class="in sp" id="pq" aria-label="검색어" value="${esc(S.pq)}" placeholder="검색어를 입력하세요"><button class="btn pri">검색</button></form></div>
+  <div class="panel tw"><table><thead><tr><th>약국명</th><th>지역</th><th>연락처</th><th></th></tr></thead><tbody>${list.map(p=>`<tr class="c${p.id===S.ph?' sel':''}" data-a="ph" data-v="${p.id}" tabindex="0"><td class="ph">${p.name}</td><td>${p.region}</td><td class="nw">${p.tel}</td><td style="text-align:right"><button class="btn sm" data-a="reg" data-v="${p.id}">A/S 등록</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">조건에 맞는 약국이 없습니다.</td></tr>'}</tbody></table></div>
+  ${S.ph?`<div class="panel tw"><b>${ph(S.ph).name} 최근 A/S</b><table style="margin-top:8px"><thead><tr><th>접수일자</th><th>카테고리</th><th>접수내용</th><th>처리내용</th><th>상태</th></tr></thead><tbody>${rec.map(a=>`<tr class="c" data-a="open" data-v="${a.id}" tabindex="0"><td class="nw">${day(a.recv).slice(2)}</td><td class="nw">${a.cat}</td><td>${esc(a.content)||'<span class="tag t-miss">내용 미작성</span>'}</td><td>${esc(a.result)||'–'}</td><td class="nw">${badge(a)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">등록된 A/S가 없습니다.</td></tr>'}</tbody></table></div>`:''}`;
+}
+/* ---------- 상세 ---------- */
+function renderDetail(){
+  const a=S.open&&get(S.open);if(!a||a.deleted){S.open=null;if(!reg)$('#modal').innerHTML='';return}
+  const p=ph(a.p),open=a.status==='확인중',ret=open&&a.eng===S.me&&a.eng!==a.cs,rev=!open&&(S.me===a.cs||S.me===a.eng);
+  const oth=A.filter(x=>!x.deleted&&x.p===a.p&&x.id!==a.id).sort((x,y)=>y.recv-x.recv),sm=oth.filter(x=>x.cat===a.cat),ol=S.same?sm:oth;
+  const tab=(k,l)=>`<button role="tab" aria-selected="${S.tab===k}" class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`;
+  const body=S.tab==='note'?`<textarea id="note" aria-label="진행내역">${esc(a.note)}</textarea><div class="row" style="margin:8px 0"><button class="btn sm pri" id="noteSave" data-a="note" disabled>저장</button></div>${a.notes.slice().reverse().map(n=>`<div class="hist"><small>${dt(n.t)} · ${who(n.u)}</small>${esc(n.v)}</div>`).join('')}`
+  :S.tab==='log'?`<div class="tw"><table><thead><tr><th>일시</th><th>이벤트</th><th>내용</th><th>사용자</th></tr></thead><tbody>${a.logs.map(l=>`<tr><td class="nw">${dt(l.t)}</td><td class="nw">${l.e}</td><td>${esc(l.d)}</td><td class="nw">${who(l.u)}</td></tr>`).join('')}</tbody></table></div>`
+  :`<div class="row" style="margin-bottom:8px"><button class="chip${S.same?' on':''}" data-a="same" data-v="1">같은 카테고리 ${sm.length}</button><button class="chip${S.same?'':' on'}" data-a="same" data-v="">전체 ${oth.length}</button><span class="sp"></span><button class="btn sm" data-a="alllist">목록에서 전체 보기</button></div><div class="tw"><table><thead><tr><th>접수일자</th><th>접수내용</th><th>처리내용</th><th>상태</th></tr></thead><tbody>${ol.map(x=>`<tr class="c" data-a="open" data-v="${x.id}" tabindex="0"><td class="nw">${day(x.recv).slice(2)}</td><td>${esc(x.content)||'–'}</td><td>${esc(x.result)||'–'}</td><td class="nw">${badge(x)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">다른 A/S가 없습니다.</td></tr>'}</tbody></table></div>`;
+  $('#modal').innerHTML=`<div class="dim"><div class="mdl" role="dialog" aria-modal="true" aria-label="A/S 상세"><div class="mh">${p.name} · ${esc(a.content.slice(0,24))||'내용 미작성'} ${badge(a)}<small>담당 ${U[a.eng][0]} · ${open?`접수 ${dt(a.recv)} (${dur(Date.now()-a.recv)} 경과)`:`접수 ${dt(a.recv)} → 완료 ${dt(a.done)} (${dur(a.done-a.recv)})`}</small><button class="x" data-a="close" aria-label="닫기">✕</button></div>
+  <div class="mb"><div class="cols"><div class="sec"><h3>접수 정보 ${S.edit?'<span><button class="btn sm" data-a="edit" data-v="">취소</button> <button class="btn sm pri" data-a="editsave">저장</button></span>':'<button class="btn sm" data-a="edit" data-v="1">편집</button>'}</h3><div class="kv"><span class="lb">약국명</span><span>${p.name}</span><span class="lb">연락처</span><span>${p.tel}</span><span class="lb">접수일시</span>${S.edit?`<input type="datetime-local" class="in" id="eRecv" value="${local(a.recv)}">`:`<span>${dt(a.recv)}</span>`}<span class="lb">카테고리</span>${S.edit?`<select class="sel" id="eCat">${catOpts(a.cat)}</select>`:`<span>${a.cat}</span>`}</div><span class="lb g">접수내용</span>${S.edit?`<textarea id="eCon">${esc(a.content)}</textarea>`:`<div class="ro">${esc(a.content)||'<span class="tag t-miss">내용 미작성</span>'}</div>`}</div>
+  <div class="sec"><h3>처리 정보</h3><div class="kv"><span class="lb">상담사</span><span>${who(a.cs)}</span><span class="lb">엔지니어</span><span>${who(a.eng)}${a.moved?` <span class="mut">이관 ${a.moved}회</span>`:''}</span><span class="lb">처리일자</span><span class="row">${dt(a.proc)}<button class="btn sm" data-a="now" aria-label="현재 시각으로">⟳</button></span></div><span class="lb g">처리내용</span>${open?`<textarea id="result" aria-label="처리내용">${esc(a.result)}</textarea><label class="ck"><input type="checkbox" id="fail"${a.fail?' checked':''}> 처리 불가</label>`:`<div class="ro">${esc(a.result)||'–'}</div>`}</div></div>
+  <div class="tabs" role="tablist">${tab('note','진행내역 '+a.notes.length)}${tab('log','변경 이력 '+a.logs.length)}${tab('oth','이 약국의 다른 A/S '+oth.length)}</div>${body}</div>
+  <div class="mf"><button class="btn del" data-a="del">삭제</button><button class="btn" data-a="copy">이번 달로 복제</button><span class="sp"></span>${open?`${ret?'<button class="btn" data-a="ret">보완 요청</button>':''}<button class="btn" data-a="move">이관</button><button class="btn pri" data-a="done">처리완료</button>`:rev?'<button class="btn" data-a="back">확인중으로 되돌림</button>':''}</div></div></div>`;
+}
+/* ---------- 등록 ---------- */
+function renderReg(){const p=ph(reg.p);$('#modal').innerHTML=`<div class="dim"><div class="mdl" role="dialog" aria-modal="true" aria-label="A/S 등록"><div class="mh">A/S 등록<button class="x" data-a="close" aria-label="닫기">✕</button></div><div class="mb"><div class="cols"><div class="sec"><h3>접수 정보</h3><div class="kv"><span class="lb">약국명</span><span>${p.name} <span class="mut">(${p.region})</span></span><span class="lb">연락처</span><span>${p.tel}</span><span class="lb">접수일시</span><input type="datetime-local" class="in" id="rRecv" value="${local(reg.t)}"><span class="lb">카테고리 <span class="req">*</span></span><select class="sel" id="rCat">${catOpts(reg.cat,'선택')}</select></div><label class="lb g" for="rCon">접수내용</label><textarea id="rCon">${esc(reg.content)}</textarea></div><div class="sec"><h3>처리 정보</h3><div class="kv"><span class="lb">상담사</span><span>${who(S.me)}</span><span class="lb">엔지니어</span><select class="sel" id="rEng">${userOpts(S.me)}</select><span class="lb">상태</span><span><span class="tag t-open">확인중</span></span></div><label class="lb g" for="rNote">진행내역</label><textarea id="rNote"></textarea></div></div></div><div class="mf"><button class="btn" data-a="close">취소</button><button class="btn pri" id="rOk" data-a="regok"${reg.cat?'':' disabled'}>등록</button></div></div></div>`}
+function saveReg(){
+  const t=Date.now(),r=reg,recv=new Date(r.recv).getTime()||t,a=mk({p:r.p,cat:r.cat,content:r.content.trim(),reg:t,cs:S.me,eng:r.eng});
+  a.recv=recv;a.logs.push({t,e:'A/S 등록',d:'담당 '+U[a.eng][0],u:S.me});if(a.eng!==S.me)a.unread=a.eng;
+  if(r.note.trim())addNote(a,r.note.trim());A.push(a);reg=null;sub('');openCase(a.id);toast('A/S를 등록했습니다.');
+}
+function addNote(a,v){a.note=v;a.notes.push({t:Date.now(),u:S.me,v});log(a,'진행내역 저장',v)}
+/* ---------- 작은 창 ---------- */
+function sub(h){$('#sub').innerHTML=h?`<div class="dim up"><div class="mdl s" role="dialog" aria-modal="true">${h}</div></div>`:'';if(h)$('#sub').querySelector('select,textarea,button:not(.x)')?.focus()}
+const shead=t=>`<div class="mh">${t}<button class="x" data-a="subx" aria-label="닫기">✕</button></div>`;
+function openCase(id,tab){const a=get(id);if(a.unread===S.me)a.unread=null;S.open=a.id;S.tab=tab||'note';S.edit=false;S.same=true;render()}
+function render(){
+  $('#crumb').textContent=S.page==='list'?'운영 › A/S 관리':'약국 › 약국 관리';$$('.mi').forEach(b=>b.classList.toggle('on',b.dataset.v===S.page));
+  S.page==='list'?renderList():renderPharm();reg?renderReg():renderDetail();
+}
+/* 닫거나 다시 그리기 전에 처리내용 입력을 유지 */
+function keep(){const a=S.open&&get(S.open),r=$('#result');if(a&&r){a.result=r.value;a.fail=$('#fail').checked}}
+const act={
+  page:v=>{S.page=v;S.open=null;reg=null;render()},
+  adv:()=>{S.adv=!S.adv;render()},reset:()=>{S.f=base();S.quick='';S.target='';S.pg=1;render()},
+  st:v=>{S.f.st=v;S.f.rs='';S.pg=1;render()},rs:v=>{S.f.rs=S.f.rs===v?'':v;S.f.st=S.f.rs?'처리완료':'';S.pg=1;render()},mon:v=>{S.f.mon=+v;S.pg=1;render()},
+  quick:v=>{S.quick=S.quick===v?'':v;S.target='';S.pg=1;render()},target:v=>{S.target=v;S.pg=1;render()},sort:()=>{S.asc=!S.asc;render()},pg:v=>{S.pg=+v;render()},
+  ph:v=>{S.ph=v;render()},open:v=>openCase(v),opennote:v=>openCase(v,'note'),
+  close:()=>{keep();reg=null;S.open=null;$('#modal').innerHTML='';render()},subx:()=>sub(''),
+  tab:v=>{keep();S.tab=v;renderDetail()},same:v=>{keep();S.same=!!v;renderDetail()},edit:v=>{keep();S.edit=!!v;renderDetail()},
+  alllist:()=>{const a=get(S.open);keep();S.page='list';S.f={...base(),q:ph(a.p).name,mon:0};S.quick='';S.open=null;$('#modal').innerHTML='';render()},
+  editsave:()=>{keep();const a=get(S.open),c=[],r=new Date($('#eRecv').value).getTime(),con=$('#eCon').value.trim(),cat=$('#eCat').value;
+    if(r&&local(r)!==local(a.recv)){a.recv=r;c.push('접수일시')}if(cat!==a.cat){c.push('카테고리 '+a.cat+' → '+cat);a.cat=cat}if(con!==a.content){c.push(a.content?'접수내용 수정':'접수내용 작성');a.content=con}
+    if(c.length)log(a,'정보 수정',c.join(' · '));S.edit=false;render();toast('저장했습니다.')},
+  now:()=>{keep();const a=get(S.open);a.proc=Date.now();log(a,'정보 수정','처리일자');render();toast('처리일자를 현재 시각으로 바꿨습니다.')},
+  note:()=>{keep();addNote(get(S.open),$('#note').value.trim());render();toast('저장했습니다.')},
+  reg:v=>{reg={p:v,t:Date.now(),cat:'',content:''};S.ph=v;S.open=null;render()},
+  copy:()=>{const a=get(S.open);keep();reg={p:a.p,t:Date.now(),cat:a.cat,content:a.content};S.open=null;render()},
+  regok:()=>{Object.assign(reg,{recv:$('#rRecv').value,cat:$('#rCat').value,content:$('#rCon').value,note:$('#rNote').value,eng:$('#rEng').value});
+    const old=A.find(a=>!a.deleted&&a.p===reg.p&&isQ.blank(a));if(old)sub(shead('내용 미작성 A/S가 있습니다')+`<div class="mb">${dt(old.recv)}에 등록한 ${esc(old.cat)} A/S가 있습니다. 이어서 작성하시겠어요?</div><div class="mf"><button class="btn" data-a="regnew">새로 등록</button><button class="btn pri" data-a="regold" data-v="${old.id}">이어서 작성</button></div>`);else saveReg()},
+  regnew:()=>saveReg(),regold:v=>{reg=null;sub('');openCase(v);S.edit=true;renderDetail();$('#eCon').focus()},
+  move:()=>{keep();const a=get(S.open);sub(shead('엔지니어 이관')+`<div class="mb"><span class="lb g" style="margin-top:0">현재 엔지니어</span>${who(a.eng)}<label class="lb g" for="mTo">새 엔지니어 <span class="req">*</span></label><select class="sel" id="mTo" style="width:100%">${userOpts('','선택',a.eng)}</select><label class="lb g" for="mCon">접수내용</label><textarea id="mCon">${esc(a.content)}</textarea></div><div class="mf"><button class="btn" data-a="subx">취소</button><button class="btn pri" id="mOk" data-a="moveok" disabled>이관</button></div>`)},
+  moveok:()=>{const a=get(S.open),to=$('#mTo').value,c=$('#mCon').value.trim();if(c!==a.content){log(a,'정보 수정',a.content?'접수내용 수정':'접수내용 작성');a.content=c}log(a,'엔지니어 이관',U[a.eng][0]+' → '+U[to][0]);a.eng=to;a.moved++;a.unread=to===S.me?null:to;sub('');render();toast(U[to][0]+'에게 이관했습니다.')},
+  ret:()=>{keep();sub(shead('보완 요청')+`<div class="mb"><label class="lb g" for="tCon" style="margin-top:0">요청 내용 <span class="req">*</span></label><textarea id="tCon"></textarea></div><div class="mf"><button class="btn" data-a="subx">취소</button><button class="btn pri" id="tOk" data-a="retok" disabled>요청</button></div>`)},
+  retok:()=>{const a=get(S.open),v=$('#tCon').value.trim();log(a,'보완 요청',U[a.eng][0]+' → '+U[a.cs][0]);addNote(a,'[보완 요청] '+v);a.eng=a.cs;a.unread=a.cs;sub('');render();toast(U[a.cs][0]+'에게 보완을 요청했습니다.')},
+  done:()=>{keep();const a=get(S.open);a.result=a.result.trim();if(a.eng!==S.me){log(a,'담당 자동 갱신',U[a.eng][0]+' → '+U[S.me][0]);a.eng=S.me}a.status='처리완료';a.done=a.proc=Date.now();a.unread=null;log(a,'처리완료',a.fail?'처리 불가':'해결');render();toast('처리완료로 변경했습니다.')},
+  back:()=>{const a=get(S.open);a.status='확인중';a.fail=false;a.done=null;a.proc=Date.now();log(a,'확인중으로 되돌림','처리완료 → 확인중');render();toast('확인중으로 되돌렸습니다.')},
+  del:()=>{keep();sub(shead('A/S 삭제')+`<div class="mb">이 A/S를 삭제할까요?</div><div class="mf"><button class="btn" data-a="subx">취소</button><button class="btn delp" data-a="delok">삭제</button></div>`)},
+  delok:()=>{get(S.open).deleted={t:Date.now(),u:S.me};S.open=null;sub('');$('#modal').innerHTML='';render();toast('삭제했습니다.')},
+  xls:()=>{const cell=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+    const out=[['약국명','지역','연락처','카테고리','접수내용','진행내역','상담사','엔지니어','접수일자','처리일자','상태','결과','완료 시각','처리내용','이관 횟수'],...rows().map(a=>{const p=ph(a.p),d=a.status==='처리완료';return[p.name,p.region,p.tel,a.cat,a.content,a.note,U[a.cs][0],U[a.eng][0],dt(a.recv),dt(a.proc),a.status,d?(a.fail?'처리 불가':'해결'):'',d?dt(a.done):'',a.result,a.moved]})].map(r=>r.map(cell).join(',')).join('\r\n');
+    const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['﻿'+out],{type:'text/csv'}));l.download='AS목록_'+day(Date.now())+'.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&act[b.dataset.a])act[b.dataset.a](b.dataset.v)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-a]'))act[e.target.dataset.a](e.target.dataset.v);if(e.key==='Escape'){if($('#sub').innerHTML)sub('');else if(S.open||reg)act.close()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){S.f.k=$('#fk').value;S.f.q=$('#fq').value.trim();S.pg=1}else{S.pk=$('#pk').value;S.pq=$('#pq').value.trim()}render()});
+document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i==='note')$('#noteSave').disabled=!v.trim()||v.trim()===get(S.open).note;if(i==='rCat')$('#rOk').disabled=!v;if(i==='mTo')$('#mOk').disabled=!v;if(i==='tCon')$('#tOk').disabled=!v.trim()});
+document.addEventListener('change',e=>{const c=e.target.dataset.c,v=e.target.value;if(e.target.id==='me'){S.me=v;S.quick='';S.target='';S.open=null;reg=null;sub('');$('#modal').innerHTML='';render()}
+  if(!c)return;if(c==='feng')S.f.eng=v;if(c==='fcat')S.f.cat=v;if(c==='size')S.size=+v;if(c==='from'||c==='to'){[S.f.from,S.f.to]=range();S.f.mon=0;S.f[c]=v}S.pg=1;render()});
+$('#me').innerHTML=userOpts(S.me);
+render();
+if(parent!==window)parent.postMessage({type:'embed-height',height:900},'*');
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>A/S 관리 고도화 · 개발 요구사항</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#2b2f33;font:14px/1.65 'Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;word-break:keep-all}
+main{max-width:1080px;margin:0 auto;padding:36px 32px 60px;background:#fff;min-height:100vh}h1{font-size:24px;margin:0 0 12px}h2{font-size:18px;margin:38px 0 12px}h3{font-size:15px;margin:26px 0 10px}a{color:#128577}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #e3e6ea;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f8f9fa;white-space:nowrap}td:first-child{min-width:64px}
+code{background:#eef0f2;border-radius:4px;padding:1px 5px;font-size:.93em}blockquote{margin:14px 0;background:#fdf2dc;border-radius:8px;padding:10px 14px}.flow{background:#f8f9fa;border-radius:8px;padding:14px;margin-bottom:14px}.flow span{background:#e6f7f4;border-radius:6px;padding:4px 10px;margin:0 6px;font-weight:700}.flow em{font-style:normal;font-size:12px}.flow p{margin:10px 6px 0}
+@media(max-width:600px){main{padding:24px 16px}}</style></head><body><main><h1>A/S 관리 고도화 · 개발 요구사항</h1><p>슈퍼어드민 A/S 관리 고도화 1차 개발 요구사항. 상담사의 입력은 지금 수준으로 두고, 담당 · 상태 · 시각 · 이력을 시스템이 자동으로 남긴다. 화면 모양과 동작은 <a href="storyboard.html">화면설계서</a>, 눌러 보는 화면은 <a href="prototype.html">프로토타입</a>에 있다.</p>
+<p>최종 업데이트 2026-12-11</p>
+<h2>1. 배경과 문제</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>지금</th>
+<th>생기는 문제</th>
+<th>1차에서 바꾸는 것</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>진행내역 한 칸을 여러 사람이 덮어쓴다</td>
+<td>앞 상담사가 적은 내용이 사라진다</td>
+<td>저장할 때마다 이전 내용을 이력으로 보관</td>
+</tr>
+<tr>
+<td>처리일자가 접수일자와 같게 찍힌다(최근 6개월 7,309건 중 99.9%)</td>
+<td>언제 해결했는지 알 수 없다</td>
+<td>처리 시각 자동 기록</td>
+</tr>
+<tr>
+<td>담당 표기가 적는 사람마다 다르다</td>
+<td>누가 받았고 누가 해결했는지 알 수 없다</td>
+<td>상담사 · 엔지니어를 나눠 자동 기록</td>
+</tr>
+<tr>
+<td>개발팀 · 영업팀에 넘긴 건을 따로 볼 곳이 없다</td>
+<td>답을 기다리는 건을 놓친다</td>
+<td>넘긴 건 · 미확인 표시</td>
+</tr>
+<tr>
+<td>내용 없이 등록한 뒤 잊고 다시 등록한다</td>
+<td>중복 등록 후 삭제</td>
+<td>내용 미작성 표시 · 등록할 때 안내</td>
+</tr>
+</tbody></table></div>
+<h2>2. 범위</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1차</td>
+<td>A/S 목록(전화번호 검색 · 담당 필터) · A/S 등록 · A/S 상세 · 이관 · 보완 요청 · 처리완료 · 되돌림 · 자동 기록 · 정기 업무 복제 · 약국 화면 최근 A/S 3건</td>
+</tr>
+<tr>
+<td>추후 고도화(2차)</td>
+<td>처리내용 필수 입력 · 완료할 때 결과를 반드시 고르기 · AI 분류 · Knowledge · 유사 사례 추천</td>
+</tr>
+<tr>
+<td>범위 밖</td>
+<td>전화 시스템 연동 · 메신저 알림</td>
+</tr>
+</tbody></table></div>
+<h2>3. 용어와 사용자</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>상담사</td>
+<td>전화를 받아 A/S를 등록한 사람. 최초 등록자로 고정</td>
+</tr>
+<tr>
+<td>엔지니어</td>
+<td>지금 그 A/S를 맡은 사람. 처음에는 상담사와 같고, 이관 · 보완 요청 · 처리완료 때 바뀐다</td>
+</tr>
+<tr>
+<td>넘긴 건</td>
+<td>상담사가 나, 엔지니어가 다른 사람인 확인중 A/S</td>
+</tr>
+<tr>
+<td>미확인</td>
+<td>나에게 넘어왔고 아직 열어보기 전인 A/S</td>
+</tr>
+<tr>
+<td>내용 미작성</td>
+<td>접수내용이 비어 있는 확인중 A/S</td>
+</tr>
+</tbody></table></div>
+<h2>4. 기능 요구사항</h2>
+<h3>4-1. A/S 목록 (AS-01)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구</th>
+<th>우선순위</th>
+<th>완료 기준</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-01</td>
+<td>약국명 또는 전화번호로 검색한다</td>
+<td>P0</td>
+<td><code>031-123-4567</code>과 <code>0311234567</code>이 같은 결과를 낸다 · [초기화]를 누르면 검색어와 필터가 기본값(접수일 6개월)으로 돌아간다</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>상세 필터로 좁힌다 — 상태 · 결과 · 엔지니어 · 카테고리 · 기간</td>
+<td>P0</td>
+<td>기간은 접수일 기준 · 적용 중인 조건과 개수가 <code>적용된 필터</code>에 보인다</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>컬럼 = 약국명(지역) · 카테고리 · 접수내용 · 진행내역 · 담당 · 접수일자 · 처리일자 · 상태</td>
+<td>P0</td>
+<td>진행내역은 두 줄까지 보이고 마우스를 올리면 전체가 보인다 · 담당은 <code>상담사 → 엔지니어</code>, 같은 사람이면 한 명 · 기본 정렬은 접수일자 최신순 · 행을 누르면 상세가 열린다</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td><code>넘긴 건</code>을 켜면 답을 기다리는 건만 본다</td>
+<td>P0</td>
+<td>대상(팀 · 사람)별 건수로 나뉜다 · 경과 컬럼이 붙고 오래된 순으로 바뀐다</td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td><code>미확인</code>을 켜면 나에게 새로 넘어온 건만 본다</td>
+<td>P0</td>
+<td>약국명 옆에 <code>NEW</code> · 받은 사람이 상세를 열면 사라진다</td>
+</tr>
+<tr>
+<td>FR-06</td>
+<td><code>내용 미작성</code>을 켜면 접수내용이 빈 건만 본다</td>
+<td>P0</td>
+<td>접수내용 칸에 <code>내용 미작성</code> 배지 · 접수내용을 저장하면 사라진다</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>FR-04~06은 한 번에 하나만 켜진다</td>
+<td>P0</td>
+<td>다시 누르면 꺼진다 · 상태 필터가 처리완료면 세 개 모두 비활성</td>
+</tr>
+<tr>
+<td>FR-08</td>
+<td>엑셀로 내려받는다</td>
+<td>P1</td>
+<td>현재 항목 + 상담사 · 엔지니어 · 결과 · 완료 시각 · 처리내용 · 이관 횟수 · 지금 적용된 필터 결과를 담는다</td>
+</tr>
+</tbody></table></div>
+<h3>4-2. A/S 등록 (AS-02)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구</th>
+<th>우선순위</th>
+<th>완료 기준</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-09</td>
+<td>약국 관리의 [A/S 등록]으로 연다</td>
+<td>P0</td>
+<td>약국명 · 지역 · 연락처가 채워진 상태로 열린다</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>카테고리만 고르면 등록된다</td>
+<td>P0</td>
+<td>카테고리를 고르면 [등록] 활성 · 접수내용 · 진행내역은 비워도 등록된다</td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>접수일시는 현재 시각으로 채우고 직접 고칠 수 있다</td>
+<td>P0</td>
+<td>접수일시와 실제 등록 시각을 따로 저장한다</td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>엔지니어는 등록하는 사람으로 채우고 바꿀 수 있다</td>
+<td>P0</td>
+<td>다른 사람을 고르면 그 사람 목록에 미확인으로 보인다</td>
+</tr>
+<tr>
+<td>FR-13</td>
+<td>등록하면 바로 확인중이 되고 상세가 열린다</td>
+<td>P0</td>
+<td>변경 이력에 <code>A/S 등록</code>이 남는다</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>그 약국에 내용 미작성 A/S가 있으면 먼저 알려 준다</td>
+<td>P1</td>
+<td>[등록]을 누르면 안내 창 → [이어서 작성]은 기존 A/S 상세, [새로 등록]은 그대로 등록</td>
+</tr>
+</tbody></table></div>
+<h3>4-3. A/S 상세 (AS-03)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구</th>
+<th>우선순위</th>
+<th>완료 기준</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-15</td>
+<td>제목줄에 약국 · 접수내용 요약 · 상태 · 담당 · 경과 시간을 보여 준다</td>
+<td>P0</td>
+<td>처리완료면 <code>접수 → 완료 (걸린 시간)</code>으로 고정된다</td>
+</tr>
+<tr>
+<td>FR-16</td>
+<td>[편집]으로 접수일시 · 카테고리 · 접수내용을 고친다</td>
+<td>P0</td>
+<td>고친 항목이 변경 이력에 남는다</td>
+</tr>
+<tr>
+<td>FR-17</td>
+<td>진행내역은 한 칸에 적고 [저장]한다</td>
+<td>P0</td>
+<td>저장할 때마다 작성자 · 시각 · 내용이 이력에 쌓인다 · 목록에는 마지막 저장 내용이 보인다 · 처리완료 후에도 저장된다</td>
+</tr>
+<tr>
+<td>FR-18</td>
+<td>처리일자는 자동으로 찍고 [⟳]로 현재 시각으로 바꾼다</td>
+<td>P0</td>
+<td>등록 · 처리완료 · 되돌림 때 자동으로 찍힌다</td>
+</tr>
+<tr>
+<td>FR-19</td>
+<td>변경 이력을 시간순으로 보여 준다</td>
+<td>P0</td>
+<td>등록 · 이관 · 보완 요청 · 처리완료 · 되돌림 · 담당 자동 갱신 · 정보 수정 · 진행내역 저장이 사용자 · 시각과 함께 남는다 · 기록은 추가만 된다</td>
+</tr>
+<tr>
+<td>FR-20</td>
+<td>이 약국의 다른 A/S를 보여 준다</td>
+<td>P1</td>
+<td><code>같은 카테고리</code>(기본) / <code>전체</code> · 처리내용과 결과까지 보인다 · 행을 누르면 그 A/S가 열린다</td>
+</tr>
+<tr>
+<td>FR-21</td>
+<td>[삭제]하면 목록 · 엑셀 · 통계에서 빠진다</td>
+<td>P0</td>
+<td>삭제한 사람과 시각은 데이터로 보관한다</td>
+</tr>
+</tbody></table></div>
+<h3>4-4. 이관 · 보완 요청 · 완료 (AS-04 · AS-05)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구</th>
+<th>우선순위</th>
+<th>완료 기준</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-22</td>
+<td>[이관]으로 새 엔지니어에게 넘긴다</td>
+<td>P0</td>
+<td>새 엔지니어만 고르면 된다 · 접수내용이 비어도 넘어가고 이 창에서 적을 수 있다 · 상태는 확인중 그대로 · 이관 횟수 +1 · 받은 사람에게 미확인</td>
+</tr>
+<tr>
+<td>FR-23</td>
+<td>넘겨받은 엔지니어가 [보완 요청]으로 상담사에게 돌려보낸다</td>
+<td>P0</td>
+<td>요청 내용 필수 · 엔지니어가 상담사로 바뀐다 · 요청 내용이 진행내역에 남는다 · 상담사에게 미확인</td>
+</tr>
+<tr>
+<td>FR-24</td>
+<td>[처리완료]로 끝낸다</td>
+<td>P0</td>
+<td>처리내용은 선택 · <code>처리 불가</code>를 체크하면 처리 불가, 그 외에는 해결로 저장 · 완료 시각 저장</td>
+</tr>
+<tr>
+<td>FR-25</td>
+<td>처리완료를 누른 사람으로 엔지니어를 자동으로 바꾼다</td>
+<td>P0</td>
+<td>누른 사람이 엔지니어와 다르면 바뀌고 이력에 남는다 · 상담사는 그대로</td>
+</tr>
+<tr>
+<td>FR-26</td>
+<td>[확인중으로 되돌림]으로 다시 연다</td>
+<td>P1</td>
+<td>상태가 확인중이 되고 목록 결과 배지가 사라진다</td>
+</tr>
+</tbody></table></div>
+<h3>4-5. 약국 화면 · 정기 업무</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>요구</th>
+<th>우선순위</th>
+<th>완료 기준</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-27</td>
+<td>약국 화면에 최근 A/S 3건을 보여 준다</td>
+<td>P1</td>
+<td>접수일자 · 카테고리 · 접수내용 · 처리내용 · 상태 · 누르면 상세</td>
+</tr>
+<tr>
+<td>FR-28</td>
+<td>정기 업무(청구 · 보고)를 [이번 달로 복제]한다</td>
+<td>P1</td>
+<td>약국 · 카테고리 · 접수내용이 채워진 등록 창이 열린다 · 나머지는 새 A/S 기본값</td>
+</tr>
+</tbody></table></div>
+<h2>5. 상태와 버튼</h2>
+<div class="flow"><span>A/S 등록</span>→<span>확인중</span>→ <em>처리완료</em> →<span>처리완료 (해결 / 처리 불가)</span><p>이관 · 보완 요청 : 확인중 그대로<br>확인중으로 되돌림 : 처리완료 → 확인중</p></div>
+
+
+<div class="tw"><table>
+<thead>
+<tr>
+<th>상황</th>
+<th>버튼</th>
+<th>누를 수 있는 사람</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>확인중 (엔지니어 = 상담사)</td>
+<td>이관 · 처리완료</td>
+<td>모두</td>
+</tr>
+<tr>
+<td>확인중 (엔지니어 ≠ 상담사)</td>
+<td>이관 · 처리완료</td>
+<td>모두</td>
+</tr>
+<tr>
+<td>확인중 (엔지니어 ≠ 상담사)</td>
+<td>보완 요청</td>
+<td>지금 엔지니어</td>
+</tr>
+<tr>
+<td>처리완료</td>
+<td>확인중으로 되돌림</td>
+<td>상담사 · 엔지니어 (Q11)</td>
+</tr>
+</tbody></table></div>
+<h2>6. 저장 항목</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>채우는 방법</th>
+<th>바뀌는 때</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A/S 번호 · 약국 · 상담사 · 등록 시각</td>
+<td>자동</td>
+<td>등록할 때 한 번</td>
+</tr>
+<tr>
+<td>카테고리</td>
+<td>상담사 선택(필수)</td>
+<td>편집</td>
+</tr>
+<tr>
+<td>접수일시</td>
+<td>자동(현재 시각)</td>
+<td>편집</td>
+</tr>
+<tr>
+<td>접수내용</td>
+<td>상담사 입력(선택)</td>
+<td>편집 · 이관</td>
+</tr>
+<tr>
+<td>진행내역 + 저장 이력</td>
+<td>입력(선택)</td>
+<td>저장 · 보완 요청</td>
+</tr>
+<tr>
+<td>처리내용 · 처리 불가 여부</td>
+<td>입력(선택)</td>
+<td>처리완료</td>
+</tr>
+<tr>
+<td>엔지니어 · 이관 횟수</td>
+<td>자동(기본 = 상담사)</td>
+<td>이관 · 보완 요청 · 처리완료</td>
+</tr>
+<tr>
+<td>상태 · 처리일자</td>
+<td>자동</td>
+<td>등록 · 처리완료 · 되돌림 (처리일자는 ⟳ 포함)</td>
+</tr>
+<tr>
+<td>완료 시각</td>
+<td>자동</td>
+<td>처리완료</td>
+</tr>
+<tr>
+<td>확인 여부(미확인)</td>
+<td>자동</td>
+<td>넘어올 때 미확인, 받은 사람이 열면 확인</td>
+</tr>
+<tr>
+<td>변경 이력</td>
+<td>자동</td>
+<td>위 항목이 바뀔 때마다 추가</td>
+</tr>
+<tr>
+<td>삭제한 사람 · 시각</td>
+<td>자동</td>
+<td>삭제</td>
+</tr>
+</tbody></table></div>
+<h2>7. 기존 데이터 옮기기</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>기존 항목</th>
+<th>새 항목</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>처리내용(상태값) — 확인중 · 처리완료</td>
+<td>상태</td>
+</tr>
+<tr>
+<td>AS진행내역</td>
+<td>진행내역</td>
+</tr>
+<tr>
+<td>엔지니어정보</td>
+<td>엔지니어</td>
+</tr>
+<tr>
+<td>업체명</td>
+<td>제거</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p>접수요청 상태였던 건과 약국명이 빈 건을 옮기는 기준은 Q5에서 정한다.</p>
+</blockquote>
+<h2>8. 개발 전 확인</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Q</th>
+<th>정할 것</th>
+<th>추천안 (프로토타입에 반영)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Q1</td>
+<td>카테고리 통합</td>
+<td><code>기타</code> · <code>굿팜기타</code> · <code>팜 기타</code>를 <code>기타</code>로 합쳐 12개</td>
+</tr>
+<tr>
+<td>Q8</td>
+<td>사용자 정보에 팀 항목이 있는지</td>
+<td>있으면 넘긴 건을 팀 · 사람별, 없으면 사람별</td>
+</tr>
+<tr>
+<td>Q9</td>
+<td>최근 A/S 3건을 약국 관리에 보여 줄지</td>
+<td>약국 관리에서 약국을 고르면 표시</td>
+</tr>
+<tr>
+<td>Q10</td>
+<td>[이번 달로 복제] 위치</td>
+<td>A/S 상세 하단</td>
+</tr>
+<tr>
+<td>Q11</td>
+<td>되돌림을 누를 수 있는 사람</td>
+<td>상담사 · 엔지니어 둘 다</td>
+</tr>
+<tr>
+<td>Q12</td>
+<td>처리완료 후 처리내용을 고치는 방법</td>
+<td>되돌린 뒤 다시 처리완료</td>
+</tr>
+</tbody></table></div>
+</main></body></html>
