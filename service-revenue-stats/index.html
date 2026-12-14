@@ -154,7 +154,7 @@
   .tblwrap{padding:10px 0 0;overflow-x:auto}
 
   .tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:4px;border-radius:50%;border:1px solid #b9bec4;color:#7b8188;font-size:9.5px;font-weight:700;cursor:help;vertical-align:1px}
-  .tip:hover::after{content:attr(data-tip);position:absolute;right:0;bottom:20px;z-index:30;width:250px;white-space:normal;text-align:left;background:#2b2f33;color:#fff;font-size:11.5px;font-weight:400;line-height:1.5;padding:8px 10px;border-radius:6px}
+  .tip:hover::after{content:attr(data-tip);position:absolute;right:0;bottom:20px;z-index:30;width:300px;white-space:pre-line;text-align:left;background:#2b2f33;color:#fff;font-size:11.5px;font-weight:400;line-height:1.5;padding:8px 10px;border-radius:6px}
   /* 표 머리글 도움말 — 표 영역(가로 스크롤) 위로 나가면 잘려서 아래로 표시 */
   .tbl th .tip:hover::after{bottom:auto;top:20px;font-weight:400;color:#fff}
   .empty{padding:36px 18px;text-align:center;color:var(--muted);font-size:12.5px}
@@ -372,6 +372,7 @@
   .mtag{display:inline-block;font-size:11px;font-weight:700;color:#475467;background:#f2f4f7;border:1px solid #d0d5dd;border-radius:3px;padding:0 4px;line-height:15px;vertical-align:1px}   /* 0원 청구 비고 */
   .vipb{display:inline-block;font-size:11px;font-weight:800;color:#0f6f65;background:#e6f7f4;border:1px solid #1fb6a6;border-radius:3px;padding:0 4px;line-height:15px;vertical-align:1px}   /* 광동 VIP 지원 옵션 배지 */
 </style>
+<link rel="stylesheet" href="btn.css">
 </head>
 <body>
 <div class="wrap">
@@ -506,7 +507,7 @@ function billX(p, bm){
       why:'<b class="db">DRS 지원</b><br>이용 금액 '+w((sv+eq)*q)+' (부가세 별도) · DRS 지원 월 50,000원까지 · 약국 결제 0원'}; return; }
     if(n===vipN){ out[i.c]={amt:0, gross:VIP_FEE, ca:0, dsc:0, t:'vip', vip:1, opt:c.opt, q:c.q, x:0, cat:[],
       why:'<b class="db">광동 VIP 지원</b><br>이용 금액 45,000 + 부가세 = '+w(VIP_FEE)+'원 (할인 불가) · 광동 청구 · 약국 결제 0원'}; return; }
-    if(x.vip && x.vnd && n===0 && !L.length){ L.push(B('광동 VIP (할인 없음)')+'late VIP — 일반 약국과 같은 요금(광동 지원 · VIP 할인 없음)'); }
+    if(x.vip && x.vnd && n===0 && !L.length){ L.push(B('광동 VIP · 지원 서비스 없음')+'일반 약국과 같은 요금(서비스 등록 VIP 지원 칸 비움)'); }
     if(x.vip && !x.vnd && i.c in FEE){ const [sv,eq]=FE(i), q=i.q||1, va=VAT((sv/2+eq)*q);
       out[i.c]={amt:amt[n], gross:VAT((sv+eq)*q), ca:va, dsc:ct0[n]>ct[n]?VAT(ct0[n])-VAT(ct[n]):0, t:'vip50', opt:c.opt, q, cat:cat[n], x:amt[n]!==va?1:0,
         why:'<b class="db">광동 VIP 50% 할인</b><br>서비스 비용 '+w(sv)+' × 50% = '+w(sv/2)+(eq?' + 장비비 '+w(eq)+' (할인 없음)':'')+(q>1?' × '+q+'대':'')+' + 부가세 = '+w(va)+'원'+(amt[n]!==va?'<br>등록 '+w(amt[n])+'원 (VIP 할인가와 다름)':'')}; return; }
@@ -585,7 +586,7 @@ const XMIX = [
   [1,'under',[[K,45000],[O,30000],[EDB,20000]],99000,{reason:'굿팜결제(키오스크+스캐너+EDB연동비)',memo:'비고: 키오스크+스캐너 사용중 / 99,000원 / EDB연동비 O'}],
   // 계약 금액이 요금표와 다름 (계약 그대로 결제)
   // 광동 VIP — 키오스크 · 스마트 OCR · 스마트2D 중 1개 = 광동 지원(이용 금액 45,000 · 할인 불가, 약국 결제 0원), 그 외 서비스 = 서비스 비용 50% 할인(장비비 별도)
-  [3,'contract',[[K,0],[PF,20000]],22000,{vip:1}], [1,'contract',[[K,45000],[PF,20000]],71500,{vip:1,vnd:1}],   // vnd = 광동 VIP (할인 없음) — late VIP(굿팜 가입 뒤 VIP 전환), 표시만 VIP이고 요금은 일반 약국과 같음(지원 서비스도 정가 · 결합 할인 일반 규칙, 11-26)
+  [3,'contract',[[K,0],[PF,20000]],22000,{vip:1}], [1,'contract',[[K,45000],[PF,20000]],71500,{vip:1,vnd:1}],   // vnd = 광동 VIP · 지원 서비스 없음(굿팜 가입 뒤 VIP 전환 등) — 배지는 광동 VIP 그대로, 요금은 일반 약국과 같음(결합 할인 일반 규칙). 유료 여부 · 결제 가능 필터로 찾음
   [2,'contract',[[O,0],[PF,20000]],22000,{vip:1}], [1,'contract',[[D2K,0],[PF,20000]],22000,{vip:1}], [1,'contract',[[K,0],[EDB,20000]],22000,{vip:1}],
   [1,'contract',[[K,0],[O,22500]],24750,{vip:1}], [1,'contract',[[K,0],[O,30000],[PF,20000]],55000,{vip:1}], [4,'contract',[[K,45000],[MO,0]],49500],
   [1,'contract',[[K,45000],[O,22500],[MO,0]],74250], [1,'contract',[[K,45000],[PF,20000],[MO,0]],71500],
@@ -831,9 +832,9 @@ function calcTable(rows, ym, side){ const name=rows[0]&&rows[0].name, p=PH_BY[na
 // 약국 위치(시도 · 시군구) — 프로토타입용 가상 지역
 const REGIONS = ['서울 성동구','서울 강남구','서울 송파구','서울 마포구','서울 노원구','경기 수원시','경기 성남시','경기 화성시','경기 고양시','경기 용인시','인천 미추홀구','인천 남동구','부산 부산진구','부산 해운대구','대구 수성구','대전 서구','광주 북구','울산 남구','강원 춘천시','충북 청주시','충남 천안시','전북 전주시','경남 창원시','경북 포항시','제주 제주시'];
 const regionOf = n => { const i=PH.findIndex(p=>p.name===n); return i<0?'':REGIONS[(i*7+3)%REGIONS.length]; };
-// 약국 분류 배지 — 실서버 약국 관리 목록과 같은 배지를 약국명 앞에 (광동 VIP · 광동 VIP (할인 없음) · DRS)
+// 약국 분류 배지 — 실서버 약국 관리 목록과 같은 배지를 약국명 앞에 (광동 VIP · DRS)
 const clsBadge = n => { const p=PH_BY[n]||{}, x=p.x||{}, c=(pinfo(n).cls||{}), b=[];
-  if(x.vip) b.push(x.vnd?'<span class="clsb vnd" title="광동 VIP (할인 없음)">VIP 할인 없음</span>':'<span class="clsb vip" title="광동 VIP">VIP</span>');
+  if(x.vip) b.push('<span class="clsb vip" title="광동 VIP">VIP</span>');
   if(c.drs) b.push('<span class="clsb drs" title="DRS">DRS</span>');
   return b.join(''); };
 const sidLine = n => '('+regionOf(n)+' · ID '+storeId(n)+')';
@@ -845,7 +846,7 @@ const pinfo = n => { const i=PH.findIndex(p=>p.name===n); if(i<0) return {}; con
   return {biz:String(101+z(37,800))+'-'+String(10+z(13,89))+'-'+String(10000+z(7919,89999)).padStart(5,'0'),
     tel:(TELA[rg]||'02')+'-'+String(200+z(53,780))+'-'+String(1000+z(271,8999)),
     equip:EQUIPS[z(3,EQUIPS.length)], funnel:FUNNELS[z(5,5)], prog:PROGS[z(7,4)], ocr:OCRS[z(11,2)],
-    cls:{card:z(3,4)>0, hira:z(17,23)===0, kd:!!(PH[i].x&&PH[i].x.vip), kdF:!!(PH[i].x&&PH[i].x.vip), kdP:!!(PH[i].x&&PH[i].x.vip), cs:z(19,29)===0, test:false, drs:z(23,31)===0||!!(PH[i].x&&PH[i].x.drsS)}}; };
+    cls:{card:z(3,4)>0, hira:z(17,23)===0, kd:!!(PH[i].x&&PH[i].x.vip), cs:z(19,29)===0, test:false, drs:z(23,31)===0||!!(PH[i].x&&PH[i].x.drsS)}}; };
 const infoLine = n => { const f=pinfo(n); return f.biz?f.biz+' · '+f.tel:''; };
 const QK={name:'약국명',biz:'사업자번호',tel:'전화번호',sid:'스토어 ID'};
 const matchQ = n => { const q=S.q.trim(); if(!q) return true; const f=pinfo(n), d=v=>String(v||'').replace(/[-\s]/g,'');
@@ -929,7 +930,7 @@ const EQUIPS = ['모바일 OCR','파머시 퍼스트','키오스크','스캐너'
 const equipOf = (name, ym) => { const p=PH_BY[name]; if(!p||!p.sub) return []; const sub=(p.sub[ym]&&p.sub[ym].length?p.sub[ym]:p.sub['2026-12'])||[], o=new Set();
   sub.forEach(i=>{ if(i.c==='KIOSK') o.add('키오스크'); else if(i.c==='SMART_OCR') o.add('스캐너'); else if(i.c==='MOBILE_OCR') o.add('모바일 OCR'); else if(i.c==='PHARMACY_FIRST') o.add('파머시 퍼스트'); else if(i.c==='SMART2D') o.add('스마트2D'); });
   if(PH.indexOf(p)%9===4) o.add('VAN'); return EQUIPS.filter(e=>o.has(e)); };
-const S = { payOpen:new Set(), att:new Set(), sc:'cmp', month:'2027-01', tab:'paid', cause:'all', man:false, qk:'name', adv:false, flt:{cls:new Set(),eqs:new Set(),funnel:'',prog:'',ocr:'',way:''}, nos:false, rf:false, eq:'all', cf:'all', cpage:1, opts:new Set(), optOpen:false, pp:10, expAll:null, tog:new Set(), q:'', sort:null, dir:'desc', page:'stats' };
+const S = { payOpen:new Set(), att:new Set(), sc:'cmp', month:'2027-01', tab:'paid', cause:'all', man:false, qk:'name', adv:false, flt:{cls:new Set(),eqs:new Set(),pay:new Set(),funnel:'',prog:'',ocr:'',way:''}, nos:false, rf:false, eq:'all', cf:'all', cpage:1, opts:new Set(), optOpen:false, pp:10, expAll:null, tog:new Set(), q:'', sort:null, dir:'desc', page:'stats' };
 // 약국 결제 관리 이동 화면 — 조회일 기준 최근 1개월 결제 실패 중 아직 결제되지 않은 청구 (재시도 성공 · 이후 결제분 제외, 마지막 실패 시도 1건)
 const PAY_FROM='2026-12-09', PAY_TO=TODAY_S;
 // 기간 버튼 — 조회일 기준 당일 · 1주일 · 1개월 · 3개월 · 6개월(기본 1개월)
@@ -1046,7 +1047,7 @@ function phRowHtml(g, c){
 // 옵션 행 금액 할인 = 그 옵션의 개별 할인(금액 + 사유 태그). 사유 전문은 계산 내역
 function ownDc(r){ const f=r.fc, d=f&&!isPre(PH_BY[r.name],S.month)?f.dsc||0:0, w=d&&f.why?(f.why.match(/개별 할인 사유 `([^`]+)`/)||[])[1]:'';
   return '<td class="num">'+(d?'<span class="downc">−'+mS(d)+'</span>'+(w?'<div class="drs"><span class="ctag">'+discCat(w)+'</span></div>':''):'<span class="flat">0</span>')+'</td>'; }
-const PH_HEAD=(T,sh)=>`<thead><tr><th>약국명</th><th>사업자번호</th><th>전화번호</th><th>서비스 옵션</th><th class="num">수량</th><th class="num">옵션별 금액<span class="tip" data-tip="등록 옵션 금액(결합 할인 후) · 약국 행은 옵션 총액">i</span></th><th class="num">금액 할인</th><th class="num">할인 후 요금<span class="tip" data-tip="옵션 총액 − 금액 할인">i</span></th>${sh('plan','결제 예정 금액')}${sh('paid','실결제 금액')}${sh('date',T==='unpaid'?'결제 시도일시':'최근 결제 일시')}<th>비고</th></tr></thead>`;
+const PH_HEAD=(T,sh)=>`<thead><tr><th>약국명</th><th>사업자번호</th><th>전화번호</th><th>서비스 옵션</th><th class="num">수량</th><th class="num">옵션별 금액<span class="tip" data-tip="결합 할인을 적용한 등록 옵션 금액입니다 (약국 행은 옵션 총액)">i</span></th><th class="num">금액 할인</th><th class="num">할인 후 요금<span class="tip" data-tip="옵션 총액에서 금액 할인을 뺀 금액입니다">i</span></th>${sh('plan','결제 예정 금액')}${sh('paid','실결제 금액')}${sh('date',T==='unpaid'?'결제 시도일시':'최근 결제 일시')}<th>비고</th></tr></thead>`;
 
 /* ───────── 케이스별 예시 (약국별 청구 아래) ─────────
    케이스마다 대표 약국 1곳을 약국별 청구와 같은 양식으로. 케이스 = [이름, 언제 · 어떻게 보이는지, 목록(paid · unpaid), 청구월, 조건] */
@@ -1070,7 +1071,7 @@ const CASE_GROUPS=[
     ['굿팜 POS 무료', 'POS는 함께 쓰는 서비스에만 청구. POS 옵션 0원', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>r.fc&&r.fc.t==='무료') && s.paid>0],
     ['스마트 OCR 기본 제공', '스마트 OCR을 쓰면 모바일 OCR 0원', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>r.fc&&r.fc.t==='스마트 OCR 기본 제공') && s.paid>0],
     ['광동 VIP', '광동 지원 서비스 1개는 약국 결제 0원 + 이용 금액 표기, 그 외 서비스는 50% 할인(장비비 별도)', 'paid', '2027-01', (n,by,s)=>by[n].some(r=>isKdFree(r.fc)) && s.paid>0 && !PH.find(p=>p.name===n).x.vnd],
-    ['광동 VIP 할인 없음', '굿팜 가입 뒤 VIP로 바뀐 약국(late VIP). 표시만 VIP이고 요금은 일반 약국과 같음 — 지원 서비스도 정가, 결합 할인은 일반 규칙', 'paid', '2027-01', (n,by,s)=>!!(PH.find(p=>p.name===n)||{x:{}}).x.vnd && s.paid>0] ]],
+    ['광동 VIP · 지원 서비스 없음', '광동 VIP 약국 중 서비스 등록 VIP 지원 칸을 비운 약국(굿팜 가입 뒤 VIP 전환 등). 배지는 광동 VIP, 요금은 일반 약국과 같음 — 결합 할인 일반 규칙, 유료 여부 유료', 'paid', '2027-01', (n,by,s)=>!!(PH.find(p=>p.name===n)||{x:{}}).x.vnd && s.paid>0] ]],
   ['전월 대비', [
     ['신규', '이번 달 처음 요금이 발생. 전월 0원 · 증감 +', 'paid', '2027-01', (n,by,s,ym,pm)=>s.paid>0 && by[n].some(r=>feeIn(r.fc,ym,n)>0 && !feeIn(r.fp,pm,n))],
     ['해지', '해지 후 이번 달 처음 청구가 중단. 해지 옵션 행은 빠지고 약국 행 비고 `서비스 변경`, 전월 대비 `금액 변동`, 계산 내역 전월 표에서 확인', 'paid', '2027-01', (n,by,s,ym,pm)=>by[n].some(r=>feeIn(r.fp,pm,n)>0 && !r.fc && r.qtyPrev) && by[n].some(r=>r.fc)],
@@ -1197,10 +1198,10 @@ function renderMain(){
   const byPh={}; list.forEach(r=>{ (byPh[r.name]=byPh[r.name]||{name:r.name,rows:[]}).rows.push(r); });
   const rowsOf={}; allRows.forEach(r=>{ (rowsOf[r.name]=rowsOf[r.name]||[]).push(r); });
   // 금액 할인 = 옵션에 붙은 금액 할인 + 옵션을 정하지 않은 금액 할인(금액 할인 행), 메모 = 금액 할인 사유
-  // 광동 VIP 무료처 · 유료처(12-08 회의, 1차) — 그 달 약국 결제 예정 금액 0원이면 무료처, 있으면 유료처(광동 할인 적용 · VIP 할인 없음 약국)
-  const kdFP=S.flt.cls.has('kdF')||S.flt.cls.has('kdP'), oCls=[...S.flt.cls].filter(k=>k!=='kdF'&&k!=='kdP');
+  // 유료 여부(약국 관리 목록과 같은 필터) — 그 달 결제 예정 금액 0원 초과 = 유료, 0원 = 무료. 결제 실패 · 미결제와 관계없음. 하나만 체크 = 그 값, 둘 다 · 비움 = 전체
+  const payF=S.flt.pay.size===1?[...S.flt.pay][0]:'';
   const phList=Object.values(byPh).map(g=>mkG(g.name, rowsOf[g.name]||g.rows, S.month, T, first, g.rows))
-    .filter(g=>!kdFP||oCls.some(k=>(pinfo(g.name).cls||{})[k])||((pinfo(g.name).cls||{}).kd&&((S.flt.cls.has('kdF')&&g.a.plan===0)||(S.flt.cls.has('kdP')&&g.a.plan>0))))
+    .filter(g=>!payF||(payF==='pay'?g.a.plan>0:g.a.plan===0))
     // 기본 정렬 = 결제 일시(미결제 탭은 결제 시도일시) 최신순 > 미결제 청구월이 오래된 순 > 금액 큰 순(결제 완료 = 실결제, 미결제 = 결제 예정)
     .sort(S.sort ? (a,b)=>(S.dir==='desc'?1:-1)*(SORTKEY[S.sort](b)-SORTKEY[S.sort](a)) || b.cur-a.cur
                  : (a,b)=>SORTKEY.date(b)-SORTKEY.date(a) || unpOld(a.name).localeCompare(unpOld(b.name)) || b.cur-a.cur || a.name.localeCompare(b.name));
@@ -1230,25 +1231,25 @@ function renderMain(){
     </div>
 
     <div class="panel">
-      <div class="ph"><h3>서비스별 사용 현황</h3><span class="tip" data-tip="'약국별 청구 보기'를 누르면 아래 약국별 청구에 그 항목 이용 약국만 남아요. 서비스 요금 합계 = 금액 − 서비스별 할인(부가세 별도)">i</span></div>
+      <div class="ph"><h3>서비스별 사용 현황</h3><span class="tip" data-tip="약국별 청구 보기 : 아래 목록에 해당 항목을 이용하는 약국만 표시됩니다\n서비스 요금 합계 : 금액에서 서비스별 할인을 뺀 값입니다 (부가세 별도)">i</span></div>
       <div class="tblwrap"><table class="tbl svct">
         <thead><tr>
           <th>매출 항목</th>
-          <th class="num">총 사용수<span class="tip" data-tip="유료 + 무료 + VIP">i</span></th>
-          <th class="num">유료<span class="tip" data-tip="옵션 금액(결합 할인 후)이 0원보다 큰 약국">i</span></th>
-          <th class="num">무료<span class="tip" data-tip="옵션 금액이 0원인 약국 (광동 VIP 지원 제외) · 과금 시작 전 데모 서비스">i</span></th>
-          <th class="num">VIP<span class="tip" data-tip="광동 VIP 지원으로 약국 결제 0원인 약국">i</span></th>
-          <th class="num">금액<span class="tip" data-tip="옵션 정가 × 수량의 합계">i</span></th>
-          <th class="num">결합 할인<span class="tip" data-tip="결합 할인 · 2대째 할인 · 광동 VIP 할인">i</span></th>
-          <th class="num">개별 할인<span class="tip" data-tip="옵션마다 넣은 추가 감액">i</span></th>
-          <th class="num">서비스 요금 합계<span class="tip" data-tip="금액 − 결합 할인 − 개별 할인">i</span></th>
+          <th class="num">총 사용수<span class="tip" data-tip="유료 · 무료 · VIP 약국을 더한 수입니다">i</span></th>
+          <th class="num">유료<span class="tip" data-tip="결합 할인을 적용한 옵션 금액이 0원보다 큰 약국입니다">i</span></th>
+          <th class="num">무료<span class="tip" data-tip="옵션 금액이 0원이거나 과금 시작 전 데모인 약국입니다 (광동 VIP 지원 제외)">i</span></th>
+          <th class="num">VIP<span class="tip" data-tip="광동 VIP 지원으로 결제 금액이 0원인 약국입니다">i</span></th>
+          <th class="num">금액<span class="tip" data-tip="옵션 정가에 수량을 곱해 더한 금액입니다">i</span></th>
+          <th class="num">결합 할인<span class="tip" data-tip="결합 할인 · 2대째 할인 · 광동 VIP 할인을 더한 금액입니다">i</span></th>
+          <th class="num">개별 할인<span class="tip" data-tip="옵션마다 추가로 할인한 금액입니다">i</span></th>
+          <th class="num">서비스 요금 합계<span class="tip" data-tip="금액에서 결합 할인과 개별 할인을 뺀 금액입니다">i</span></th>
           <th class="ctr">약국별 청구</th></tr></thead>
         <tbody>${stats.map(rowHtml).join('')}</tbody></table></div>
-      ${noPh?`<div class="foot" id="noFoot">서비스로 나누지 않은 금액 ${mS(noAmt)}원 · <button class="lnk nlk ${S.nos?'on':''}" type="button" id="noGo">${S.nos?'✓ ':''}${fmt(noPh)}곳</button> <span class="tip" data-tip="미등록 청구(등록 서비스 없음 · 등록 금액보다 더 결제) · 서비스를 정하지 않은 금액 할인. 약국 수를 누르면 약국별 청구에 이 약국만 남아요">i</span></div>`:''}
+      ${noPh?`<div class="foot" id="noFoot">서비스로 나누지 않은 금액 ${mS(noAmt)}원 · <button class="lnk nlk ${S.nos?'on':''}" type="button" id="noGo">${S.nos?'✓ ':''}${fmt(noPh)}곳</button> <span class="tip" data-tip="미등록 청구 : 등록 서비스가 없거나 등록 금액보다 더 결제된 금액입니다\n금액 할인 : 서비스가 지정되지 않은 할인입니다\n약국 수 : 누르면 약국별 청구에 해당 약국만 표시됩니다">i</span></div>`:''}
     </div>
 
     <div class="panel" id="phPanel">
-      <div class="ph"><h3>약국별 청구 <span class="tip" data-tip="증감 · 증감률 = 전월 같은 항목 금액 대비 당월. 전월은 한 달 전체 기준 (예: 1월에 보는 12월 결제 완료 = 12월분으로 결제된 모든 건)">i</span></h3></div>
+      <div class="ph"><h3>약국별 청구 <span class="tip" data-tip="증감 · 증감률 : 같은 항목의 전월 금액과 비교한 값입니다\n전월 기준 : 한 달 전체 금액입니다 (예: 12월 결제 완료는 12월분으로 결제된 모든 건)">i</span></h3></div>
       <div class="brow">${tabHtml}<span class="bsep"></span>${discHtml}</div>
       <div class="sbar"><div class="srow"><select class="fsel" id="qk">${Object.entries(QK).map(([k,t])=>`<option value="${k}" ${S.qk===k?'selected':''}>${t}</option>`).join('')}</select>
         <input class="srch2" id="q" type="search" placeholder="${QK[S.qk]} 입력 후 Enter 또는 검색" value="${S.q.replace(/"/g,'&quot;')}"><button class="btn sm pri" id="qGo">검색</button><button class="btn sm" id="qReset">초기화</button>
@@ -1264,12 +1265,11 @@ function renderMain(){
           <div class="msel"><button class="btn sm ${S.opts.size?'on':''}" id="optBtn">매출 항목 · ${S.opts.size? (S.opts.size===1?SVC_NAME[[...S.opts][0]]:SVC_NAME[[...S.opts][0]]+' 외 '+(S.opts.size-1)) : '전체'} ▾</button>
           ${S.optOpen?`<div class="mpanel">${ALL_OPTS.map(o=>`<label><input type="checkbox" data-opt="${o}" ${S.opts.has(o)?'checked':''}>${SVC_NAME[o]}</label>`).join('')}
             <div class="mfoot"><button class="btn sm" id="optClear">초기화</button></div></div>`:''}</div>
-          <span class="ckgrp" id="fCls" title="약국 분류 — 광동 VIP · DRS 지원처만 모아 보기(결제 0원 약국 포함)"><span class="cklab">약국 분류</span>${[['kd','광동 VIP'],['kdF','광동 VIP 무료처'],['kdP','광동 VIP 유료처'],['drs','DRS']].map(([k,t])=>`<label class="ckf"><input type="checkbox" data-cls="${k}" ${S.flt.cls.has(k)?'checked':''}> ${t}</label>`).join('')}</span>
-          <div class="msel" id="fEquip" title="약국에 설치된 장비(VAN 포함)"><button class="btn sm ${S.flt.eqs.size?'on':''}" id="eqBtn">설치 장비 · ${S.flt.eqs.size?(S.flt.eqs.size===1?[...S.flt.eqs][0]:[...S.flt.eqs][0]+' 외 '+(S.flt.eqs.size-1)):'전체'} ▾</button>${S.eqOpen?`<div class="mpanel">${EQUIPS.map(e=>`<label><input type="checkbox" data-eq="${e}" ${S.flt.eqs.has(e)?'checked':''}>${e}</label>`).join('')}<div class="mfoot"><button class="btn sm" id="eqClear">초기화</button></div></div>`:''}</div>
+          <span class="ckgrp" id="fCls" title="약국 분류 : 선택한 분류의 약국만 표시됩니다"><span class="cklab">약국 분류</span>${[['kd','광동 VIP'],['drs','DRS']].map(([k,t])=>`<label class="ckf"><input type="checkbox" data-cls="${k}" ${S.flt.cls.has(k)?'checked':''}> ${t}</label>`).join('')}</span>
+          <span class="ckgrp" id="fPay" title="유료 여부 : 기준월 결제 예정 금액이 0원보다 크면 유료, 0원이면 무료입니다"><span class="cklab">유료 여부</span>${[['pay','유료'],['free','무료']].map(([k,t])=>`<label class="ckf"><input type="checkbox" data-pay="${k}" ${S.flt.pay.has(k)?'checked':''}> ${t}</label>`).join('')}</span>
+          <div class="msel" id="fEquip" title="설치 장비 : 약국에 설치된 장비입니다 (VAN 포함)"><button class="btn sm ${S.flt.eqs.size?'on':''}" id="eqBtn">설치 장비 · ${S.flt.eqs.size?(S.flt.eqs.size===1?[...S.flt.eqs][0]:[...S.flt.eqs][0]+' 외 '+(S.flt.eqs.size-1)):'전체'} ▾</button>${S.eqOpen?`<div class="mpanel">${EQUIPS.map(e=>`<label><input type="checkbox" data-eq="${e}" ${S.flt.eqs.has(e)?'checked':''}>${e}</label>`).join('')}<div class="mfoot"><button class="btn sm" id="eqClear">초기화</button></div></div>`:''}</div>
           <button class="btn sm" id="expAll">${pageAllOpen?'모두 접기':'모두 펼치기'}</button><select class="sel sm" id="pp">${[10,30,50].map(n=>`<option value="${n}" ${S.pp===n?'selected':''}>${n}건씩 보기</option>`).join('')}</select></span></div>
-      <div class="pnote" id="splitNote" style="display:flex;align-items:center"><span>결제월 기준 · 금액 부가세 별도 <span class="tip" data-tip="실결제 금액 = 기준월에 실제 결제된 금액(지난 청구월분 포함) · 다른 청구월분은 비고의 결제 사유에 몇 월분인지 표시 · 결제 예정 금액 = 약국에 등록된 기준월 정기 결제 금액 · 옵션별 금액 = 등록 옵션 금액(결합 할인 후)">i</span></span><span class="lsum" id="listSum" style="margin-left:auto">${(()=>{ const t=phList.reduce((a,g)=>a+(T==='unpaid'?g.a.unpaid:g.a.paid),0); const sup=(S.flt.cls.has('kd')||S.flt.cls.has('drs'))&&T==='paid'?(()=>{   // 지원처 약국 수(12-08) — 금액은 표시하지 않음: 광동 · DRS 정산은 계약 조건(정액 · 상한)으로 정해져 서비스 금액 합과 다름 → 처별 정산 화면(2차 개발)에서
-        const n=ok=>phList.filter(g=>(rowsOf[g.name]||g.rows).some(r=>ok(r.fc))).length;
-        return [['kd','광동 VIP',isKdFree],['drs','DRS 지원',isDrsFree]].filter(([k])=>S.flt.cls.has(k)).map(([k,t,f])=>'<span style="margin-right:14px">'+t+' <b>'+fmt(n(f))+'곳</b></span>').join(''); })():''; return sup+(T==='unpaid'?'미결제 합계':'실결제 합계')+' <b>'+fmt(t)+'원</b> (부가세 포함)'; })()}</span>${S.v2?'<button class="btn" id="xlsBtn" style="margin-left:12px" data-toast="데모 — 보고 있는 탭 · 필터 · 검색 결과를 약국 × 옵션 1행으로 내려받아요">엑셀 내보내기</button>':''}</div>
+      <div class="pnote" id="splitNote" style="display:flex;align-items:center"><span>결제월 기준 · 금액 부가세 별도 <span class="tip" data-tip="실결제 금액 : 기준월에 실제 결제된 금액입니다 (지난 청구월분은 비고에 몇 월분인지 표시)\n결제 예정 금액 : 약국에 등록된 기준월 정기 결제 금액입니다\n옵션별 금액 : 결합 할인을 적용한 등록 옵션 금액입니다">i</span></span><span class="lsum" id="listSum" style="margin-left:auto">${(()=>{ const t=phList.reduce((a,g)=>a+(T==='unpaid'?g.a.unpaid:g.a.paid),0); return (T==='unpaid'?'미결제 합계':'실결제 합계')+' <b>'+fmt(t)+'원</b> (부가세 포함)'; })()}</span>${S.v2?'<button class="btn" id="xlsBtn" style="margin-left:12px" data-toast="시안 — 탭 · 필터 · 검색이 적용된 목록을 옵션별 한 줄씩 엑셀로 내려받습니다">엑셀 내보내기</button>':''}</div>
       <div class="tblwrap"><table class="tbl pht">
         ${PH_HEAD(T,sh)}
         <tbody>${phPage.length?'':'<tr><td colspan="12" class="empty">조건에 맞는 약국이 없습니다.</td></tr>'}${phPage.map(g=>phRowHtml(g,{ym:S.month, all:rowsOf[g.name]||g.rows, first, open:isOpen(g), tog:1, key:g.name, unp:unpM[g.name]})).join('')}</tbody></table></div>
@@ -1304,12 +1304,13 @@ function bindMain(){
   // 약국명 검색 — 입력하는 즉시 반영(한글 조합 중에는 조합이 끝난 뒤)
   const qi=$('q'); if(qi){ qi.onkeydown=e=>{ if(e.key==='Enter'){ S.q=qi.value; resetList(); render(); } }; }
   const qg=$('qGo'); if(qg) qg.onclick=()=>{ S.q=$('q').value; resetList(); render(); };
-  const qr=$('qReset'); if(qr) qr.onclick=()=>{ S.q=''; S.qk='name'; S.flt={cls:new Set(),eqs:new Set(),funnel:'',prog:'',ocr:'',way:''}; resetList(); render(); };
+  const qr=$('qReset'); if(qr) qr.onclick=()=>{ S.q=''; S.qk='name'; S.flt={cls:new Set(),eqs:new Set(),pay:new Set(),funnel:'',prog:'',ocr:'',way:''}; resetList(); render(); };
   const qkS=$('qk'); if(qkS) qkS.onchange=e=>{ S.qk=e.target.value; render(); };
   const eb=$('eqBtn'); if(eb) eb.onclick=e=>{ e.stopPropagation(); S.eqOpen=!S.eqOpen; S.optOpen=false; render(); };
   document.querySelectorAll('[data-eq]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.eqs.add(c.dataset.eq):S.flt.eqs.delete(c.dataset.eq); resetList(); render(); });
   const ec=$('eqClear'); if(ec) ec.onclick=()=>{ S.flt.eqs=new Set(); resetList(); render(); };
   document.querySelectorAll('[data-cls]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.cls.add(c.dataset.cls):S.flt.cls.delete(c.dataset.cls); resetList(); render(); });
+  document.querySelectorAll('[data-pay]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.pay.add(c.dataset.pay):S.flt.pay.delete(c.dataset.pay); resetList(); render(); });
   document.querySelectorAll('select.fsel[data-f]').forEach(c=>c.onchange=()=>{ S.flt[c.dataset.f]=c.value; resetList(); render(); });
   // 미결제 탭 — 약국 결제 관리로 이동(기간 1개월 · 결제 상태 미결제)
   const pg=$('payGo'); if(pg) pg.onclick=goPay;
@@ -1369,17 +1370,17 @@ function openAct(k){ const {kind,x,g}=PACT[k], o=(a,v)=>a.map(([t])=>`<option ${
       fr('결제 사유',`<select class="fi aCat" id="aPayCat">${o(PAY_CAT.filter(([t])=>!(t==='미납분 결제'&&!st.length)&&!(t==='취소 후 재결제'&&!cxL.length)),'미납분 결제')}</select>`,'aCatRow')+
       `<div class="aunpw" data-cats="미납분 결제" id="aUnpBox">`+fr('미결제 청구월','<div class="aunpl">'+unp+'</div>','aUnpRow')+fr('금액',`<span class="aro"><b id="aUnpAmt">${fmt((st.find(x=>x.m===pick)||{}).amt||0)}원</b> (고른 청구월 미결제 금액)</span>`,'aAmtRow')+`</div>`+
       `<div class="aunpw" data-cats="청구 누락분 결제|기타" id="aMissBox" style="display:none">`+fr('대상 청구월',selBm('aMissBm',bmsAll,''),'aMissBmRow')+fr('추가 결제 금액',amtIn,'aMissAmtRow')+`</div>`+
-      `<div class="aunpw" data-cats="취소 후 재결제" id="aCxBox" style="display:none">`+fr('취소한 결제','<div class="aunpl">'+cxR+'</div>','aCxBmRow')+fr('청구월',`<span class="aro">고른 결제의 청구월로 저장</span>`,'aCxBmInfo')+fr('재결제 금액','<input class="fi aAmtIn" placeholder="취소 금액 이하 — 예: 49,500">','aCxAmtRow')+`</div>`+
+      `<div class="aunpw" data-cats="취소 후 재결제" id="aCxBox" style="display:none">`+fr('취소한 결제','<div class="aunpl">'+cxR+'</div>','aCxBmRow')+fr('청구월',`<span class="aro">고른 결제의 청구월로 저장</span>`,'aCxBmInfo')+fr('재결제 금액','<input class="fi aAmtIn" placeholder="예: 49,500 (취소 금액 이하)">','aCxAmtRow')+`</div>`+
       `<div class="aunpw" data-cats="요금제 변경|개국" id="aNowBox" style="display:none">`+fr('청구월',`<span class="aro"><b>${now}</b> (이번 달)</span>`,'aNowBmRow')+fr('금액',amtIn,'aNowAmtRow')+`</div>`+
       `<div class="aunpw" data-cats="MRO|서비스 외 결제" id="aEtcBox" style="display:none">`+fr('금액',amtIn,'aEtcAmtRow')+`</div>`+
-      fr('메모','<input class="fi aMemo" maxlength="30" placeholder="사유를 입력하세요">','aMemoRow','off')+fr('등록자','<span class="aro">김운영</span>');
+      fr('메모','<input class="fi aMemo" maxlength="30" placeholder="사유를 입력해 주세요">','aMemoRow','off')+fr('등록자','<span class="aro">김운영</span>');
     go='결제'; note=''; }
   else { const bk=kind==='bank'; title=bk?'수기 취소 처리':'결제 취소';
     body=`<div class="asum"><div>과금일<b>${x.date}</b></div><div>청구월<b>${x.bm}</b></div><div>결제액<b>${fmt(x.amt)}원</b></div></div>`+
       fr('취소 금액','<b class="red">'+fmt(x.amt)+'원</b> (결제액 전액)')+(bk?fr('입금일','<input class="fi" type="date" value="2027-01-23" style="width:150px">','aBkRow'):'')+
       fr('취소 사유',`<select class="fi aCat">${o(CANCEL_CAT,bk?'카드 변경':'중복 결제')}</select>`,'aCatRow')+
-      fr('메모','<input class="fi aMemo" maxlength="30" placeholder="기타 사유를 입력하세요">','aMemoRow',bk?'on':'off')+fr('등록자','<span class="aro">김운영</span>');
-    go=bk?'수기 취소 처리':'결제 취소'; note=bk?'* 약국 계좌로 먼저 입금한 뒤 저장하세요':'* 정산 후 결제는 페이앱이 알려 준 계좌로 반환금을 입금해야 취소 완료돼요'; }
+      fr('메모','<input class="fi aMemo" maxlength="30" placeholder="기타 사유를 입력해 주세요">','aMemoRow',bk?'on':'off')+fr('등록자','<span class="aro">김운영</span>');
+    go=bk?'수기 취소 처리':'결제 취소'; note=bk?'* 저장 전 확인 : 약국 계좌로 먼저 입금한 뒤 저장해 주세요':'* 정산 후 취소 : 페이앱이 안내한 계좌로 반환금을 입금해야 취소가 완료됩니다'; }
   const w=document.createElement('div'); w.className='dlgw'; w.id='actDlg';
   w.innerHTML=`<div class="dlg" role="dialog" style="width:min(520px,100%)"><div class="dh"><div><span class="sid">${sidLine(g.name)}</span><h4>${title} · ${g.name}</h4></div><button class="x" aria-label="닫기">×</button></div>
     <div class="db2 aform">${body}${note?'<div class="anote2">'+note+'</div>':''}</div>
@@ -1394,7 +1395,7 @@ function openAct(k){ const {kind,x,g}=PACT[k], o=(a,v)=>a.map(([t])=>`<option ${
   }
 // 매출전표 보기(2차 개발, 12-07) — 카드 결제 완료 건 결제액 아래, 페이앱 결제 통보 때 받은 매출전표 주소를 새 창으로
 if(/[?&]v2\b/.test(location.search)) S.v2=1;   // 2차 개발 화면(엑셀 내보내기 · 매출전표 보기) — ?v2
-const SLIP=x=>S.v2&&x.ok?'<div><a class="link slip" style="font-size:11.5px" data-toast="데모 — 페이앱 매출전표를 새 창으로 열어요">매출전표 ↗</a></div>':'';
+const SLIP=x=>S.v2&&x.ok?'<div><a class="link slip" style="font-size:11.5px" data-toast="시안 — 페이앱 매출전표를 새 창으로 엽니다">매출전표 ↗</a></div>':'';
 function renderPay(){
   const q=['당일','1주일','1개월','3개월','6개월'], F=S.payF||'unpaid', W=S.payW||'all';
   // 결제 사유 필터(12-03) — 정기 결제 / 수기 결제 사유(PAY_CAT). 그 사유의 결제가 하나라도 있는 약국 × 청구월
@@ -1432,8 +1433,8 @@ function renderPay(){
     </div>
     
     <div class="pay-top"><span>${SL[F]} <span class="cnt">${list.length}건</span> <span style="color:#8a929a;font-size:12px">약국 × 청구월</span></span>
-      <span class="r"><button class="btn pri" data-toast="데모 — 약국 결제 관리 기존 기능">엑셀 내보내기</button><select class="sel"><option>10개 씩</option></select></span></div>
-    ${S.noMgr?'<div class="anote" id="noMgrNote" style="margin:0 0 8px">* 결제 취소 · 수기 취소 처리는 결제 관리자만 처리합니다</div>':''}
+      <span class="r"><button class="btn pri" data-toast="시안 — 기존 약국 결제 관리 기능입니다">엑셀 내보내기</button><select class="sel"><option>10개 씩</option></select></span></div>
+    ${S.noMgr?'<div class="anote" id="noMgrNote" style="margin:0 0 8px">* 취소 권한 : 결제 취소와 수기 취소 처리는 결제 관리자만 할 수 있습니다</div>':''}
     <div class="panel"><table class="tbl pay" id="pTbl">
       <thead><tr><th>약국명</th><th>사업자번호</th><th>청구월</th><th>결제 일시</th><th>결제 방식</th><th>결제 상태</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 실패 · 취소 사유</th><th class="ctr">결제 이력</th><th class="ctr">처리</th></tr></thead>
       <tbody>${body||'<tr><td colspan="13" class="empty">조건에 맞는 결제가 없습니다.</td></tr>'}</tbody>
@@ -1476,8 +1477,7 @@ function renderPharm(){
   const dq=S.pDem||'종료 · 미과금', cntOf=k=>all.filter(r=>r.dm[2]===DK[k]).length;
   // 서비스 상태 데모 = 데모 옵션이 있는 행 → 데모 기간으로 한 번 더 거름 · 종료월 오래된 순 / 그 밖의 상태 = 그 상태 행 / 전체 = 모두
   const list0=st==='데모'?all.slice().sort((a,b)=>a.dm[1].slice(-7)<b.dm[1].slice(-7)?-1:1):st==='전체'?PLIST:PLIST.filter(r=>r.st===st&&!r.dm);
-  // 약국 분류 광동 VIP 체크 → 전체 · 일반 · 할인 없음으로 한 번 더(11-26)
-  const vs=S.pVipS||'전체', list=S.pVip?list0.filter(r=>r.vip&&(vs==='전체'||(vs==='일반'?r.vip===1:r.vip===2))):list0;
+  const list=S.pVip?list0.filter(r=>r.vip):list0;   // 약국 분류 광동 VIP 체크 = VIP 약국 전체
   const ck=a=>a.map(x=>`<label class="pck"><input type="checkbox"> ${x}</label>`).join('');
   const sel=(lab,v,opts,id)=>`<span class="pfl">${lab}</span><select class="sel pfs"${id?` id="${id}"`:''}>${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
   const badge=t=>t==='데모'?'<span style="font-size:11px;font-weight:800;color:#fff;background:#2f5bd6;border-radius:3px;padding:0 5px">데모</span>':`<span style="font-size:11px;font-weight:800;color:${t==='데모 종료 · 미과금'?'#c2410c':'#a86b00'};background:${t==='데모 종료 · 미과금'?'#fff1e6':'#fff3d6'};border-radius:3px;padding:0 5px">${t}</span>`;
@@ -1486,17 +1486,16 @@ function renderPharm(){
     <h2 class="pay-h">약국 관리</h2>
     <div class="panel" style="padding:10px 16px;color:#5b6168;font-size:12.5px;margin-bottom:12px;background:#f3fbfa">${st==='전체'?'적용된 필터가 없습니다.':'적용된 필터 : 서비스 상태 <b>'+st+'</b>'}</div>
     <div class="panel pay-f">
-      <div class="frow"><select class="sel"><option>약국명</option><option>사업자번호</option><option>전화번호</option><option>스토어 ID</option></select><input class="din" style="width:320px" placeholder="약국명 입력"><button class="btn pri" data-toast="데모 — 조회 조건만 보여줍니다">검색</button><button class="btn" data-toast="데모 — 조회 조건만 보여줍니다">초기화</button></div>
-      <div class="pgh">약국 분류</div><div id="pCls">${['카드 등록 약국','심사평가원 비맵핑 약국','광동 VIP','CS 업체','테스트','DRS'].map(x=>`<label class="pck"><input type="checkbox" ${x==='광동 VIP'?'data-pvip '+(S.pVip?'checked':''):''}> ${x}</label>${x==='광동 VIP'&&S.pVip?`<span id="pVipSub" style="display:inline-flex;gap:10px;margin:0 22px 0 -12px;font-size:12px;border:1px solid #1fb6a6;background:#f3fbfa;border-radius:5px;padding:2px 8px">${['전체','일반','할인 없음(late VIP)'].map(o=>`<label><input type="radio" name="pvs" data-pvs="${o}" ${(S.pVipS||'전체')===o?'checked':''}> ${o}</label>`).join('')}</span>`:''}`).join('')}</div>
+      <div class="frow"><select class="sel"><option>약국명</option><option>사업자번호</option><option>전화번호</option><option>스토어 ID</option></select><input class="din" style="width:320px" placeholder="약국명 입력"><button class="btn pri" data-toast="시안 — 조회 조건만 표시됩니다">검색</button><button class="btn" data-toast="시안 — 조회 조건만 표시됩니다">초기화</button></div>
+      <div class="pgh">약국 분류</div><div id="pCls">${['카드 등록 약국','심사평가원 비맵핑 약국','광동 VIP','CS 업체','DRS'].map(x=>`<label class="pck"><input type="checkbox" ${x==='광동 VIP'?'data-pvip '+(S.pVip?'checked':''):''}> ${x}</label>`).join('')}</div>
       <div class="pgh">서비스 필터</div><div class="pgrid" id="pSvcF">${sel('서비스명','전체',['전체','굿팜 솔루션 (NEW)'])}${sel('서비스옵션명','전체',['전체','키오스크','스마트 OCR','스마트2D','파머시 퍼스트','굿팜 POS'])}${sel('서비스 상태',st,['전체','신청','설치 예정','설치 완료','데모','승인','해지'],'pSt')}<span></span><span></span></div>
       <div class="pgh">조건 필터</div><div class="pgrid">${sel('업체명','전체',['전체'])}${sel('청구프로그램','전체',['전체'])}${sel('설치장비','전체',['전체'])}<span class="pfl">설치일</span><input class="din" placeholder="yyyy-mm-dd">${sel('유입경로','전체',['전체'])}${sel('계약서 상태','전체',['전체'])}${sel('OCR 엔진','전체',['전체'])}${sel('결제 방식','전체',['전체'])}</div>
     </div>
     <div class="pay-top"><span>전체 <span class="cnt">${fmt(list.length)}개</span></span><span><button class="btn">10개</button> <button class="btn">엑셀 내보내기</button> <button class="btn pri">약국 등록</button></span></div>
     <div class="panel"><table class="tbl pay" id="pDTbl"><thead><tr><th></th><th>약국명</th><th>주소</th><th>사업자번호</th><th>전화번호</th><th>서비스명</th><th>서비스 상태</th><th>신청일</th><th>설치일</th><th>문서 발송</th></tr></thead>
-      <tbody>${list.map(r=>`<tr><td>${r.vip===2?'<span style="font-size:11px;font-weight:800;color:#0f6f65;background:#e6f7f4;border:1px solid #1fb6a6;border-radius:3px;padding:0 4px;white-space:nowrap">VIP 할인 없음</span>':r.vip?'<span style="font-size:11px;font-weight:800;color:#fff;background:#1fb6a6;border-radius:3px;padding:1px 5px">VIP</span>':''}</td><td style="text-align:left"><span class="link" data-open="service-register.html#list" title="약국 상세 열기"><b>${r.name}</b></span></td><td style="text-align:left;font-size:12px"><b>(${r.reg})</b> ${r.addr}</td><td>${r.biz}</td><td>${r.tel}</td><td>굿팜 솔루션 (NEW)</td><td style="text-align:left">${stCell(r)}</td><td>${r.req}</td><td>${r.ins||'-'}</td><td></td></tr>`).join('')}</tbody></table></div>`;
+      <tbody>${list.map(r=>`<tr><td>${r.vip?'<span style="font-size:11px;font-weight:800;color:#fff;background:#1fb6a6;border-radius:3px;padding:1px 5px">VIP</span>':''}</td><td style="text-align:left"><span class="link" data-open="service-register.html#list" title="약국 상세 열기"><b>${r.name}</b></span></td><td style="text-align:left;font-size:12px"><b>(${r.reg})</b> ${r.addr}</td><td>${r.biz}</td><td>${r.tel}</td><td>굿팜 솔루션 (NEW)</td><td style="text-align:left">${stCell(r)}</td><td>${r.req}</td><td>${r.ins||'-'}</td><td></td></tr>`).join('')}</tbody></table></div>`;
   const ps=document.getElementById('pSt'); if(ps) ps.onchange=()=>{ S.pSt=ps.value; renderPharm(); };
   document.querySelectorAll('[data-pvip]').forEach(c=>c.onchange=()=>{ S.pVip=c.checked; renderPharm(); });
-  document.querySelectorAll('[data-pvs]').forEach(c=>c.onchange=()=>{ S.pVipS=c.dataset.pvs; renderPharm(); });
 }
 function goPay(){ S.backY=window.scrollY; S.dEnd=false; S.payF='unpaid'; S.payW='all'; S.page='pay'; history.pushState({page:'pay'},'','#pay'); render(); window.scrollTo(0,0); }
 // 주소의 #guide · #inputs · #pay 로 바로 열기 (케이스 안내 · 입력 화면 시안 링크용)
@@ -1563,7 +1562,7 @@ function renderGuide(){
       <tr><td class="k">비고 위치</td><td>표의 가장 오른쪽 열. 결제 상태 = 약국 행(항목이 1개인 약국은 서비스 행과 한 칸), 계약 확인 필요 · 서비스 변경 = 서비스 행. 금액 할인 금액은 약국 행 '금액 할인' 칸, 사유는 결제 예정 금액 칸 계산 아이콘</td></tr>
       <tr><td class="k">약국별 금액</td><td>옵션별 금액(등록 옵션 금액, 결합 할인 후) · 약국 행은 옵션 총액 → 금액 할인 → 할인 후 요금 → 결제 예정 금액(등록된 정기 결제 금액) → 실결제 금액(그 청구월분 결제, 미결제 0원). 서비스 등록 금액(할인 후 요금)과 실제 청구한 금액(결제 예정 금액)이 다르면 결제 예정 금액을 주황색 + 계약 확인 필요</td></tr>
       <tr><td class="k">신규 · 해지</td><td>서비스별 청구 기준. 신규 = 처음 요금이 발생한 달(데모 기간 무료면 끝난 다음 달), 해지 = 해지 후 처음 청구가 중단된 달</td></tr>
-      <tr><td class="k">광동 VIP</td><td>키오스크 · 스마트 OCR · 스마트2D 중 1개가 광동 지원 서비스(이용 금액 45,000 + 부가세 = ${fmt(KD_FEE)}원, 할인 불가). 약국 결제 0원으로 집계하고 옵션별 금액 아래 이용 금액을 함께 표기. 그 외 서비스는 서비스 비용 50% 할인(장비비 별도)</td></tr>
+      <tr><td class="k">광동 VIP</td><td>키오스크 · 스마트 OCR · 스마트2D 중 1개가 광동 지원 서비스(이용 금액 45,000 + 부가세 = ${fmt(KD_FEE)}원, 할인 불가). 약국 결제 0원으로 집계하고 옵션별 금액 아래 이용 금액을 함께 표기. 지원하지 않는 서비스는 설정된 결합 할인 그대로(장비비 별도)</td></tr>
     </tbody></table></div></div>
 
     <div class="panel"><div class="ph"><h3>2. 결제 상태 — 비고 칸 (약국 행)</h3><p>배지 없이 내용만 보입니다. 정기 결제일(5일)에 자동 결제되면 비고는 비어 있습니다.</p></div><div class="tblwrap"><table class="tbl">
@@ -1640,7 +1639,7 @@ function renderInputs(){
   const upd=()=>{ const c=$('ipCat').value, m=$('ipMemo').value.trim(); 
     $('ipPv').innerHTML='<span class="ctag">'+c+'</span>'+(+$('ipBm').value.slice(5))+'월분'+(m?' · '+esc(m):'');
     const d=$('idCat').value, dm=$('idMemo').value.trim(); 
-    $('idPv').innerHTML='<span class="red">−'+esc($('idAmt').value)+'</span> '+'<span class="ctag">'+d+'</span>'+(dm?esc(dm):'<span class="red">메모를 입력하세요</span>')+'<br><span style="color:#5b6168">'+($('idTo').value?'기간: '+$('idFrom').value+' ~ '+$('idTo').value:'시작: '+$('idFrom').value+' ~')+'</span>';
+    $('idPv').innerHTML='<span class="red">−'+esc($('idAmt').value)+'</span> '+'<span class="ctag">'+d+'</span>'+(dm?esc(dm):'<span class="red">메모를 입력해 주세요</span>')+'<br><span style="color:#5b6168">'+($('idTo').value?'기간: '+$('idFrom').value+' ~ '+$('idTo').value:'시작: '+$('idFrom').value+' ~')+'</span>';
   };
   ['ipCat','ipBm','ipMemo','idCat','idMemo','idAmt','idFrom','idTo'].forEach(id=>{ $(id).oninput=upd; $(id).onchange=upd; }); upd();
 }
@@ -1667,11 +1666,11 @@ const RV_ITEMS = [
   {id:'Q8', own:'박단님', q:'[확정] 월 마감 없음 — 지난달도 조회할 때마다 그때까지의 결제 · 취소 기록으로 보여 줌(12-02)', bg:'결제월로 집계해 지난달 결제 완료는 나중 결제로 바뀌지 않음. 지난달 미결제는 결제되면 빠지고, 지난달 결제를 취소하면 그 달 결제 완료에서 뺌'},
   {id:'Q9', own:'박단님', q:'[확정] 수기 결제 창에서 청구월(이번 달 + 미결제 달) · 결제 실패 월 · 결제 사유 카테고리 · 메모를 고름(SA-01-130)', bg:'지금은 결제 사유를 자유 입력(10월 굿팜결제)해서 어느 달분인지 분리가 어려울 수 있음', more:'manual'},
   {id:'Q10', own:'박단님', q:'[확정 · 2차 개발] 엑셀 내보내기 — 약국별 청구 목록 위 엑셀 내보내기, 보고 있는 탭 · 필터 · 검색 결과를 약국 × 옵션 1행으로(SA-01-202)', bg:'열 구성은 아래 엑셀 열 구성안 참고', more:'excel'},
-  {id:'Q11', own:'박단님', q:'[확정] 서비스 · 금액 변경은 옵션 행 비고(서비스 변경 · 수량 변경 · 서비스 금액 변경 · 금액 할인 변경)와 신규 · 해지 · 금액 변동 칩으로(SA-01-118, 11-30 — 전월 · 증감 열은 요약 카드 · 경영 요약으로)', bg:'지금은 결제 상태 · 원인 분류 문구가 전월과 다를 때만 표시. 금액이 바뀌어도 비고가 비는 경우가 있음'},
+  {id:'Q11', own:'박단님', q:'[확정] 서비스 · 금액 변경은 옵션 행 비고(서비스 변경 · 수량 변경 · 서비스 금액 변경 · 금액 할인 변경)와 신규 · 해지 · 금액 변동 칩으로(SA-01-112, 11-30 — 전월 · 증감 열은 요약 카드 · 경영 요약으로)', bg:'지금은 결제 상태 · 원인 분류 문구가 전월과 다를 때만 표시. 금액이 바뀌어도 비고가 비는 경우가 있음'},
   {id:'Q12', own:'박단님', q:'[확정] 요약 카드에 서비스별 할인 · 금액 할인 합계를 따로, VIP는 옵션 줄 VIP 할인 배지 + 원가', bg:'지금은 청구액만 표시하고, 할인 내용은 금액 아래 계산식으로 보여 줌'},
   {id:'Q13', own:'박단님', q:'[확정] 결제 취소 · 환불 통계 반영 — 결제 완료는 원래 청구월에서 취소 금액을 빼고, 매출은 취소일의 달(수기 취소는 입금일의 달)에서 뺌', bg:'지금은 페이앱에서 취소해도 결제 목록에 성공으로 남음(21,823건 중 취소 표시 0건). 슈퍼어드민 결제 취소(스토리보드 SA-01-004 · 005)로 취소 기록을 남기고, 결제 완료는 원래 청구월에서 취소 금액을 뺌. 취소 후 다시 받은 금액은 수기 결제(취소 후 재결제)로 같은 청구월에 더함'},
   {id:'Q14', own:'박단님', q:'[확정] 미결제 = 결제되지 않은 금액 전체(결제 실패 포함), 한 탭으로 봄(12-08)', bg:'결제 실패 사유는 미결제 탭 비고에, 실패 건 처리는 약국 결제 관리에서'},
-  {id:'Q15', own:'정산 담당 · 영업팀 · 대표', q:'서비스별 원금과 기본 할인액을 보고 어떤 판단을 하나요? 월 정산은 최종 청구액 · 금액 할인 사유 위주로 보고, 월별 추이는 경영 요약으로 옮길까요?', bg:'11-24 회의. 서비스별 비중은 경영 요약 매출 항목 구성비에서 봄(11-25 확정, 서비스 청구 통계는 금액 · 서비스별 할인 · 서비스 요금 합계까지). 월별 추이는 경영 요약 맨 위(12-01 확정)'}, {id:'Q16', own:'정산 담당 · 광동 담당', q:'VIP 약국이 일부 서비스는 요금을 내므로, 서비스별 약국 부담액과 광동 지원액을 어떤 기준으로 보여 줄까요? 광동 명단 수령 → 대조 → 입금 절차를 확인한 뒤 별도 정산 화면이 필요한지, 불일치 목록 엑셀로 충분한지 정해 주세요', bg:'11-24 회의. 지금은 광동 VIP 정산 화면(SA-03-002)으로 구성'}, {id:'Q17', own:'개발팀 · 정산 담당', q:'[확정] 페이앱에서 취소할 수 없는 결제 — 담당자가 약국 계좌로 입금한 뒤 정기 결제 내역의 <수기 취소 처리>로 입금일 · 사유 · 메모를 남기고 취소 완료(수기 취소)로 바꿈', bg:'11-26 확정. 매출 통계는 입금일의 달에서, 서비스 청구 통계는 원래 청구월 결제 완료에서 뺌(SA-01-144)'}, {id:'Q18', own:'경영 · 운영 담당', q:'객단가에 데모 기간 무료 · VIP 약국을 넣을까요? 금액 조회 권한은 누구까지인가요? 경영 요약에서 OCR처럼 직접 연결되는 비용만 다루고, EDB 연동비은 이용 건수로 보여 줄까요?', bg:'11-24 회의'}, {id:'Q19', own:'기획 · 개발 · CS', q:'[확정] 서비스 변경 이력(일시 · 등록자 · 내용 · 변경 전 · 변경 후 · 적용 시작월)을 따로 쌓고, 약국 서비스 목록은 지금 등록 내역만(1안, 11-26)', bg:'11-24 회의. 과거 청구액을 설명하려면 당시 이용 옵션이 필요'}, {id:'Q20', own:'CS · 운영팀', q:'서비스 요금과 정기 결제 금액이 다른 약국을 추출해 확인할까요? 과거 옵션 시작일을 몰라 계약일로 대신 넣는 경우, 실제 시작일과 어떻게 구분할까요?', bg:'11-24 회의. 계약 확인 필요 약국 목록이 추출 대상'} ];
+  {id:'Q15', own:'정산 담당 · 영업팀 · 대표', q:'서비스별 원금과 기본 할인액을 보고 어떤 판단을 하나요? 월 정산은 최종 청구액 · 금액 할인 사유 위주로 보고, 월별 추이는 경영 요약으로 옮길까요?', bg:'11-24 회의. 서비스별 비중은 경영 요약 매출 항목 구성비에서 봄(11-25 확정, 서비스 청구 통계는 금액 · 서비스별 할인 · 서비스 요금 합계까지). 월별 추이는 경영 요약 맨 위(12-01 확정)'}, {id:'Q16', own:'정산 담당 · 광동 담당', q:'VIP 약국이 일부 서비스는 요금을 내므로, 서비스별 약국 부담액과 광동 지원액을 어떤 기준으로 보여 줄까요? 광동 명단 수령 → 대조 → 입금 절차를 확인한 뒤 별도 정산 화면이 필요한지, 불일치 목록 엑셀로 충분한지 정해 주세요', bg:'11-24 회의. 지금은 광동 VIP 정산 화면(SA-03-002)으로 구성'}, {id:'Q17', own:'개발팀 · 정산 담당', q:'[확정] 페이앱에서 취소할 수 없는 결제 — 담당자가 약국 계좌로 입금한 뒤 정기 결제 내역의 <수기 취소 처리>로 입금일 · 사유 · 메모를 남기고 취소 완료(수기 취소)로 바꿈', bg:'11-26 확정. 매출 통계는 입금일의 달에서, 서비스 청구 통계는 원래 청구월 결제 완료에서 뺌(SA-01-141)'}, {id:'Q18', own:'경영 · 운영 담당', q:'객단가에 데모 기간 무료 · VIP 약국을 넣을까요? 금액 조회 권한은 누구까지인가요? 경영 요약에서 OCR처럼 직접 연결되는 비용만 다루고, EDB 연동비은 이용 건수로 보여 줄까요?', bg:'11-24 회의'}, {id:'Q19', own:'기획 · 개발 · CS', q:'[확정] 서비스 변경 이력(일시 · 등록자 · 내용 · 변경 전 · 변경 후 · 적용 시작월)을 따로 쌓고, 약국 서비스 목록은 지금 등록 내역만(1안, 11-26)', bg:'11-24 회의. 과거 청구액을 설명하려면 당시 이용 옵션이 필요'}, {id:'Q20', own:'CS · 운영팀', q:'서비스 요금과 정기 결제 금액이 다른 약국을 추출해 확인할까요? 과거 옵션 시작일을 몰라 계약일로 대신 넣는 경우, 실제 시작일과 어떻게 구분할까요?', bg:'11-24 회의. 계약 확인 필요 약국 목록이 추출 대상'} ];
 const RV_REPLY = {C:['확정','수정 필요','논의 필요'], Q:['답변 완료','확인 중','논의 필요']};
 const RV = {open:false, data:null, err:''};
 const esc = t => String(t==null?'':t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

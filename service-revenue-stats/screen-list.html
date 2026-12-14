@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서비스 청구 통계 · 화면 목록</title>
+<!-- 화면 목록 — 구글 시트 '화면 목록' 탭을 읽어 그린다. 화면을 더하거나 고칠 때는 시트만 고치면 된다. 시트를 읽기 전이나 읽지 못할 때는 아래 ROWS(마지막 저장본)를 보여 준다. -->
+<style>
+:root{--ink:#1f2328;--sub:#56606b;--line:#e1e5ea;--teal:#0f766a;--soft:#e9f5f3}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{padding:2px 2px 16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar input{flex:1 1 220px;min-width:0;height:40px;border:1px solid #b9c1ca;border-radius:8px;padding:0 12px;font:inherit}
+.seg{display:flex;border:1px solid #b9c1ca;border-radius:8px;overflow:hidden}
+.seg button{height:38px;border:0;border-left:1px solid #d5dae0;background:#fff;padding:0 14px;font:inherit;font-weight:600;color:var(--sub);cursor:pointer}
+.seg button:first-child{border-left:0}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sheet{height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--teal);border-radius:8px;color:var(--teal);font-weight:700;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.menus{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.menus button{border:0;border-bottom:3px solid transparent;background:none;padding:8px 2px;font:inherit;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer}
+.menus button[aria-pressed=true]{color:var(--ink);border-color:var(--teal)}.menus small{font-weight:600;font-size:12.5px;margin-left:3px}
+h3{font-size:15px;margin:20px 0 6px}h3 small{font-weight:600;color:var(--sub);font-size:12.5px;margin-left:4px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:12.5px;text-align:left;color:var(--sub);font-weight:600;padding:6px 10px;border-bottom:1px solid #c9d0d8}
+td{padding:9px 10px;border-bottom:1px solid #edf0f3;vertical-align:top;overflow-wrap:anywhere}
+tbody tr:hover{background:#f7faf9}
+.c1{width:104px}.c2{width:210px}.c4{width:76px}.c5{width:150px}.c6{width:92px}
+td a{color:var(--teal);font-weight:700;text-decoration:none;white-space:nowrap}td a:hover{text-decoration:underline}
+.nm{font-weight:700}.sc{display:inline-block;border-radius:5px;padding:1px 8px;font-size:12.5px;font-weight:700;background:var(--soft);color:var(--teal)}.sc.v2{background:#eef0f3;color:var(--sub)}
+.memo{display:block;color:var(--sub);font-size:12.5px;margin-top:2px}.fr{font-size:12.5px;color:var(--sub)}
+.none{padding:36px 0;text-align:center;color:var(--sub)}
+.src{margin:14px 0 0;color:var(--sub);font-size:12.5px}
+@media (max-width:760px){thead{display:none}table,tbody,tr,td{display:block}tr{padding:8px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 4px}td:empty{display:none}.c1,.c2{width:auto}}
+</style></head><body><div class="wrap">
+<div class="bar"><input id="q" type="search" placeholder="화면명 · 화면 ID · 내용 · 요구사항 검색" aria-label="화면 검색">
+<div class="seg" id="scope" role="group" aria-label="개발 범위"></div>
+<a class="sheet" id="sheet" target="_blank" rel="noopener">시트에서 수정</a></div>
+<div class="menus" id="menus" role="group" aria-label="메뉴"></div>
+<div id="out"></div><p class="src" id="src" role="status"></p></div>
+<script>
+var SID='10-BhiZjJ3Tb9nrzmG2-7bTpovI8gAG490f-rXI_8ma8', GID='4001';
+var ROWS=[
+["개발 범위", "메뉴", "화면 묶음", "화면 ID", "화면명", "보여 주는 내용", "관련 요구사항", "관련 정책", "비고"],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-010", "약국 관리 목록", "약국 분류 · 서비스 · 결제 · 할인 필터 · 결제 열 · VIP · DRS 배지", "FR-30", "§7", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-007", "약국 서비스 목록", "현재 버전 · 이전 버전 · 변경 내용 펼침", "FR-33", "§5", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-001", "서비스 등록", "서비스 선택 · 서비스 정보 · 수량 및 할인 · 요금 상세", "FR-31", "§5", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-029", "약국 관리 목록", "엑셀식 필터 열림 (약국 분류 · 처음 모양)", "FR-30", "§7", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-032", "약국 관리 목록", "필터 조합 예 (결제를 챙길 약국 : 유료 + 결제 가능 제외)", "FR-30", "§7", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-023", "약국 상세 › VAN 가맹점", "관리 업체 · 약정 만료일 추가 (기본 · 수정)", "FR-35", "§5", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-002", "서비스 등록", "결합 할인 · 개별 할인 케이스", "FR-32", "§2", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-006", "서비스 등록", "금액 할인 케이스 모음 (기간 · 과금 유예 · 기존 요금 유지 · 상시 무료 · 0원 서비스)", "FR-28 · FR-32", "§2", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-020", "서비스 등록", "저장 › 사유 입력 창 (할인 적용 사유 · 변경 사유)", "FR-32", "§2", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-003", "서비스 등록", "서비스 정보 · 상태별 입력 (개별 설정 · 데모 기간 지정 · 미지정 · 정지 · 해지)", "FR-31", "§5", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-005", "서비스 등록", "광동 VIP · DRS 지원 케이스 모음", "FR-32", "§2", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-016", "서비스 등록", "신규 판매 중단된 서비스 (새 약국 · 이용 중인 약국)", "FR-31", "§8", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-008", "서비스 등록", "기존 서비스 · 작성 중 서비스 비교 및 점검", "FR-34", "§5", ""],
+["1차", "약국관리", "약국 관리 · 서비스 등록", "SA-04-009", "제휴 · 지원 정보", "광동 VIP · DRS", "FR-32", "§2", ""],
+["1차", "약국관리", "정기 결제", "SA-01-004", "정기 결제 내역", "청구월 · 결제 취소 · 취소 상태", "FR-36", "§6", ""],
+["1차", "약국관리", "정기 결제", "SA-01-141", "정기 결제 내역", "결제 취소 결과 (취소 완료 · 취소 요청 중 · 수기 취소 · 취소 실패)", "FR-37", "§6", ""],
+["1차", "약국관리", "약국 결제 관리", "SA-01-002", "약국 결제 관리", "결제 실패 조회 (미결제 탭에서 이동)", "FR-26 · FR-36", "§6", ""],
+["1차", "약국관리", "약국 결제 관리", "SA-01-125", "약국 결제 관리", "결제 상태 전체 (청구월 결제 이력 하위 줄)", "FR-36", "§6", ""],
+["1차", "약국관리", "약국 결제 관리", "SA-01-131", "약국 결제 관리", "결제 이력 케이스 모음", "FR-36", "§6", ""],
+["1차", "약국관리", "약국 결제 관리", "SA-01-134", "약국 결제 관리", "결제 취소 케이스 모음", "FR-37", "§6", ""],
+["1차", "약국관리", "약국 결제 관리", "SA-01-130", "약국 결제 관리", "처리 › 수기 결제 창 (결제 사유별)", "FR-28", "§6", ""],
+["1차", "약국관리", "약국 결제 관리", "SA-01-139", "약국 결제 관리", "처리 › 결제 취소 창 · 수기 취소 처리 창", "FR-28 · FR-37", "§6", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-001", "서비스 청구 통계", "기본 화면 (결제 완료 탭) · 서비스별 사용 현황", "FR-01 · FR-02 · FR-04 · FR-05 · FR-08 · FR-14 · FR-18 · FR-25", "§3 · §4", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-101", "서비스 청구 통계", "미결제 탭 (결제 실패 · 결제 취소 재결제 전)", "FR-05 · FR-18 · FR-26", "§3 · §4", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-102", "서비스 청구 통계", "약국별 청구 보기 (서비스 선택 · 서비스로 나누지 않은 금액 선택)", "FR-22", "§3 · §4", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-112", "약국별 청구", "결제 · 비고 케이스 모음", "FR-18 · FR-21", "§3 · §4", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-115", "약국별 청구", "할인 · 지원 표기 케이스 모음", "FR-18", "§3 · §4", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-116", "약국별 청구", "계약 확인 필요 케이스 모음", "FR-18", "§3 · §4", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-106", "계산 내역 창", "전월 · 당월 비교", "FR-20", "§3 · §4", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-113", "계산 내역 창", "결합 할인 케이스 모음", "FR-20", "§2 · §3", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-186", "계산 내역 창", "개별 할인 · 금액 할인 케이스 모음", "FR-20", "§2 · §3", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-114", "계산 내역 창", "광동 VIP · DRS 지원 케이스 모음", "FR-20", "§2 · §3", ""],
+["1차", "통계", "서비스 청구 통계", "SA-01-197", "계산 내역 창", "결제 · 취소 내역 (중복 결제 한 건 취소)", "FR-20", "§3 · §6", ""],
+["1차", "굿팜 서비스 관리", "서비스 관리", "SA-05-001", "서비스 관리", "기본 화면", "FR-38", "§8", ""],
+["1차", "굿팜 서비스 관리", "서비스 관리", "SA-05-005", "서비스 관리", "서비스 추가 창 · 판매 전 수정 창", "FR-38", "§8", ""],
+["1차", "굿팜 서비스 관리", "서비스 관리", "SA-05-008", "서비스 관리", "서비스 수정 창 (이용 중인 약국이 있는 서비스)", "FR-38", "§8", ""],
+["1차", "굿팜 서비스 관리", "서비스 관리", "SA-05-013", "서비스 관리", "신규 판매 중단 확인 · 변경 사유 입력 창", "FR-38", "§8", ""],
+["1차", "굿팜 서비스 관리", "장비 관리", "SA-05-002", "장비 관리", "기본 화면", "FR-39", "§8", ""],
+["1차", "굿팜 서비스 관리", "장비 관리", "SA-05-006", "장비 관리", "장비 추가 창 · 수정 창", "FR-39", "§8", ""],
+["1차", "굿팜 서비스 관리", "금액 할인 옵션 관리", "SA-05-003", "금액 할인 옵션 관리", "기본 화면", "FR-40", "§8", ""],
+["1차", "굿팜 서비스 관리", "금액 할인 옵션 관리", "SA-05-007", "금액 할인 옵션 관리", "옵션 추가 창 · 수정 창", "FR-40", "§8", ""],
+["1차", "굿팜 서비스 관리", "금액 할인 옵션 관리", "SA-05-015", "금액 할인 옵션 관리", "사용 중 옵션 변경 알림 · 변경 사유 입력 창", "FR-40", "§8", ""],
+["1차", "굿팜 서비스 관리", "관리자 감사 이력", "SA-05-004", "관리자 감사 이력", "기본 화면", "FR-41", "§8", ""],
+["1차", "헬스포트 관리", "직원 관리", "SA-07-001", "직원 관리", "결제 관리자 권한", "FR-37", "§6", ""],
+["2차", "통계", "경영 요약", "SA-03-001", "경영 요약", "월별 추이 · 총매출 · 객단가 · 미수금 · 매출 항목 구성비", "", "§12", ""],
+["2차", "통계", "경영 요약", "SA-02-001", "경영 요약", "약국별 총수익 (같은 화면 아래 · 구 약국 수익 통계)", "", "§12", ""],
+["2차", "통계", "경영 요약", "SA-03-104", "경영 요약", "매출 항목 구성비 대상 선택 (협력사 · 영업 경로)", "", "§12", ""],
+["2차", "통계", "경영 요약", "SA-02-101", "약국별 총수익", "결제 내역 펼침", "", "§12", ""],
+["2차", "통계", "광동 VIP 정산", "SA-03-002", "광동 VIP 정산", "광동 약정 약국 목록(엑셀) ↔ 굿팜 광동 VIP 약국 대조 · 청구", "", "§2", ""],
+["2차", "통계", "광동 VIP 정산", "SA-03-111", "광동 VIP 정산", "탭별 목록 (VIP 해제 필요 · 굿팜 VIP 설정 필요 · 굿팜 미등록 · 광동 목록에 없음)", "", "§2", ""],
+["2차", "통계", "엑셀 내보내기 · 매출전표", "SA-01-202", "서비스 청구 통계 › 약국별 청구", "엑셀 내보내기", "FR-29", "", ""],
+["2차", "통계", "엑셀 내보내기 · 매출전표", "SA-01-203", "약국 결제 관리 · 정기 결제 내역", "매출전표 보기", "", "§12", ""],
+["2차", "굿팜 서비스 관리", "장비 관리 · 장비 통계", "SA-05-019", "장비 관리", "약국별 장비", "", "§4 · §12", ""],
+["2차", "굿팜 서비스 관리", "장비 관리 · 장비 통계", "SA-05-021", "장비 관리", "장비 통계", "", "§12", ""],
+["2차", "굿팜 서비스 관리", "장비 관리 · 장비 통계", "SA-05-020", "약국별 장비", "장비 이력 창", "", "§12", ""],
+["2차", "약국관리", "VAN 정산 관리", "SA-02-002", "VAN 정산 관리", "정산 내역 · 업로드 이력", "", "§12", ""],
+["2차", "약국관리", "VAN 정산 관리", "SA-02-003", "정산 파일 업로드", "양식 다운로드 · 업로드 · 반영 결과", "", "§12", ""],
+["2차", "약국관리", "VAN 정산 관리", "SA-02-004", "정산 파일 업로드", "일부 연결 안 됨 (오류 창)", "", "§12", ""]
+];
+var st={scope:'1차',menu:'전체',q:''}, $=function(i){return document.getElementById(i);};
+function esc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function items(){ var h=ROWS[0]; return ROWS.slice(1).map(function(r){ var o={}; h.forEach(function(k,i){ o[k]=r[i]||''; }); return o; }).filter(function(o){ return o['화면 ID']; }); }
+function btns(id,list,cur,key){ $(id).innerHTML=list.map(function(x){ return '<button type="button" data-v="'+esc(x[0])+'" aria-pressed="'+(x[0]===cur)+'">'+esc(x[0])+' <small>'+x[1]+'</small></button>'; }).join('');
+  [].forEach.call($(id).children,function(b){ b.onclick=function(){ st[key]=b.dataset.v; if(key==='scope') st.menu='전체'; draw(); }; }); }
+function draw(){
+  var words=st.q.toLowerCase().split(/\s+/).filter(Boolean);
+  var hit=items().filter(function(o){ var t=Object.keys(o).map(function(k){return o[k];}).join(' ').toLowerCase(); return words.every(function(w){ return t.indexOf(w)>=0; }); });
+  var n=function(f){ return hit.filter(f).length; };
+  btns('scope',[['1차',n(function(o){return o['개발 범위']==='1차';})],['2차',n(function(o){return o['개발 범위']==='2차';})],['전체',hit.length]],st.scope,'scope');
+  var inScope=hit.filter(function(o){ return st.scope==='전체'||o['개발 범위']===st.scope; }), ms=[];
+  inScope.forEach(function(o){ if(ms.indexOf(o['메뉴'])<0) ms.push(o['메뉴']); });
+  if(st.menu!=='전체'&&ms.indexOf(st.menu)<0) ms.push(st.menu);
+  btns('menus',[['전체',inScope.length]].concat(ms.map(function(m){ return [m,inScope.filter(function(o){return o['메뉴']===m;}).length]; })),st.menu,'menu');
+  var list=inScope.filter(function(o){ return st.menu==='전체'||o['메뉴']===st.menu; }), gs=[], by={};
+  list.forEach(function(o){ var k=o['메뉴']+' › '+o['화면 묶음']; if(o['메뉴']===o['화면 묶음']) k=o['메뉴']; if(!by[k]){ by[k]=[]; gs.push(k); } by[k].push(o); });
+  $('out').innerHTML=gs.length?gs.map(function(g){ return '<h3>'+esc(g)+'<small>'+by[g].length+'개</small></h3><table><thead><tr><th class="c1">화면 ID</th><th class="c2">화면명</th><th>보여 주는 내용</th>'+(st.scope==='전체'?'<th class="c4">범위</th>':'')+'<th class="c5">요구사항</th><th class="c6">정책</th></tr></thead><tbody>'+by[g].map(function(o){
+    return '<tr><td><a href="storyboard.html#'+esc(o['화면 ID'])+'" target="_blank" rel="noopener">'+esc(o['화면 ID'])+'</a></td><td class="nm">'+esc(o['화면명'])+'</td><td>'+esc(o['보여 주는 내용'])+(o['비고']?'<span class="memo">'+esc(o['비고'])+'</span>':'')+'</td>'+(st.scope==='전체'?'<td><span class="sc'+(o['개발 범위']==='2차'?' v2':'')+'">'+esc(o['개발 범위'])+'</span></td>':'')+'<td class="fr">'+esc(o['관련 요구사항'])+'</td><td class="fr">'+esc(o['관련 정책'])+'</td></tr>'; }).join('')+'</tbody></table>'; }).join(''):'<p class="none">조건에 맞는 화면이 없습니다</p>';
+  post();
+}
+function post(){ if(window.parent!==window) setTimeout(function(){ window.parent.postMessage({type:'embed-height',height:document.querySelector('.wrap').offsetHeight+4},'*'); },30); }
+$('sheet').href='https://docs.google.com/spreadsheets/d/'+SID+'/edit?gid='+GID+'#gid='+GID;
+$('q').oninput=function(){ st.q=this.value; draw(); };
+$('src').textContent='시트를 불러오는 중입니다 (마지막 저장본 표시)';
+window.__scr=function(r){ if(!r||r.status!=='ok') return fail(); var g=r.table.rows.map(function(x){ return (x.c||[]).map(function(c){ return c&&c.v!=null?String(c.v).trim():''; }); });
+  if(!g.length||g[0].indexOf('화면 ID')<0) return fail(); ROWS=g; $('src').textContent='구글 시트 ‘화면 목록’ 탭과 연동 중'; draw(); };
+function fail(){ $('src').textContent='시트를 불러오지 못해 마지막 저장본을 표시합니다'; }
+var s=document.createElement('script'); s.src='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?headers=0&gid='+GID+'&tqx=out:json;responseHandler:__scr'; s.onerror=fail; document.head.appendChild(s);
+window.addEventListener('load',post); window.addEventListener('resize',post); draw();
+</script></body></html>

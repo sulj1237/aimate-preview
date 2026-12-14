@@ -453,4 +453,49 @@ body{font-family:'Pretendard','Noto Sans KR',-apple-system,sans-serif}
 <div class="flow"><span class="fh">흐름</span><code>KSK-01-003</code> [연결]<span class="ar">→</span><code>KSK-01-005</code><span class="ar">→</span>[해제] · 상담원 종료 · 30분 경과<span class="ar">→</span><code>KSK-01-001</code></div></div></div><div class="tp" data-t="fl" hidden><div class="card"><h2>전체 흐름</h2><p style="margin:2px 0 10px;color:#5b6670;font-size:13.5px">왼쪽 상담원(슈퍼어드민), 오른쪽 약사님(키오스크). 화면 번호를 누르면 해당 화면으로 이동합니다.</p><div class="fl"><div class="ln a">상담원 · 슈퍼어드민</div><div class="ln k">약사님 · 키오스크</div><div class="st " style="--c:1"><b class="n">① 원격지원 버튼 누르기</b><span class="sidl" data-go="SA-01-001">SA-01-001</span><div>약국 상세 › 태블릿 정보 › [키오스크 원격지원]</div></div><div class="ar">↓</div><div class="st " style="--c:1"><b class="n">② 6자리 코드 받기 · 불러 주기</b><span class="sidl" data-go="SA-01-002">SA-01-002</span><div>모달에 코드와 만료시간 5:00 표시. 약사님께 코드와 입력 위치 안내</div><div class="br">5분 지나면 <span class="sidl" data-go="SA-01-003">SA-01-003</span> 입력 시간 만료 → [새 코드 받기] → ②로</div></div><div class="ar">↓</div><div class="st " style="--c:2"><b class="n">③ 설정 아이콘 누르기</b><span class="sidl" data-go="KSK-01-001">KSK-01-001</span><div>키오스크 오른쪽 위 톱니바퀴</div></div><div class="ar">↓</div><div class="st " style="--c:2"><b class="n">④ 원격지원 요청 누르기</b><span class="sidl" data-go="KSK-01-002">KSK-01-002</span><div>관리자 비밀번호 창 아래 ‘원격지원 요청’ (비밀번호 입력 없이)</div></div><div class="ar">↓</div><div class="st " style="--c:2"><b class="n">⑤ 코드 6자리 입력 · [연결]</b><span class="sidl" data-go="KSK-01-003">KSK-01-003</span><div>상담원이 불러 준 코드 입력</div><div class="br">코드가 틀리면 <span class="sidl" data-go="KSK-01-004">KSK-01-004</span> 오류 안내 → 그 자리에서 다시 입력</div></div><div class="ar">↓</div><div class="two"><div class="st " style="--c:1"><b class="n">⑥ 연결됨 — 원격지원 창(새 창)</b><span class="sidl" data-go="SA-01-004">SA-01-004</span><div>모달이 닫히고 새 창에 키오스크 화면 · 약국 정보 · 자동 해지까지 30:00 · ● 연결 중 [연결 종료]</div></div><div class="st " style="--c:2"><b class="n">⑥ 연결됨 — 원격 지원 중</b><span class="sidl" data-go="KSK-01-005">KSK-01-005</span><div>오른쪽 위 ‘원격 지원 중’ + [해제]. 손님은 계속 키오스크 사용</div></div></div><div class="ar">↓</div><div class="st both end" style="--c:1"><b class="n">⑦ 종료</b><span class="sidl" data-go="SA-01-005">SA-01-005</span><span class="sidl" data-go="KSK-01-001">KSK-01-001</span><div>상담원 [연결 종료] · 약사님 [해제] · 연결 30분 경과(자동 해지) 중 하나로 종료 → 원격지원 창 ‘연결 종료’, 키오스크는 기본 화면</div></div></div></div></div><script>document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tp').forEach(p=>p.hidden=p.dataset.t!==b.dataset.t);});</script></div><script>function sbTab(t){document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x.dataset.t===t));document.querySelectorAll('.tp').forEach(p=>p.hidden=p.dataset.t!==t);}
 document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{const c=document.getElementById(e.dataset.go);if(!c)return;sbTab(c.closest('.tp').dataset.t);c.scrollIntoView({block:'start'});});</script><script>/* 문서(화면설계서 탭)에 iframe으로 들어갈 때 높이를 알려 잘리지 않게 한다 */
 (function(){ function post(){ if(window.parent===window) return; setTimeout(function(){ var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight); window.parent.postMessage({type:'embed-height',height:h},'*'); },40); }
-  addEventListener('load',post); if(window.ResizeObserver) new ResizeObserver(post).observe(document.body); })();</script></body></html>
+  addEventListener('load',post); if(window.ResizeObserver) new ResizeObserver(post).observe(document.body); })();</script><style id="askCss">
+.askp{grid-column:1/-1;background:#fff;border:1px solid #e3e7eb;border-radius:12px;padding:18px 20px}
+.askp h2{margin:0 0 4px;font-size:17px}.askp p{margin:0 0 12px;font-size:13px;color:#5b6570}
+.askp table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.55}
+.askp th{text-align:left;font-size:12px;color:#5b6570;background:#f5f7f9;padding:8px 10px;border-bottom:1px solid #dfe4e8;white-space:nowrap}
+.askp td{padding:10px;border-bottom:1px solid #edf0f2;vertical-align:top}.askp tr{scroll-margin-top:130px}
+.askp tr.hit td{background:#fff7e0}.askp td.c{white-space:nowrap}.askp td b{display:block;color:#1f2328}
+.askp td .q{white-space:pre-line;color:#46505a}.askp td a{display:block;color:#0f6b52}.askp .hi{color:#c0392b;font-weight:700}
+.askl{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:0 0 10px;font-size:12px}
+.askl i{font-style:normal;font-size:10.5px;font-weight:800;color:#8a5a00;background:#fdf4e1;border-radius:4px;padding:1px 6px}
+.askl a{color:#5f4a1c;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+body.nodesc .flowp .askl{display:none}
+</style>
+<script>
+/* 확인 필요 — 정할 것 목록(탭)과 관련 화면의 바로가기. 정해지면 ASK에서 그 줄을 뺀다 */
+(function(){
+  var ASK=[
+   ["Q2", "개발", "높음", "원격 범위(보기만 / 조작까지)", "원격 범위 — 상담원이 키오스크 화면을 보기만 하는가, 원격 조작까지 하는가", ["SA-01-004"]],
+   ["Q3", "운영", "높음", "원격 중 손님 개인정보 노출", "원격 중 손님 개인정보(처방전 · 이름 · 전화번호 입력 화면) 노출 — 키오스크 ‘원격 지원 중’ 표시로 알리는 것으로 충분한가", ["KSK-01-005"]],
+   ["Q4", "개발", "중간", "새로고침 때 연결 유지", "원격지원 창 새로고침 시 연결 유지 — 접속 정보(30초 · 1회용)를 다시 받아 같은 연결을 이어 가는가", ["SA-01-004"]],
+   ["Q6", "운영", "중간", "구버전 키오스크 안내", "‘원격지원 요청’이 없는 구버전 키오스크 — 강제 업데이트 여부와 CS 안내 문구", ["KSK-01-002"]],
+   ["Q7", "기획", "중간", "다른 약국에 연결됐을 때 표시", "버튼을 누른 약국과 다른 약국 키오스크에 연결됐을 때 원격지원 창 표시 방법", ["SA-01-004"]],
+   ["Q5", "개발", "낮음", "원격지원 요청 창 닫힘 시간", "키오스크 원격지원 요청 창 자동 닫힘 시간 — 관리자 비밀번호 창과 같은 기준인가", ["KSK-01-003"]]
+  ];
+  var kiosk=!!document.querySelector('.tb[data-t]'), esc=function(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
+  var nmOf=function(id){ if(id==='noti') return '운영 알림'; var e=document.getElementById(id), n=e&&e.querySelector('.nm'); return n?n.textContent.split(' — ')[0]+' '+id:id; };
+  var box=document.createElement('div'); box.className=kiosk?'tp':'flowp'; box.dataset[kiosk?'t':'f']='ask'; box.hidden=true;
+  box.innerHTML='<div class="askp"><h2>확인 필요 '+ASK.length+'건</h2><p>정해지면 화면 · 정책서에 반영하고 이 목록에서 뺀다.</p><table><thead><tr><th>번호</th><th>확인할 것</th><th>확인할 곳</th><th>우선순위</th><th>관련 화면</th></tr></thead><tbody>'
+   +ASK.map(function(a){ return '<tr id="ask-'+a[0]+'"><td class="c">'+a[0]+'</td><td><b>'+esc(a[3])+'</b><span class="q">'+esc(a[4])+'</span></td><td class="c">'+a[1]+'</td><td class="c'+(a[2]==='높음'?' hi':'')+'">'+a[2]+'</td><td>'+(a[5].length?a[5].map(function(s){ return '<a href="#'+s+'">'+esc(nmOf(s))+'</a>'; }).join(''):'공통')+'</td></tr>'; }).join('')+'</tbody></table></div>';
+  var tab=document.createElement('button'); tab.type='button';
+  if(kiosk){ tab.className='tb'; tab.dataset.t='ask'; tab.textContent='확인 필요 '+ASK.length; document.querySelector('.tabs').appendChild(tab); var l=document.querySelectorAll('.tp'); l[l.length-1].after(box); }
+  else { tab.className='pt'; tab.dataset.p='ask'; tab.innerHTML='확인 필요<small>'+ASK.length+'</small>'; var pt=document.getElementById('ptabs'); pt.insertBefore(tab,pt.querySelector('.edbar')); document.getElementById('flows').appendChild(box); }
+  function open(id){ if(kiosk) sbTab('ask'); else showP('ask','ask');
+    box.querySelectorAll('tr.hit').forEach(function(x){ x.classList.remove('hit'); });
+    var r=id&&document.getElementById('ask-'+id); if(r){ r.classList.add('hit'); setTimeout(function(){ r.scrollIntoView({block:'center'}); },60); } }
+  function jump(id){ var c=document.getElementById(id); if(c&&kiosk&&c.closest('.tp')){ sbTab(c.closest('.tp').dataset.t); c.scrollIntoView({block:'start'}); } }
+  tab.onclick=function(){ open(); };
+  var by={}; ASK.forEach(function(a){ a[5].forEach(function(s){ (by[s]=by[s]||[]).push(a); }); });
+  Object.keys(by).forEach(function(s){ var h=s==='noti'?document.querySelector('.flowp[data-f="noti"] .ndoc'):document.querySelector('[id="'+s+'"] .desc'); if(!h) return;
+    var d=document.createElement('div'); d.className='askl'; d.innerHTML='<i>확인 필요</i>'+by[s].map(function(a){ return '<a href="#ask-'+a[0]+'">'+esc(a[3])+'</a>'; }).join(''); h.insertBefore(d,h.firstChild); });
+  function route(){ var m=/^#ask(?:-(Q\d+))?$/.exec(location.hash); if(m) open(m[1]); else if(kiosk) jump(location.hash.slice(1)); }
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('.askl a,.askp a'); if(a&&a.getAttribute('href')===location.hash){ e.preventDefault(); window.dispatchEvent(new HashChangeEvent('hashchange')); } });
+  window.addEventListener('hashchange',route); route();
+})();
+</script>
+</body></html>

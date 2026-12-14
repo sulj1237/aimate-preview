@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버튼 가이드 — 서비스 청구 통계 · 약국 서비스 개편</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f9;color:#1f2933;font:14px/1.65 'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:36px 20px 64px}
+h1{font-size:24px;margin:0 0 4px}.lead{margin:0 0 24px;color:#46505b}h2{font-size:17px;margin:32px 0 10px}
+.card{background:#fff;border:1px solid #e3e7ec;border-radius:10px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{padding:12px 16px;border-bottom:1px solid #eef0f2;text-align:left;vertical-align:middle}
+tr:last-child>td{border-bottom:0}th{background:#f8fafb;color:#46505b;font-size:13px;white-space:nowrap}
+td:first-child{font-weight:700;white-space:nowrap}code{font-size:12.5px;color:#46505b;white-space:nowrap}
+.ex{display:flex;align-items:center;gap:10px}.ex .btn.s40{height:40px;padding:0 20px;font-size:14px}.ex .btn.s44{height:44px;min-width:150px;font-size:14px}
+.box{padding:20px}.win{border:1px solid #e3e7ec;border-radius:10px;max-width:520px;margin:0 auto}.win .t{padding:14px 18px;font-weight:700}.win .b{padding:0 18px 16px;color:#46505b}.win .bfoot{padding:14px 16px;border-top:1px solid #eef0f2}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>div{background:#fff;border:1px solid #e3e7ec;border-radius:10px;padding:18px}.two b{display:block;margin-bottom:12px}
+.field{display:flex;gap:8px}.field input{flex:1;min-width:0;padding:0 12px;border:1px solid #d7dce1;border-radius:6px}
+ul{margin:0;padding:16px 16px 16px 34px}li{margin:3px 0}a{color:#0F9B96}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="btn.css">
+</head><body><div class="wrap">
+<h1>버튼 가이드</h1>
+<p class="lead">실서버 어드민(약국 관리 · 약국 상세 · 약국 결제 관리)의 버튼을 기준으로 정리했습니다. 모든 화면이 이 규칙을 따릅니다. <a href="guide.html">안내로 돌아가기</a></p>
+
+<h2>1. 종류</h2>
+<div class="card"><table>
+<tr><th>종류</th><th>모양</th><th>쓰는 곳</th><th>색</th></tr>
+<tr><td>주요</td><td><div class="ex"><button class="btn pri s40">저장</button></div></td><td>저장 · 검색 · 등록 · 추가 · 결제 · 엑셀 내보내기</td><td><code>배경 #2CC2BC · 글자 흰색</code></td></tr>
+<tr><td>보조</td><td><div class="ex"><button class="btn s40">취소</button></div></td><td>취소 · 닫기 · 초기화 · 비교하기 · 개별 설정 · 결제 취소</td><td><code>테두리 #9E9E9E · 글자 #8F9496</code></td></tr>
+<tr><td>강조선</td><td><div class="ex"><button class="btn line s40">약국 결제 관리</button></div></td><td>다른 화면으로 이어지는 버튼, 주요 버튼 옆의 두 번째 실행</td><td><code>테두리 #2CC2BC · 글자 #1BB1AB</code></td></tr>
+<tr><td>수기 결제</td><td><div class="ex"><button class="btn navy s40">수기 결제</button></div></td><td>약국 상세 정기 결제의 수기 결제</td><td><code>배경 #1D3969 · 글자 흰색</code></td></tr>
+<tr><td>삭제</td><td><div class="ex"><button class="btn del s40">삭제</button><button class="btn del fill s40">삭제</button></div></td><td>선 : 수정 창의 삭제 / 채움 : 삭제 확인 창의 마지막 실행</td><td><code>#D92D20</code></td></tr>
+</table></div>
+
+<h2>2. 크기</h2>
+<div class="card"><table>
+<tr><th>크기</th><th>모양</th><th>쓰는 곳</th><th>값</th></tr>
+<tr><td>큰 버튼</td><td><div class="ex"><button class="btn pri s44">결제</button></div></td><td>창 아래, 조회 조건 아래</td><td><code>높이 44 · 최소 너비 150(조회 조건 140)</code></td></tr>
+<tr><td>기본</td><td><div class="ex"><button class="btn pri s40">약국 등록</button></div></td><td>영역 제목 옆, 목록 위, 입력 칸 옆, 화면 안 저장</td><td><code>높이 40 · 좌우 여백 20 · 글자 14</code></td></tr>
+<tr><td>작은 버튼</td><td><div class="ex"><button class="btn">개별 설정</button></div></td><td>표 안, 목록 필터 안</td><td><code>높이 28 · 좌우 여백 10 · 글자 12</code></td></tr>
+</table></div>
+<p class="lead" style="margin:8px 0 0">공통 : 모서리 5 · 글자 굵게 · 너비는 글자에 맞춤</p>
+
+<h2>3. 상태</h2>
+<div class="card"><table>
+<tr><th>상태</th><th>모양</th><th>규칙</th></tr>
+<tr><td>마우스 올림</td><td><div class="ex"><button class="btn pri s40" style="opacity:.6">저장</button></div></td><td>불투명도 60%</td></tr>
+<tr><td>비활성</td><td><div class="ex"><button class="btn pri s40" disabled>저장</button></div></td><td>필수 입력을 마치기 전. 배경 <code>#DFDFDF</code> · 글자 흰색 · 불투명도 60%</td></tr>
+<tr><td>선택됨</td><td><div class="ex"><button class="btn on s40">1년</button></div></td><td>기간 · 보기 전환처럼 고른 값을 보여 줄 때</td></tr>
+</table></div>
+
+<h2>4. 배치</h2>
+<div class="two">
+<div><b>창 아래 — 가운데, 취소 왼쪽 · 실행 오른쪽</b><div class="win"><div class="t">수기 결제</div><div class="bfoot"><button class="btn">취소</button><button class="btn pri">결제</button></div></div></div>
+<div><b>화면 안 저장 — 글자 너비로 나란히</b><div class="bfoot fit"><button class="btn pri s40">저장</button><button class="btn line">수정 후 계약서 제작</button></div></div>
+<div><b>조회 조건 아래 — 초기화 왼쪽 · 검색 오른쪽</b><div class="pay-f"><div class="acts" style="display:flex;justify-content:center"><button class="btn">초기화</button><button class="btn pri">검색</button></div></div></div>
+<div><b>입력 칸 옆 — 입력 칸과 같은 높이</b><div class="field"><input placeholder="약국명 입력"><button class="btn pri">검색</button><button class="btn">초기화</button></div></div>
+</div>
+<div class="card" style="margin-top:12px"><ul>
+<li>버튼 사이 간격 : 창 아래 · 화면 안 저장 12, 그 외 8</li>
+<li>한 영역의 주요 버튼 : 1개. 목록 위는 엑셀 내보내기 · 등록을 함께 둘 수 있음</li>
+<li>수정 창의 삭제 : 왼쪽 끝에 따로 둠</li>
+<li>세로로 쌓은 전체 너비 버튼 : 가운데 나란히로 통일</li>
+</ul></div>
+
+<h2>5. 실서버와 맞출 때 정한 기준</h2>
+<div class="card"><table>
+<tr><th>실서버에서 화면마다 다른 것</th><th>통일한 기준</th></tr>
+<tr><td style="font-weight:400">검색 · 초기화 순서(약국 관리 : 검색 먼저 / 약국 결제 관리 : 초기화 먼저)</td><td>조회 조건 아래는 초기화 → 검색, 입력 칸 옆은 검색 → 초기화</td></tr>
+<tr><td style="font-weight:400">수정 후 계약서 제작만 파란 글자(#1976D2)</td><td>강조선</td></tr>
+<tr><td style="font-weight:400">높이 33 ~ 43</td><td>기본 40</td></tr>
+<tr><td style="font-weight:400">표 안 버튼 높이 27 ~ 37</td><td>작은 버튼 28</td></tr>
+</table></div>
+</div></body></html>

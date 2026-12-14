@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>약국 상세 · 약국 서비스 · 정기 결제 화면 시안</title>
 <!--
-  약국 상세(약국관리 > 약국 관리 > 상세)의 약국 서비스 · 정기 결제 입력 시안 — 서비스 청구 통계 스토리보드 SA-01-004 · SA-01-212 등에서 iframe으로 사용
+  약국 상세(약국관리 > 약국 관리 > 상세)의 약국 서비스 · 정기 결제 입력 시안 — 서비스 청구 통계 스토리보드 SA-01-004 · SA-01-004 등에서 iframe으로 사용
   화면: svc 약국 서비스 수정(금액 할인 사유) / sub 정기 결제 내역(결제 취소 · 상태) / cancel 결제 취소 창 / manual 수기 결제 창
   약국 · 카드 정보는 예시값. 카테고리는 실데이터(결제 6개월 · 금액 할인 13곳 · A/S · 메모 환불 사례) 기준
 -->
@@ -116,7 +116,8 @@
 .lnk{border:0;background:none;color:#159b8d;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
 .dmr td{background:#f5f8ff}.dmt{display:inline-block;background:#2f5bd6;color:#fff;font-size:11px;font-weight:700;border-radius:3px;padding:0 6px;margin-right:4px}
 </style>
-<style>.side-item{cursor:pointer}</style></head>
+<style>.side-item{cursor:pointer}</style><link rel="stylesheet" href="../btn.css">
+</head>
 <body>
 <div class="wrap">
   <aside class="side" id="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">약국관리</div><div class="side-item on">약국 관리</div><div class="side-item">신규 약국 관리</div><div class="side-item">약국 A/S</div><div class="side-item">약국 결제 관리</div><div class="side-item">태블릿 관리</div></aside>
@@ -133,14 +134,13 @@
     <div class="content" id="content"><div class="panel" id="phHead"><div class="phsum"><div><b>약국명</b> <span class="hint">(서울 성동구)</span> 샘플약국 </div><div><b>OCR 엔진</b> 지킴</div><div><b>서비스명</b> <span class="dot"></span>굿팜 솔루션 (NEW) 스마트 OCR · 굿팜 POS · 스마트2D</div></div><div style="text-align:center;padding:0 0 12px"><button class="btn sm pri">상세 정보 닫기</button></div></div>
   <div class="panel" id="phInfo"><div class="ph"><h3>약국 정보</h3><div class="right"><button class="btn sm pri">수정</button></div></div>
     <div class="pgrid"><div class="pk">스토어 아이디</div><div class="pv">2024047xxxx</div><div class="pk">약국명</div><div class="pv">샘플약국</div><div class="pk">사업자번호</div><div class="pv">123-45-6xxxx</div><div class="pk">요양기관번호</div><div class="pv">1234xxxx</div><div class="pk">전화번호</div><div class="pv">02-000-0000</div><div class="pk">주소</div><div class="pv">서울특별시 성동구 ○○로 00</div><div class="pk">상세주소</div><div class="pv">1층</div><div class="pk">청구 프로그램</div><div class="pv">PM+20</div><div class="pk">처방전</div><div class="pv">UB</div><div class="pk">설치 장비</div><div class="pv">키오스크 · 스캐너</div><div class="pk">면허 번호</div><div class="pv">0000x</div><div class="pk">굿팜오더등록번호</div><div class="pv"></div><div class="pk">PayApp 계약 여부</div><div class="pv">계약 완료</div><div class="pk">굿팜 담당자</div><div class="pv">김운영</div><div class="pk">광동 담당자</div><div class="pv"></div></div>
-    <div class="pgrid" id="phCls"><div class="pk">광동 VIP</div><div class="pv"><label class="pck"><input type="checkbox" data-vipc="1"></label></div><div class="pk">광동 VIP (할인 없음)</div><div class="pv"><label class="pck" id="vipDc"><input type="checkbox" data-vipc="2"></label></div><div class="pk">CS 업체 (광동제약)</div><div class="pv"><label class="pck"><input type="checkbox"></label></div><div class="pk">DRS</div><div class="pv"><label class="pck"><input type="checkbox"></label></div><div class="pk">비고</div><div class="pv"></div></div>
-    
+    <div class="pgrid" id="phCls"><div class="pk">광동 VIP</div><div class="pv"><label class="pck"><input type="checkbox" data-vipc="1"></label></div><div class="pk">CS 업체 (광동제약)</div><div class="pv"><label class="pck"><input type="checkbox"></label></div><div class="pk">DRS</div><div class="pv"><label class="pck"><input type="checkbox"></label></div><div class="pk">비고</div><div class="pv"></div></div>
     <div class="ph" style="border-top:1px solid var(--line);margin:0 18px;padding:14px 0 10px"><h3>약사 정보</h3></div>
     <div class="pgrid"><div class="pk">대표명</div><div class="pv">홍길동</div><div class="pk">핸드폰 번호</div><div class="pv">010-0000-0000</div><div class="pk">E-mail</div><div class="pv">sample@example.com</div><div class="pk">생년월일</div><div class="pv"></div></div></div>
   <div class="panel"><div class="ph"><h3>A/S 내역</h3><div class="right"><button class="btn sm pri">A/S 등록</button></div></div><div class="empty">데이터가 존재하지 않습니다.</div></div>
   <div class="panel"><div class="ph"><h3>메모</h3><div class="right"><button class="btn sm pri">등록하기</button></div></div><div class="empty">등록된 메모가 없습니다.</div></div>
 
-  <div class="panel" id="svcPanel"><div class="ph"><h3>약국 서비스 목록</h3><div class="right"><button class="btn sm">서비스등록</button></div></div>
+  <div class="panel" id="svcPanel"><div class="ph"><h3>약국 서비스 목록</h3><div class="right"><button class="btn pri">서비스등록</button></div></div>
     <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금 시작일</th><th class="num">과금액</th><th>서비스 상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
     <tbody><tr id="svcRow" style="cursor: pointer;"><td><b>굿팜 솔루션 (NEW)</b></td><td>2024-06-22</td><td>2024-06-22</td><td>2024-07-02</td><td>2024-08-05</td><td class="num">49,500</td><td>승인</td><td>서명 완료</td><td>이영업 · 2024-06-22</td></tr></tbody></table>
     <div class="opt" style="display:flex;gap:8px;align-items:center"><span style="font-size:12.5px;color:#5b6168;font-weight:600">옵션:</span><div class="chips" id="optChips"><span class="chip" data-go="svc">스마트 OCR</span><span class="chip" data-go="svc">굿팜 POS<span class="ind" title="개별 일정"></span></span><span class="chip dmo" id="stCell" data-go="svc">스마트2D<span class="s">데모</span><span class="p">2027-01 ~ 2027-02</span></span></div></div>
@@ -148,34 +148,34 @@
     <div class="opt" id="svcLog"><b style="color:#1f2328">서비스 변경 이력</b><table class="tbl" style="margin-top:6px"><thead><tr><th>일시</th><th>등록자</th><th>내용</th><th>변경 전</th><th>변경 후</th><th>적용 시작월</th></tr></thead><tbody><tr><td>2026-11-28 15:40</td><td>김운영</td><td><b>금액 할인 수정 · 굿팜 솔루션 (NEW)</b></td><td style="color:#8a9099;white-space:normal;min-width:150px">금액 할인 −5,500 [계약 할인]<br>월 청구액 55,000</td><td style="white-space:normal;min-width:180px">금액 할인 −11,000 [계약 할인] DRS 파머시 퍼스트 중복<br>월 청구액 49,500</td><td>2026년 12월 청구분</td></tr><tr><td>2026-07-28 15:40</td><td>이영업 (입력 김운영)</td><td><b>금액 할인 등록 · 굿팜 솔루션 (NEW)</b></td><td style="color:#8a9099;white-space:normal;min-width:150px">금액 할인 없음<br>월 청구액 60,500</td><td style="white-space:normal;min-width:180px">금액 할인 −5,500 [계약 할인] DRS 파머시 퍼스트 중복<br>월 청구액 55,000</td><td>2026년 8월 청구분</td></tr><tr><td>2024-08-03 11:20</td><td>이영업</td><td><b>결제 카드 등록 · 굿팜 솔루션 (NEW)</b></td><td style="color:#8a9099;white-space:normal;min-width:150px">결제 카드 없음</td><td style="white-space:normal;min-width:180px">결제 카드 신한카드 · 뒤 4자리 ****</td><td><span style="color:#8a9099">−</span></td></tr><tr><td>2024-06-22 09:30</td><td>이영업</td><td><b>서비스 등록 · 굿팜 솔루션 (NEW)</b></td><td style="color:#8a9099;white-space:normal;min-width:150px">없음</td><td style="white-space:normal;min-width:180px">옵션 스마트 OCR · 굿팜 POS<br>월 청구액 60,500</td><td>2024년 8월 청구분</td></tr></tbody></table></div>
     </div><div class="panel"><div class="ph"><h3>처방전 OCR 정보</h3><div class="right"><button class="btn sm pri">수정하기</button></div></div><div class="kvg"><div class="k">사용중인 OCR 엔진</div><div>지킴</div><div class="k"></div><div></div></div></div>
   <div class="panel"><div class="ph"><h3>태블릿 정보</h3><div class="right"><button class="btn sm pri">태블릿 등록</button></div></div><div class="empty">데이터가 존재하지 않습니다.</div></div>
-  <div class="panel"><div class="ph"><h3>VAN 가맹점</h3></div><div class="kvg"><div class="k">가맹점</div><div>○○페이 (직접 가맹)</div><div class="k">갯수</div><div>1</div></div></div>
-  <div class="panel" id="subPanel"><div class="ph"><h3>정기 결제</h3><div class="right"><button class="btn sm" id="manualBtn" data-go="manual" style="background:#1f2a44;color:#fff;border-color:#1f2a44">수기 결제</button><button class="btn sm pri">카드 등록</button></div></div>
+  <div class="panel" id="vanPanel"><div class="ph"><h3>VAN 가맹점</h3><div class="right"><button class="btn sm pri" data-van="1">수정하기</button></div></div><div class="kvg"><div class="k">가맹점</div><div>○○페이 (직접 가맹)</div><div class="k">갯수</div><div>1</div><div class="k">관리 업체</div><div>관리 업체 A</div><div class="k">약정 만료일</div><div>2028-06-30</div></div></div>
+  <div class="panel" id="subPanel"><div class="ph"><h3>정기 결제</h3><div class="right"><button class="btn navy" id="manualBtn" data-go="manual">수기 결제</button><button class="btn sm pri">카드 등록</button></div></div>
     <div class="kvg"><div class="k">결제 방식 <span style="color:#e5484d">*</span></div><div>수기 정기 결제(레거시)</div><div class="k">결제카드정보</div><div>신한카드 · 뒤 4자리 ****</div></div></div>
-  <div class="panel" id="histPanel"><div class="ph"><h3>정기 결제 내역 <span class="sub">전체 8</span></h3><span class="st fail" id="unpaidSum">미결제 1개월 · 2026-09</span><div class="right"><button class="btn sm" onclick="location.href='index.html#pay'">약국 결제 관리</button></div></div>
+  <div class="panel" id="histPanel"><div class="ph"><h3>정기 결제 내역 <span class="sub">전체 8</span></h3><span class="st fail" id="unpaidSum">미결제 1개월 · 2026-09</span><div class="right"><button class="btn line" onclick="location.href='index.html#pay'">약국 결제 관리</button></div></div>
     
     <table class="tbl" id="hTbl"><thead><tr><th>과금일</th><th>결제 방식</th><th>청구월</th><th>결제 상태</th><th>실패사유</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 취소 사유</th><th class="ctr">결제 취소</th></tr></thead>
     <tbody><tr data-id="7"><td>2027-01-06 11:20</td><td><span class="wy">수기</span></td><td>2027-01</td><td><span class="st ok">성공</span></td><td></td><td class="num">45,000</td><td class="num">4,500</td><td class="num">49,500</td>
       <td class="num"></td>
       <td style="white-space:normal;min-width:180px;max-width:230px"><span class="ctag">취소 후 재결제</span>1월분 · 파머시 퍼스트 해지 반영<span class="hint"> · 등록자 김운영</span></td>
-      <td class="ctr"><button class="btn sm line" data-cancel="7">결제 취소</button></td></tr><tr data-id="6"><td>2027-01-05 10:02</td><td><span class="wy">정기</span></td><td>2027-01</td><td><span class="st cx">취소 완료</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
+      <td class="ctr"><button class="btn sm" data-cancel="7">결제 취소</button></td></tr><tr data-id="6"><td>2027-01-05 10:02</td><td><span class="wy">정기</span></td><td>2027-01</td><td><span class="st cx">취소 완료</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"><span class="red">−71,500</span><div class="hint cxd">01-06 11:15</div></td>
       <td style="white-space:normal;min-width:180px;max-width:230px">1월 서비스 이용료<div class="rs"><b>취소</b> <span class="ctag">과다 청구</span>파머시 퍼스트 12월 해지 미반영<span class="hint"> · 등록자 김운영</span></div></td>
       <td class="ctr"></td></tr><tr data-id="5"><td>2026-12-08 14:21</td><td><span class="wy">수기</span></td><td>2026-12</td><td><span class="st ok">성공</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"></td>
       <td style="white-space:normal;min-width:180px;max-width:230px"><span class="ctag">미납분 결제</span>12월분 · 카드 한도 초과 후 결제<span class="hint"> · 등록자 김운영</span></td>
-      <td class="ctr"><button class="btn sm line" data-cancel="5">결제 취소</button></td></tr><tr data-id="4"><td>2026-12-05 10:02</td><td><span class="wy">정기</span></td><td>2026-12</td><td><span class="st fail">실패</span></td><td>기타오류(8326 : 사용 한도 초과)</td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
+      <td class="ctr"><button class="btn sm" data-cancel="5">결제 취소</button></td></tr><tr data-id="4"><td>2026-12-05 10:02</td><td><span class="wy">정기</span></td><td>2026-12</td><td><span class="st fail">실패</span></td><td>기타오류(8326 : 사용 한도 초과)</td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"></td>
       <td style="white-space:normal;min-width:180px;max-width:230px">12월 서비스 이용료</td>
       <td class="ctr"></td></tr><tr data-id="3"><td>2026-11-05 10:03</td><td><span class="wy">정기</span></td><td>2026-11</td><td><span class="st ok">성공</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"></td>
       <td style="white-space:normal;min-width:180px;max-width:230px">11월 서비스 이용료</td>
-      <td class="ctr"><button class="btn sm line" data-bank="3">수기 취소 처리</button></td></tr><tr data-id="2"><td>2026-10-05 10:04</td><td><span class="wy">정기</span></td><td>2026-10</td><td><span class="st cx">취소 완료</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
+      <td class="ctr"><button class="btn sm" data-cancel="3">결제 취소</button></td></tr><tr data-id="2"><td>2026-10-05 10:04</td><td><span class="wy">정기</span></td><td>2026-10</td><td><span class="st cx">취소 완료</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"><span class="red">−71,500</span><div class="hint cxd">10-05 14:30</div></td>
       <td style="white-space:normal;min-width:180px;max-width:230px">10월 서비스 이용료<div class="rs"><b>취소</b> <span class="ctag">중복 결제</span>같은 날 두 번 결제<span class="hint"> · 등록자 김운영</span></div></td>
       <td class="ctr"></td></tr><tr data-id="1"><td>2026-10-05 10:02</td><td><span class="wy">정기</span></td><td>2026-10</td><td><span class="st ok">성공</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"></td>
       <td style="white-space:normal;min-width:180px;max-width:230px">10월 서비스 이용료</td>
-      <td class="ctr"><button class="btn sm line" data-bank="1">수기 취소 처리</button></td></tr><tr data-id="0"><td>2026-09-05 10:03</td><td><span class="wy">정기</span></td><td>2026-09 <span class="st fail">미결제</span></td><td><span class="st fail">실패</span></td><td>기타오류(8324 : 거래 정지 카드)</td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
+      <td class="ctr"><button class="btn sm" data-cancel="1">결제 취소</button></td></tr><tr data-id="0"><td>2026-09-05 10:03</td><td><span class="wy">정기</span></td><td>2026-09 <span class="st fail">미결제</span></td><td><span class="st fail">실패</span></td><td>기타오류(8324 : 거래 정지 카드)</td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"></td>
       <td style="white-space:normal;min-width:180px;max-width:230px">9월 서비스 이용료</td>
       <td class="ctr"></td></tr></tbody></table></div><div class="panel"><div class="ph"><h3>PayApp 정보</h3><div class="right"><button class="btn sm pri">등록</button></div></div><div class="kvg"><div class="k">연동 Key</div><div>••••</div><div class="k">PayApp ID</div><div>sample</div></div></div></div>
