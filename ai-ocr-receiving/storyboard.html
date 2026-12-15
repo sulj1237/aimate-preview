@@ -404,9 +404,10 @@ var CNT=[
       ['일자 · 작업자','<span class=sl>일자 : 오늘(캘린더로 변경)</span><span class=sl>작업자 기본값 : 로그인 사용자 — 다른 작업자로 바꿀 수 있다</span>']]},
 
 {id:'CNT-01-004',nm:'AI 입고장 화면 · 품목 표',tg:'new',wide:1,crop:['.bf-items','.bf-total','#rows','.bf-foot'],setup:function(w,d){ w.openPop(); w.pickDoc('A'); },
- marks:['#itHead th[data-c="vat"]','.tipwrap#tipWrap','#vatAll','.bf-total','#rows tr.need td.c-chk','#itHead th[data-c="name"]','#rows tr:first-child .trash'],
- d:[['부가세 열','품목마다 포함 · 별도 · 비과세 선택. 머리글 (?)에 부가세별 사입가 계산 설명.'],
+ marks:['#itHead th[data-c="vat"]','.tipwrap#tipWrap','#vatTip','#vatAll','.bf-total','#rows tr.need td.c-chk','#itHead th[data-c="name"]','#rows tr:first-child .trash'],
+ d:[['부가세 열','품목마다 포함 · 별도 · 비과세 선택.'],
     ['(?) 색 도움말','<span class=sl>붉은색 : 확인 필요 — 못 읽은 값 / 평균과 차이가 큰 단가 · 수량 / 찾지 못한 상품 · 거래처 / 판별하지 못한 부가세</span><span class=sl>파란색 : 명세표에 VAT가 없어 계산으로 채운 공급가 · VAT</span>'],
+    ['(?) 부가세 도움말','[부가세 일괄 적용] 왼쪽. 누르면 포함 · 별도 · 비과세별로 사입가에 들어가는 값이 보인다.'],
     ['[부가세 일괄 적용]','모든 품목 부가세를 한 번에 바꾼다.'],
     ['합계','품목 합계(부가세 반영). 품목을 고치거나 지우면 다시 계산.'],
     ['붉은 칸','확인이 필요한 칸 — 원본을 보고 직접 고친다.<span class=sl>빈 붉은 칸 : 읽지 못한 값</span><span class=sl>고친 칸 : 붉은색이 없어진다</span><span class=sl>연한 붉은 칸(—) : 붉은 칸을 고치면 채워지는 칸 — 상품을 연결하면 약품코드 · 바코드 · 유형 · 제조사, 수량을 넣으면 금액 · 공급가 · VAT</span>'],
