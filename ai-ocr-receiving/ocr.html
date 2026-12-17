@@ -986,13 +986,13 @@
           <div class="rvbar"><button class="rvre" id="phRe" onclick="phRetake()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>다시 찍기</button><button class="rvre rvnx" onclick="phNext()">＋ 명세표 추가</button><button class="abtn rvup" id="phUp" onclick="phUp()">3장 올리기</button></div>
           <div class="ptoast" id="phToast"></div>
           <div class="phmask" id="phDelAsk"><div class="phsheet">
-            <div class="t">이 사진을 삭제할까요?</div>
-            <div class="d">삭제한 사진은 되돌릴 수 없어요.</div>
+            <div class="t">이 사진을 삭제하시겠습니까?</div>
+            <div class="d">삭제한 사진은 되돌릴 수 없습니다.</div>
             <div class="bb"><button style="border:1px solid var(--line);background:#fff;color:#333" onclick="phDelNo()">취소</button><button style="border:none;background:var(--teal);color:#fff" onclick="phDelOk()">삭제</button></div>
           </div></div>
           <div class="phmask" id="phLeave"><div class="phsheet">
-            <div class="t">사진을 올리지 않고 나갈까요?</div>
-            <div class="d">찍은 사진 <b id="phLeaveN">2</b>장은 앱에서 지워져요.</div>
+            <div class="t">사진을 올리지 않고 나가시겠습니까?</div>
+            <div class="d">찍은 사진 <b id="phLeaveN">2</b>장은 앱에서 삭제됩니다.</div>
             <div class="bb"><button style="border:1px solid var(--line);background:#fff;color:#333" onclick="leaveOk()">나가기</button><button style="border:none;background:var(--teal);color:#fff" onclick="leaveNo()">계속 올리기</button></div>
           </div></div>
         </div></div>
@@ -1007,10 +1007,10 @@
           <div class="rvbar"><button class="rvre"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>다시 찍기</button><button class="rvre rvnx">＋ 명세표 추가</button><button class="abtn rvup">3장 올리기</button></div>
           <div class="dmask"><div class="dmodal">
             <div class="okic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <h4>거래명세표 3장을 올렸어요</h4>
-            <p>PC(클라이언트 3.0)에서 검수·반영 처리를 진행해 주세요.</p>
+            <h4>거래명세표 3장을 올렸습니다.</h4>
+            <p>클라이언트 3.0에서 검수 후 반영해 주세요.</p>
             <div class="m-path">클라이언트 3.0 › 재고운영 › [AI 입고장]</div>
-            <div class="m-note">*검수 시간 최대 5분 소요</div>
+            <div class="m-note">* AI 검수는 최대 5분 걸립니다.</div>
             <div class="m-bb"><button class="m-list" onclick="toast('④ 거래명세표 목록으로 이동합니다')">목록 보기</button><button class="m-ok" onclick="toast('모달을 닫고 들어온 화면으로 돌아갑니다')">확인</button></div>
           </div></div>
         </div></div>
@@ -1377,7 +1377,7 @@ function phRetake(){ toast(document.getElementById('phCur').textContent+'번째 
 var phDelI=-1;
 function phDel(i){ phDelI=i; document.getElementById('phDelAsk').classList.add('on'); }
 function phDelNo(){ document.getElementById('phDelAsk').classList.remove('on'); }
-function phDelOk(){ phDelNo(); if(phDelI<0) return; PH.splice(phDelI,1); phDelI=-1; phRender(); toast('1장을 지웠어요'); }
+function phDelOk(){ phDelNo(); if(phDelI<0) return; PH.splice(phDelI,1); phDelI=-1; phRender(); toast('1장이 삭제되었습니다.'); }
 // [명세표 추가] — 스캐너를 다시 열어 찍은 장을 뒤에 더한다
 function phNext(){ toast('스캐너가 열려요 · [다음]하면 찍은 장이 뒤에 더해져요'); }
 function phUp(){ toast('거래명세표 '+PH.length+'장을 올렸습니다 · ③ 완료 모달이 뜹니다'); }
