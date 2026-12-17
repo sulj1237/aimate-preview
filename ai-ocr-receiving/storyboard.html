@@ -153,7 +153,7 @@ var APP=[
  pol:[['여러 장 · 여러 명세표','이 화면에서는 찍은 사진이 한 장씩 따로 보이고, 그대로 올린다 — 처방전 스캔(Android)과 같은 방식. 1차 : 사진 한 장 = 명세표 1건으로 클라이언트 AI 입고장에 내려간다(Q10).'],
       ['같은 명세표 기준','<span class="advk">추후 고도화</span>여러 장짜리 명세표를 1건으로 묶는 기준(정책서 §7~§15).<span class=sl>자동 묶기 : 한 번에 올린 사진 중 공급자(사업자번호, 못 읽으면 상호) · 거래명세표 번호 · 거래일자가 모두 같고 서로 충돌이 없는 장</span><span class=sl>장 순서 : 인쇄된 페이지 표기(1/2 · 2/2) 순서, 표기가 없으면 올린 순서</span><span class=sl>근거가 부족한 장 : 번호가 없거나 일부만 읽힘 · 공급자 · 거래일자만 같음 → 자동으로 묶지 않고 따로 둔다 — 약사가 원본을 보고 [장 옮기기]로 합친다</span><span class=sl>묶는 범위 : 한 번에 올린 사진 안에서만 — 따로 올린 사진끼리는 합치지 않고, 클라이언트 [장 옮기기]로 합친다</span>'],
       ['올리기','[N장 올리기]를 누르면 바로 올리고, 끝나면 완료 모달(APP-01-007)이 뜬다. 올리지 못하면 APP-03-001.'],
-      ['올리기 실패','사진을 그대로 두고 <q>거래명세표를 올리지 못했습니다. 네트워크를 확인하고 다시 올려 주세요.</q> 토스트, 버튼은 다시 누를 수 있다(APP-03-001 · Q59).'],
+      ['올리기 실패','사진을 그대로 두고 <q>올리지 못했습니다. 다시 시도해 주세요.</q> 토스트, 버튼은 다시 누를 수 있다(APP-03-001 · Q59).'],
       ['촬영 후 확인','찍자마자 올리지 않고 이 화면에서 확인한 뒤 올린다 — 제대로 찍혔는지 보고 올리고, 촬영 완료와 업로드 완료를 완료 모달로 구분한다(Q57).'],
       ['사진 보관','찍은 사진은 앱 임시 공간에만 둔다. 올린 뒤 · 나가기 뒤에 지운다.']]},
 
@@ -352,9 +352,9 @@ var APP=[
  pol:[['고도화','<span class="advk">추후 고도화</span>앱 거래명세표 목록 · 조회는 2차(고도화) 개발 — 1차 앱은 거래명세표 올리기까지.'],
       ['상황','거래명세표 목록에 들어올 때 네트워크 · 서버 오류로 목록을 받지 못했을 때.']]},
 
-{id:'APP-03-001',nm:'올리기 실패 (네트워크)',tg:'new',cap:'②',setup:function(w,d){ var t=d.getElementById('phToast'); t.textContent='거래명세표를 올리지 못했습니다. 네트워크를 확인하고 다시 올려 주세요.'; t.classList.add('on'); },
+{id:'APP-03-001',nm:'올리기 실패 (네트워크)',tg:'new',cap:'②',setup:function(w,d){ var t=d.getElementById('phToast'); t.textContent='올리지 못했습니다. 다시 시도해 주세요.'; t.classList.add('on'); },
  marks:['#phToast','#phUp'],
- d:[['토스트','<q>거래명세표를 올리지 못했습니다. 네트워크를 확인하고 다시 올려 주세요.</q> — 3초 뒤 사라진다.'],
+ d:[['토스트','<q>올리지 못했습니다. 다시 시도해 주세요.</q> — 2초 뒤 사라진다.'],
     ['[N장 올리기]','찍은 사진은 그대로 두고 다시 누를 수 있다.']],
  pol:[['상황','네트워크가 끊기거나 서버 오류로 올리지 못한 경우(Q59). 사진은 앱 임시 공간에 남는다.']]},
 {id:'APP-03-002',nm:'거래명세표 목록 — 올린 건 없음',tg:'adv',cap:'④',setup:function(w,d){ var b=d.getElementById('aTh1')?null:null; var ph=d.__sbRoot; var ab=ph.querySelector('.abody'); ph.querySelectorAll('.lcard').forEach(function(c){ c.remove(); }); ph.querySelector('.mcnt').innerHTML='전체 <b>0</b>건'; ph.querySelector('.chips').innerHTML='<span class=\'on\'>전체 0</span><span>작성 전 0</span><span>작성 완료 0</span>'; ab.insertAdjacentHTML('beforeend','<div class=\'aempty\'><b>올린 거래명세표가 없습니다.</b>거래명세표를 찍어 올리면 여기에 표시됩니다.</div>'); },
