@@ -873,6 +873,7 @@
   #srchPop td.n{text-align:right}
   #srchPop td.c{text-align:center}
   #srchPop tr.sel td{background:#b8f1e9}
+  #srchPop .pcb{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid #f0c36d;border-radius:3px;background:#fff8e6;color:#8a5a00;font-size:11px;font-weight:700;line-height:16px}
   #srchPop tr.ph td{color:#999;text-align:center;cursor:default;border:0}
   #srchPop .sxh2{font-size:15px;font-weight:700;padding:18px 14px 8px}
   #srchPop .sxf{display:flex;align-items:center;gap:8px;background:#f6f7f9;padding:12px 14px;margin-top:14px}
@@ -930,7 +931,7 @@
 <div class="doc">
   <div class="doc-head">
     <h1>AI OCR 입고장 작성 <span style="font-size:12px;color:var(--new);font-weight:800">[신규]</span></h1>
-    <p>약사앱에서 거래명세표를 촬영해 올리면 굿팜 자체 OCR 엔진으로 읽고, AI가 입고장을 작성해 클라이언트로 내려 줍니다. 상품명·거래처는 기존 입고장에 가장 많이 작성된 값으로 고쳐 두고, 단가·수량은 읽은 값 그대로 두고 평균과 차이가 크면 안내합니다. 약사는 클라이언트에서 원본과 대조해 검수한 뒤 반영하고, 반영한 입고장이 다음 보정·평균 비교의 기준이 됩니다.</p>
+    <p>약사앱에서 거래명세표를 촬영해 올리면 굿팜 자체 OCR 엔진으로 읽고, AI가 입고장을 작성해 클라이언트로 내려 줍니다. 상품은 약사가 전에 연결한 같은 표기로 자동 연결해 두고, 단가·수량은 읽은 값 그대로 두고 평균과 차이가 크면 안내합니다. 약사는 클라이언트에서 원본과 대조해 검수한 뒤 반영하고, 반영한 입고장이 다음 평균 비교와 학습의 기준이 됩니다.</p>
   </div>
   <div class="vtabs">
     <button class="vtab on" id="tabA" onclick="setView('A')">① 약사앱 (APP) · 올리기 · 조회</button>
@@ -1268,11 +1269,11 @@ var DOCS = {
   A:{t:"2026-11-05 14:10", name:"○○약품(주)", biz:"123-45-67890", ceo:"홍○○", date:"2026-11-05", no:"1627", printed:"2026/11/05 13:58:42", rep:"이○○", pages:1, sup:1754920, tax:175492, tot:1930412, st:"chk", items:[
     {code:"643605150", mk:"녹십자", raw:"다비듀오정", name:"다비듀오정", spec:"10/5/30T", qty:10, price:24090, st:"ok", avgP:24090, avgQ:2, nH:6, exp:"2028-03-31", lot:"GC24117"},
     {code:"670304500", mk:"코오롱", raw:"로미젯정", name:"로미젯정", spec:"10/5/30T", qty:3, price:16500, st:"ok", avgP:16500, avgQ:3, nH:5, exp:"2027-11-30", lot:"KL0921"},
-    {code:"DA00012345", bc:"8806011401017", mk:"동아제약", raw:"벅커스디", name:"박카스디", spec:"100ml×10병", qty:5, price:5000, st:"hist", n:9, m:9, avgP:5000, avgQ:5, nH:9, exp:"2027-06-30", lot:"DB6051"},
-    {code:"642104820", mk:"유한양행", raw:"642104820유한양:로수바미브정(P)", name:"로수바미브정(P)", spec:"10/10/30T", qty:4, price:36180, st:"hist", n:5, m:5, avgP:36180, avgQ:4, nH:5, exp:"2028-01-31", lot:"YH25034"},
+    {code:"DA00012345", bc:"8806011401017", mk:"동아제약", raw:"벅커스디", name:"박카스디", spec:"100ml×10병", qty:5, price:5000, st:"learn", ld:"10/21", lc:9, avgP:5000, avgQ:5, nH:9, exp:"2027-06-30", lot:"DB6051"},
+    {code:"642104820", mk:"유한양행", raw:"642104820유한양:로수바미브정(P)", name:"로수바미브정(P)", spec:"10/10/30T", qty:4, price:36180, st:"learn", ld:"10/21", lc:5, avgP:36180, avgQ:4, nH:5, exp:"2028-01-31", lot:"YH25034"},
     {code:"642104810", mk:"유한양행", raw:"42104810유한양로수바미브정(P)", name:"로수바미브정(P)", spec:"10/5/30T", qty:10, price:25890, st:"learn", ld:"10/21", lc:3, avgP:25890, avgQ:8, nH:4, exp:"2028-02-29", lot:"YH25041"},
     {code:"644914960", mk:"종근당", raw:"리바로젯정(P)", name:"리바로젯정(P)", spec:"2/10/30T", qty:14, price:43140, st:"ok", avgP:43140, avgQ:14, nH:7, exp:"2028-05-31", lot:"CK2512A"},
-    {code:"642204420", mk:"부광", raw:"642204420부광 씬지로이드정", name:"씬지로이드정", spec:"0.025/100T", qty:1, price:3580, st:"hist", n:3, m:3, avgP:3580, avgQ:1, nH:3, exp:"2028-09-30", lot:"1164034"},
+    {code:"642204420", mk:"부광", raw:"642204420부광 씬지로이드정", name:"씬지로이드정", spec:"0.025/100T", qty:1, price:3580, st:"learn", ld:"10/21", lc:3, avgP:3580, avgQ:1, nH:3, exp:"2028-09-30", lot:"1164034"},
     {code:"668903060", mk:"엘지화학", raw:"제미메트서방정", name:"제미메트서방정", spec:"25/1000/56T", qty:null, pq:4, price:26208, amt:104832, st:"ok", avgP:26208, avgQ:4, nH:6, exp:"2027-12-31", lot:"LG8E047"},
     {code:"641606130", mk:"대웅제약", raw:"크레젯정(병)", name:"크레젯정(병)", spec:"10/10/30T", qty:7, price:33180, st:"ok", avgP:24060, avgQ:7, nH:8, exp:"2028-04-30", lot:"DW25118"},
     {code:"642105480", mk:"유한양행", raw:"1942105480유한양 트루셋정", name:"1942105480유한양 트루셋정", pn:"트루셋정 40/5/12.5mg", spec:"40/5/12.5/30T", qty:12, price:22230, st:"chk", exp:"2028-06-30", lot:"YH25092"}]},
@@ -1429,8 +1430,11 @@ function sxBtns(){ document.getElementById('sxReg').disabled=sxSel==null; }
 function runSrch(){
   var q=document.getElementById('srchQ').value.replace(/\s|\(.*?\)/g,'').slice(0,3);
   var r=CAT.filter(function(c){ return !q || c.name.replace(/\s/g,'').indexOf(q)>=0 || c.code.indexOf(q)>=0; });
-  sxSel=null; sxBtns();
-  document.getElementById('srchRows').innerHTML=r.length?r.map(function(c){ var k=CAT.indexOf(c), jo=/^\d/.test(c.code); return '<tr onclick="sxPick('+k+',this)"><td>'+c.code+'</td><td>'+c.name+'</td><td>'+c.mk+'</td><td class="c">'+(jo?'조제':'판매')+'</td><td class="c">약품</td><td class="n">'+fmt(c.stock||(c.code.length*100+300))+'</td><td class="n"></td><td>적정</td></tr>'; }).join(''):'<tr class="ph"><td colspan="8">검색 결과가 없습니다 · [상품 등록]으로 등록해 주세요</td></tr>';
+  sxSel=null;
+  // 학습한 표기와 비슷하게 읽힌 품목 — 학습한 상품을 맨 위 후보로 선택해 둔다(정책서 §16)
+  var pc=items[srchI]&&items[srchI].pc, pk=-1; if(pc){ pk=CAT.findIndex(function(c){ return c.code===pc; }); if(pk>=0){ r=[CAT[pk]].concat(r.filter(function(c){ return c!==CAT[pk]; })); sxSel=pk; } }
+  sxBtns();
+  document.getElementById('srchRows').innerHTML=r.length?r.map(function(c){ var k=CAT.indexOf(c), jo=/^\d/.test(c.code), cd=k===pk; return '<tr'+(cd?' class="cand sel"':'')+' onclick="sxPick('+k+',this)"><td>'+c.code+'</td><td>'+c.name+(cd?'<span class="pcb">학습 후보</span>':'')+'</td><td>'+c.mk+'</td><td class="c">'+(jo?'조제':'판매')+'</td><td class="c">약품</td><td class="n">'+fmt(c.stock||(c.code.length*100+300))+'</td><td class="n"></td><td>적정</td></tr>'; }).join(''):'<tr class="ph"><td colspan="8">검색 결과가 없습니다 · [상품 등록]으로 등록해 주세요</td></tr>';
 }
 function sxPick(k,tr){ sxSel=k; document.querySelectorAll('#srchRows tr').forEach(function(r){ r.classList.remove('sel'); }); tr.classList.add('sel'); sxBtns(); }
 function sxRegister(){ if(sxSel==null) return; var it=items[srchI], c=CAT[sxSel];
@@ -1445,7 +1449,7 @@ function render(){
   items.forEach(function(it,i){
     var ok=it.qty!=null&&it.price!=null, amt=ok?it.qty*it.price:null;
     if(ok) sum+=amt; else blank++;
-    if(it.st==='hist'&&!it.edited) nh++; if(need(it)) nc++; if(warnP(it)||warnQ(it)) nw++;
+    if(need(it)) nc++; if(warnP(it)||warnQ(it)) nw++;
     var ty=typeOf(it), vs=ok?vatSplit(it,amt):null; if(vs) tot+=vs[0]+vs[1];
     var C={
       vat:'<td'+(it.vat?'':' class="c-chk"')+'><select data-i="'+i+'" data-k="vat">'+(it.vat?'':'<option value="" selected>선택</option>')+['포함','별도','비과세'].map(function(o){ return '<option'+(it.vat===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select></td>',
