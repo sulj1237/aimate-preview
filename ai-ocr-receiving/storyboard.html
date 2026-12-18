@@ -90,9 +90,9 @@ function sbCToast(d,txt){ var p=txt.split(' · '), b=d.getElementById('msgBody')
 function sbSpin(d,el,txt){ if(!el) return; if(!d.getElementById('sbspin')){ var st=d.createElement('style'); st.id='sbspin'; st.textContent='.sbsp{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;margin-right:7px;vertical-align:-2px}'; d.head.appendChild(st); } el.innerHTML='<span class="sbsp"></span>'+txt; el.style.opacity='.8'; el.style.pointerEvents='none'; }
 var APP=[
 {id:'APP-01-001',nm:'홈 · AI 입고장 작성',tg:'new',src:'design/home.html',
- marks:['.ai-in','.ai-in .beta'],
+ marks:['.ai-in','.ai-in .gp-beta'],
  d:[['AI 입고장 작성 카드','매장관리 섹션 2칸 격자의 첫 칸 — 전자가격표 매핑 · 상품관리 · 실재고 관리와 같은 크기로 2 × 2로 놓는다.<span class=sl>처음 누름 : 베타 안내 모달(APP-01-008)</span><span class=sl>안내를 확인한 뒤 : 문서 스캐너가 바로 열린다</span>'],
-    ['베타 배지','카드 이름 옆 <q>베타</q>. 베타 기간 동안 늘 보이고, 정식 출시 때 뺀다(정책서 §17 · Q80).']],
+    ['베타 배지','카드 이름 옆 <q>베타</q> — GP 베타 배지(높이 20 · 글자 12 SemiBold · 연한 민트 바탕 · 모서리 4, 누를 수 없음). 베타 기간 동안 늘 보이고, 정식 출시 때 뺀다(정책서 §17 · Q80).']],
  nx:'카드 → APP-01-008(처음 한 번) · APP-01-002'},
 
 {id:'APP-01-008',nm:'베타 안내 모달',tg:'new',src:'design/home.html',
@@ -100,9 +100,9 @@ var APP=[
  d:[['제목',"<q>AI 입고장 작성은 베타 기능입니다.</q>"],
     ['내용',"<span class=sl><q>거래명세표를 촬영하면 AI가 입고장 초안을 작성합니다.</q></span><span class=sl><q>일부 내용이 빠지거나 잘못 읽힐 수 있습니다.</q></span><span class=sl><q>클라이언트 3.0에서 원본과 비교해 확인한 뒤 [반영]해 주세요.</q></span> 본문 16 이상 · 버튼 높이 48 이상"],
     ['[취소]','모달을 닫고 홈에 머문다. 다음에 카드를 누르면 다시 뜬다.'],
-    ['[확인하고 촬영하기]','확인했다고 기록하고 문서 스캐너(APP-01-002)를 연다.']],
- nx:'[취소] → APP-01-001 · [확인하고 촬영하기] → APP-01-002',
- pol:[['뜨는 때','약사 계정마다 처음 한 번 — [확인하고 촬영하기]를 누른 계정은 앱을 다시 켜거나 다른 휴대폰으로 로그인해도 바로 스캐너가 열린다(정책서 §17).'],
+    ['[확인]','확인했다고 기록하고 문서 스캐너(APP-01-002)를 연다.']],
+ nx:'[취소] → APP-01-001 · [확인] → APP-01-002',
+ pol:[['뜨는 때','약사 계정마다 처음 한 번 — [확인]를 누른 계정은 앱을 다시 켜거나 다른 휴대폰으로 로그인해도 바로 스캐너가 열린다(정책서 §17).'],
       ['다시 뜨는 때','안내 내용을 크게 바꿔 안내 버전을 올렸을 때 한 번 더 뜬다.'],
       ['정식 출시','서버 설정에서 베타를 끄면 앱 업데이트 없이 모달과 홈 베타 배지가 사라진다. 촬영사진 검수의 검수 안내 줄(APP-01-005)은 그대로 둔다(Q82).'],
       ['확인의 뜻','베타 안내를 읽었다는 기록이다. 명세표 검수는 클라이언트 [반영]으로 따로 한다.'],
@@ -384,9 +384,9 @@ var APP=[
 var CNT=[
 {id:'CNT-01-001',nm:'재고운영 · [AI 입고장 n] 탭',tg:'chg',crop:['.ctb','.tx-tabs','#aiPop .pinfo','#aiPop .col-list .pane-h'],setup:function(w){ w.openPop(); w.pickDoc('A'); },
  
- marks:['#aiTab@bp','#aiTab .cbeta'],
+ marks:['#aiTab@bp','#aiTab .gp-beta'],
  d:[['[AI 입고장 n] 탭','재고운영 탭 줄에서 숨긴 [자동 입고] 탭 자리. 선택하면 탭 아래에 AI 입고장 화면(CNT-01-003)이 열린다 — 처음 한 번은 베타 안내(CNT-01-010)가 먼저 뜬다.<span class=sl>배지 n : 아직 검수하지 않은 명세표 수 — AI 검수가 끝나 반영 전인 건만 센다. AI 입고장 화면에 들어와도 그대로 남는다</span><span class=sl>AI 검수중 : 배지에 세지 않는다(끝나면 더해진다)</span><span class=sl>반영 · 삭제 : 그만큼 줄어든다 · 모두 끝나면 0(CNT-03-004)</span><span class=sl>ⓘ : 마우스를 올리면 도움말 툴팁(CNT-01-002)</span>'],
-    ['베타 표시','탭 이름 옆 <q>베타</q>. 베타 기간 동안 늘 보이고, 정식 출시 때 뺀다(정책서 §17 · Q80).']],
+    ['베타 표시','탭 이름 옆 <q>베타</q> — GP 베타 배지 클라이언트 크기(높이 18 · 글자 12.5 SemiBold, Figma badge_h18_beta). 베타 기간 동안 늘 보이고, 정식 출시 때 뺀다(정책서 §17 · Q80).']],
  nx:'[AI 입고장] 탭 → CNT-01-010(처음 한 번) · CNT-01-003 · ⓘ hover → CNT-01-002',
  pol:[['메뉴 위치','기존 [자동 입고] 탭은 사용률이 낮아 숨기고, 그 자리를 [AI 입고장] 탭으로 대체한다(Q55 · Q60).'],
       ['n이 0일 때','<span class="ask">확인 필요</span><span class=sl>안 1 : 배지 없이 탭만 보인다(CNT-03-004)</span><span class=sl>안 2 : 0 배지 표시</span>'],

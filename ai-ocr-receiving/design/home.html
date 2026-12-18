@@ -6,16 +6,17 @@
 <title>홈 · AI 입고장 작성 진입</title>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet" />
 <link href="ds.css" rel="stylesheet" />
+<link href="beta-badge.css" rel="stylesheet" />
 <style>
   /* 실제 약사님용앱 홈(2026-12-18 캡처) 기준 */
-  .device{background:#F5F6F8;position:relative}
-  .statusbar{background:#F5F6F8}
-  .hbar{height:60px;padding:0 18px;flex-shrink:0;display:flex;align-items:center;gap:8px;background:#F5F6F8}
-  .logo{display:inline-flex;align-items:center;gap:5px;font-size:25px;font-weight:900;letter-spacing:-0.05em;color:#5CC2B5}
+  .device{background:#F7F8F9;position:relative}
+  .statusbar{background:#F7F8F9}
+  .hbar{height:60px;padding:0 18px;flex-shrink:0;display:flex;align-items:center;gap:8px;background:#F7F8F9}
+  .logo{display:inline-flex;align-items:center;gap:5px;font-size:25px;font-weight:900;letter-spacing:-0.05em;color:#23C5BE}
   .logo .mk{width:24px;height:22px}
-  .logo .tag{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:3px 6px;border-radius:5px;background:#5CC2B5;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:-0.02em}
-  .logo .tag i{width:12px;height:12px;border-radius:3px;background:#fff;display:inline-grid;place-items:center;color:#5CC2B5;font-style:normal;font-size:11px;font-weight:900;line-height:1}
-  .scroll{background:#F5F6F8;padding-bottom:110px}
+  .logo .tag{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:3px 6px;border-radius:5px;background:#23C5BE;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:-0.02em}
+  .logo .tag i{width:12px;height:12px;border-radius:3px;background:#fff;display:inline-grid;place-items:center;color:#23C5BE;font-style:normal;font-size:11px;font-weight:900;line-height:1}
+  .scroll{background:#F7F8F9;padding-bottom:110px}
   .sect{padding:18px 16px 4px}
   .sect-t{font-size:21px;font-weight:800;color:#1F2328;letter-spacing:-0.03em;margin:0 0 14px}
   .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -23,23 +24,22 @@
   .grid2+.grid2{margin-top:12px}
   .tile .ic{width:34px;height:34px;display:grid;place-items:center}
   .tile .nm{white-space:nowrap;font-size:16px;font-weight:500;color:#33383E;letter-spacing:-0.02em}
-  .tile .nm .beta{display:inline-block;margin-left:5px;padding:2px 8px;border-radius:6px;background:#E3F4F1;color:#08756C;font-size:12.5px;font-weight:700;vertical-align:1px;letter-spacing:0}
   .tabbar{position:absolute;left:20px;right:20px;bottom:22px;height:62px;padding:4px;border-radius:32px;background:rgba(255,255,255,.92);border:1px solid #E3E5E9;box-shadow:0 6px 20px -8px rgba(20,30,40,.18);display:grid;grid-template-columns:repeat(4,1fr);z-index:20}
   .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;color:#BCC0C7;font-size:12.5px;font-weight:500}
-  .tab.active{background:#ECEDF0;color:#5CC2B5;font-weight:600}
+  .tab.active{background:#ECEDF0;color:#23C5BE;font-weight:600}
   /* 베타 안내 모달(처음 한 번) — 정책서 §17 */
   .bmask{position:absolute;inset:0;z-index:30;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;padding:24px}
   .bmask.on{display:flex}
   .bmodal{width:100%;background:#fff;border-radius:16px;padding:24px 20px 16px;box-shadow:0 20px 50px -12px rgba(0,0,0,.35)}
-  .bmodal .bt{font-size:18px;font-weight:700;color:#1F2328;letter-spacing:-0.02em;margin:0 0 12px;text-align:center}
+  .bmodal .bt{word-break:keep-all;font-size:18px;font-weight:700;color:#1F2328;letter-spacing:-0.02em;margin:0 0 12px;text-align:center}
   .bmodal .bd{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
   .bmodal .bd{gap:9px}
-  .bmodal .bd li{position:relative;padding-left:12px;font-size:16px;line-height:1.5;color:#495057}
+  .bmodal .bd li{word-break:keep-all;position:relative;padding-left:12px;font-size:16px;line-height:1.5;color:#495057}
   .bmodal .bd li:before{content:'';position:absolute;left:2px;top:11px;width:4px;height:4px;border-radius:99px;background:#CED4DA}
   .bmodal .bb{display:flex;gap:8px;margin-top:20px}
-  .bmodal .bb button{flex:1;border-radius:10px;min-height:50px;padding:0 8px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+  .bmodal .bb button{flex:1;border-radius:10px;min-height:52px;padding:0 8px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
   .bmodal .bno{border:1px solid #DEE2E6;background:#fff;color:#495057}
-  .bmodal .bok{flex:1.6!important;border:0;background:#5CC2B5;color:#fff}
+  .bmodal .bok{border:0;background:#0AB4AD;color:#fff}
 </style>
 </head>
 <body>
@@ -55,7 +55,7 @@
     </div>
 
     <div class="hbar">
-      <span class="logo"><svg class="mk" viewBox="0 0 24 22"><circle cx="4" cy="17.5" r="3.6" fill="#5CC2B5"/><path d="M9.5 3.5 18.5 20" stroke="#5CC2B5" stroke-width="7" stroke-linecap="round"/></svg>굿팜<span class="tag"><i>+</i>약국용</span></span>
+      <span class="logo"><svg class="mk" viewBox="0 0 24 22"><circle cx="4" cy="17.5" r="3.6" fill="#23C5BE"/><path d="M9.5 3.5 18.5 20" stroke="#23C5BE" stroke-width="7" stroke-linecap="round"/></svg>굿팜<span class="tag"><i>+</i>약국용</span></span>
     </div>
 
     <div class="scroll">
@@ -63,10 +63,10 @@
       <div class="sect">
         <h2 class="sect-t">단골고객 관리</h2>
         <div class="grid2">
-          <div class="tile"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="6" y="4" width="22" height="26" rx="3.5" fill="#E4E6EA"/><path d="M11 11h12M11 16h12M11 21h7" stroke="#5CC2B5" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="nm">처방전 스캔</span></div>
-          <div class="tile"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="5" y="6" width="24" height="22" rx="3.5" fill="#E4E6EA"/><path d="M5 17h24" stroke="#fff" stroke-width="2"/><rect x="14" y="10" width="6" height="2.6" rx="1.3" fill="#5CC2B5"/><rect x="14" y="21" width="6" height="2.6" rx="1.3" fill="#5CC2B5"/></svg></span><span class="nm">서랍칸 내역</span></div>
-          <div class="tile"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M5 14a8 8 0 0 1 8-8h0a8 8 0 0 1 0 16H6.5l1.4-2.6A8 8 0 0 1 5 14z" fill="#D3D6DB"/><circle cx="20" cy="13" r="9" fill="#5CC2B5"/><path d="M27 19l2 3.5-4-1.2z" fill="#5CC2B5"/><circle cx="16.8" cy="11.5" r="1.2" fill="#fff"/><circle cx="23.2" cy="11.5" r="1.2" fill="#fff"/><path d="M16.5 15.2c2 2 5 2 7 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span><span class="nm">채팅</span></div>
-          <div class="tile"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M8 4h18v26l-3-1.6-3 1.6-3-1.6-3 1.6-3-1.6L8 30z" fill="#E4E6EA"/><path d="M11.5 11l2 7 2-6 1.5 0 2 6 2-7M11 13.5h12" stroke="#5CC2B5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nm">결제 내역</span></div>
+          <div class="tile"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="6" y="4" width="22" height="26" rx="3.5" fill="#E4E6EA"/><path d="M11 11h12M11 16h12M11 21h7" stroke="#23C5BE" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="nm">처방전 스캔</span></div>
+          <div class="tile"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="5" y="6" width="24" height="22" rx="3.5" fill="#E4E6EA"/><path d="M5 17h24" stroke="#fff" stroke-width="2"/><rect x="14" y="10" width="6" height="2.6" rx="1.3" fill="#23C5BE"/><rect x="14" y="21" width="6" height="2.6" rx="1.3" fill="#23C5BE"/></svg></span><span class="nm">서랍칸 내역</span></div>
+          <div class="tile"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M5 14a8 8 0 0 1 8-8h0a8 8 0 0 1 0 16H6.5l1.4-2.6A8 8 0 0 1 5 14z" fill="#D3D6DB"/><circle cx="20" cy="13" r="9" fill="#23C5BE"/><path d="M27 19l2 3.5-4-1.2z" fill="#23C5BE"/><circle cx="16.8" cy="11.5" r="1.2" fill="#fff"/><circle cx="23.2" cy="11.5" r="1.2" fill="#fff"/><path d="M16.5 15.2c2 2 5 2 7 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span><span class="nm">채팅</span></div>
+          <div class="tile"><span class="ic"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M8 4h18v26l-3-1.6-3 1.6-3-1.6-3 1.6-3-1.6L8 30z" fill="#E4E6EA"/><path d="M11.5 11l2 7 2-6 1.5 0 2 6 2-7M11 13.5h12" stroke="#23C5BE" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nm">결제 내역</span></div>
         </div>
       </div>
 
@@ -81,7 +81,7 @@
       <div class="sect">
         <h2 class="sect-t">매장관리</h2>
         <div class="grid2">
-          <div class="tile ai-in" onclick="betaOpen()"><span class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M16.5 2C17.8807 2 19 3.11929 19 4.5V12.0225C18.8351 12.0089 18.6684 12 18.5 12C15.1863 12 12.5 14.6863 12.5 18C12.5 19.0932 12.7939 20.1173 13.3047 21H6.5C5.11929 21 4 19.8807 4 18.5V4.5C4 3.11929 5.11929 2 6.5 2H16.5Z" fill="#9AE5E2"/><rect x="7" y="5.5" width="9" height="2" rx="1" fill="#0AB4AD"/><rect x="7" y="9.5" width="9" height="2" rx="1" fill="white"/><rect x="7" y="13.5" width="4.5" height="2" rx="1" fill="white"/><circle cx="18.5" cy="18" r="4.5" fill="#158C87"/><path d="M18.5 15.3C18.77 17.19 19.31 17.73 21.2 18C19.31 18.27 18.77 18.81 18.5 20.7C18.23 18.81 17.69 18.27 15.8 18C17.69 17.73 18.23 17.19 18.5 15.3Z" fill="white"/></svg></span><span class="nm">AI 입고장 작성<span class="beta">베타</span></span></div>
+          <div class="tile ai-in" onclick="betaOpen()"><span class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M16.5 2C17.8807 2 19 3.11929 19 4.5V12.0225C18.8351 12.0089 18.6684 12 18.5 12C15.1863 12 12.5 14.6863 12.5 18C12.5 19.0932 12.7939 20.1173 13.3047 21H6.5C5.11929 21 4 19.8807 4 18.5V4.5C4 3.11929 5.11929 2 6.5 2H16.5Z" fill="#9AE5E2"/><rect x="7" y="5.5" width="9" height="2" rx="1" fill="#0AB4AD"/><rect x="7" y="9.5" width="9" height="2" rx="1" fill="white"/><rect x="7" y="13.5" width="4.5" height="2" rx="1" fill="white"/><circle cx="18.5" cy="18" r="4.5" fill="#158C87"/><path d="M18.5 15.3C18.77 17.19 19.31 17.73 21.2 18C19.31 18.27 18.77 18.81 18.5 20.7C18.23 18.81 17.69 18.27 15.8 18C17.69 17.73 18.23 17.19 18.5 15.3Z" fill="white"/></svg></span><span class="nm gp-label-beta"><span class="gp-label">AI 입고장 작성</span><em class="gp-beta">베타</em></span></div>
           <div class="tile"><span class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M7.75235 5.36267C8.2272 4.81477 8.91653 4.5 9.64157 4.5H18.5C19.8807 4.5 21 5.61929 21 7V17C21 18.3807 19.8807 19.5 18.5 19.5H9.64157C8.91653 19.5 8.2272 19.1852 7.75235 18.6373L3.41902 13.6373C2.60465 12.6977 2.60465 11.3023 3.41902 10.3627L7.75235 5.36267Z" fill="#E9ECEF"/><circle cx="6.6999" cy="12" r="1.3" fill="white"/><rect x="10.5" y="8" width="1.6" height="8" rx="0.4" fill="#23C5BE"/><rect x="13.1001" y="8" width="1.1" height="8" rx="0.4" fill="#23C5BE"/><rect x="15.2" y="8" width="2" height="8" rx="0.4" fill="#23C5BE"/><rect x="18.2" y="8" width="1.1" height="8" rx="0.4" fill="#23C5BE"/></svg></span><span class="nm">전자가격표 매핑</span></div>
         </div>
         <div class="grid2">
@@ -105,12 +105,12 @@
         <li>일부 내용이 빠지거나 잘못 읽힐 수 있습니다.</li>
         <li>클라이언트 3.0에서 원본과 비교해 확인한 뒤 [반영]해 주세요.</li>
       </ul>
-      <div class="bb"><button class="bno" onclick="betaClose()">취소</button><button class="bok" onclick="betaOk()">확인하고 촬영하기</button></div>
+      <div class="bb"><button class="bno" onclick="betaClose()">취소</button><button class="bok" onclick="betaOk()">확인</button></div>
     </div></div>
   </div>
 </div>
 <script>
-/* 베타 안내 — 처음 누르면 모달, [확인하고 촬영하기] 뒤로는 바로 스캐너(프로토타입은 이 브라우저에 기록) */
+/* 베타 안내 — 처음 누르면 모달, [확인] 뒤로는 바로 스캐너(프로토타입은 이 브라우저에 기록) */
 var BK='beta-ack:ai-inbound:v1';
 function betaOpen(){ try{ if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} document.getElementById('betaAsk').classList.add('on'); }
 function betaClose(){ document.getElementById('betaAsk').classList.remove('on'); }

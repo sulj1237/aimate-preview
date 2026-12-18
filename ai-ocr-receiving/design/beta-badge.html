@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 입고장 · 베타 배지 디자인</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet" />
+<link href="beta-badge.css" rel="stylesheet" />
+<style>
+  body{margin:0;background:#F7F9FA;font-family:'Pretendard',-apple-system,'Malgun Gothic',sans-serif;color:#212529;letter-spacing:-0.01em}
+  main{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:24px;margin:0 0 6px}
+  .lead{color:#5E646C;font-size:14px;margin:0 0 32px;line-height:1.6}
+  section{background:#fff;border:1px solid #E9ECEF;border-radius:12px;padding:24px;margin-bottom:20px}
+  h2{font-size:17px;margin:0 0 4px}
+  .sub{font-size:13px;color:#5E646C;margin:0 0 18px;line-height:1.6}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{border-bottom:1px solid #E9ECEF;padding:10px 8px;text-align:left;vertical-align:middle}
+  th{color:#5E646C;font-weight:600;background:#F7F9FA}
+  .rec{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#212529;border-radius:4px;padding:1px 6px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .cap{font-size:12px;color:#5E646C;margin:0 0 8px}
+  /* 약사앱 홈 카드 (design/home.html 기준) */
+  .phone{background:#F5F6F8;border-radius:20px;padding:16px;}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 12px;border-radius:16px;background:#fff;box-shadow:0 1px 3px rgba(20,30,40,.04)}
+  .tile .nm{font-size:16px;font-weight:500;color:#33383E;letter-spacing:-0.02em;max-width:100%}
+  .tile .sub2{font-size:13px;color:#6B7280}
+  .w320{width:320px;box-sizing:border-box}
+  .big .tile .nm{font-size:20.8px} .big .gp-beta{--gp-beta-fs:15.6px;--gp-beta-h:26px;--gp-beta-px:8px}
+  /* 클라이언트 탭 (ocr.html .cwin .tx-tabs 기준) */
+  .cwin{background:#fff;border:1px solid #8c8c8c;font-family:'Noto Sans KR','Pretendard',sans-serif;overflow:auto}
+  .tabs{display:flex;align-items:flex-end;padding:4px 8px 0;font-size:14px;color:#555;white-space:nowrap}
+  .tabs > span{padding:6px 16px 5px;display:inline-flex;align-items:center}
+  .tabs > span.on{color:#111;font-weight:700;border-bottom:3px solid #2bbfb1}
+  .tabs .cnt{min-width:17px;height:17px;border-radius:9px;background:#f04438;color:#fff;font-size:10.5px;font-weight:700;display:inline-grid;place-items:center;padding:0 4px;box-sizing:border-box;margin-left:5px}
+  .z125{zoom:1.25} .z150{zoom:1.5}
+  pre{background:#212529;color:#E9ECEF;border-radius:8px;padding:16px;font-size:12.5px;line-height:1.6;overflow:auto;margin:0}
+  .toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;cursor:pointer}
+  .row{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  ul{margin:0;padding-left:18px;font-size:14px;line-height:1.8}
+</style>
+</head>
+<body>
+<main>
+  <h1>AI 입고장 · 베타 배지</h1>
+  <p class="lead">약사앱(iOS · Android)과 클라이언트 3.0(Windows)에 같은 토큰으로 쓰는 '베타' 표시입니다. 누르는 버튼이 아니라 출시 상태를 알리는 표시입니다.<br>베타 안내 모달 · 검수 안내 한 줄 등 기존 AI 입고장 정책은 그대로입니다(정책서 §17).</p>
+
+  <!-- 1. 시안 3종 -->
+  <section>
+    <h2>1. 배지 시안 3종 · 모서리 4 vs Pill</h2>
+    <p class="sub">글자 '베타'(SemiBold). 모바일 = 높이 20 · 글자 12, PC = 높이 18 · 글자 12.5(클라이언트 D10).</p>
+    <table>
+      <tr><th>시안</th><th>모바일 · 모서리 4</th><th>모바일 · Pill</th><th>PC · 모서리 4</th><th>색 (토큰)</th><th>글자 대비</th></tr>
+      <tr><td><b>A · Soft Mint</b><span class="rec">추천</span></td>
+        <td><span class="gp-beta">베타</span></td><td><span class="gp-beta gp-beta--pill">베타</span></td><td class="gp-pc"><span class="gp-beta">베타</span></td>
+        <td>바탕 Mint 200 · 글자 Mint 950</td><td>5.19 : 1</td></tr>
+      <tr><td><b>B · Outline</b></td>
+        <td><span class="gp-beta gp-beta--outline">베타</span></td><td><span class="gp-beta gp-beta--outline gp-beta--pill">베타</span></td><td class="gp-pc"><span class="gp-beta gp-beta--outline">베타</span></td>
+        <td>흰 바탕 · 테두리 Mint 600 · 글자 Mint 900</td><td>4.61 : 1</td></tr>
+      <tr><td><b>C · Neutral</b></td>
+        <td><span class="gp-beta gp-beta--neutral">베타</span></td><td><span class="gp-beta gp-beta--neutral gp-beta--pill">베타</span></td><td class="gp-pc"><span class="gp-beta gp-beta--neutral">베타</span></td>
+        <td>바탕 Grey 200 · 글자 Grey 800</td><td>5.37 : 1</td></tr>
+    </table>
+  </section>
+
+  <!-- 2. 약사앱 -->
+  <section>
+    <h2>2. 약사앱 홈 적용 · 매장관리 'AI 입고장 작성' 카드</h2>
+    <p class="sub">메뉴명 바로 뒤, 간격 6. 카드를 누르면 기존대로 베타 안내 모달(처음 한 번) → 스캐너.</p>
+    <div class="grid3">
+      <div><p class="cap">A · Soft Mint (추천)</p><div class="phone"><div class="tile"><span class="ic" data-ic></span><span class="gp-label-beta nm"><span class="gp-label">AI 입고장 작성</span><span class="gp-beta">베타</span></span><span class="sub2">거래명세표 촬영 · PC 검수</span></div></div></div>
+      <div><p class="cap">B · Outline</p><div class="phone"><div class="tile"><span class="ic" data-ic></span><span class="gp-label-beta nm"><span class="gp-label">AI 입고장 작성</span><span class="gp-beta gp-beta--outline">베타</span></span><span class="sub2">거래명세표 촬영 · PC 검수</span></div></div></div>
+      <div><p class="cap">C · Neutral</p><div class="phone"><div class="tile"><span class="ic" data-ic></span><span class="gp-label-beta nm"><span class="gp-label">AI 입고장 작성</span><span class="gp-beta gp-beta--neutral">베타</span></span><span class="sub2">거래명세표 촬영 · PC 검수</span></div></div></div>
+    </div>
+    <h2 style="margin-top:24px;font-size:15px">줄바꿈 검증</h2>
+    <p class="sub">메뉴명 + 배지를 한 덩어리로 묶어(줄바꿈 없음) 배지가 혼자 다음 줄로 떨어지지 않습니다.</p>
+    <div class="row">
+      <div><p class="cap">작은 화면 · 폭 320</p><div class="phone w320"><div class="tile"><span class="ic" data-ic></span><span class="gp-label-beta nm"><span class="gp-label">AI 입고장 작성</span><span class="gp-beta">베타</span></span><span class="sub2">거래명세표 촬영 · PC 검수</span></div></div></div>
+      <div class="big"><p class="cap">폭 320 + 글자 크게 130%</p><div class="phone w320"><div class="tile"><span class="ic" data-ic></span><span class="gp-label-beta nm"><span class="gp-label">AI 입고장 작성</span><span class="gp-beta">베타</span></span><span class="sub2">거래명세표 촬영 · PC 검수</span></div></div></div>
+    </div>
+  </section>
+
+  <!-- 3. 클라이언트 -->
+  <section>
+    <h2>3. 클라이언트 3.0 적용 · 재고운영 &gt; AI 입고장 탭</h2>
+    <p class="sub">탭 이름 뒤 간격 5, 건수 배지 앞. 배지 높이 18이 탭 글자 줄 안에 들어가 탭 높이는 그대로입니다. Figma: 클라이언트 DS Icons 페이지 <b>badge_h18_beta</b>.</p>
+    <p class="cap">A · Soft Mint (추천)</p>
+    <div class="cwin gp-pc"><div class="tabs"><span>재고 현황</span><span>실재고 관리(앱)</span><span>사용/판매 조회</span><span>사입 관리</span><span class="on"><span class="gp-label-beta"><span class="gp-label">AI 입고장</span><span class="gp-beta">베타</span></span><em class="cnt">2</em></span><span>입출고 현황</span><span>거래처 관리</span></div></div>
+    <p class="cap" style="margin-top:14px">B · Outline</p>
+    <div class="cwin gp-pc"><div class="tabs"><span>재고 현황</span><span>실재고 관리(앱)</span><span>사용/판매 조회</span><span>사입 관리</span><span class="on"><span class="gp-label-beta"><span class="gp-label">AI 입고장</span><span class="gp-beta gp-beta--outline">베타</span></span><em class="cnt">2</em></span><span>입출고 현황</span><span>거래처 관리</span></div></div>
+    <p class="cap" style="margin-top:14px">C · Neutral</p>
+    <div class="cwin gp-pc"><div class="tabs"><span>재고 현황</span><span>실재고 관리(앱)</span><span>사용/판매 조회</span><span>사입 관리</span><span class="on"><span class="gp-label-beta"><span class="gp-label">AI 입고장</span><span class="gp-beta gp-beta--neutral">베타</span></span><em class="cnt">2</em></span><span>입출고 현황</span><span>거래처 관리</span></div></div>
+    <h2 style="margin-top:24px;font-size:15px">Windows 배율 검증 · A</h2>
+    <p class="cap">125%</p>
+    <div class="cwin gp-pc z125"><div class="tabs"><span>재고 현황</span><span>사입 관리</span><span class="on"><span class="gp-label-beta"><span class="gp-label">AI 입고장</span><span class="gp-beta">베타</span></span><em class="cnt">2</em></span><span>입출고 현황</span></div></div>
+    <p class="cap" style="margin-top:14px">150%</p>
+    <div class="cwin gp-pc z150"><div class="tabs"><span>재고 현황</span><span>사입 관리</span><span class="on"><span class="gp-label-beta"><span class="gp-label">AI 입고장</span><span class="gp-beta">베타</span></span><em class="cnt">2</em></span><span>입출고 현황</span></div></div>
+  </section>
+
+  <!-- 4. 추천 -->
+  <section>
+    <h2>4. 최종 추천 · A Soft Mint · 모서리 4</h2>
+    <ul>
+      <li><b>브랜드와 어울림</b>: 굿팜 민트 계열 그대로, 장식 없이 '베타'만 보입니다.</li>
+      <li><b>버튼처럼 보이지 않음</b>: 테두리 · 그림자 없는 옅은 바탕. B(테두리)는 클라이언트의 테두리 버튼(사입 관리 화면 버튼)과 닮아 눌러야 할 것처럼 보입니다.</li>
+      <li><b>모서리 4</b>: Pill은 앱의 칩 · 토글(모서리 99)과 겹쳐 눌리는 요소로 읽힙니다. 4는 radius/sm 토큰이고 클라이언트의 각진 화면과도 맞습니다.</li>
+      <li><b>너무 조용하지 않음</b>: C(회색)는 '비활성 · 사용 불가'로 오해할 수 있습니다.</li>
+      <li><b>건수 배지와 구분</b>: 건수는 빨간 원(알림), 베타는 옅은 민트 사각 — 모양 · 색이 달라 섞이지 않습니다.</li>
+    </ul>
+    <p class="sub" style="margin-top:12px"><b>글자색 Mint 950 (#08756C) 추가</b> — 기존 Mint 900은 옅은 민트 바탕에서 4.29:1로 AA(4.5) 미달. 이미 시안마다 진한 청록을 따로 지어 쓰고 있어(#08756C · #0C7A6C · #0B6F64) 하나의 토큰으로 정리. 쓰는 곳: 옅은 민트 바탕 위 민트 글자(배지 · 강조 상자)만.</p>
+  </section>
+
+  <!-- 5. 토큰 -->
+  <section>
+    <h2>5. 디자인 토큰</h2>
+    <table>
+      <tr><th>토큰</th><th>약사앱</th><th>클라이언트 3.0</th><th>근거</th></tr>
+      <tr><td>배경</td><td colspan="2">Mint 200 (앱 #E7FBFA · 클라이언트 스타일 #E6FCFC)</td><td>color/bg/brand-subtle</td></tr>
+      <tr><td>글자색</td><td colspan="2">Mint 950 #08756C (새 토큰)</td><td>color/text/brand-strong · 옅은 민트 바탕 위 민트 글자</td></tr>
+      <tr><td>글자</td><td>12 · SemiBold (Caption 1)</td><td>12.5 · SemiBold (D10/SemiBold)</td><td>각 DS 텍스트 스타일</td></tr>
+      <tr><td>높이</td><td>20</td><td>18</td><td>탭 · 메뉴명 줄 안</td></tr>
+      <tr><td>좌우 여백</td><td>6</td><td>6</td><td>—</td></tr>
+      <tr><td>모서리</td><td colspan="2">4</td><td>radius/sm</td></tr>
+      <tr><td>메뉴명과 간격</td><td>6</td><td>5</td><td>부모 gap</td></tr>
+      <tr><td>효과</td><td colspan="2">없음 (그림자 · 그라데이션 · 애니메이션 X)</td><td>정보 표시 요소</td></tr>
+    </table>
+  </section>
+
+  <!-- 6. 코드 -->
+  <section>
+    <h2>6. 컴포넌트 코드 · 서버 베타 설정으로 표시 · 숨김</h2>
+    <p class="sub">CSS: <code>design/beta-badge.css</code>. 배지는 글자 요소(이미지 아님). 간격은 부모 gap이라 배지가 빠져도 빈자리가 없습니다.</p>
+    <label class="toggle"><input type="checkbox" id="betaOn" checked> 서버 베타 설정 (끄면 정식 출시 상태)</label>
+    <div class="row" style="margin-bottom:16px">
+      <div class="phone" style="width:260px"><div class="tile"><span class="ic" data-ic></span><span class="gp-label-beta nm"><span class="gp-label">AI 입고장 작성</span><span class="gp-beta" data-beta>베타</span></span></div></div>
+      <div class="cwin gp-pc"><div class="tabs"><span class="on"><span class="gp-label-beta"><span class="gp-label">AI 입고장</span><span class="gp-beta" data-beta>베타</span></span><em class="cnt">2</em></span><span>입출고 현황</span></div></div>
+    </div>
+<pre>&lt;!-- HTML / 클라이언트 웹뷰 --&gt;
+&lt;span class="gp-label-beta"&gt;
+  &lt;span class="gp-label"&gt;AI 입고장 작성&lt;/span&gt;
+  &lt;span class="gp-beta" data-beta hidden&gt;베타&lt;/span&gt;   &lt;!-- 서버 설정이 베타면 hidden 제거 --&gt;
+&lt;/span&gt;
+&lt;!-- 클라이언트 크기: 바깥에 class="gp-pc" --&gt;
+
+// React (약사앱 웹뷰 · RN은 같은 토큰으로 View/Text)
+export function BetaBadge({ show }: { show: boolean }) {
+  if (!show) return null;                 // 정식 출시 = 렌더링 안 함 → 간격도 같이 사라짐
+  return &lt;span className="gp-beta" aria-label="베타 기능"&gt;베타&lt;/span&gt;;
+}
+&lt;span className="gp-label-beta"&gt;
+  &lt;span className="gp-label"&gt;AI 입고장 작성&lt;/span&gt;
+  &lt;BetaBadge show={featureFlags.aiInbound.beta} /&gt;
+&lt;/span&gt;
+
+// 서버 설정 (정책서 §17) — 화면을 열 때 불러옴, 앱 업데이트 없이 끄기
+// 불러오지 못하면 배지는 보여 준다(기존 정책 그대로)
+const show = config?.aiInbound?.beta ?? true;</pre>
+  </section>
+</main>
+<script>
+var IC='<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M6.5 2H16.5C17.88 2 19 3.12 19 4.5V12.02C18.84 12.01 18.67 12 18.5 12C15.19 12 12.5 14.69 12.5 18C12.5 19.09 12.79 20.12 13.3 21H6.5C5.12 21 4 19.88 4 18.5V4.5C4 3.12 5.12 2 6.5 2Z" fill="#E9ECEF"/><rect x="7" y="5.5" width="9" height="2" rx="1" fill="#23C5BE"/><rect x="7" y="9.5" width="9" height="2" rx="1" fill="#CED4DA"/><rect x="7" y="13.5" width="4.5" height="2" rx="1" fill="#CED4DA"/><circle cx="18.5" cy="18" r="4.5" fill="#23C5BE"/><path d="M18.5 15.3C18.8 17.19 19.31 17.7 21.2 18C19.31 18.3 18.8 18.81 18.5 20.7C18.2 18.81 17.69 18.3 15.8 18C17.69 17.7 18.2 17.19 18.5 15.3Z" fill="#fff"/></svg>';
+document.querySelectorAll('[data-ic]').forEach(function(e){e.innerHTML=IC;});
+document.getElementById('betaOn').addEventListener('change',function(){var on=this.checked;document.querySelectorAll('[data-beta]').forEach(function(b){b.hidden=!on;});});
+</script>
+</body>
+</html>

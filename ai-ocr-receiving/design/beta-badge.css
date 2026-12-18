@@ -1,0 +1,83 @@
+/* ==========================================================
+   GP 베타 배지 (gp-beta) — 약사앱 · 클라이언트 3.0 공통
+   - 정보 표시 요소. 버튼 아님: 누를 수 없고(pointer-events:none), 포커스되지 않음.
+   - 글자는 이미지가 아닌 텍스트('베타').
+   - 표시 여부는 서버 베타 설정으로 결정 → 끄면 [hidden] 또는 요소 자체를 렌더링하지 않음.
+   - 간격은 부모의 gap으로만 준다 → 배지가 빠져도 메뉴명 뒤에 빈 공간이 남지 않음.
+   ========================================================== */
+
+:root{
+  /* 색 — 앱 · 클라이언트 같은 토큰 */
+  --gp-beta-bg: #E7FBFA;          /* Mint 200 = color/bg/brand-subtle (클라이언트 스타일 Mint 200 #E6FCFC) */
+  --gp-beta-fg: #08756C;          /* Mint 950 = color/text/brand-strong · Mint 200 위 5.19:1 (2026-12-18 추가)
+                                     Mint 900(#08837E)은 옅은 민트 바탕에서 4.29:1로 AA 미달 */
+
+  /* 글자 */
+  --gp-beta-font-weight: 600;     /* SemiBold */
+  --gp-beta-letter-spacing: 0;
+
+  /* 크기 — 약사앱(기본) */
+  --gp-beta-h: 20px;
+  --gp-beta-px: 6px;
+  --gp-beta-fs: 12px;             /* Caption 1 */
+  --gp-beta-r: 4px;               /* radius/sm */
+  --gp-beta-gap: 6px;             /* 메뉴명 ↔ 배지 */
+}
+
+/* 클라이언트 3.0(Windows) 크기 — Figma 클라이언트 DS badge_h18_beta 와 같은 값 */
+.gp-pc{
+  --gp-beta-h: 18px;
+  --gp-beta-px: 6px;
+  --gp-beta-fs: 12.5px;           /* 클라이언트 텍스트 스타일 D10/SemiBold */
+  --gp-beta-gap: 5px;
+}
+
+/* 메뉴명 + 배지 묶음: 배지는 늘 메뉴명 마지막 글자 뒤에 붙어 다닌다 */
+.gp-label-beta{
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gp-beta-gap);
+  white-space: nowrap;
+  min-width: 0;
+}
+.gp-label-beta > .gp-label{
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;        /* 아주 좁을 때 메뉴명만 줄이고 배지는 지킨다 */
+}
+
+/* 배지 */
+.gp-beta{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  height: var(--gp-beta-h);
+  padding: 0 var(--gp-beta-px);
+  border-radius: var(--gp-beta-r);
+  background: var(--gp-beta-bg);
+  color: var(--gp-beta-fg);
+  font-family: inherit;
+  font-size: var(--gp-beta-fs);
+  font-weight: var(--gp-beta-font-weight);
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: var(--gp-beta-letter-spacing);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;           /* 카드 · 탭 클릭은 그대로 통과 */
+}
+.gp-beta[hidden]{ display: none; }
+
+/* ---- 비교용 변형 (최종안은 기본 = A Soft Mint · radius 4) ---- */
+.gp-beta--pill{ border-radius: 999px; }
+.gp-beta--outline{                /* B */
+  background: #FFFFFF;
+  color: #08837E;                 /* mint/900 · 흰 바탕 4.61:1 */
+  box-shadow: inset 0 0 0 1px #23C5BE;  /* mint/600 테두리 (높이 변화 없게 inset) */
+}
+.gp-beta--neutral{                /* C */
+  background: #F1F3F5;            /* grey/200 */
+  color: #5E646C;                 /* grey/800 · 5.37:1 */
+}
