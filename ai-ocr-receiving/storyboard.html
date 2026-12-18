@@ -90,10 +90,9 @@ function sbCToast(d,txt){ var p=txt.split(' · '), b=d.getElementById('msgBody')
 function sbSpin(d,el,txt){ if(!el) return; if(!d.getElementById('sbspin')){ var st=d.createElement('style'); st.id='sbspin'; st.textContent='.sbsp{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;margin-right:7px;vertical-align:-2px}'; d.head.appendChild(st); } el.innerHTML='<span class="sbsp"></span>'+txt; el.style.opacity='.8'; el.style.pointerEvents='none'; }
 var APP=[
 {id:'APP-01-001',nm:'홈 · AI 입고장 작성',tg:'new',src:'design/home.html',
- marks:['.ai-in','.ai-in .beta','.ai-in .sub'],
+ marks:['.ai-in','.ai-in .beta'],
  d:[['AI 입고장 작성 카드','매장관리 섹션 맨 위 가로 전체 카드(실제 앱의 거래입고장 스캔 자리) — 전자가격표 매핑 · 상품관리 · 실재고 관리와 같은 섹션.<span class=sl>처음 누름 : 베타 안내 모달(APP-01-008)</span><span class=sl>안내를 확인한 뒤 : 문서 스캐너가 바로 열린다</span>'],
-    ['베타 배지','카드 이름 옆 <q>베타</q>. 베타 기간 동안 늘 보이고, 정식 출시 때 뺀다(정책서 §17 · Q80).'],
-    ['보조 문구',"<q>거래명세표 촬영 · PC 검수</q> — 쓰는 흐름을 미리 알린다. 정식 출시 뒤에도 둔다."]],
+    ['베타 배지','카드 이름 옆 <q>베타</q>. 베타 기간 동안 늘 보이고, 정식 출시 때 뺀다(정책서 §17 · Q80).']],
  nx:'카드 → APP-01-008(처음 한 번) · APP-01-002'},
 
 {id:'APP-01-008',nm:'베타 안내 모달',tg:'new',src:'design/home.html',
