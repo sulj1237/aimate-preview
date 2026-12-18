@@ -45,7 +45,8 @@
   .bmodal .bs{margin:0;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
   .bmodal .bs li{word-break:keep-all;counter-increment:st;position:relative;padding-left:30px;font-size:15px;line-height:1.5;color:#495057}
   .bmodal .bs li:before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:99px;background:#E7FBFA;color:#08756C;font-size:12.5px;font-weight:700;display:grid;place-items:center}
-  .bmodal .bs li b{display:block;font-size:15px;font-weight:700;color:#1F2328}
+  .bmodal .bs li b{display:block;font-size:15px;font-weight:600;color:#1F2328;line-height:22px}
+  .bmodal .beye{margin:0 0 6px;text-align:center;font-size:13px;font-weight:600;color:#08756C}
   .bmodal .bfee{margin:12px 0 0;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
   /* 동의 2건 — 입고장 작성(이미지 수집 · 이용) · AI 학습 목적을 나눠 받는다 */
   .bmodal .bagrees{margin-top:14px;border-radius:10px;background:#F7F8F9;padding:4px 12px}
@@ -151,13 +152,13 @@
     <!-- 베타 안내 모달 — 약사 계정별로 처음 한 번(정책서 §17) -->
     <div class="bmask" id="betaAsk"><div class="bmodal bfirst" role="dialog" aria-modal="true">
       <div class="bscr">
-      <h3 class="bt">거래명세표로 입고장 작성</h3>
+      <p class="beye">신규 기능 무료 시범 운영 기간</p>
+      <h3 class="bt">AI 입고장 작성 기능 안내</h3>
       <ol class="bs">
-        <li><b>거래명세표 촬영</b>거래명세표를 찍어 올립니다.</li>
-        <li><b>입고장 자동 작성</b>AI가 입고장을 작성합니다. 일부 내용이 빠지거나 잘못 읽힐 수 있습니다.</li>
-        <li class="key"><b>굿팜 3.0에서 확인 후 반영</b>원본과 비교해 확인한 뒤 [반영]해 주세요.<span class="path">굿팜 3.0 › 재고운영 › AI 입고장</span></li>
+        <li><b>거래명세표 촬영 후 제출</b></li>
+        <li><b>OCR · AI가 입고장 작성</b></li>
+        <li class="key"><b>굿팜 3.0에서 확인 후 반영</b><span class="path">굿팜 3.0 › 재고운영 › AI 입고장</span></li>
       </ol>
-      <p class="bfee">* 시범 운영 기간에는 무료로 제공합니다.</p>
       <div class="bagrees">
         <label class="bagree"><input type="checkbox" class="bchk" onchange="bChk()"><span><b>[필수] 입고장 작성을 위한 이미지 수집 · 이용</b></span><a class="bview" onclick="event.preventDefault();bView('make')">보기</a></label>
         <label class="bagree"><input type="checkbox" class="bchk" onchange="bChk()"><span><b>[필수] AI 학습을 위한 이미지 이용</b></span><a class="bview" onclick="event.preventDefault();bView('learn')">보기</a></label>
