@@ -57,6 +57,10 @@
   .bmodal .bck input:checked+.bdot{background:#0AB4AD;border-color:#0AB4AD}
   .bmodal .bck input:checked+.bdot:after{content:'';width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
   .bmodal .bgr{border:0;background:#F1F3F5;color:#495057}
+  .bmodal .bck+.bck{margin-top:2px}
+  .bmodal .bck .bsub{display:block;font-style:normal;font-size:12.5px;color:#868E96;margin-top:2px}
+  .bmodal .bck{align-items:flex-start;padding:8px 0}
+  .bmodal .bck .bdot{margin-top:1px}
   .bmodal .bok:disabled{background:#E9ECEF;color:#ADB5BD;cursor:default}
   /* 이용 안내 3단계 · 요금 안내 · 필수 동의 */
   .bmodal .bs{margin:0;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
@@ -151,7 +155,7 @@
       <div class="tab"><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3a8.5 8.5 0 0 0-7.6 12.3L3 20.5l5.4-1.3A8.5 8.5 0 1 0 12 3z" fill="currentColor"/><path d="M12 7.8v7M8.5 11.3h7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>약국채팅</div>
       <div class="tab"><span><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4" fill="currentColor"/><path d="M3.5 20.5c0-4 3.8-6.5 8.5-6.5s8.5 2.5 8.5 6.5z" fill="currentColor"/></svg></span>MY</div>
     </div>
-    <!-- 기능 안내(온보딩) — 동의 전 약사 계정이 카드를 누를 때(정책서 §17) -->
+    <!-- 기능 안내(온보딩) — 가치 → 이용 방법 → 주의 → 다음 행동. 동의 전 약사 계정이 카드를 누를 때(정책서 §17) -->
     <div class="bmask" id="betaAsk"><div class="bmodal bfirst" role="dialog" aria-modal="true">
       <button class="bx" onclick="betaClose()" aria-label="닫기">✕</button>
       <div class="bscr">
@@ -159,26 +163,27 @@
       <h3 class="bt bl">거래명세표를 찍으면<br>입고장이 작성됩니다</h3>
       <p class="blead">품목 · 수량 · 금액을 하나씩 입력하지 않아도 됩니다.</p>
       <ol class="bs">
-        <li><b>거래명세표 촬영</b>약사앱에서 찍어 올립니다.</li>
-        <li><b>입고장 자동 작성</b>AI가 품목 · 수량 · 금액을 읽어 작성합니다.</li>
-        <li><b>굿팜 3.0에서 확인 후 반영</b><span class="path">굿팜 3.0 › 재고운영 › AI 입고장</span></li>
+        <li><b>거래명세표 촬영</b></li>
+        <li><b>AI가 입고장 작성</b>품목 · 수량 · 금액을 읽어 초안을 만듭니다.</li>
+        <li><b>굿팜 3.0에서 확인 후 반영</b>원본과 비교해 확인한 뒤 반영합니다.<span class="path">굿팜 3.0 › 재고운영 › AI 입고장</span></li>
       </ol>
-      <p class="bfee">* 굿팜 3.0을 사용하는 약국에서 이용할 수 있습니다.<br>* 시범 운영 기간에는 무료이며, 정식 출시 후 유료로 전환될 수 있습니다.</p>
+      <p class="bfee">* 굿팜 3.0을 사용하는 약국에서 이용할 수 있습니다.<br>* 시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다. 요금과 적용 시점은 사전에 안내합니다.</p>
       </div>
       <p class="bq">사용 중인 굿팜을 선택해 주세요.</p>
       <div class="bb"><button class="bno" onclick="verOpen()">1.0 · 2.0 사용 중</button><button class="bok" onclick="agreeOpen()">3.0 사용 중</button></div>
     </div></div>
-    <!-- 굿팜 3.0 전환 안내 — 기능 안내에서 [1.0 · 2.0 사용 중] -->
+    <!-- 굿팜 3.0 도입 안내 — 기능 안내에서 [1.0 · 2.0 사용 중]. 스캐너는 열지 않는다(검수할 수 없는 사진이 올라가지 않게) -->
     <div class="bmask" id="verAsk"><div class="bmodal" role="dialog" aria-modal="true">
-      <h3 class="bt">굿팜 3.0으로 전환하면<br>이용할 수 있습니다</h3>
-      <p class="bp">AI 입고장 작성은 굿팜 3.0 전용 기능입니다. 전환은 고객센터로 문의해 주세요.</p>
-      <div class="bb"><button class="bok" onclick="verClose()">확인</button></div>
+      <h3 class="bt">굿팜 3.0에서<br>바로 이용할 수 있습니다</h3>
+      <p class="bp">굿팜 3.0으로 전환하면 거래명세표 촬영만으로 입고장을 작성할 수 있습니다. 전환 방법은 고객센터에서 안내해 드립니다.</p>
+      <div class="bb"><button class="bgr" onclick="verClose()">닫기</button><button class="bok" onclick="verAskCs()">도입 문의하기</button></div>
     </div></div>
-    <!-- 이미지 이용 동의 — 기능 안내에서 [3.0 사용 중] -->
+    <!-- 이미지 이용 동의 — 기능 안내에서 [3.0 사용 중]. 앱 기존 동의 모달 모양, 입고장 작성(필수) · AI 학습(선택) 나눠 받음 -->
     <div class="bmask" id="agreeAsk"><div class="bmodal bag" role="dialog" aria-modal="true">
       <h3 class="bt bl">이미지 이용 동의</h3>
-      <p class="bterm">찍어 올린 거래명세표 사진은 입고장 작성과 AI 정확도 향상에 이용하며, {보유 기간} 보관합니다.</p>
-      <label class="bck"><input type="checkbox" class="bchk" onchange="bChk()"><span class="bdot"></span><span>위 내용에 동의합니다.</span></label>
+      <p class="bterm">찍어 올린 거래명세표 사진은 입고장 작성에 이용하며, {보유 기간} 보관합니다.</p>
+      <label class="bck"><input type="checkbox" class="bchk" data-req="1" onchange="bChk()"><span class="bdot"></span><span>[필수] 입고장 작성을 위한 이미지 처리에 동의합니다.</span></label>
+      <label class="bck"><input type="checkbox" class="bchk" onchange="bChk()"><span class="bdot"></span><span>[선택] AI 정확도 향상을 위한 학습 이용에 동의합니다.<em class="bsub">동의하지 않아도 이용할 수 있습니다.</em></span></label>
       <div class="bb"><button class="bgr" onclick="agreeClose()">취소</button><button class="bok" onclick="betaOk()" disabled>확인</button></div>
     </div></div>
   </div>
@@ -186,7 +191,7 @@
 <script>
 /* 기능 안내 → 굿팜 버전 선택 → 이미지 이용 동의. 동의한 계정은 바로 스캐너(프로토타입은 이 브라우저에 기록)
    약국의 굿팜 버전을 앱에서 알 수 없어 약사가 직접 고른다(정책서 §17) */
-var BK='first-use-agree:ai-inbound:v3';
+var BK='first-use-agree:ai-inbound:v4';
 function $m(id){ return document.getElementById(id); }
 function betaOpen(){ try{ if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} $m('betaAsk').classList.add('on'); }
 function betaClose(){ $m('betaAsk').classList.remove('on'); }
@@ -194,7 +199,9 @@ function verOpen(){ betaClose(); $m('verAsk').classList.add('on'); }
 function verClose(){ $m('verAsk').classList.remove('on'); }
 function agreeOpen(){ betaClose(); $m('agreeAsk').classList.add('on'); }
 function agreeClose(){ $m('agreeAsk').classList.remove('on'); $m('betaAsk').classList.add('on'); }
-function bChk(){ document.querySelector('#agreeAsk .bok').disabled=!document.querySelector('#agreeAsk .bchk').checked; }
+function bChk(){ document.querySelector('#agreeAsk .bok').disabled=!document.querySelector('#agreeAsk .bchk[data-req]').checked; }
+/* [도입 문의하기] — 연결 방식(전화 · 상담 신청)은 Q87 */
+function verAskCs(){ verClose(); var t=document.getElementById('hToast'); alertScan(); document.getElementById('hToast').textContent='고객센터로 연결합니다'; }
 function betaOk(){ try{ localStorage.setItem(BK,'1'); }catch(e){} $m('agreeAsk').classList.remove('on'); alertScan(); }
 if(/[?&]sb=APP-01-008/.test(location.search)) $m('betaAsk').classList.add('on');
 if(/[?&]sb=APP-01-009/.test(location.search)) $m('verAsk').classList.add('on');
