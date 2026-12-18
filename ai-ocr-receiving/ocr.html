@@ -764,6 +764,7 @@
   .rvtrack .sthumb .stp{zoom:.52;transform:none}
   .rvpg{text-align:center;font-size:15px;color:#ddd;padding:10px 0 4px;flex:none}
   .rvpg b{color:#fff}
+  .rvnote{text-align:center;font-size:12px;color:#ADB5BD;padding:6px 16px 0;flex:none;letter-spacing:-0.01em} /* 베타 기간 · 정식 출시 뒤에도 유지(정책서 §17) */
   .rvbar{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:10px 14px 18px;flex:none}
   .rvre{display:inline-flex;align-items:center;gap:6px;border:1px solid #555;background:#1b1b1b;color:#fff;border-radius:12px;height:48px;padding:0 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
   #viewA .rvup{height:48px;border-radius:12px;width:100%}
@@ -983,6 +984,7 @@
           <div class="rvh"><span class="rvl"><button class="hico" aria-label="거래명세표 목록" title="거래명세표 목록" onclick="toast('④ 거래명세표 목록으로 이동합니다')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2"/></svg></button></span><b>촬영사진 검수</b><button class="rvx" aria-label="닫기" onclick="leavePh()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                     <div class="rvbody"><div class="rvtrack" id="phGrid"></div></div>
           <div class="rvpg"><b id="phCur">1</b> / <span id="phTot">3</span></div>
+          <div class="rvnote">* AI가 읽은 내용은 클라이언트 3.0에서 검수 후 반영해 주세요.</div>
           <div class="rvbar"><button class="rvre" id="phRe" onclick="phRetake()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>다시 찍기</button><button class="rvre rvnx" onclick="phNext()">＋ 명세표 추가</button><button class="abtn rvup" id="phUp" onclick="phUp()">3장 올리기</button></div>
           <div class="ptoast" id="phToast"></div>
           <div class="phmask" id="phDelAsk"><div class="phsheet">
