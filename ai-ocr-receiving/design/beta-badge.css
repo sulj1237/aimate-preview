@@ -24,7 +24,7 @@
   --gp-beta-gap: 6px;             /* 메뉴명 ↔ 배지 */
 }
 
-/* 클라이언트 3.0(Windows) 크기 — Figma 클라이언트 DS badge_h18_beta 와 같은 값 */
+/* 클라이언트 3.0(Windows) 크기 — Figma 클라이언트 DS badge_h18_status 와 같은 값 */
 .gp-pc{
   --gp-beta-h: 18px;
   --gp-beta-px: 6px;

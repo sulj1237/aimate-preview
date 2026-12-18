@@ -171,18 +171,22 @@
       <dl class="avl" id="avL"></dl>
       <div class="bb"><button class="bok" onclick="document.getElementById('agreeView').classList.remove('on')">닫기</button></div>
     </div></div>
-    <!-- 굿팜 1.0 · 2.0 약국 — 굿팜 3.0 전용 안내 -->
+    <!-- 굿팜 3.0 전용 안내 — 모든 약사 계정에 처음 한 번 -->
     <div class="bmask" id="verAsk"><div class="bmodal" role="dialog" aria-modal="true">
       <h3 class="bt">굿팜 3.0 전용 기능입니다.</h3>
-      <p class="bp">AI 입고장 작성은 굿팜 3.0을 사용하는 약국에서 이용할 수 있습니다. 굿팜 3.0 전환은 고객센터로 문의해 주세요.</p>
-      <div class="bb"><button class="bok" onclick="document.getElementById('verAsk').classList.remove('on')">확인</button></div>
+      <p class="bp">AI 입고장 작성은 굿팜 3.0을 사용하는 약국에서 이용할 수 있습니다. 굿팜 1.0 · 2.0을 사용 중이면 고객센터로 전환을 문의해 주세요.</p>
+      <div class="bb"><button class="bno" onclick="verClose()">취소</button><button class="bok" onclick="verOk()">확인</button></div>
     </div></div>
   </div>
 </div>
 <script>
 /* 처음 이용 안내 · 이미지 수집 동의 — 처음 누르면 모달, [확인] 뒤로는 바로 스캐너(프로토타입은 이 브라우저에 기록) */
 var BK='first-use-agree:ai-inbound:v2';
-function betaOpen(){ try{ if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} document.getElementById('betaAsk').classList.add('on'); }
+/* 굿팜 3.0 전용 안내 — 약국의 굿팜 버전을 알 수 없어 모든 약사 계정에 처음 한 번 먼저 띄운다 */
+var VK='v3-only-ack:ai-inbound:v1';
+function betaOpen(){ try{ if(!localStorage.getItem(VK)){ document.getElementById('verAsk').classList.add('on'); return; } if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} document.getElementById('betaAsk').classList.add('on'); }
+function verClose(){ document.getElementById('verAsk').classList.remove('on'); }
+function verOk(){ try{ localStorage.setItem(VK,'1'); }catch(e){} verClose(); betaOpen(); }
 function betaClose(){ document.getElementById('betaAsk').classList.remove('on'); }
 function bChk(){ var c=document.querySelectorAll('#betaAsk .bchk'), ok=[].every.call(c,function(x){return x.checked;}); document.querySelector('#betaAsk .bok').disabled=!ok; }
 var AV={make:['입고장 작성을 위한 이미지 수집 · 이용',[['목적','거래명세표를 읽어 입고장을 작성합니다.'],['항목','거래명세표 사진, 사진에서 읽은 내용(공급자 · 품목 · 수량 · 금액)'],['보유 기간','{보유 기간}'],['동의 거부','동의해야 AI 입고장 작성을 이용할 수 있습니다.']]],
