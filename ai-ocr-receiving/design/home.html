@@ -47,14 +47,10 @@
   .bmodal .bs li:before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:99px;background:#E7FBFA;color:#08756C;font-size:12.5px;font-weight:700;display:grid;place-items:center}
   .bmodal .bs li b{display:block;font-size:15px;font-weight:600;color:#1F2328;line-height:22px}
   .bmodal .bfee{margin:12px 0 0;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
-  /* 필수 동의 1건 — 동의 내용을 모달 안에 바로 보여 준다(따로 보기 모달 없음) */
-  .bmodal .bagrees{margin-top:14px;border-radius:10px;background:#F7F8F9;padding:12px 12px 4px}
-  .bmodal .bterm{margin:0 0 4px;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
-  .bmodal .bagree{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
-  .bmodal .bagree+.bagree{border-top:1px solid #ECEDF0}
-  .bmodal .bagree input{flex:none;width:20px;height:20px;margin:0;accent-color:#0AB4AD}
-  .bmodal .bagree span{flex:1;min-width:0;word-break:keep-all}
-  .bmodal .bagree b{font-size:14px;line-height:1.45;color:#1F2328;font-weight:600}
+  /* 필수 동의 1건 — 내용을 모달 안에 보여 주고 [동의하기]로 받는다 */
+  .bmodal .bagrees{margin-top:14px;border-radius:10px;background:#F7F8F9;padding:12px 14px}
+  .bmodal .bth{display:block;font-size:14px;line-height:1.45;font-weight:600;color:#1F2328;word-break:keep-all}
+  .bmodal .bterm{margin:2px 0 0;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
   .bmodal .bs .path{display:block;margin-top:2px;font-size:13px;color:#5F666D}
   /* 작은 화면 — 내용만 스크롤, 버튼은 늘 보이게 */
   .bmodal.bfirst{display:flex;flex-direction:column;max-height:100%;padding:0}
@@ -152,11 +148,11 @@
       </ol>
       <p class="bfee">* 신규 기능 무료 시범 운영 기간입니다.</p>
       <div class="bagrees">
-        <p class="bterm">거래명세표 사진과 사진에서 읽은 내용은 입고장 작성과 AI 학습에 이용하며, {보유 기간} 동안 보관합니다. 동의 후 AI 입고장 작성을 이용할 수 있습니다.</p>
-        <label class="bagree"><input type="checkbox" class="bchk" onchange="bChk()"><span><b>[필수] 거래명세표 이미지 수집 · 이용(입고장 작성 · AI 학습)에 동의합니다.</b></span></label>
+        <b class="bth">[필수] 거래명세표 이미지 수집 · 이용 동의</b>
+        <p class="bterm">입고장 작성 · AI 학습에 이용하며 {보유 기간} 보관합니다.</p>
       </div>
       </div>
-      <div class="bb"><button class="bno" onclick="betaClose()">취소</button><button class="bok" onclick="betaOk()" disabled>확인</button></div>
+      <div class="bb"><button class="bno" onclick="betaClose()">취소</button><button class="bok" onclick="betaOk()">동의하기</button></div>
     </div></div>
     <!-- 굿팜 3.0 전용 안내 — 모든 약사 계정에 처음 한 번 -->
     <div class="bmask" id="verAsk"><div class="bmodal" role="dialog" aria-modal="true">
@@ -175,7 +171,6 @@ function betaOpen(){ try{ if(!localStorage.getItem(VK)){ document.getElementById
 function verClose(){ document.getElementById('verAsk').classList.remove('on'); }
 function verOk(){ try{ localStorage.setItem(VK,'1'); }catch(e){} verClose(); betaOpen(); }
 function betaClose(){ document.getElementById('betaAsk').classList.remove('on'); }
-function bChk(){ var c=document.querySelectorAll('#betaAsk .bchk'), ok=[].every.call(c,function(x){return x.checked;}); document.querySelector('#betaAsk .bok').disabled=!ok; }
 function betaOk(){ try{ localStorage.setItem(BK,'1'); }catch(e){} betaClose(); alertScan(); }
 function alertScan(){ var t=document.getElementById('hToast'); if(!t){ t=document.createElement('div'); t.id='hToast'; t.style.cssText='position:absolute;left:20px;right:20px;bottom:96px;z-index:31;background:rgba(33,37,41,.92);color:#fff;font-size:13px;border-radius:10px;padding:12px 14px;text-align:center'; document.querySelector('.device').appendChild(t); } t.textContent='문서 스캐너가 열립니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){ t.style.display='none'; },1500); }
 if(/[?&]sb=APP-01-008/.test(location.search)) document.getElementById('betaAsk').classList.add('on');
