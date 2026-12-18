@@ -47,10 +47,28 @@
   .bmodal .bs li:before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:99px;background:#E7FBFA;color:#08756C;font-size:12.5px;font-weight:700;display:grid;place-items:center}
   .bmodal .bs li b{display:block;font-size:15px;font-weight:700;color:#1F2328}
   .bmodal .bfee{margin:12px 0 0;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
-  .bmodal .bagree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border-radius:10px;background:#F7F8F9;cursor:pointer}
-  .bmodal .bagree input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:#0AB4AD}
-  .bmodal .bagree span{font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
-  .bmodal .bagree b{display:block;font-size:14px;color:#1F2328;font-weight:600}
+  /* 동의 2건 — 입고장 작성(이미지 수집 · 이용) · AI 학습 목적을 나눠 받는다 */
+  .bmodal .bagrees{margin-top:14px;border-radius:10px;background:#F7F8F9;padding:4px 12px}
+  .bmodal .bagree{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+  .bmodal .bagree+.bagree{border-top:1px solid #ECEDF0}
+  .bmodal .bagree input{flex:none;width:20px;height:20px;margin:0;accent-color:#0AB4AD}
+  .bmodal .bagree span{flex:1;min-width:0;word-break:keep-all}
+  .bmodal .bagree b{font-size:14px;line-height:1.45;color:#1F2328;font-weight:600}
+  .bmodal .bview{flex:none;font-size:13px;color:#5F666D;text-decoration:underline;text-underline-offset:2px;padding:8px 0 8px 4px}
+  /* 3단계 — 굿팜 3.0 확인 후 반영을 강조 */
+  .bmodal .bs li.key{background:#E7FBFA;border-radius:10px;padding:10px 12px 10px 42px;margin:0 -4px}
+  .bmodal .bs li.key:before{left:12px;top:11px;background:#0AB4AD;color:#fff}
+  .bmodal .bs li.key b{color:#08756C}
+  .bmodal .bs .path{display:block;margin-top:4px;font-size:13px;font-weight:600;color:#08756C}
+  /* 작은 화면 — 내용만 스크롤, 버튼은 늘 보이게 */
+  .bmodal.bfirst{display:flex;flex-direction:column;max-height:100%;padding:0}
+  .bmodal.bfirst .bscr{overflow-y:auto;padding:24px 20px 4px;min-height:0}
+  .bmodal.bfirst .bb{padding:12px 20px 16px;margin-top:0}
+  .bmask{padding:16px 24px}
+  /* 동의 내용 보기 */
+  .bmodal .avl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:14px;line-height:1.5;word-break:keep-all}
+  .bmodal .avl dt{color:#5F666D;font-weight:600}
+  .bmodal .avl dd{margin:0;color:#1F2328}
   .bmodal .bp{margin:0;font-size:15px;line-height:1.55;color:#495057;text-align:center;word-break:keep-all}
   /* 좁은 화면(스토리보드 320 등) — 실제 앱 375 기준 크기를 같은 비율(약 0.85)로 줄여 2칸 격자에서 이름 · 베타 배지가 칸 안에 들게 한다 */
   @media (max-width:374px){
@@ -131,16 +149,27 @@
       <div class="tab"><span><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4" fill="currentColor"/><path d="M3.5 20.5c0-4 3.8-6.5 8.5-6.5s8.5 2.5 8.5 6.5z" fill="currentColor"/></svg></span>MY</div>
     </div>
     <!-- 베타 안내 모달 — 약사 계정별로 처음 한 번(정책서 §17) -->
-    <div class="bmask" id="betaAsk"><div class="bmodal" role="dialog" aria-modal="true">
+    <div class="bmask" id="betaAsk"><div class="bmodal bfirst" role="dialog" aria-modal="true">
+      <div class="bscr">
       <h3 class="bt">거래명세표로 입고장 작성</h3>
       <ol class="bs">
         <li><b>거래명세표 촬영</b>거래명세표를 찍어 올립니다.</li>
-        <li><b>입고장 자동 작성</b>AI가 읽어 입고장을 작성합니다. 일부 내용이 빠지거나 잘못 읽힐 수 있습니다.</li>
-        <li><b>확인 후 반영</b>굿팜 3.0 › 재고운영 › AI 입고장에서 원본과 비교해 확인한 뒤 [반영]해 주세요.</li>
+        <li><b>입고장 자동 작성</b>AI가 입고장을 작성합니다. 일부 내용이 빠지거나 잘못 읽힐 수 있습니다.</li>
+        <li class="key"><b>굿팜 3.0에서 확인 후 반영</b>원본과 비교해 확인한 뒤 [반영]해 주세요.<span class="path">굿팜 3.0 › 재고운영 › AI 입고장</span></li>
       </ol>
       <p class="bfee">* 베타 기간에는 무료로 제공합니다.</p>
-      <label class="bagree"><input type="checkbox" id="bAgree" onchange="document.querySelector('.bmodal .bok').disabled=!this.checked"><span><b>[필수] 거래명세표 이미지 수집 · 이용 동의</b>더 정확하게 읽도록 촬영한 거래명세표 이미지를 수집해 AI 학습에 이용합니다.</span></label>
+      <div class="bagrees">
+        <label class="bagree"><input type="checkbox" class="bchk" onchange="bChk()"><span><b>[필수] 입고장 작성을 위한 이미지 수집 · 이용</b></span><a class="bview" onclick="event.preventDefault();bView('make')">보기</a></label>
+        <label class="bagree"><input type="checkbox" class="bchk" onchange="bChk()"><span><b>[필수] AI 학습을 위한 이미지 이용</b></span><a class="bview" onclick="event.preventDefault();bView('learn')">보기</a></label>
+      </div>
+      </div>
       <div class="bb"><button class="bno" onclick="betaClose()">취소</button><button class="bok" onclick="betaOk()" disabled>확인</button></div>
+    </div></div>
+    <!-- 동의 내용 보기 -->
+    <div class="bmask" id="agreeView"><div class="bmodal" role="dialog" aria-modal="true">
+      <h3 class="bt" id="avT"></h3>
+      <dl class="avl" id="avL"></dl>
+      <div class="bb"><button class="bok" onclick="document.getElementById('agreeView').classList.remove('on')">닫기</button></div>
     </div></div>
     <!-- 굿팜 1.0 · 2.0 약국 — 굿팜 3.0 전용 안내 -->
     <div class="bmask" id="verAsk"><div class="bmodal" role="dialog" aria-modal="true">
@@ -155,9 +184,14 @@
 var BK='first-use-agree:ai-inbound:v2';
 function betaOpen(){ try{ if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} document.getElementById('betaAsk').classList.add('on'); }
 function betaClose(){ document.getElementById('betaAsk').classList.remove('on'); }
+function bChk(){ var c=document.querySelectorAll('#betaAsk .bchk'), ok=[].every.call(c,function(x){return x.checked;}); document.querySelector('#betaAsk .bok').disabled=!ok; }
+var AV={make:['입고장 작성을 위한 이미지 수집 · 이용',[['목적','거래명세표를 읽어 입고장을 작성합니다.'],['항목','거래명세표 사진, 사진에서 읽은 내용(공급자 · 품목 · 수량 · 금액)'],['보유 기간','{보유 기간}'],['동의 거부','동의해야 AI 입고장 작성을 이용할 수 있습니다.']]],
+ learn:['AI 학습을 위한 이미지 이용',[['목적','거래명세표를 더 정확하게 읽도록 AI를 학습합니다.'],['항목','거래명세표 사진, AI가 읽은 값과 약사가 고쳐 반영한 값'],['보유 기간','{보유 기간}'],['동의 거부','동의해야 AI 입고장 작성을 이용할 수 있습니다.']]]};
+function bView(k){ var v=AV[k]; document.getElementById('avT').textContent=v[0]; document.getElementById('avL').innerHTML=v[1].map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join(''); document.getElementById('agreeView').classList.add('on'); }
 function betaOk(){ try{ localStorage.setItem(BK,'1'); }catch(e){} betaClose(); alertScan(); }
 function alertScan(){ var t=document.getElementById('hToast'); if(!t){ t=document.createElement('div'); t.id='hToast'; t.style.cssText='position:absolute;left:20px;right:20px;bottom:96px;z-index:31;background:rgba(33,37,41,.92);color:#fff;font-size:13px;border-radius:10px;padding:12px 14px;text-align:center'; document.querySelector('.device').appendChild(t); } t.textContent='문서 스캐너가 열립니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){ t.style.display='none'; },1500); }
 if(/[?&]sb=APP-01-008/.test(location.search)) document.getElementById('betaAsk').classList.add('on');
+if(/[?&]sb=APP-01-010/.test(location.search)){ document.getElementById('betaAsk').classList.add('on'); bView('learn'); }
 if(/[?&]sb=APP-01-009/.test(location.search)) document.getElementById('verAsk').classList.add('on');
 /* 스토리보드(?sb=)로 열면 AI 입고장 작성 카드가 보이게 아래로 내려 둔다 */
 if(/[?&]sb=/.test(location.search)){ var go=function(){ var t=document.querySelector('.ai-in'), s=t&&t.closest('.scroll'); if(s) s.scrollTop=t.getBoundingClientRect().top-s.getBoundingClientRect().top+s.scrollTop-170; };
