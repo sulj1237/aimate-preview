@@ -40,6 +40,8 @@
   .bmodal .bb button{flex:1;border-radius:10px;min-height:52px;padding:0 8px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
   .bmodal .bno{border:1px solid #DEE2E6;background:#fff;color:#495057}
   .bmodal .bok{border:0;background:#0AB4AD;color:#fff}
+  #betaAsk .bb .bno{flex:1}
+  #betaAsk .bb .bok{flex:2;white-space:nowrap}
   .bmodal .bok:disabled{background:#E9ECEF;color:#ADB5BD;cursor:default}
   /* 이용 안내 3단계 · 요금 안내 · 필수 동의 */
   .bmodal .bs{margin:0;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
@@ -47,10 +49,9 @@
   .bmodal .bs li:before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:99px;background:#E7FBFA;color:#08756C;font-size:12.5px;font-weight:700;display:grid;place-items:center}
   .bmodal .bs li b{display:block;font-size:15px;font-weight:600;color:#1F2328;line-height:22px}
   .bmodal .bfee{margin:12px 0 0;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
-  /* 필수 동의 1건 — 내용을 모달 안에 보여 주고 [동의하기]로 받는다 */
+  /* 필수 동의 1건 — 내용을 모달 안에 보여 주고 [동의 후 사용하기]로 받는다 */
   .bmodal .bagrees{margin-top:14px;border-radius:10px;background:#F7F8F9;padding:12px 14px}
-  .bmodal .bth{display:block;font-size:14px;line-height:1.45;font-weight:600;color:#1F2328;word-break:keep-all}
-  .bmodal .bterm{margin:2px 0 0;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
+  .bmodal .bterm{margin:0;font-size:13px;line-height:1.5;color:#495057;word-break:keep-all}
   .bmodal .bs .path{display:block;margin-top:2px;font-size:13px;color:#5F666D}
   /* 작은 화면 — 내용만 스크롤, 버튼은 늘 보이게 */
   .bmodal.bfirst{display:flex;flex-direction:column;max-height:100%;padding:0}
@@ -148,11 +149,10 @@
       </ol>
       <p class="bfee">* 신규 기능 무료 시범 운영 기간입니다.</p>
       <div class="bagrees">
-        <b class="bth">[필수] 거래명세표 이미지 수집 · 이용 동의</b>
-        <p class="bterm">입고장 작성 · AI 학습에 이용하며 {보유 기간} 보관합니다.</p>
+        <p class="bterm">거래명세표 이미지는 입고장 작성 · AI 학습에 이용하며 {보유 기간} 보관합니다.</p>
       </div>
       </div>
-      <div class="bb"><button class="bno" onclick="betaClose()">취소</button><button class="bok" onclick="betaOk()">동의하기</button></div>
+      <div class="bb"><button class="bno" onclick="betaClose()">취소</button><button class="bok" onclick="betaOk()">동의 후 사용하기</button></div>
     </div></div>
     <!-- 굿팜 3.0 전용 안내 — 모든 약사 계정에 처음 한 번 -->
     <div class="bmask" id="verAsk"><div class="bmodal" role="dialog" aria-modal="true">
