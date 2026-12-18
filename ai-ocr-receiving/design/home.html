@@ -40,18 +40,31 @@
   .bmodal .bb button{flex:1;border-radius:10px;min-height:52px;padding:0 8px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
   .bmodal .bno{border:1px solid #DEE2E6;background:#fff;color:#495057}
   .bmodal .bok{border:0;background:#0AB4AD;color:#fff}
-  #betaAsk .bb .bno{flex:1}
-  #betaAsk .bb .bok{flex:2;white-space:nowrap}
+  .bmodal .bb button{white-space:nowrap}
+  /* 기능 안내 — 왼쪽 정렬 · 시범 운영 칩 · 닫기 ✕ · 버전 선택 버튼 */
+  #betaAsk .bmodal,.bmodal.bfirst{position:relative}
+  .bmodal .bx{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;background:none;font-size:18px;color:#868E96;cursor:pointer;z-index:1}
+  .bmodal .bchip{display:inline-flex;margin-bottom:10px}
+  .bmodal .bt.bl{text-align:left;font-size:19px;line-height:1.4;margin:0 0 6px}
+  .bmodal .blead{margin:0 0 16px;font-size:14px;line-height:1.5;color:#5F666D;word-break:keep-all}
+  .bmodal .bq{margin:0;padding:10px 20px 0;font-size:13px;color:#5F666D;text-align:center}
+  /* 이미지 이용 동의 — 앱 기존 동의 모달(타인 처방전 정보 수신)과 같은 모양 */
+  .bmodal.bag .bt{margin-bottom:10px}
+  .bmodal.bag .bterm{margin:0 0 16px;font-size:14px;line-height:1.55;color:#5F666D;word-break:keep-all}
+  .bmodal .bck{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14.5px;color:#33383E;font-weight:500;min-height:44px}
+  .bmodal .bck input{position:absolute;opacity:0;pointer-events:none}
+  .bmodal .bdot{flex:none;width:22px;height:22px;border-radius:99px;border:1.5px solid #CED4DA;display:grid;place-items:center}
+  .bmodal .bck input:checked+.bdot{background:#0AB4AD;border-color:#0AB4AD}
+  .bmodal .bck input:checked+.bdot:after{content:'';width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+  .bmodal .bgr{border:0;background:#F1F3F5;color:#495057}
   .bmodal .bok:disabled{background:#E9ECEF;color:#ADB5BD;cursor:default}
   /* 이용 안내 3단계 · 요금 안내 · 필수 동의 */
   .bmodal .bs{margin:0;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
   .bmodal .bs li{word-break:keep-all;counter-increment:st;position:relative;padding-left:30px;font-size:15px;line-height:1.5;color:#495057}
   .bmodal .bs li:before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:99px;background:#E7FBFA;color:#08756C;font-size:12.5px;font-weight:700;display:grid;place-items:center}
+  .bmodal .bs li{font-size:14px}
   .bmodal .bs li b{display:block;font-size:15px;font-weight:600;color:#1F2328;line-height:22px}
   .bmodal .bfee{margin:12px 0 0;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
-  /* 필수 동의 1건 — 내용을 모달 안에 보여 주고 [동의 후 사용하기]로 받는다 */
-  .bmodal .bagrees{margin-top:14px;border-radius:10px;background:#F7F8F9;padding:12px 14px}
-  .bmodal .bterm{margin:0;font-size:13px;line-height:1.5;color:#495057;word-break:keep-all}
   .bmodal .bs .path{display:block;margin-top:2px;font-size:13px;color:#5F666D}
   /* 작은 화면 — 내용만 스크롤, 버튼은 늘 보이게 */
   .bmodal.bfirst{display:flex;flex-direction:column;max-height:100%;padding:0}
@@ -138,43 +151,55 @@
       <div class="tab"><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3a8.5 8.5 0 0 0-7.6 12.3L3 20.5l5.4-1.3A8.5 8.5 0 1 0 12 3z" fill="currentColor"/><path d="M12 7.8v7M8.5 11.3h7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>약국채팅</div>
       <div class="tab"><span><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4" fill="currentColor"/><path d="M3.5 20.5c0-4 3.8-6.5 8.5-6.5s8.5 2.5 8.5 6.5z" fill="currentColor"/></svg></span>MY</div>
     </div>
-    <!-- 베타 안내 모달 — 약사 계정별로 처음 한 번(정책서 §17) -->
+    <!-- 기능 안내(온보딩) — 동의 전 약사 계정이 카드를 누를 때(정책서 §17) -->
     <div class="bmask" id="betaAsk"><div class="bmodal bfirst" role="dialog" aria-modal="true">
+      <button class="bx" onclick="betaClose()" aria-label="닫기">✕</button>
       <div class="bscr">
-      <h3 class="bt">AI 입고장 작성 기능 안내</h3>
+      <span class="gp-beta bchip">시범 운영</span>
+      <h3 class="bt bl">거래명세표를 찍으면<br>입고장이 작성됩니다</h3>
+      <p class="blead">품목 · 수량 · 금액을 하나씩 입력하지 않아도 됩니다.</p>
       <ol class="bs">
-        <li><b>거래명세표 촬영 후 제출</b></li>
-        <li><b>OCR · AI가 입고장 작성</b></li>
+        <li><b>거래명세표 촬영</b>약사앱에서 찍어 올립니다.</li>
+        <li><b>입고장 자동 작성</b>AI가 품목 · 수량 · 금액을 읽어 작성합니다.</li>
         <li><b>굿팜 3.0에서 확인 후 반영</b><span class="path">굿팜 3.0 › 재고운영 › AI 입고장</span></li>
       </ol>
-      <p class="bfee">* 신규 기능 무료 시범 운영 기간입니다.</p>
-      <div class="bagrees">
-        <p class="bterm">거래명세표 이미지는 입고장 작성 · AI 학습에 이용하며 {보유 기간} 보관합니다.</p>
+      <p class="bfee">* 굿팜 3.0을 사용하는 약국에서 이용할 수 있습니다.<br>* 시범 운영 기간에는 무료이며, 정식 출시 후 유료로 전환될 수 있습니다.</p>
       </div>
-      </div>
-      <div class="bb"><button class="bno" onclick="betaClose()">취소</button><button class="bok" onclick="betaOk()">동의 후 사용하기</button></div>
+      <p class="bq">사용 중인 굿팜을 선택해 주세요.</p>
+      <div class="bb"><button class="bno" onclick="verOpen()">1.0 · 2.0 사용 중</button><button class="bok" onclick="agreeOpen()">3.0 사용 중</button></div>
     </div></div>
-    <!-- 굿팜 3.0 전용 안내 — 모든 약사 계정에 처음 한 번 -->
+    <!-- 굿팜 3.0 전환 안내 — 기능 안내에서 [1.0 · 2.0 사용 중] -->
     <div class="bmask" id="verAsk"><div class="bmodal" role="dialog" aria-modal="true">
-      <h3 class="bt">굿팜 3.0 전용 기능입니다.</h3>
-      <p class="bp">AI 입고장 작성은 굿팜 3.0을 사용하는 약국에서 이용할 수 있습니다. 굿팜 1.0 · 2.0을 사용 중이면 고객센터로 전환을 문의해 주세요.</p>
-      <div class="bb"><button class="bno" onclick="verClose()">취소</button><button class="bok" onclick="verOk()">확인</button></div>
+      <h3 class="bt">굿팜 3.0으로 전환하면<br>이용할 수 있습니다</h3>
+      <p class="bp">AI 입고장 작성은 굿팜 3.0 전용 기능입니다. 전환은 고객센터로 문의해 주세요.</p>
+      <div class="bb"><button class="bok" onclick="verClose()">확인</button></div>
+    </div></div>
+    <!-- 이미지 이용 동의 — 기능 안내에서 [3.0 사용 중] -->
+    <div class="bmask" id="agreeAsk"><div class="bmodal bag" role="dialog" aria-modal="true">
+      <h3 class="bt bl">이미지 이용 동의</h3>
+      <p class="bterm">찍어 올린 거래명세표 사진은 입고장 작성과 AI 정확도 향상에 이용하며, {보유 기간} 보관합니다.</p>
+      <label class="bck"><input type="checkbox" class="bchk" onchange="bChk()"><span class="bdot"></span><span>위 내용에 동의합니다.</span></label>
+      <div class="bb"><button class="bgr" onclick="agreeClose()">취소</button><button class="bok" onclick="betaOk()" disabled>확인</button></div>
     </div></div>
   </div>
 </div>
 <script>
-/* 처음 이용 안내 · 이미지 수집 동의 — 처음 누르면 모달, [확인] 뒤로는 바로 스캐너(프로토타입은 이 브라우저에 기록) */
-var BK='first-use-agree:ai-inbound:v2';
-/* 굿팜 3.0 전용 안내 — 약국의 굿팜 버전을 알 수 없어 모든 약사 계정에 처음 한 번 먼저 띄운다 */
-var VK='v3-only-ack:ai-inbound:v1';
-function betaOpen(){ try{ if(!localStorage.getItem(VK)){ document.getElementById('verAsk').classList.add('on'); return; } if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} document.getElementById('betaAsk').classList.add('on'); }
-function verClose(){ document.getElementById('verAsk').classList.remove('on'); }
-function verOk(){ try{ localStorage.setItem(VK,'1'); }catch(e){} verClose(); betaOpen(); }
-function betaClose(){ document.getElementById('betaAsk').classList.remove('on'); }
-function betaOk(){ try{ localStorage.setItem(BK,'1'); }catch(e){} betaClose(); alertScan(); }
+/* 기능 안내 → 굿팜 버전 선택 → 이미지 이용 동의. 동의한 계정은 바로 스캐너(프로토타입은 이 브라우저에 기록)
+   약국의 굿팜 버전을 앱에서 알 수 없어 약사가 직접 고른다(정책서 §17) */
+var BK='first-use-agree:ai-inbound:v3';
+function $m(id){ return document.getElementById(id); }
+function betaOpen(){ try{ if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} $m('betaAsk').classList.add('on'); }
+function betaClose(){ $m('betaAsk').classList.remove('on'); }
+function verOpen(){ betaClose(); $m('verAsk').classList.add('on'); }
+function verClose(){ $m('verAsk').classList.remove('on'); }
+function agreeOpen(){ betaClose(); $m('agreeAsk').classList.add('on'); }
+function agreeClose(){ $m('agreeAsk').classList.remove('on'); $m('betaAsk').classList.add('on'); }
+function bChk(){ document.querySelector('#agreeAsk .bok').disabled=!document.querySelector('#agreeAsk .bchk').checked; }
+function betaOk(){ try{ localStorage.setItem(BK,'1'); }catch(e){} $m('agreeAsk').classList.remove('on'); alertScan(); }
+if(/[?&]sb=APP-01-008/.test(location.search)) $m('betaAsk').classList.add('on');
+if(/[?&]sb=APP-01-009/.test(location.search)) $m('verAsk').classList.add('on');
+if(/[?&]sb=APP-01-010/.test(location.search)) $m('agreeAsk').classList.add('on');
 function alertScan(){ var t=document.getElementById('hToast'); if(!t){ t=document.createElement('div'); t.id='hToast'; t.style.cssText='position:absolute;left:20px;right:20px;bottom:96px;z-index:31;background:rgba(33,37,41,.92);color:#fff;font-size:13px;border-radius:10px;padding:12px 14px;text-align:center'; document.querySelector('.device').appendChild(t); } t.textContent='문서 스캐너가 열립니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){ t.style.display='none'; },1500); }
-if(/[?&]sb=APP-01-008/.test(location.search)) document.getElementById('betaAsk').classList.add('on');
-if(/[?&]sb=APP-01-009/.test(location.search)) document.getElementById('verAsk').classList.add('on');
 /* 스토리보드(?sb=)로 열면 AI 입고장 작성 카드가 보이게 아래로 내려 둔다 */
 if(/[?&]sb=/.test(location.search)){ var go=function(){ var t=document.querySelector('.ai-in'), s=t&&t.closest('.scroll'); if(s) s.scrollTop=t.getBoundingClientRect().top-s.getBoundingClientRect().top+s.scrollTop-170; };
   document.addEventListener('DOMContentLoaded',go); addEventListener('load',function(){ go(); setTimeout(go,150); }); }
