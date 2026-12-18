@@ -40,6 +40,27 @@
   .bmodal .bb button{flex:1;border-radius:10px;min-height:52px;padding:0 8px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
   .bmodal .bno{border:1px solid #DEE2E6;background:#fff;color:#495057}
   .bmodal .bok{border:0;background:#0AB4AD;color:#fff}
+  /* 좁은 화면(스토리보드 320 등) — 실제 앱 375 기준 크기를 같은 비율(약 0.85)로 줄여 2칸 격자에서 이름 · 베타 배지가 칸 안에 들게 한다 */
+  @media (max-width:374px){
+    .hbar{height:52px;padding:0 14px}
+    .logo{font-size:21px}
+    .logo .mk{width:20px;height:19px}
+    .logo .tag{font-size:11px;padding:2px 5px}
+    .sect{padding:14px 14px 2px}
+    .sect-t{font-size:18px;margin-bottom:12px}
+    .grid2{gap:10px}
+    .grid2+.grid2{margin-top:10px}
+    .tile{height:78px;gap:6px;border-radius:14px}
+    .tile .ic{width:28px;height:28px}
+    .tile .ic svg{width:28px;height:28px}
+    .tile .nm{font-size:14px}
+    .gp-label-beta{--gp-beta-gap:4px}
+    .gp-beta{--gp-beta-h:18px;--gp-beta-px:5px;--gp-beta-fs:11px}
+    .tabbar{left:16px;right:16px;bottom:18px;height:56px}
+    .tab{font-size:11px}
+    .bmodal .bt{font-size:17px}
+    .bmodal .bd li{font-size:15px}
+  }
 </style>
 </head>
 <body>
