@@ -798,14 +798,18 @@
   .cwin .tx-tabs span.aitab .cnt{font-style:normal;min-width:17px;height:17px;border-radius:9px;background:#f04438;color:#fff;font-size:10.5px;font-weight:700;display:inline-grid;place-items:center;padding:0 4px;line-height:1}
   .cwin .tx-tabs span.aitab .iic{padding:0;margin-left:1px}
   /* 베타 표시 · 베타 안내(정책서 §17) */
-  .bf-foot .bf-note{flex:1;text-align:center;font-size:12px;color:#5b636b;line-height:1.5;padding:0 12px}
+  .bf-foot .bf-note{flex:1;justify-content:center;padding:0 12px}
+  /* 인포메세지 — 클라이언트 DS(Figma 4328:4531): ⓘ 16 + 글자 12.5 Medium Mint 700 #17A7A1, 간격 4 */
+  .gp-info{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;letter-spacing:.16px;color:#17A7A1;line-height:1.3}
+  .gp-info::before{content:"";flex:none;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg width='13.3334' height='13.3334' viewBox='0 0 13.3334 13.3334' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cg id='info'%3E %3Cpath id='Vector %28Stroke%29' d='M6.66667 1.02564C3.55121 1.02564 1.02564 3.55121 1.02564 6.66667C1.02564 9.78212 3.55121 12.3077 6.66667 12.3077C9.78212 12.3077 12.3077 9.78212 12.3077 6.66667C12.3077 3.55121 9.78212 1.02564 6.66667 1.02564ZM0 6.66667C0 2.98477 2.98477 0 6.66667 0C10.3486 0 13.3333 2.98477 13.3333 6.66667C13.3333 10.3486 10.3486 13.3333 6.66667 13.3333C2.98477 13.3333 0 10.3486 0 6.66667ZM5.64103 6.15385C5.64103 5.87062 5.87062 5.64103 6.15385 5.64103H6.66667C6.94989 5.64103 7.17949 5.87062 7.17949 6.15385V9.23077C7.46271 9.23077 7.69231 9.46037 7.69231 9.74359C7.69231 10.0268 7.46271 10.2564 7.17949 10.2564H6.66667C6.38344 10.2564 6.15385 10.0268 6.15385 9.74359V6.66667C5.87062 6.66667 5.64103 6.43707 5.64103 6.15385Z' fill-rule='evenodd' clip-rule='evenodd' fill='#17A7A1'/%3E %3Cpath id='Vector' d='M6.66667 4.61538C7.0915 4.61538 7.4359 4.27099 7.4359 3.84615C7.4359 3.42132 7.0915 3.07692 6.66667 3.07692C6.24183 3.07692 5.89744 3.42132 5.89744 3.84615C5.89744 4.27099 6.24183 4.61538 6.66667 4.61538Z' fill='#17A7A1'/%3E %3C/g%3E %3C/svg%3E ") center/13.33px no-repeat}
+
   .bf-done:empty{display:none}
   #betaPop .bpwin{width:440px;max-width:calc(100vw - 32px)}
   #betaPop .bp-body{padding:22px 24px 6px}
   #betaPop .bp-t{font-size:17px;font-weight:700;color:#1f2328;letter-spacing:-0.02em;margin:0 0 14px}
   #betaPop .bp-l{margin:0;padding:0 0 0 20px;font-size:14.5px;line-height:1.7;color:#3d444b}
   #betaPop .bp-l li+li{margin-top:4px}
-  #betaPop .bp-key{margin-top:14px;padding:11px 14px;border-radius:8px;background:var(--teal-soft);border:1px solid var(--teal-line);color:#0b6f64;font-size:14.5px;font-weight:700;line-height:1.5}
+  #betaPop .bp-key{display:flex;margin-top:14px}
   #betaPop .bp-foot{display:flex;justify-content:flex-end;padding:16px 24px 20px}
   #betaPop .bp-ok{min-width:120px;height:40px;font-size:14px;border-radius:8px}
   .cwin .tx-tabs .iictip{white-space:normal;font-size:12.5px;padding:10px 12px;color:#333;font-weight:400}
@@ -1155,7 +1159,7 @@
         </div>
           <div class="footbar bf-foot bf-footrow">
             <button class="bfbtn del" onclick="rejAsk()">삭제</button>
-            <span class="bf-note">* AI가 읽은 내용은 원본과 비교해 확인한 뒤 반영해 주세요.</span>
+            <span class="bf-note gp-info">AI가 읽은 내용은 원본과 비교해 확인한 뒤 반영해 주세요.</span>
             <span class="bf-done" id="doneNote"></span>
             <span class="bf-r"><button class="bfbtn cls" id="nextBtn" onclick="goNext()">다음</button><button class="bfbtn ok" id="okBtn" onclick="approve()">반영</button></span>
           </div>
@@ -1255,7 +1259,7 @@
         <li>약사앱에서 올린 거래명세표를 OCR과 AI가 읽어 입고장 초안을 작성합니다.</li>
         <li>일부 정보가 빠지거나 잘못 읽힐 수 있습니다.</li>
       </ol>
-      <div class="bp-key">원본과 비교해 확인한 뒤 [반영]해 주세요.</div>
+      <div class="bp-key gp-info">원본과 비교해 확인한 뒤 [반영]해 주세요.</div>
     </div>
     <div class="bp-foot"><button class="btn bp-ok" onclick="betaOk()">확인</button></div>
   </div>
