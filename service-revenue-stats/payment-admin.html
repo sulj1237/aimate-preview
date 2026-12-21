@@ -98,6 +98,7 @@
   .bkf{display:flex;align-items:center;gap:8px;padding:0 24px 12px;font-size:13px}.bkf[hidden]{display:none}.bkf label{width:64px;flex:none;color:var(--muted);text-align:left}#bkAddMdl .bkf label{width:78px}.bkf .fi{flex:1;min-width:0;height:34px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:13px}.bkf #bkAmt{text-align:right}.cfb{padding:28px 24px 20px;text-align:center;font-size:14px;line-height:1.7}.cff{display:flex;justify-content:center;gap:12px;padding:0 24px 22px}.cff .btn{min-width:120px}
 .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
   code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#eef2f6;border-radius:4px;padding:0 4px}
+  .hxb{margin-left:6px;height:22px;padding:0 7px;border:1px solid var(--line);border-radius:5px;background:#fff;font-size:11.5px;font-weight:700;color:#4b5158;cursor:pointer}.hxb:hover{border-color:#159b8d;color:#0f6f65}tr.hsub td{background:#f7f9fa}tr.hsub td:first-child{box-shadow:inset 3px 0 0 #9fd6cf}
   .req{display:none;font-weight:800;color:var(--up);margin-left:2px}   /* 필수 = 라벨 옆 빨간 * (배지 X) */
   .req.on{display:inline-block}
   .fi.need{border-color:var(--up);background:#fff7f6}
@@ -237,7 +238,7 @@ function demoCell(d=DEMO){ const ex=d.to&&d.to<NOW, [c,t]=ex?['dmo','승인']:['
 const STAFF=['김운영','이영업','박운영','최영업'];
 // 이력 표기 규칙(11-26) — 내용 = '종류 · 대상', 변경 전 · 후 = 같은 항목 이름 + 값(한 줄에 한 항목), 월 청구액이 바뀌면 마지막 줄에 '월 청구액'
 const SVC_LOG=[['2026-11-28 15:40','김운영','금액 할인 수정 · 굿팜 솔루션 (NEW)','금액 할인 −5,500 [계약 할인]<br>월 청구액 55,000','금액 할인 −11,000 [계약 할인] DRS 파머시 퍼스트 중복<br>월 청구액 49,500','2026-12'],
-  ['2026-07-28 15:40','이영업 (입력 김운영)','금액 할인 등록 · 굿팜 솔루션 (NEW)','금액 할인 없음<br>월 청구액 60,500','금액 할인 −5,500 [계약 할인] DRS 파머시 퍼스트 중복<br>월 청구액 55,000','2026-08'],
+  ['2026-07-28 15:40','김운영','금액 할인 등록 · 굿팜 솔루션 (NEW)','금액 할인 없음<br>월 청구액 60,500','금액 할인 −5,500 [계약 할인] DRS 파머시 퍼스트 중복<br>월 청구액 55,000','2026-08'],
   ['2024-08-03 11:20','이영업','결제 카드 등록 · 굿팜 솔루션 (NEW)','결제 카드 없음','결제 카드 신한카드 · 뒤 4자리 ****',''],
   ['2024-06-22 09:30','이영업','서비스 등록 · 굿팜 솔루션 (NEW)','없음','옵션 스마트 OCR · 굿팜 POS<br>월 청구액 60,500','2024-08']];
 const svcLog=()=>`<div class="opt" id="svcLog"><b style="color:#1f2328">서비스 변경 이력</b><table class="tbl" style="margin-top:6px"><thead><tr><th>일시</th><th>등록자</th><th>내용</th><th>변경 전</th><th>변경 후</th><th>적용 시작월</th></tr></thead><tbody>${SVC_LOG.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td><b>${l[2]}</b></td><td style="color:#8a9099;white-space:normal;min-width:150px">${esc(l[3]).replace(/&lt;br&gt;/g,'<br>')}</td><td style="white-space:normal;min-width:180px">${esc(l[4]).replace(/&lt;br&gt;/g,'<br>')}</td><td>${l[5]?(+l[5].slice(0,4))+'년 '+(+l[5].slice(5))+'월 청구분':'<span style="color:#8a9099">−</span>'}</td></tr>`).join('')}</tbody></table></div>`;
@@ -298,9 +299,13 @@ function subPanel(){
   <div class="panel" id="histPanel"><div class="ph"><h3>결제 내역 <span class="sub">전체 ${HIST.length}</span></h3><div class="right"><button class="btn line" onclick="location.href='index.html#pay'">약국 결제 관리</button></div></div>
     ${S.noMgr?'<div class="anote" id="noMgrNote" style="margin:0 0 8px">* 결제 관리자 권한 : 결제 취소 · 수기 취소 처리 · 수기 입금 완료 · 입금 내역 등록은 결제 관리자만 할 수 있습니다</div>':''}
     <table class="tbl" id="hTbl"><thead><tr><th>과금일</th><th>등록자</th><th>결제 방식</th><th>청구월</th><th>결제 상태</th><th>실패사유</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 취소 사유</th><th class="ctr">${BANKV?'처리':'결제 취소'}</th></tr></thead>
-    <tbody>${[...HIST].sort((a,b)=>(b[1]||'9').localeCompare(a[1]||'9')).map(h=>{ const [c,t]=ST[h[3]], can=h[3]==='ok'&&!isBank(h);
+    <tbody>${(()=>{ // 청구월 묶음(12-21) — 약국 결제 관리와 같은 방식. 청구월마다 대표 결제 한 줄(받은 돈이 있으면 가장 최근 성공, 없으면 마지막 결제), 같은 달의 나머지 결제는 '결제 N건 ▾'로 펼침
+      const all=[...HIST].sort((a,b)=>(b[1]||'9').localeCompare(a[1]||'9')), ms=[...new Set(all.map(h=>h[2]))].sort().reverse(), out=[];
+      ms.forEach(m=>{ const g=all.filter(h=>h[2]===m), rep=g.find(h=>h[3]==='unpaid')||g.find(h=>h[3]==='ok')||g[0]; /* 계좌이체 약국의 미결제 줄은 수기 입금 완료 버튼이 있어 항상 대표 줄 */ out.push([rep,g.length,0]); g.filter(h=>h!==rep).forEach(h=>out.push([h,0,1])); });
+      return out; })().map(([h,gn,sb])=>{ const [c,t]=ST[h[3]], can=h[3]==='ok'&&!isBank(h), open=S.hAll||(S.hx&&S.hx.has(h[2]));
+      if(sb&&!open) return '';
       const who=h[3]==='unpaid'?'−':/^(cx|bank|rq|cf)$/.test(h[3])?(h[9]||'김운영'):(isBank(h)||isMan(h))?(h[10]||'김운영'):'자동', cxw='';   // 등록자 열(12-21) — 서비스 변경 이력과 같이 일시 뒤 · 이름 하나만. 그 줄을 마지막으로 처리한 관리자(취소한 줄 = 취소한 관리자, 수기 결제 · 계좌이체 입금 = 처리한 관리자), 정기 결제 = 자동
-      return `<tr data-id="${h[0]}"><td>${h[1]||'−'}</td><td style="white-space:nowrap">${who}${cxw}</td><td><span class="wy">${isBank(h)?'계좌이체':isMan(h)?'수기':'정기'}</span></td><td>${h[2]}</td><td><span class="st ${c}">${t}</span>${h[3]==='bank'?' <span class="wy">수기 취소</span>':''}</td><td>${h[6]||''}</td><td class="num">${fmt(Math.round(h[4]/1.1))}</td><td class="num">${fmt(h[4]-Math.round(h[4]/1.1))}</td><td class="num">${fmt(h[4])}${S.v2&&h[4]>0&&h[3]!=='fail'?'<div><a class="link slip" style="font-size:11.5px" data-toast="시안 — 페이앱 매출전표를 새 창으로 엽니다">매출전표 ↗</a></div>':''}</td>
+      return `<tr data-id="${h[0]}"${sb?' class="hsub"':''}><td>${h[1]||'−'}</td><td style="white-space:nowrap">${who}${cxw}</td><td><span class="wy">${isBank(h)?'계좌이체':isMan(h)?'수기':'정기'}</span></td><td style="white-space:nowrap">${sb?'<span class="hint">'+h[2]+'</span>':h[2]}${gn>1?` <button class="hxb" type="button" data-hx="${h[2]}">결제 ${gn}건 ${open?'▴':'▾'}</button>`:''}</td><td><span class="st ${c}">${t}</span>${h[3]==='bank'?' <span class="wy">수기 취소</span>':''}</td><td>${h[6]||''}</td><td class="num">${fmt(Math.round(h[4]/1.1))}</td><td class="num">${fmt(h[4]-Math.round(h[4]/1.1))}</td><td class="num">${fmt(h[4])}${S.v2&&h[4]>0&&h[3]!=='fail'?'<div><a class="link slip" style="font-size:11.5px" data-toast="시안 — 페이앱 매출전표를 새 창으로 엽니다">매출전표 ↗</a></div>':''}</td>
       <td class="num">${h[5]?'<span class="red">−'+fmt(h[5])+'</span>':''}${CXLB[h[3]]?'<div class="hint cxd">'+(CXLB[h[3]].trim()?CXLB[h[3]]+' ':'')+(h[3]==='bank'?cxAt(h).slice(5,10):cxAt(h).slice(5))+'</div>':''}</td>
       <td style="white-space:normal;min-width:180px;max-width:230px">${rsn(h[7])}${h[8]?'<div class="rs"><b>'+(h[3]==='bank'?'수기 취소':'취소')+'</b> '+rsn(h[8])+'</div>':''}${h[3]==='rq'?'<div class="rs"><b>반환금</b> '+fmt(h[5])+'원 · 페이앱 입금 계좌 OO은행 ***-****-****'+'</div>':''}</td>
       <td class="ctr">${S.noMgr?'':`${h[3]==='unpaid'?`<button class="btn sm" data-bankok="${h[0]}">수기 입금 완료</button>`:''}${can?`<button class="btn sm" data-cancel="${h[0]}">결제 취소</button>`:''}${h[3]==='cf'?`<button class="btn sm" data-bank="${h[0]}">수기 취소 처리</button>`:''}`}</td></tr>`; }).join('')}</tbody></table></div>`;
@@ -346,7 +351,6 @@ function cancelModal(){
     <div class="fr" id="cxAmtRow"><span class="fl">취소 금액</span><div class="ro"><b class="red">${fmt(left)}원</b> (결제액 전액)</div></div>${bk?`<div class="fr" id="bkDateRow"><span class="fl">입금일</span><div><input class="fi" id="bkDate" type="date" value="2027-01-17" style="width:150px"></div></div>`:''}
     <div class="fr" id="cxCatRow"><span class="fl">취소 사유</span><div><select class="fi" id="cxCat">${opt(CANCEL_CAT,'과다 청구')}</select></div></div>
     <div class="fr" id="cxMemoRow"><span class="fl">메모<span class="req" id="cxReq">*</span></span><div><input class="fi" id="cxMemo" value="${bk?'취소 불가 건으로 인한 취소금 입금':'파머시 퍼스트 12월 해지 미반영'}" placeholder="${bk?'예: 취소 불가 건으로 인한 취소금 입금 — 약국 계좌로 송금':'기타 사유를 입력해 주세요'}"></div></div>
-    <div class="fr" id="cxWhoRow"><span class="fl">등록자</span><div class="ro">김운영</div></div>
     
   </div>
   <div class="mf"><button class="btn" data-close>닫기</button><button class="btn pri" id="cxGo">${bk?'수기 취소 처리':'결제 취소'}</button></div></div>`;
@@ -396,14 +400,13 @@ function manualModal(){
   return `<div class="dim"></div><div class="mdl" id="mpMdl"><div class="mh"><h3>수기 결제</h3><button class="x" data-close>×</button></div>
   <div class="mb">
     <div class="fr"><span class="fl">결제 카드</span><div class="ro">${PH.card}</div></div>
-    <div class="fr" id="mpCatRow"><span class="fl">결제 사유</span><div><select class="fi" id="mpCat">${opt(PAY_CAT.filter(([t])=>MP_BM(t).length||!['미납분 결제','취소 후 재결제'].includes(t)),'미납분 결제')}</select></div></div>
-    <div class="fr" id="mpBmRow"><span class="fl">청구월</span><div><select class="fi" id="mpBm"></select></div></div>
-    <div class="fr" id="mpLinkRow"><span class="fl">미결제 청구월</span><div class="mpRl" id="mpLink"></div></div>
-    <div class="fr" id="mpAmtRow"><span class="fl">금액</span><div><input class="fi" id="mpAmt" value="71,500"></div></div>
-    <div class="fr" id="mpMemoRow"><span class="fl">메모<span class="req" id="mpReq">*</span></span><div><input class="fi" id="mpMemo" value="카드 변경 후 결제" placeholder="기타 사유를 입력해 주세요"></div></div>
-    <div class="fr" id="mpWhoRow"><span class="fl">등록자</span><div class="ro">김운영</div></div>
+    <div class="fr" id="mpBmRow"><span class="fl">청구월<span class="req" style="display:inline">*</span></span><div><select class="fi" id="mpBm"></select></div></div>
+    <div class="fr" id="mpCatRow"><span class="fl">결제 사유<span class="req" style="display:inline">*</span></span><div><select class="fi" id="mpCat"></select></div></div>
+    <div class="fr" id="mpCxRow"><span class="fl">취소한 결제</span><div class="ro" id="mpCxInfo"></div></div>
+    <div class="fr" id="mpAmtRow"><span class="fl">금액<span class="req" style="display:inline">*</span></span><div><input class="fi" id="mpAmt" inputmode="numeric" placeholder="예: 22,000"></div></div>
+    <div class="fr" id="mpMemoRow"><span class="fl">메모<span class="req" id="mpReq">*</span></span><div><input class="fi" id="mpMemo" maxlength="30" placeholder="사유를 입력해 주세요"></div></div>
   </div>
-  <div class="mf"><button class="btn" data-close>취소</button><button class="btn pri" data-toast="시안 — 실제 결제는 진행되지 않습니다">결제</button></div></div>`;
+  <div class="mf"><button class="btn" data-close>취소</button><button class="btn pri" id="mpGo" data-toast="시안 — 실제 결제는 진행되지 않습니다">결제</button></div></div>`;
 }
 
 function bindAll(){
@@ -425,6 +428,7 @@ function bindAll(){
   if($('bkAskGo')) $('bkAskGo').onclick=()=>{ const h=HIST.find(x=>x[0]===S.bankAsk); const v=+$('bkAmt').value.replace(/[^0-9]/g,''), why=(c=>c==='기타'?'기타 : '+document.getElementById('bkWhy').value.trim():c)(document.getElementById('bkCat').value); h[1]=$('bkDate').value||'2027-01-23'; h[3]='ok'; h[7]='[계좌이체 입금] '+(+h[2].slice(5))+'월분'+(v!==h[4]?' · 예정 '+fmt(h[4])+'원 · '+why:''); h[4]=v; S.bankAsk=null; render(); toast((+h[2].slice(5))+'월분 입금 완료로 처리했습니다'); };
   document.querySelectorAll('[data-bkx]').forEach(b=>b.onclick=()=>{ S.bankAsk=null; render(); });
   // 입금 내역 등록(12-21) — 월 요금 외에 계좌로 받은 돈(설치비 · 장비비 등)을 한 줄로 기록. 모든 약국 · 결제 관리자만 버튼 표시. 입금일은 이번 달 1일 ~ 오늘(지난달 결제 완료 금액 유지). 청구월(기본 이번 청구월 · 이후 달 없음) · 입금일(선택) · 입금 금액 · 결제 사유(목록) · 메모 입력 → 과금일 = 입금일 · 결제 방식 '계좌이체' · 성공 줄 추가
+  document.querySelectorAll('[data-hx]').forEach(b=>b.onclick=()=>{ S.hx=S.hx||new Set(); const m=b.dataset.hx; S.hx.has(m)?S.hx.delete(m):S.hx.add(m); render(); });
   if($('bkAddBtn')) $('bkAddBtn').onclick=()=>{ S.bkAdd=1; render(); };
   document.querySelectorAll('[data-bax]').forEach(b=>b.onclick=()=>{ S.bkAdd=0; render(); });
   if($('baGo')){ const a=$('baAmt'), y=$('baWhy'), c=$('baCat'), d=$('baDate'), g=$('baGo'); const val=()=>+a.value.replace(/[^0-9]/g,''); const up=()=>{ $('baHintRow').hidden=!c.value; if($('baReq')) $('baReq').style.display=c.value==='기타'?'inline':'none'; if(c.value) $('baHint').textContent=hintOf(BA_CAT,c.value); g.disabled=!val()||!c.value||(c.value==='기타'&&!y.value.trim())||!d.checkValidity(); }; a.oninput=()=>{ const v=val(); a.value=v?v.toLocaleString('ko-KR'):''; up(); }; y.oninput=up; c.onchange=up; d.onchange=up; up();
@@ -442,24 +446,17 @@ function bindAll(){
   if($('cxCat')){ const h=view().find(x=>x[0]===S.cid)||HIST[0], max=h[4]-h[5];
     const u=()=>{ if($('cxHint')) $('cxHint').textContent=hintOf(CANCEL_CAT,$('cxCat').value); };
     $('cxCat').onchange=u; u(); $('cxGo').onclick=()=>toast(S.page==='bank'?'시안 — 수기 취소 처리는 저장되지 않습니다':'시안 — 페이앱 취소 요청은 진행되지 않습니다'); }
-  if($('mpCat')){ let c0=null;
-    // 미납분 결제 = 미결제 청구월 목록에서 하나(금액 자동) · 취소 후 재결제 = 취소한 결제 목록에서 하나(그 청구월로 저장) — 약국 결제 관리 수기 결제 창과 같은 모양(12-08)
-    const pick=()=>{ const r=document.querySelector('#mpLink input:checked'); return r?r.dataset:null; };
-    const u=()=>{ const c=$('mpCat').value, unp=c==='미납분 결제', cxr=c==='취소 후 재결제';
-      if(c!==c0){ c0=c;
-        if(unp){ $('mpLink').innerHTML=MP_BM(c).map((m,k)=>{ const f=HIST.filter(h=>h[2]===m&&h[3]==='fail'&&!paidBy(h)).pop()||HIST.filter(h=>h[2]===m&&h[3]==='fail').pop(); return `<label class="mpR"><input type="radio" name="mpR" data-bm="${m}" data-amt="${f?f[4]:0}" ${k===0?'checked':''}> ${m} · ${fmt(f?f[4]:0)}원 · ${f?f[1].slice(5,10):''} 결제 실패</label>`; }).join(''); }
-        else if(cxr){ $('mpLink').innerHTML=HIST.filter(h=>h[3]==='cx').map((h,k)=>`<label class="mpR"><input type="radio" name="mpR" data-bm="${h[2]}" ${k===0?'checked':''}> ${h[2]} · ${h[1].slice(5,10)} 결제 ${fmt(h[4])}원 · 취소 ${fmt(h[5])}원${h[8]?' · '+esc(h[8].replace(/^\[([^\]]+)\].*$/,'$1')):''}</label>`).join(''); }
-        else $('mpLink').innerHTML='';
-        const L=MP_BM(c); $('mpBm').innerHTML=L.map(m=>`<option value="${m}">${m}${m===NOW?' (이번 달)':''}</option>`).join(''); $('mpBm').disabled=L.length<2;
-        $('mpAmt').value=''; $('mpAmt').placeholder=cxr?'예: 49,500':'예: 22,000';
-        document.querySelectorAll('#mpLink input').forEach(x=>x.onchange=u); }
-      $('mpLinkRow').style.display=unp||cxr?'':'none';
-      $('mpLinkRow').querySelector('.fl').textContent=cxr?'취소한 결제':'미결제 청구월';
-      $('mpBmRow').style.display=(unp||c==='MRO'||c==='서비스 외 결제')?'none':'';   // 미납분 = 목록에서 고름 · MRO · 서비스 외 결제 = 결제한 날짜로 집계(통계 제외)
-      if(cxr){ const d=pick(); $('mpBm').innerHTML=d?`<option>${d.bm}</option>`:''; $('mpBm').disabled=true; }   // 고른 결제의 청구월로 저장
-      $('mpAmt').readOnly=unp; if(unp){ const d=pick(); $('mpAmt').value=d?fmt(+d.amt):''; }
-      if($('mpHint')) $('mpHint').textContent=hintOf(PAY_CAT,c); };
-    ['mpCat','mpBm','mpMemo'].forEach(id=>{ $(id).oninput=u; $(id).onchange=u; }); u(); }
+  if($('mpCat')){ // 수기 결제 창(12-21) — 청구월을 먼저 고르면 그 달에 쓸 수 있는 사유만 목록에 나옴. 결제 사유 기본값 = '사유 선택'. 약국 결제 관리 수기 결제 창과 같은 창
+    const bmS=$('mpBm'), cat=$('mpCat'), amt=$('mpAmt'), memo=$('mpMemo'), btn=$('mpGo'), un0=unpaid();
+    const all=[...new Set([NOW].concat(HIST.map(h=>h[2])))].sort().reverse(), cxOf=m=>HIST.find(h=>h[2]===m&&h[3]==='cx'), failOf=m=>HIST.filter(h=>h[2]===m&&h[3]==='fail').pop();
+    bmS.innerHTML=all.map(m=>`<option value="${m}">${m}${m===NOW?' (이번 달)':''}${un0.includes(m)?' · 미결제 '+fmt((failOf(m)||[])[4]||0)+'원':''}</option>`).join('');
+    const catsOf=m=>PAY_CAT.map(([t])=>t).filter(t=>t==='미납분 결제'?un0.includes(m):t==='취소 후 재결제'?!!cxOf(m):['요금제 변경','개국','MRO','서비스 외 결제'].includes(t)?m===NOW:true);
+    const up=()=>{ const v=cat.value, unp=v==='미납분 결제', cxr=v==='취소 후 재결제', need=v==='기타'||v==='청구 누락분 결제';
+      $('mpCxRow').style.display=cxr?'':'none'; if(cxr){ const h=cxOf(bmS.value); $('mpCxInfo').textContent=h?`${h[1].slice(5,10)} 결제 ${fmt(h[4])}원 · 취소 ${fmt(h[5])}원${h[8]?' · '+h[8].replace(/^\[([^\]]+)\].*$/,'$1'):''}`:''; }
+      if(unp){ amt.value=fmt((failOf(bmS.value)||[])[4]||0); amt.dataset.auto='1'; } else if(amt.dataset.auto){ amt.value=''; amt.dataset.auto=''; } amt.readOnly=unp;
+      const ok=v&&amt.value.replace(/\D/g,'')&&!(need&&!memo.value.trim()); btn.disabled=!ok; };
+    const fill=()=>{ const keep=cat.value; cat.innerHTML='<option value="">사유 선택</option>'+catsOf(bmS.value).map(x=>`<option>${x}</option>`).join(''); if([...cat.options].some(o=>o.value===keep)) cat.value=keep; up(); };
+    bmS.onchange=fill; cat.onchange=up; amt.oninput=()=>{ const n=amt.value.replace(/\D/g,''); amt.value=n?(+n).toLocaleString('ko-KR'):''; up(); }; memo.oninput=up; fill(); }
 }
 
 /* ───────── 흐름 예시(흐름도 3번) — 새봄약국 · 굿팜 솔루션 (NEW) 신규 계약 ─────────
@@ -639,26 +636,24 @@ function renderBase(){
   document.querySelectorAll('.demo button').forEach(b=>b.classList.toggle('on',b.dataset.go===S.page));
   const base = svcList()+subPanel()+`<div class="panel"><div class="ph"><h3>PayApp 정보</h3><div class="right"><button class="btn sm pri">등록</button></div></div><div class="kvg"><div class="k">연동 Key</div><div>••••</div><div class="k">PayApp ID</div><div>sample</div></div></div>`;
   const mdl = S.page==='cancel'||S.page==='bank'?cancelModal():S.page==='manual'?manualModal():'';
-  // 수기 입금 완료 창 — 수기 결제 창과 같은 모양(제목 · 줄 · 등록자 · 아래 버튼, 12-21)
-  const bkAsk = S.bankAsk!=null ? (h=>`<div class="dim"></div><div class="mdl" id="bkAskMdl" style="position:fixed"><div class="mh"><h3>수기 입금 완료</h3><button class="x" data-bkx>×</button></div>
+  // 수기 입금 완료 창 — 수기 결제 창과 같은 모양(제목 · 줄 · 아래 버튼, 12-21)
+  const bkAsk = S.bankAsk!=null ? (h=>`<div class="dim"></div><div class="mdl" id="bkAskMdl"><div class="mh"><h3>수기 입금 완료</h3><button class="x" data-bkx>×</button></div>
   <div class="mb"><div class="cfq" style="font-size:13px">${h[2].slice(0,4)}년 ${+h[2].slice(5)}월분 <b>${fmt(h[4])}원</b>(부가세 포함)을 입금 완료로 처리할까요?</div>
     <div class="fr"><span class="fl">청구월</span><div class="ro">${h[2]}</div></div>
     <div class="fr"><span class="fl">입금일</span><div><input class="fi" id="bkDate" type="date" value="2027-01-23" min="2027-01-01" max="2027-01-23"></div></div>
     <div class="fr"><span class="fl">입금 금액</span><div><input class="fi" id="bkAmt" inputmode="numeric" value="${fmt(h[4])}"></div></div>
-    <div class="fr" id="bkWhyRow" hidden><span class="fl">사유<span class="req" style="display:inline">*</span></span><div><select class="fi" id="bkCat"><option value="">선택</option><option>일부 입금</option><option>초과 입금</option><option>이전 달 차액 정산</option><option>협의 금액</option><option>기타</option></select></div></div>
+    <div class="fr" id="bkWhyRow" hidden><span class="fl">사유<span class="req" style="display:inline">*</span></span><div><select class="fi" id="bkCat"><option value="">사유 선택</option><option>일부 입금</option><option>초과 입금</option><option>이전 달 차액 정산</option><option>협의 금액</option><option>기타</option></select></div></div>
     <div class="fr" id="bkEtcRow" hidden><span class="fl"></span><div><input class="fi" id="bkWhy" placeholder="기타 사유를 입력해 주세요"></div></div>
-    <div class="fr"><span class="fl">등록자</span><div class="ro">김운영</div></div>
   </div>
   <div class="mf"><button class="btn" data-bkx>취소</button><button class="btn pri" id="bkAskGo">입금 완료 처리</button></div></div>`)(HIST.find(x=>x[0]===S.bankAsk)) : '';
   // 입금 내역 등록 창 — 결제 사유는 수기 결제 사유와 같은 목록(취소 후 재결제 제외). 미납분 결제 = 카드 결제가 실패한 청구월을 계좌로 받았을 때(청구월 칸에서 그 달 선택), 기타 = 메모 필수. 입금일은 선택(비우면 처리한 날)
-  const bkAdd = S.bkAdd ? `<div class="dim"></div><div class="mdl" id="bkAddMdl" style="position:fixed"><div class="mh"><h3>입금 내역 등록</h3><button class="x" data-bax>×</button></div>
+  const bkAdd = S.bkAdd ? `<div class="dim"></div><div class="mdl" id="bkAddMdl"><div class="mh"><h3>입금 내역 등록</h3><button class="x" data-bax>×</button></div>
   <div class="mb">
-    <div class="fr"><span class="fl">결제 사유<span class="req" style="display:inline">*</span></span><div><select class="fi" id="baCat"><option value="">선택</option>${opt(BA_CAT,'')}</select><div id="baHintRow" hidden style="margin-top:6px"><span class="hint" id="baHint" style="line-height:1.5"></span></div></div></div>
     <div class="fr"><span class="fl">청구월<span class="req" style="display:inline">*</span></span><div><select class="fi" id="baMon">${['2027-01','2026-12','2026-11'].map(m=>'<option>'+m+'</option>').join('')}</select></div></div>
+    <div class="fr"><span class="fl">결제 사유<span class="req" style="display:inline">*</span></span><div><select class="fi" id="baCat"><option value="">사유 선택</option>${opt(BA_CAT,'')}</select><div id="baHintRow" hidden style="margin-top:6px"><span class="hint" id="baHint" style="line-height:1.5"></span></div></div></div>
     <div class="fr"><span class="fl">입금일</span><div><input class="fi" id="baDate" type="date" value="2027-01-23" min="2027-01-01" max="2027-01-23"></div></div>
     <div class="fr"><span class="fl">입금 금액<span class="req" style="display:inline">*</span></span><div><input class="fi" id="baAmt" inputmode="numeric" placeholder="0"></div></div>
     <div class="fr"><span class="fl">메모<span class="req" id="baReq">*</span></span><div><input class="fi" id="baWhy" maxlength="30" placeholder="최대 30자"></div></div>
-    <div class="fr"><span class="fl">등록자</span><div class="ro">김운영</div></div>
   </div>
   <div class="mf"><button class="btn" data-bax>취소</button><button class="btn pri" id="baGo">등록</button></div></div>` : '';
   const pmAsk = S.pmAsk ? `<div class="dim"></div><div class="mdl cfm" id="pmAskMdl" style="width:min(400px,92vw);position:fixed;top:50%;transform:translate(-50%,-50%)"><div class="cfb"><b>${PH.method}</b>에서 <b>${S.pmAsk}</b>${/[체]$/.test(S.pmAsk)?'로':'으로'} 변경할까요?</div>
