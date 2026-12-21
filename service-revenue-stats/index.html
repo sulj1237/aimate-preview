@@ -151,8 +151,10 @@
   .sfil{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.sfil .ckgrp{margin:0}/* 필터 줄 — 묶음마다 같은 높이(32px) · 같은 간격 · 세로 구분선, 좁아지면 묶음 단위로 줄바꿈(12-18) */
 .sfil{gap:8px 24px}
 .sfil>*,.sfil .ckgrp{display:inline-flex;align-items:center;height:32px;margin:0;padding:0;white-space:nowrap;flex:none}
-/* 왼쪽 = 체크박스 묶음(약국 분류 · 유료 여부 · 계좌이체 · 계약 확인 필요만), 오른쪽 = 선택 목록(매출 항목 · 설치 장비) */
+/* 왼쪽 = 체크박스 묶음(약국 분류 · 유료 여부 · 결제 방식 · 결제 카드 · 금액 할인 · 계약 확인 필요만), 오른쪽 = 선택 목록(매출 항목 · 설치 장비) */
 .sfil #fCause{order:1}.sfil .msel{order:2}.sfil .msel:not(#fEquip){margin-left:auto}.sfil #fEquip{margin-left:-12px}
+.sfil #fMeth.msel{order:0;margin-left:0}
+.sfil .sbrk{order:2;flex:0 0 100%;height:0!important;margin:-4px 0!important}   /* 선택 목록(매출 항목 · 설치 장비)은 둘째 줄 오른쪽(12-21 — 결제 필터가 늘어 한 줄에 다 들어가지 않음) */
 .sfil .msel .btn{height:32px;min-height:32px;padding:0 12px;font-size:12.5px;line-height:1}
 .sfil .ckf input{margin:0 5px 0 0;width:15px;height:15px}
 .srow{flex-wrap:wrap}.srow .srch2{flex:1 1 260px;max-width:420px;min-width:180px}
@@ -869,7 +871,12 @@ const infoLine = n => { const f=pinfo(n); return f.biz?f.biz+' · '+f.tel:''; };
 const QK={name:'약국명',biz:'사업자번호',tel:'전화번호',sid:'스토어 ID'};
 const matchQ = n => { const q=S.q.trim(); if(!q) return true; const f=pinfo(n), d=v=>String(v||'').replace(/[-\s]/g,'');
   return S.qk==='biz'?d(f.biz).includes(d(q)) : S.qk==='tel'?d(f.tel).includes(d(q)) : S.qk==='sid'?storeId(n).includes(q) : n.includes(q); };
-const passF = n => { const f=pinfo(n), F=S.flt; if(F.bank && !BANK.has(n)) return false;
+// 결제 필터(12-21) — 약국 관리 목록과 같은 필터 : 결제 방식(약국 상세 결제 방식 값) · 결제 카드(등록 · 미등록) · 금액 할인(있음 · 없음)
+const METHS=['결제 안함','수기 정기결제','시스템 정기결제','계좌이체']; let _CP=null, _MS=null;
+const cardPay = n => (_CP||(_CP=new Set(PAYS.filter(x=>!x.bank).map(x=>x.name)))).has(n), manPh = n => (_MS||(_MS=new Set(MAN_M.map(p=>p.name)))).has(n);
+const methOf = n => BANK.has(n)?'계좌이체':manPh(n)?'수기 정기결제':cardPay(n)?'시스템 정기결제':'결제 안함';
+const cardOf = n => !BANK.has(n)&&(cardPay(n)||manPh(n))?'등록':'미등록';
+const passF = n => { const f=pinfo(n), F=S.flt; if(F.meth.size && !F.meth.has(methOf(n))) return false; if(F.card.size===1 && !F.card.has(cardOf(n))) return false;
   if(!f.biz) return true;
   if(F.cls.size && ![...F.cls].some(k=>f.cls[k])) return false;   // 약국 분류 · 설치 장비는 여러 개 고르면 하나라도 해당하는 약국
   return (!F.eqs.size||[...F.eqs].some(e=>equipOf(n,S.month).includes(e))) && (!F.funnel||f.funnel===F.funnel) && (!F.prog||f.prog===F.prog) && (!F.ocr||f.ocr===F.ocr) && (!F.way||wayIs(n,S.month)===F.way); };
@@ -951,7 +958,7 @@ const EQUIPS = ['모바일 OCR','파머시 퍼스트','키오스크','스캐너'
 const equipOf = (name, ym) => { const p=PH_BY[name]; if(!p||!p.sub) return []; const sub=(p.sub[ym]&&p.sub[ym].length?p.sub[ym]:p.sub['2026-12'])||[], o=new Set();
   sub.forEach(i=>{ if(i.c==='KIOSK') o.add('키오스크'); else if(i.c==='SMART_OCR') o.add('스캐너'); else if(i.c==='MOBILE_OCR') o.add('모바일 OCR'); else if(i.c==='PHARMACY_FIRST') o.add('파머시 퍼스트'); else if(i.c==='SMART2D') o.add('스마트2D'); });
   return EQUIPS.filter(e=>o.has(e)); };
-const S = { payOpen:new Set(), att:new Set(), sc:'cmp', month:'2027-01', tab:'paid', cause:'all', man:false, qk:'name', adv:false, flt:{cls:new Set(),eqs:new Set(),pay:new Set(),bank:false,funnel:'',prog:'',ocr:'',way:''}, nos:false, rf:false, eq:'all', cf:'all', cpage:1, opts:new Set(), optOpen:false, pp:10, expAll:null, tog:new Set(), q:'', sort:null, dir:'desc', page:'stats' };
+const S = { payOpen:new Set(), att:new Set(), sc:'cmp', month:'2027-01', tab:'paid', cause:'all', man:false, qk:'name', adv:false, flt:{cls:new Set(),eqs:new Set(),pay:new Set(),meth:new Set(),card:new Set(),dsc:new Set(),funnel:'',prog:'',ocr:'',way:''}, nos:false, rf:false, eq:'all', cf:'all', cpage:1, opts:new Set(), optOpen:false, pp:10, expAll:null, tog:new Set(), q:'', sort:null, dir:'desc', page:'stats' };
 // 약국 결제 관리 이동 화면 — 조회일 기준 최근 1개월 결제 실패 중 아직 결제되지 않은 청구 (재시도 성공 · 이후 결제분 제외, 마지막 실패 시도 1건)
 const PAY_FROM='2026-12-09', PAY_TO=TODAY_S;
 // 기간 버튼 — 조회일 기준 당일 · 1주일 · 1개월 · 3개월 · 6개월(기본 1개월)
@@ -1223,6 +1230,7 @@ function renderMain(){
   const payF=S.flt.pay.size===1?[...S.flt.pay][0]:'';
   const phList=Object.values(byPh).map(g=>mkG(g.name, rowsOf[g.name]||g.rows, S.month, T, first, g.rows))
     .filter(g=>!payF||(payF==='pay'?g.a.plan>0:g.a.plan===0))
+    .filter(g=>S.flt.dsc.size!==1||(g.a.etc>0)===S.flt.dsc.has('있음'))   // 금액 할인 있음 = 그 달 금액 할인이 걸린 약국
     // 기본 정렬 = 결제 일시(미결제 탭은 결제 시도일시) 최신순 > 미결제 청구월이 오래된 순 > 금액 큰 순(결제 완료 = 실결제, 미결제 = 결제 예정)
     .sort(S.sort ? (a,b)=>(S.dir==='desc'?1:-1)*(SORTKEY[S.sort](b)-SORTKEY[S.sort](a)) || b.cur-a.cur
                  : (a,b)=>SORTKEY.date(b)-SORTKEY.date(a) || unpOld(a.name).localeCompare(unpOld(b.name)) || b.cur-a.cur || a.name.localeCompare(b.name));
@@ -1278,7 +1286,10 @@ function renderMain(){
         <div class="sfil" id="sfil">
           <span class="ckgrp" id="fCls" title="약국 분류 : 선택한 분류의 약국만 표시됩니다"><span class="cklab">약국 분류</span>${[['kd','광동 VIP'],['drs','DRS']].map(([k,t])=>`<label class="ckf"><input type="checkbox" data-cls="${k}" ${S.flt.cls.has(k)?'checked':''}> ${t}</label>`).join('')}</span>
           <span class="ckgrp" id="fPay" title="유료 여부 : 기준월 결제 예정 금액이 0원보다 크면 유료, 0원이면 무료입니다"><span class="cklab">유료 여부</span>${[['pay','유료'],['free','무료']].map(([k,t])=>`<label class="ckf"><input type="checkbox" data-pay="${k}" ${S.flt.pay.has(k)?'checked':''}> ${t}</label>`).join('')}</span>
-          <span class="ckgrp" id="fBank" title="계좌이체 : 약국 상세에서 결제 방식을 계좌이체로 설정한 약국만 표시됩니다"><label class="ckf"><input type="checkbox" id="bankF" ${S.flt.bank?'checked':''}> 계좌이체</label></span>
+          <div class="msel" id="fMeth" title="결제 방식 : 약국 상세 › 정기 결제의 결제 방식입니다"><button class="btn sm ${S.flt.meth.size?'on':''}" id="methBtn">결제 방식 · ${S.flt.meth.size?(S.flt.meth.size===1?[...S.flt.meth][0]:[...S.flt.meth][0]+' 외 '+(S.flt.meth.size-1)):'전체'} ▾</button>${S.methOpen?`<div class="mpanel">${METHS.map(e=>`<label><input type="checkbox" data-meth="${e}" ${S.flt.meth.has(e)?'checked':''}>${e}</label>`).join('')}<div class="mfoot"><button class="btn sm" id="methClear">초기화</button></div></div>`:''}</div>
+          <span class="ckgrp" id="fCard" title="결제 카드 : 정기 결제 카드 등록 여부입니다"><span class="cklab">결제 카드</span>${['등록','미등록'].map(t=>`<label class="ckf"><input type="checkbox" data-card="${t}" ${S.flt.card.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
+          <span class="ckgrp" id="fDsc" title="금액 할인 : 그 달 금액 할인이 걸린 약국입니다"><span class="cklab">금액 할인</span>${['있음','없음'].map(t=>`<label class="ckf"><input type="checkbox" data-dsc="${t}" ${S.flt.dsc.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
+          <span class="sbrk"></span>
           <div class="msel"><button class="btn sm ${S.opts.size?'on':''}" id="optBtn">매출 항목 · ${S.opts.size? (S.opts.size===1?SVC_NAME[[...S.opts][0]]:SVC_NAME[[...S.opts][0]]+' 외 '+(S.opts.size-1)) : '전체'} ▾</button>
           ${S.optOpen?`<div class="mpanel">${ALL_OPTS.map(o=>`<label><input type="checkbox" data-opt="${o}" ${S.opts.has(o)?'checked':''}>${SVC_NAME[o]}</label>`).join('')}
             <div class="mfoot"><button class="btn sm" id="optClear">초기화</button></div></div>`:''}</div>
@@ -1327,14 +1338,17 @@ function bindMain(){
   // 약국명 검색 — 입력하는 즉시 반영(한글 조합 중에는 조합이 끝난 뒤)
   const qi=$('q'); if(qi){ qi.onkeydown=e=>{ if(e.key==='Enter'){ S.q=qi.value; resetList(); render(); } }; }
   const qg=$('qGo'); if(qg) qg.onclick=()=>{ S.q=$('q').value; resetList(); render(); };
-  const qr=$('qReset'); if(qr) qr.onclick=()=>{ S.q=''; S.qk='name'; S.flt={cls:new Set(),eqs:new Set(),pay:new Set(),bank:false,funnel:'',prog:'',ocr:'',way:''}; resetList(); render(); };
+  const qr=$('qReset'); if(qr) qr.onclick=()=>{ S.q=''; S.qk='name'; S.flt={cls:new Set(),eqs:new Set(),pay:new Set(),meth:new Set(),card:new Set(),dsc:new Set(),funnel:'',prog:'',ocr:'',way:''}; resetList(); render(); };
   const qkS=$('qk'); if(qkS) qkS.onchange=e=>{ S.qk=e.target.value; render(); };
   const eb=$('eqBtn'); if(eb) eb.onclick=e=>{ e.stopPropagation(); S.eqOpen=!S.eqOpen; S.optOpen=false; render(); };
   document.querySelectorAll('[data-eq]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.eqs.add(c.dataset.eq):S.flt.eqs.delete(c.dataset.eq); resetList(); render(); });
   const ec=$('eqClear'); if(ec) ec.onclick=()=>{ S.flt.eqs=new Set(); resetList(); render(); };
   document.querySelectorAll('[data-cls]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.cls.add(c.dataset.cls):S.flt.cls.delete(c.dataset.cls); resetList(); render(); });
   document.querySelectorAll('[data-pay]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.pay.add(c.dataset.pay):S.flt.pay.delete(c.dataset.pay); resetList(); render(); });
-  const bf=$('bankF'); if(bf) bf.onchange=()=>{ S.flt.bank=bf.checked; resetList(); render(); };
+  const mb=$('methBtn'); if(mb) mb.onclick=e=>{ e.stopPropagation(); S.methOpen=!S.methOpen; S.optOpen=false; S.eqOpen=false; render(); };
+  document.querySelectorAll('[data-meth]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.meth.add(c.dataset.meth):S.flt.meth.delete(c.dataset.meth); resetList(); render(); });
+  const mc=$('methClear'); if(mc) mc.onclick=()=>{ S.flt.meth=new Set(); resetList(); render(); };
+  ['card','dsc'].forEach(k=>document.querySelectorAll('[data-'+k+']').forEach(c=>c.onchange=()=>{ c.checked?S.flt[k].add(c.dataset[k]):S.flt[k].delete(c.dataset[k]); resetList(); render(); }));
   document.querySelectorAll('select.fsel[data-f]').forEach(c=>c.onchange=()=>{ S.flt[c.dataset.f]=c.value; resetList(); render(); });
   // 미결제 탭 — 약국 결제 관리로 이동(기간 1개월 · 결제 상태 미결제)
   const pg=$('payGo'); if(pg) pg.onclick=goPay;
@@ -1733,7 +1747,7 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-toast]');
 document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{ S.sc=b.dataset.sc; if(S.sc==='first') S.month='2026-12'; document.querySelectorAll('[data-sc]').forEach(x=>x.classList.toggle('on',x===b)); S.cf='all'; render(); });
 // 옵션 목록 밖을 누르면 닫기
 document.addEventListener('click',e=>{
-  if((S.optOpen||S.eqOpen) && !e.target.closest('.msel')){ S.optOpen=false; S.eqOpen=false; render(); }});
+  if((S.optOpen||S.eqOpen||S.methOpen) && !e.target.closest('.msel')){ S.optOpen=false; S.eqOpen=false; S.methOpen=false; render(); }});
 const SIDE = {
   stats:['통계',['서비스 청구 통계<span class="new">NEW</span>','굿팜플러스','굿팜솔루션NEW','모바일약국','모바일약국 월별 결제','모바일 바코드프리','AI MATE','업무 이용 통계','광고 성과 집계 통계']],
   pay:['약국관리',['약국 관리','신규 약국 관리','약국 A/S','약국 결제 관리','태블릿 관리'],3],
