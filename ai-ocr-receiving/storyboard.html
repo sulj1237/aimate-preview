@@ -130,7 +130,7 @@ var APP=[
 {id:'APP-01-013',nm:'이용 안내 4 · 버전 확인',tg:'new',src:'design/home.html',
  marks:['.gd-s.on .gd-t','.gd-c','.gd-q','.gd-fee','#gdNext'],
  d:[['제목',"<q>버전 확인은 어떻게 하나요?</q>"],
-    ['아이콘 색',"<q>PC 굿팜 아이콘이 녹색이면 3.0입니다.</q><span class=sl>1.0 : 민트</span><span class=sl>2.0 : 검정</span><span class=sl>3.0 : 녹색 · 민트 테두리로 강조</span>실제 PC 프로그램 아이콘을 쓴다."],
+    ['아이콘 색',"<q>PC 굿팜 아이콘이 짙은 녹색이면 3.0입니다.</q><span class=sl>1.0 : 민트</span><span class=sl>2.0 : 검정</span><span class=sl>3.0 : 짙은 녹색 · 민트 테두리로 강조</span>실제 PC 프로그램 아이콘을 쓴다."],
     ['전환 문의',"<q>3.0으로 전환하면 바로 이용할 수 있습니다.</q><span class=sl><q>버전 확인 · 전환은 고객센터 1600-3122로 문의해 주세요.</q></span>"],
     ['요금 안내',"<q>시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다. 요금과 적용 시점은 사전에 안내합니다.</q>"],
     ['[시작하기]','이미지 이용 동의(APP-01-010)를 연다.']],
@@ -1013,7 +1013,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261221i';
+var SBV='20261221j';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
