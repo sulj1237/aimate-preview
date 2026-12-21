@@ -665,7 +665,7 @@ const live = bm => p => p.sub[bm].length>0 && amtOf(p,bm)>0;
 // 매달 수기로 내는 약국 약 3%, 지난달분을 이번 달분과 같은 날 함께 결제 약 1.5%
 const RETRY_D = [6,7,7,8,9,9,9,9,9,10,13,13,16,20,20,21,26];                                   // 재결제일(실데이터 분포)
 const SEP_RETRY = pickPH(live('2026-11'), 19, 21);                                              // 11월 실패 → 11월 안에 재결제
-const SEP_LATE1 = pickPH(p=>live('2026-11')(p) && live('2026-12')(p) && !SEP_RETRY.includes(p), 1, 35);   // 11월 실패 → 12월분과 함께 결제
+const SEP_LATE1 = pickPH(p=>live('2026-11')(p) && live('2026-12')(p) && !SEP_RETRY.includes(p), 1, 35);   // 11월 · 12월 · 1월 실패 → 1월에 세 청구월분 함께 결제
 const OCT_RETRY = pickPH(p=>live('2026-12')(p) && ![...SEP_RETRY,...SEP_LATE1].includes(p), 22, 31);  // 12월 실패 → 12월 안에 재결제
 const OCT_OPEN  = pickPH(p=>live('2026-12')(p) && live('2027-01')(p) && ![...SEP_RETRY,...SEP_LATE1,...OCT_RETRY].includes(p), 2, 33);   // 12월 실패 · 1월도 실패 → 2개월 연속 미결제
 const MAN_M     = pickPH(p=>live('2026-11')(p) && live('2026-12')(p) && live('2027-01')(p) && ![...SEP_RETRY,...SEP_LATE1,...OCT_RETRY,...OCT_OPEN].includes(p), 12, 51);  // 매달 수기 결제(5일 정기 결제 없음)
@@ -688,7 +688,8 @@ PH.forEach(p=>['2026-11','2026-12','2027-01'].forEach(bm=>{
   if(PAIR.includes(p) && bm==='2026-12') return;                                                    // 12월분은 1월에 함께
   if(PAIR.includes(p) && bm==='2027-01'){ const d=PAIR_D[PAIR.indexOf(p)]; pay(p,'2026-12',amtOf(p,'2026-12'),'[미납분 결제] 12월분',true,d2(1,d)); pay(p,bm,base,late(),true,d2(1,d)); return; }
   if(bm==='2026-11' && SEP_RETRY.includes(p)){ pay(p,bm,base,reasonOf(p,bm),false,d2(11,5),nextFail()); pay(p,bm,base,late(),true,d2(11,rd(SEP_RETRY,2))); return; }
-  if(bm==='2026-11' && SEP_LATE1.includes(p)){ pay(p,bm,base,reasonOf(p,bm),false,d2(11,5),nextFail()); pay(p,bm,base,late(),true,d2(12,5)); return; }
+  /* 여러 달 미납분을 한 번에 결제(12-21) — 11월 · 12월 · 1월 정기 결제 실패 → 1월 8일에 세 청구월분을 각각 수기 결제 */
+  if(SEP_LATE1.includes(p)){ pay(p,bm,base,reasonOf(p,bm),false,d2(m,5),nextFail()); pay(p,bm,base,late(),true,d2(1,8)); return; }
   if(bm==='2026-12' && OCT_RETRY.includes(p)){ pay(p,bm,base,reasonOf(p,bm),false,d2(12,5),nextFail()); pay(p,bm,base,late(),true,d2(12,rd(OCT_RETRY,5))); return; }
   if(OCT_OPEN.includes(p) && bm!=='2026-11'){ pay(p,bm,base,reasonOf(p,bm),false,d2(m,5),nextFail()); return; }
   if(bm==='2027-01' && NOV_RETRY.includes(p)){ pay(p,bm,base,reasonOf(p,bm),false,d2(1,5),nextFail()); pay(p,bm,base,late(),true,d2(1,Math.min(20,rd(NOV_RETRY,0)))); return; }
@@ -888,8 +889,11 @@ function openCalc(key){ const c=CALC_G[key]; if(!c) return; const {rows,first,pm
       const bo=t=>t.split('<div class="mh">결제 · 취소')[0];   // 청구 계산만 비교(결제 · 취소 내역은 당월만)
       /* 지난 청구월분을 기준월에 결제했으면 그 청구월 결제 내역도 함께(12-21) */
       const lateP=!first && PAYS.some(p=>p.name===name && p.bm===pm && p.ok && p.date.slice(0,7)===ym && p.date<=TODAY_S), pv=prev.indexOf('<div class="mh">결제 · 취소');
-      return !first && bo(cur)===bo(prev) ? '<div class="mh">전월 · 당월 동일 · '+pm+' ~ '+ym+'</div>'+cur+(lateP&&pv>=0?prev.slice(pv):'')
-        : '<div class="mh">당월 · '+ym+'</div>'+cur+(first?'':'<div class="mh">전월 · '+pm+'</div>'+prev); })()+'</div></div>';
+      /* 전월보다 앞선 청구월분도 기준월에 결제했으면 청구월마다 결제 내역(최근 청구월부터) */
+      const sec=t=>{ const i=t.indexOf('<div class="mh">결제 · 취소'); return i<0?'':t.slice(i); };
+      const older=first?'':[...new Set(PAYS.filter(p=>p.name===name && p.bm<pm && p.ok && p.date.slice(0,7)===ym && p.date<=TODAY_S).map(p=>p.bm))].sort().reverse().map(bm=>sec(calcTable(rows,bm,'prev'))).join('');
+      return !first && bo(cur)===bo(prev) ? '<div class="mh">전월 · 당월 동일 · '+pm+' ~ '+ym+'</div>'+cur+(lateP&&pv>=0?prev.slice(pv):'')+older
+        : '<div class="mh">당월 · '+ym+'</div>'+cur+(first?'':'<div class="mh">전월 · '+pm+'</div>'+prev)+older; })()+'</div></div>';
   const close=()=>{ w.remove(); document.removeEventListener('keydown',esc); }, esc=e=>{ if(e.key==='Escape') close(); };
   w.onclick=e=>{ if(e.target===w||e.target.closest('.x')) close(); }; document.addEventListener('keydown',esc); document.body.appendChild(w); }
 // 비고(약국) — 그 청구월의 결제 상태: 미결제 · 수기 결제 메모 (결제 방식은 별도 열)
@@ -919,7 +923,7 @@ function payNote(name, ym){
     return '<span class="mt">미결제 · '+failTxt(f.fail)+'</span>'; }
   // 수기 결제 = 관리자가 결제할 때 적은 결제 이유(메모)를 그대로
   // 기준월에 받은 다른 청구월분(전월 미납분 등) — 결제 사유 · 메모
-  const oth=PAYS.filter(x=>x.ok && !cxOut(x) && !isMRO(x) && x.name===name && x.bm!==ym && x.date.slice(0,7)===ym && x.date<=TODAY_S);
+  const oth=PAYS.filter(x=>x.ok && !cxOut(x) && !isMRO(x) && x.name===name && x.bm!==ym && x.date.slice(0,7)===ym && x.date<=TODAY_S).sort((a,b)=>b.bm.localeCompare(a.bm));   /* 최근 청구월부터 */
   // 결제 사유는 실제로 결제한 달의 비고에만(결제월 기준) — 1월에 받은 12월분은 1월 비고에 'N월분'으로, 12월 비고에는 나오지 않음
   const sp=S.tab==='paid';   /* 결제 완료 탭 — 개별 결제는 하위 줄 비고에(12-21) */
   return [...cxL, ...ok.filter(x=>wayOf(x)==='수기' && x.date.slice(0,7)===ym && !(sp&&isExtraPay(x))).map(x=>'<span class="mt">'+rsnH(x.reason)+'</span>'), ...oth.map(x=>'<span class="mt">'+rsnH(x.reason)+'</span>')].join('<br>');
@@ -1103,7 +1107,8 @@ const CASE_GROUPS=[
     ['정기 결제', '5일 정기 결제로 자동 결제. 비고 비어 있음', 'paid', '2027-01', (n,by,s,ym,pm)=>s.paid>0 && !s.diff && !s.etc && by[n].length===1 && by[n][0].fc && by[n][0].fp && by[n][0].fc.t==='정상가' && feeIn(by[n][0].fp,pm,n)>0 && wayIs(n,ym)==='자동' && !chgNote(by[n][0])],
     ['미결제', '청구월분 결제가 모두 실패. 미결제 목록에 나오고 실결제 0원, 비고에 실패일 · 실패 사유 · 횟수', 'unpaid', '2027-01', (n,by,s)=>s.unpaid>0 && s.paid===0 && !s.diff],
     ['수기 결제', '관리자가 결제(수기). 비고에 결제 이유(메모)', 'paid', '2027-01', (n,by,s,ym)=>PAYS.some(x=>x.ok && !cxOut(x) && x.name===n && x.bm===ym && x.date.slice(0,7)===ym && x.date<=TODAY_S && wayOf(x)==='수기')],
-    ['전월 미납분 결제', '12월분을 1월에 결제. 1월 결제 완료에 들어가고 결제 일시 옆에 12월분, 비고에 결제 사유', 'paid', '2027-01', (n,by,s,ym)=>PAYS.some(x=>x.ok && !cxOut(x) && x.name===n && x.bm<ym && x.date.slice(0,7)===ym && x.date<=TODAY_S)],
+    ['전월 미납분 결제', '12월분을 1월에 결제. 1월 결제 완료에 들어가고 결제 일시 옆에 12월분, 비고에 결제 사유', 'paid', '2027-01', (n,by,s,ym)=>new Set(PAYS.filter(x=>x.ok && !cxOut(x) && x.name===n && x.bm<ym && x.date.slice(0,7)===ym && x.date<=TODAY_S).map(x=>x.bm)).size===1],
+    ['여러 달 미납분 결제', '11월분 · 12월분을 1월에 함께 결제. 청구월마다 결제 일시 · 비고 한 줄, 실결제 금액은 합계', 'paid', '2027-01', (n,by,s,ym)=>new Set(PAYS.filter(x=>x.ok && !cxOut(x) && x.name===n && x.bm<ym && x.date.slice(0,7)===ym && x.date<=TODAY_S).map(x=>x.bm)).size>1],
     ['결제 취소 후 재결제', '결제를 취소하고 같은 청구월분을 다시 결제. 취소한 결제는 결제 완료에서 빠지고 재결제 금액이 결제 완료(수기), 비고에 결제 취소 · 취소 후 재결제 사유', 'paid', '2027-01', (n)=>PAYS.some(x=>x.name===n&&x.bm==='2027-01'&&x.cx==='done')&&PAYS.some(x=>x.name===n&&x.bm==='2027-01'&&x.ok&&!x.cx&&/취소 후 재결제/.test(x.reason))],
     ['결제 취소 (재결제 전)', '결제를 취소하고 아직 다시 결제하지 않음. 미결제 목록에 나오고, 비고에 결제 취소 일시 · 사유', 'unpaid', '2027-01', (n,by,s)=>s.unpaid>0&&PAYS.some(x=>x.name===n&&x.bm==='2027-01'&&x.cx==='done')],
     ['중복 결제 취소', '같은 청구월분이 두 번 결제돼 한 건을 취소. 남은 한 건만 결제 완료, 비고에 취소 상태 · 사유', 'paid', '2027-01', (n)=>PAYS.some(x=>x.name===n&&x.bm==='2027-01'&&cxOut(x)&&/중복 결제/.test(x.cxWhy||''))] ]],
