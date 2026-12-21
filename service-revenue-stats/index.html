@@ -1061,7 +1061,7 @@ function phRowHtml(g, c){
   const spC=sp?sp.cur.reduce((a,p)=>a+p.amt,0):0, spD=sp&&sp.ex.length?g.a.paid-spC-spX:0;   /* spD = 서비스별로 나눈 금액과 결제 건 합의 차이 — 개별 결제 줄에서 맞춰 약국 합계를 그대로 둠 */
   const mainPaid=sp?(sp.ex.length?spC:g.a.paid-spX):g.a.paid, mainPd=sp?(sp.cur.length?[payDT(sp.cur[0])]:[]):g.pds;
   const paidTd=v=>`<td class="num"><b>${mS(v)}</b>${v?`<div class="hint" style="white-space:nowrap">부가세 포함 ${fmt(v)}</div>`:''}</td>`;
-  const xr=!sp?'':sp.old.map(o=>`<tr class="ph-row bmr"><td><span class="tg"></span><span class="ctag">${+o.bm.slice(5)}월 청구분</span></td><td></td><td></td><td class="svcn">지난 청구월 미납분</td><td></td><td></td><td></td><td></td><td class="num">${mS(o.amt)}</td>${paidTd(o.amt)}<td class="ctr dt">${payDT(o.ps[0])}</td><td class="memo">${o.ps.map(p=>'<span class="mt">'+rsnH(p.reason)+'</span>').join('<br>')}</td></tr>`).join('')
+  const xr=!sp?'':sp.old.map(o=>`<tr class="ph-row bmr"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">${mS(o.amt)}</td>${paidTd(o.amt)}<td class="ctr dt">${payDT(o.ps[0])}</td><td class="memo">${o.ps.map(p=>'<span class="mt">'+rsnH(p.reason)+'</span>').join('<br>')}</td></tr>`).join('')
     + sp.ex.map((p,i)=>`<tr class="sv-row exr"><td>└</td><td></td><td></td><td class="svcn">개별 결제</td><td></td><td></td><td></td><td></td><td></td>${paidTd(p.amt+(i?0:spD))}<td class="ctr dt">${payDT(p)}</td><td class="memo"><span class="mt">${rsnH(p.reason)}</span></td></tr>`).join('');
   const attN=0, attOn=false, attR=xr;   /* 12-21 — 통계는 최종 결제만 표시. 결제 과정(실패 · 취소 · 재결제)은 약국 결제 관리 · 약국 상세 결제 내역에서 확인 */
   const nm=`${clsBadge(g.name)}<span class="link" data-open="payment-admin.html" title="약국 상세 열기">${g.name}</span>`;
