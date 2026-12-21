@@ -105,8 +105,7 @@ const SV={
   MOCR:{n:'모바일 OCR',g:'basic',svc:15000,eq:0,rate:50},
   MPH:{n:'모바일 약국',g:'basic',svc:0,eq:0,rate:50},
   POS:{n:'굿팜 POS',g:'basic',svc:0,eq:0,rate:50,free:1},
-  PF:{n:'파머시 퍼스트',g:'basic',svc:40000,eq:0,rate:50,drs:1},
-  FREE:{n:'무료 사용',g:'basic',svc:0,eq:0,rate:50}};
+  PF:{n:'파머시 퍼스트',g:'basic',svc:40000,eq:0,rate:50,drs:1}};
 const GRP=[['addon','부가 서비스(할인 제외)',''],['basic','개별 서비스(결합 할인 가능)','가장 비싼 1대는 정가, 나머지는 서비스 요금에 결합 할인이 적용됩니다']];
 // 서비스 상태 — 실서버 상태값 그대로 + 정지 추가(12-03 회의). 설치를 다시 잡는 약국은 설치일자 조율 · 설치 예정으로 관리(12-14)
 const ST=['신청','설치일자 조율','설치 예정','설치 보류','2차 영업 필요','설치 완료','데모','승인','무료 승인','테스트','정지','해지'];   // 실서버 상태값 그대로 + 정지(12-03 회의) + 무료 승인(12-09 — 승인 중 종료일 없이 0원인 서비스, 자동)
@@ -344,7 +343,7 @@ const PL=[['샘플약국','서울 성동구','123-45-00001','02-000-0001',[['키
  ['예시사랑약국','인천 남동구','123-45-00006','032-000-0006',[['키오스크','승인','2026-04-02','2026-04-10'],['EDB 연동비','승인','2026-04-02','2026-04-10']],2,0,0,[],{c:1,g:1,l:1,m:0,b:[['정상 과금','','',['키오스크','EDB 연동비']]]}],
  ['예시나눔약국','광주 북구','123-45-00007','062-000-0007',[['스마트 OCR','무료 승인','2025-06-02','2025-06-12']],0,0,1,[],{c:0,g:0,m:0,b:[['무료 이용','','상시 무료',['스마트 OCR']]]}],
  ['예시봄날약국','대구 수성구','123-45-00008','053-000-0008',[['키오스크','승인','2026-09-14','2026-09-22']],0,0,1,[],{c:0,g:0,m:0,b:[['과금 유예','2027-03-05','02-28까지 전액 할인',['키오스크']]]}],
- ['예시하늘약국','전북 전주시','123-45-00009','063-000-0009',[['무료 사용','무료 승인','2025-11-03','2025-11-03']],0,0,1,[],{c:0,g:0,m:0,b:[['무료 이용','','무료 사용만 이용',['무료 사용']]]}]];
+ ['예시하늘약국','전북 전주시','123-45-00009','063-000-0009',[['모바일 약국','무료 승인','2025-11-03','2025-11-03']],0,0,1,[],{c:0,g:0,m:0,b:[['무료 이용','','모바일 약국만 이용',['모바일 약국']]]}]];
 
 // 서비스 칩 — 서비스명 + 상태. 데모는 기간(종료일까지 · 기간 미지정), 마우스를 올리면 그 서비스의 신청일 · 설치일
 // 버전 줄 서비스 칩 — 서비스마다 상태(약국 관리 목록과 같은 모양), 데모는 기간(bd = 데모 종료일, '' = 기간 미지정)
@@ -417,7 +416,11 @@ function renderPList(){
     &&(!(S.plInsF||S.plInsT)||r[4].some(x=>svcHit(x)&&x[3]&&(!S.plInsF||x[3]>=S.plInsF)&&(!S.plInsT||x[3]<=S.plInsT)));   // 설치일 = 서비스 중 하나라도 기간 안
   // 약국 분류 — 예시 데이터는 광동 VIP · DRS만 있음. 지원 서비스 없는 VIP 약국도 광동 VIP(배지 같음), 일반 요금 약국은 유/무료 여부 · 결제 방식 필터로 찾음
   const clsOf=(r,c)=>c==='광동 VIP'?r[5]>=1:c==='DRS'?!!r[6]:false, plClsS=S.plClsS||(S.plClsS=new Set()), plMethS=S.plMethS||(S.plMethS=new Set()), METHI=['정기','수기','계좌이체','결제 안함'], plClsOf=r=>{ const c=CLS.filter(x=>clsOf(r,x)); return c.length?c:['분류 없음']; }, plClsOk=r=>!plClsS.size||plClsOf(r).every(c=>plClsS.has(c));   // 약국 분류 — 엑셀식(12-09) : 처음엔 전체 체크(분류 없음 포함), 끈 분류에 하나라도 해당하면 빠짐. 위 적용된 필터 줄 = 실서버와 같은 걸어 둔 조건 칩(× 로 해제)
+<<<<<<< HEAD
+  const SVI=(()=>{const q={};PL.forEach(r=>r[4].forEach(x=>{const k=svcN(x);q[k]=(q[k]||0)+svcQ(x)}));return Object.values(SV).map(v=>v.n).sort((a,b)=>(q[b]||0)-(q[a]||0))})();   // 서비스명 선택지 = 서비스 수 많은 순
+=======
   const SVI=(()=>{const q={};PL.forEach(r=>r[4].forEach(x=>{const k=svcN(x);q[k]=(q[k]||0)+svcQ(x)}));return Object.values(SV).map(v=>v.n).filter(n=>n!=='무료 사용').sort((a,b)=>(q[b]||0)-(q[a]||0))})();   // 서비스명 선택지 = 서비스 수 많은 순. 무료 사용은 선택지에서 뺌(유/무료 여부 '무료'로 찾음)
+>>>>>>> origin/develop
   const list=PL.filter(r=>(!S.plChk||why(r).length)&&plClsOk(r)&&plOk(r));
   const rows2=list.map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">VIP</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b data-pg="list" style="cursor:pointer;text-decoration:underline" title="약국 상세">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${why(r).map(([t])=>`<span class="tag chk" style="margin:0">${t}</span>`).join('')}${plChips(r)}</div></td><td style="white-space:nowrap">${plPayCell(r)}</td><td></td></tr>`).join('');
   const CHK=(l,arr,id)=>`<span class="pfl">${l}</span><span${id?` id="${id}"`:''}>${arr.map(v=>`<label class="pck"><input type="checkbox"${id?` data-pc="${id}"`:''} value="${v}"${id&&String(S[id]||'').split(',').includes(v)?' checked':''}> ${v}</label>`).join('')}</span>`;   // 선택지가 둘인 필터 = 체크박스 · 하나만 체크하면 그 값, 둘 다 체크하거나 비우면 전체
