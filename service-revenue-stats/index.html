@@ -696,7 +696,7 @@ PH.forEach(p=>['2026-11','2026-12','2027-01'].forEach(bm=>{
   // 실데이터 사례 — 정기 결제와 별도로 서비스 추가분을 같은 달에 수기 결제(12월은 수기 재결제라 비고가 두 달 다름)
   if(bm==='2027-01' && p===OCT_RETRY[0]) pay(p,bm,22000,'[청구 누락분 결제] 1월분 · 파머시 퍼스트 가입',true,d2(1,6));
 }));
-// 계좌이체 약국(12-17) — 약국 상세 결제 방식 = 계좌이체. 카드 결제 시도가 없어 청구월마다 미결제로 시작하고, 입금을 확인한 뒤 미결제 탭에서 '수기 입금 완료' 버튼을 누르면 결제 완료로 옮겨짐
+// 계좌이체 약국(12-17) — 약국 상세 결제 방식 = 계좌이체. 카드 결제 시도가 없어 청구월마다 미결제로 시작하고, 입금 완료 처리는 약국 상세 결제 내역의 '수기 입금 완료'에서만 하고, 통계는 결과만 표시(12-21)
 const BANK = new Set([...NOV_OPEN.slice(-3), ...MAN_M.slice(-3)].map(p=>p.name));   // 예시 = 이번 달 입금 전 3곳 + 매달 입금 완료 처리한 3곳
 const bankRsn = bm => '[계좌이체 입금] '+MON[bm]+'월분';
 for(let i=PAYS.length-1;i>=0;i--){ const x=PAYS[i]; if(!BANK.has(x.name)) continue; if(!x.ok) PAYS.splice(i,1); else { x.bank=1; x.reason=bankRsn(x.bm); } }
@@ -921,8 +921,8 @@ const STOP_B = '<span class="chgn"><span class="ctag">서비스 변경</span></s
 // 0원 청구 — 지원 · 무료 서비스만 이용해 그 청구월 결제 예정 금액이 0원인 약국(결제 완료 탭에 넣고 비고로 구분, 12-07)
 const zeroNote = g => { if(!g||S.tab!=='paid'||g.a.plan||g.a.paid||isPre(PH_BY[g.name],S.month)) return ''; const R0=g.rows.map(r=>r.fc).filter(Boolean);
   const k=R0.some(isKdFree)?'광동 VIP 지원':R0.some(isDrsFree)?'DRS 지원':'무료 서비스'; return '<span class="mtag">0원 청구</span> '+k; };
-// 계좌이체 약국 — 미결제 탭 비고에 '계좌이체' 표시 + '수기 입금 완료' 버튼(12-17)
-const bankCtl = n => !BANK.has(n) ? '' : S.tab==='unpaid' ? '<span class="ctag">계좌이체</span>'+(S.noMgr?'':' <button class="btn sm bankok" type="button" data-bankok="'+n+'">수기 입금 완료</button>') : payNoteT(n,S.month);   // 결제 완료 탭 = 입금 완료 기록(계좌이체 입금 · N월분)
+// 계좌이체 약국 — 미결제 탭 비고에 '계좌이체' 표시만(12-21 — 통계는 표시만, 입금 완료 처리는 약국 상세)
+const bankCtl = n => !BANK.has(n) ? '' : S.tab==='unpaid' ? '<span class="ctag">계좌이체</span>' : payNoteT(n,S.month);   // 결제 완료 탭 = 입금 완료 기록(계좌이체 입금 · N월분)
 function memoCell(r, single, g){ const pm=MONTHS[S.month].prev, first=S.sc==='first';
   const pay = single ? (bankCtl(r.name)||zeroNote(g)||memoJoin(payNoteT(r.name,S.month), first?'':payNoteT(r.name,pm))) : '';
   const ch = chgNote(r), st = single && hasStop(r.name) && ch.indexOf('서비스 변경')<0 ? STOP_B : '';
@@ -1335,18 +1335,6 @@ function bindMain(){
   document.querySelectorAll('[data-cls]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.cls.add(c.dataset.cls):S.flt.cls.delete(c.dataset.cls); resetList(); render(); });
   document.querySelectorAll('[data-pay]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.pay.add(c.dataset.pay):S.flt.pay.delete(c.dataset.pay); resetList(); render(); });
   const bf=$('bankF'); if(bf) bf.onchange=()=>{ S.flt.bank=bf.checked; resetList(); render(); };
-  // 수기 입금 완료(12-17) — 계좌이체 약국의 그 청구월 미결제 금액을 입금 완료로 기록 → 미결제에서 빠지고 결제 완료로
-  // 버튼 → 확인 창 → '입금 완료 처리'를 눌러야 반영(12-17)
-  document.querySelectorAll('[data-bankok]').forEach(c=>c.onclick=e=>{ e.stopPropagation(); const n=c.dataset.bankok, ym=S.month, mo=+ym.slice(5), amt=phSum(n,rowsBy(ym)[n],ym,'cur').unpaid; if(!amt) return;
-    const w=document.createElement('div'); w.className='dlgw'; w.id='bankDlg';
-    w.innerHTML=`<div class="dlg" role="dialog" style="width:min(400px,100%)"><div style="padding:28px 24px 20px;text-align:center;font-size:14px;line-height:1.7"><b>${n}</b><br>${ym.slice(0,4)}년 ${mo}월분 <b>${fmt(amt)}원</b>(부가세 포함)을<br>입금 완료로 처리할까요?</div><div class="bkf"><label>입금일</label><input class="fi" id="bkDate" type="date" value="${TODAY_S}" min="${TODAY_S.slice(0,8)}01" max="${TODAY_S}"></div><div class="bkf"><label>입금 금액</label><input class="fi" id="bkAmt" inputmode="numeric" value="${fmt(amt)}"><span>원</span></div><div class="bkf" id="bkWhyRow" hidden><label>사유 <b style="color:#e5484d">*</b></label><select class="fi" id="bkCat"><option value="">선택</option><option>일부 입금</option><option>초과 입금</option><option>이전 달 차액 정산</option><option>협의 금액</option><option>기타</option></select></div><div class="bkf" id="bkEtcRow" hidden><label></label><input class="fi" id="bkWhy" placeholder="기타 사유를 입력해 주세요"></div>
-      <div style="display:flex;justify-content:center;gap:12px;padding:0 24px 22px"><button class="btn" data-x style="min-width:120px">취소</button><button class="btn pri" id="bankGo" style="min-width:120px">입금 완료 처리</button></div></div>`;
-    const close=()=>w.remove(); w.querySelector('[data-x]').onclick=close;
-    w.querySelector('#bankGo').onclick=()=>{ const dt=w.querySelector('#bkDate').value||TODAY_S, v=+w.querySelector('#bkAmt').value.replace(/[^0-9]/g,''), why=(c=>c==='기타'?'기타 : '+document.getElementById('bkWhy').value.trim():c)(document.getElementById('bkCat').value); w.remove();
-      PAYS.push({name:n,bm:ym,amt:v,reason:bankRsn(ym)+(v!==amt?' · 예정 '+fmt(amt)+'원 · '+why:''),ok:true,date:dt,fail:'',bank:1,tm:''});
-      Object.keys(AMT).forEach(m=>AMT[m]=measure(m)); Object.keys(ROWS).forEach(m=>ROWS[m]=buildRows(m)); Object.keys(rowsByM).forEach(m=>delete rowsByM[m]);
-      resetList(); render(); toast(n+' '+mo+'월분 입금 완료 처리 — 결제 완료 탭으로 옮겼습니다'); };
-    document.body.appendChild(w); (()=>{ const a=document.getElementById('bkAmt'), c=document.getElementById('bkCat'), y=document.getElementById('bkWhy'), row=document.getElementById('bkWhyRow'), er=document.getElementById('bkEtcRow'), go=document.getElementById('bankGo'); const val=()=>+a.value.replace(/[^0-9]/g,''); const up=()=>{ const d=val()!==amt; row.hidden=!d; er.hidden=!(d&&c.value==='기타'); go.disabled=!val()||!document.getElementById('bkDate').checkValidity()||(d&&(!c.value||(c.value==='기타'&&!y.value.trim()))); }; document.getElementById('bkDate').onchange=up; a.oninput=()=>{ const v=val(); a.value=v?v.toLocaleString('ko-KR'):''; up(); }; c.onchange=up; y.oninput=up; up(); })(); });
   document.querySelectorAll('select.fsel[data-f]').forEach(c=>c.onchange=()=>{ S.flt[c.dataset.f]=c.value; resetList(); render(); });
   // 미결제 탭 — 약국 결제 관리로 이동(기간 1개월 · 결제 상태 미결제)
   const pg=$('payGo'); if(pg) pg.onclick=goPay;
