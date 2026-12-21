@@ -453,10 +453,12 @@ function bindAll(){
     const catsOf=m=>PAY_CAT.map(([t])=>t).filter(t=>t==='미납분 결제'?un0.includes(m):t==='취소 후 재결제'?!!cxOf(m):['요금제 변경','개국','MRO','서비스 외 결제'].includes(t)?m===NOW:true);
     const up=()=>{ const v=cat.value, unp=v==='미납분 결제', cxr=v==='취소 후 재결제', need=v==='기타'||v==='청구 누락분 결제';
       $('mpCxRow').style.display=cxr?'':'none'; if(cxr){ const h=cxOf(bmS.value); $('mpCxInfo').textContent=h?`${h[1].slice(5,10)} 결제 ${fmt(h[4])}원 · 취소 ${fmt(h[5])}원${h[8]?' · '+h[8].replace(/^\[([^\]]+)\].*$/,'$1'):''}`:''; }
-      if(unp){ amt.value=fmt((failOf(bmS.value)||[])[4]||0); amt.dataset.auto='1'; } else if(amt.dataset.auto){ amt.value=''; amt.dataset.auto=''; } amt.readOnly=unp;
+      if(unp){ amt.value=fmt((failOf(bmS.value)||[])[4]||0); amt.dataset.auto='1'; } amt.readOnly=unp;
       const ok=v&&amt.value.replace(/\D/g,'')&&!(need&&!memo.value.trim()); btn.disabled=!ok; };
-    const fill=()=>{ const keep=cat.value; cat.innerHTML='<option value="">사유 선택</option>'+catsOf(bmS.value).map(x=>`<option>${x}</option>`).join(''); if([...cat.options].some(o=>o.value===keep)) cat.value=keep; up(); };
-    bmS.onchange=fill; cat.onchange=up; amt.oninput=()=>{ const n=amt.value.replace(/\D/g,''); amt.value=n?(+n).toLocaleString('ko-KR'):''; up(); }; memo.oninput=up; fill(); }
+    /* 미결제 청구월을 고르면 그 달 미결제 금액을 금액 칸에 미리 넣음(고칠 수 있음, 수기 입금 완료 창과 같은 방식). 직접 입력한 금액은 그대로 둠 */
+    const fill=()=>{ const keep=cat.value, u=un0.includes(bmS.value); cat.innerHTML='<option value="">사유 선택</option>'+catsOf(bmS.value).map(x=>`<option>${x}</option>`).join(''); if([...cat.options].some(o=>o.value===keep)) cat.value=keep;
+      if(u&&(!amt.value||amt.dataset.auto)){ amt.value=fmt((failOf(bmS.value)||[])[4]||0); amt.dataset.auto='1'; } else if(!u&&amt.dataset.auto){ amt.value=''; amt.dataset.auto=''; } up(); };
+    bmS.onchange=fill; cat.onchange=up; amt.oninput=()=>{ const n=amt.value.replace(/\D/g,''); amt.value=n?(+n).toLocaleString('ko-KR'):''; amt.dataset.auto=''; up(); }; memo.oninput=up; fill(); }
 }
 
 /* ───────── 흐름 예시(흐름도 3번) — 새봄약국 · 굿팜 솔루션 (NEW) 신규 계약 ─────────
@@ -656,7 +658,7 @@ function renderBase(){
     <div class="fr"><span class="fl">메모<span class="req" id="baReq">*</span></span><div><input class="fi" id="baWhy" maxlength="30" placeholder="최대 30자"></div></div>
   </div>
   <div class="mf"><button class="btn" data-bax>취소</button><button class="btn pri" id="baGo">등록</button></div></div>` : '';
-  const pmAsk = S.pmAsk ? `<div class="dim"></div><div class="mdl cfm" id="pmAskMdl" style="width:min(400px,92vw);position:fixed;top:50%;transform:translate(-50%,-50%)"><div class="cfb"><b>${PH.method}</b>에서 <b>${S.pmAsk}</b>${/[체]$/.test(S.pmAsk)?'로':'으로'} 변경할까요?</div>
+  const pmAsk = S.pmAsk ? `<div class="dim"></div><div class="mdl cfm" id="pmAskMdl" style="width:min(400px,92vw);position:fixed;top:50%;transform:translate(-50%,-50%)"><div class="cfb">결제 방식을 <b>${PH.method}</b>에서 <b>${S.pmAsk}</b>${/[체]$/.test(S.pmAsk)?'로':'으로'} 변경할까요?</div>
   <div class="cff"><button class="btn" data-pmx>취소</button><button class="btn pri" id="pmGo">변경</button></div></div>` : '';
   $('content').innerHTML = base + mdl + bkAsk + bkAdd + pmAsk;
   try{ const m=sessionStorage.getItem('pmToast'); if(m){ sessionStorage.removeItem('pmToast'); setTimeout(()=>toast(m),50); } }catch(e){}

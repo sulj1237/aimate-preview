@@ -1418,11 +1418,13 @@ function openAct(k){ let manInit=null; const {kind,x,g}=PACT[k], o=(a,v)=>a.map(
       const catsOf=m=>PAY_CAT.map(([t])=>t).filter(t=>t==='미납분 결제'?st.some(x=>x.m===m):t==='취소 후 재결제'?cxL.some(x=>x.bm===m):['요금제 변경','개국','MRO','서비스 외 결제'].includes(t)?m===now:true);
       const up=()=>{ const v=cat.value, un=v==='미납분 결제', cx=v==='취소 후 재결제', need=v==='기타'||v==='청구 누락분 결제';
         w.querySelector('#aCxRow').style.display=cx?'':'none'; if(cx){ const x=cxL.find(y=>y.bm===bmS.value); w.querySelector('#aCxInfo').textContent=x?`${x.date.slice(5)} 결제 ${fmt(x.amt)}원 · 취소 ${x.cxD||''}${x.cxWhy?' · '+x.cxWhy.replace(/^\[([^\]]+)\].*$/,'$1'):''}`:''; }
-        if(un){ amt.value=fmt((st.find(x=>x.m===bmS.value)||{}).amt||0); amt.dataset.auto='1'; } else if(amt.dataset.auto){ amt.value=''; amt.dataset.auto=''; } amt.readOnly=un;
+        if(un){ amt.value=fmt((st.find(x=>x.m===bmS.value)||{}).amt||0); amt.dataset.auto='1'; } amt.readOnly=un;
         rq.style.display=need?'inline':'none';
         const ok=v&&amt.value.replace(/\D/g,'')&&!(need&&!memo.value.trim()); btn.disabled=!ok; btn.style.opacity=ok?'':.45; };
-      const fill=()=>{ const keep=cat.value; cat.innerHTML='<option value="">사유 선택</option>'+catsOf(bmS.value).map(t=>`<option>${t}</option>`).join(''); if([...cat.options].some(o=>o.value===keep)) cat.value=keep; up(); };
-      bmS.onchange=fill; cat.onchange=up; amt.oninput=()=>{ const n=amt.value.replace(/\D/g,''); amt.value=n?(+n).toLocaleString('ko-KR'):''; up(); }; memo.oninput=up; fill();
+      /* 미결제 청구월을 고르면 그 달 미결제 금액을 금액 칸에 미리 넣음(고칠 수 있음, 수기 입금 완료 창과 같은 방식). 직접 입력한 금액은 그대로 둠 */
+      const fill=()=>{ const keep=cat.value, u=st.find(x=>x.m===bmS.value); cat.innerHTML='<option value="">사유 선택</option>'+catsOf(bmS.value).map(t=>`<option>${t}</option>`).join(''); if([...cat.options].some(o=>o.value===keep)) cat.value=keep;
+        if(u&&(!amt.value||amt.dataset.auto)){ amt.value=fmt(u.amt||0); amt.dataset.auto='1'; } else if(!u&&amt.dataset.auto){ amt.value=''; amt.dataset.auto=''; } up(); };
+      bmS.onchange=fill; cat.onchange=up; amt.oninput=()=>{ const n=amt.value.replace(/\D/g,''); amt.value=n?(+n).toLocaleString('ko-KR'):''; amt.dataset.auto=''; up(); }; memo.oninput=up; fill();
       if(S.manCat&&[...cat.options].some(o=>o.value===S.manCat)){ cat.value=S.manCat; up(); } };   // S.manCat = 스토리보드 케이스 화면용
     go='결제'; note=''; }
   else { const bk=kind==='bank'; title=bk?'수기 취소 처리':'결제 취소';
@@ -1461,12 +1463,12 @@ function renderPay(){
     const lastOk=g.ok[g.ok.length-1], x=lastOk||g.last, stH=stTag(x);   // 약국 행 = 대표 결제(받은 돈이 있으면 가장 최근 유효 결제, 없으면 마지막 결제) 1건 그대로 — 상태 · 취소 금액 · 사유 · 처리 버튼(12-17)
     const r=`<tr${open?' class="pg-on"':''}><td style="text-align:left"><span class="sid" style="margin:0 0 1px">${sidLine(g.name)}</span>${clsBadge(g.name)}<span class="link" data-open="payment-admin.html#histPanel" title="약국 상세 › 결제 내역 열기">${g.name}</span></td><td>${pr.biz}</td><td>${g.bm}</td>
       <td>${payDT(x)}</td><td><span class="wy">${x.bank?'계좌이체':wayOf(x)==='수기'?'수기':'정기'}</span></td><td>${stH}</td><td class="num">${fmt(SUP(x.amt))}</td><td class="num">${fmt(VATOF(x.amt))}</td><td class="num">${fmt(x.amt)}${SLIP(x)}</td><td class="num">${cxAmt(x)}</td>
-      <td>${x.ok?rsnH(x.reason):esc(x.fail||'')}${cxRs(x)}${g.bankPaid&&!g.ok.length?' <span class="ctag">계좌이체 입금 완료</span>':''}</td><td class="ctr">${g.bankPaid&&!g.ok.length?'':g.st==='unpaid'||g.st==='cx'?actBtn('man',x,g):rowAct(x,g)}</td><td class="ctr">${multi?`<button class="pgb${open?' on':''}" data-pg="${key}">결제 ${g.rs.length}건 ${open?'▴':'▾'}</button>`:''}</td></tr>`;
+      <td>${x.ok?rsnH(x.reason):esc(x.fail||'')}${cxRs(x)}${g.bankPaid&&!g.ok.length?' <span class="ctag">계좌이체 입금 완료</span>':''}<span hidden>${g.bankPaid&&!g.ok.length?'':g.st==='unpaid'||g.st==='cx'?actBtn('man',x,g):rowAct(x,g)}</span></td><td class="ctr">${multi?`<button class="pgb${open?' on':''}" data-pg="${key}">결제 ${g.rs.length}건 ${open?'▴':'▾'}</button>`:''}</td></tr>`;
     if(!open) return r;
     // 펼친 결제 이력 = 같은 표 같은 열에 하위 줄로(머리글 · 제목 없이) — 왼쪽 색 막대 · 옅은 배경으로 위 약국 행에 딸린 줄임을 표시(11-30 '└ 1/2' 삭제)
     // 펼친 줄 = 약국 행에 이미 나온 대표 결제를 뺀 나머지 결제(같은 줄 반복 없앰, 12-17). 열 순서 = … 처리 · 결제 이력(맨 오른쪽)
     const sub=g.rs.slice().reverse().filter(y=>y!==x);
-    return r+sub.map((y,i)=>{ return `<tr class="pg-sub${i===sub.length-1?' last':''}"><td class="pg-tree"></td><td></td><td></td><td>${payDT(y)}</td><td><span class="wy">${y.bank?'계좌이체':wayOf(y)==='수기'?'수기':'정기'}</span></td><td>${stTag(y)}</td><td class="num">${fmt(SUP(y.amt))}</td><td class="num">${fmt(VATOF(y.amt))}</td><td class="num">${fmt(y.amt)}${SLIP(y)}</td><td class="num">${cxAmt(y)}</td><td>${y.ok?rsnH(y.reason):esc(y.fail||'')}${cxRs(y)}</td><td class="ctr">${rowAct(y,g)}</td><td></td></tr>`; }).join(''); };
+    return r+sub.map((y,i)=>{ return `<tr class="pg-sub${i===sub.length-1?' last':''}"><td class="pg-tree"></td><td></td><td></td><td>${payDT(y)}</td><td><span class="wy">${y.bank?'계좌이체':wayOf(y)==='수기'?'수기':'정기'}</span></td><td>${stTag(y)}</td><td class="num">${fmt(SUP(y.amt))}</td><td class="num">${fmt(VATOF(y.amt))}</td><td class="num">${fmt(y.amt)}${SLIP(y)}</td><td class="num">${cxAmt(y)}</td><td>${y.ok?rsnH(y.reason):esc(y.fail||'')}${cxRs(y)}<span hidden>${rowAct(y,g)}</span></td><td></td></tr>`; }).join(''); };   /* 12-21 — 약국 결제 관리는 출력만(처리 열 삭제). 수기 결제 · 결제 취소 · 수기 취소 처리는 약국 상세에서만. 숨긴 버튼은 스토리보드 창 화면(SA-01-130 · SA-01-139) 생성용 */
   PACT.length=0; const body=list.slice(0,12).map(row).join('');
   document.getElementById('content').innerHTML=`
     <h2 class="pay-h">약국 결제 관리</h2>
@@ -1487,10 +1489,9 @@ function renderPay(){
     
     <div class="pay-top"><span>${SL[F]} <span class="cnt">${list.length}건</span> <span style="color:#8a929a;font-size:12px">약국 × 청구월</span></span>
       <span class="r"><button class="btn pri" data-toast="시안 — 기존 약국 결제 관리 기능입니다">엑셀 내보내기</button><select class="sel"><option>10개 씩</option></select></span></div>
-    ${S.noMgr?'<div class="anote" id="noMgrNote" style="margin:0 0 8px">* 취소 권한 : 결제 취소와 수기 취소 처리는 결제 관리자만 할 수 있습니다</div>':''}
     <div class="panel"><table class="tbl pay" id="pTbl">
-      <thead><tr><th>약국명</th><th>사업자번호</th><th>청구월</th><th>결제 일시</th><th>결제 방식</th><th>결제 상태</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 실패 · 취소 사유</th><th class="ctr">처리</th><th class="ctr">결제 이력</th></tr></thead>
-      <tbody>${body||'<tr><td colspan="13" class="empty">조건에 맞는 결제가 없습니다.</td></tr>'}</tbody>
+      <thead><tr><th>약국명</th><th>사업자번호</th><th>청구월</th><th>결제 일시</th><th>결제 방식</th><th>결제 상태</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 실패 · 취소 사유</th><th class="ctr">결제 이력</th></tr></thead>
+      <tbody>${body||'<tr><td colspan="12" class="empty">조건에 맞는 결제가 없습니다.</td></tr>'}</tbody>
     </table>
     <div class="pager"><button class="on">1</button></div></div>`;
   document.querySelectorAll('[data-pact]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); openAct(+b.dataset.pact); });
