@@ -700,6 +700,8 @@ PH.forEach(p=>['2026-11','2026-12','2027-01'].forEach(bm=>{
 const BANK = new Set([...NOV_OPEN.slice(-3), ...MAN_M.slice(-3)].map(p=>p.name));   // 예시 = 이번 달 입금 전 3곳 + 매달 입금 완료 처리한 3곳
 const bankRsn = bm => '[계좌이체 입금] '+MON[bm]+'월분';
 for(let i=PAYS.length-1;i>=0;i--){ const x=PAYS[i]; if(!BANK.has(x.name)) continue; if(!x.ok) PAYS.splice(i,1); else { x.bank=1; x.reason=bankRsn(x.bm); } }
+// 입금 내역 등록 예시(12-21) — 약국 상세 '입금 내역 등록'으로 넣은 계좌 입금: 결제 사유 · 메모가 비고와 결제 이력에 표시, 입금일이 속한 달 결제 완료에 합산
+{ const n=MAN_M.slice(-3)[0].name; PAYS.push({name:n,bm:'2027-01',amt:22000,reason:'[계좌이체 입금] 청구 누락분 결제 · 파머시 퍼스트 가입',ok:true,date:d2(1,12),fail:'',bank:1}); }
 UN_PH.forEach(n=>['2026-11','2026-12','2027-01'].forEach(bm=>PAYS.push({name:n,bm,amt:49500,reason:MON[bm]+'월 서비스 이용료',ok:true,date:d2(MON[bm],5),fail:''})));
 // 결제 예시를 만든 뒤 목록에 추가 (다른 약국의 결제 실패 · 재시도 예시는 그대로)
 const UNA=[{c:'UNALLOC'}]; UN_PH.forEach(n=>PH.push({name:n, un:1, sub:{'2026-11':UNA, '2026-12':UNA, '2027-01':UNA}}));
