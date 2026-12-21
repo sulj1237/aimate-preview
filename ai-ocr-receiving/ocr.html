@@ -724,7 +724,9 @@
   #aiPop .titlebar.ctl{position:relative;justify-content:center;height:46px;border-bottom:0;font-size:16.5px}
   #aiPop .titlebar.ctl b{font-weight:700}
   #aiPop .titlebar.ctl .x{position:absolute;right:12px;top:10px}
-  .pinfo{display:flex;align-items:center;gap:6px;padding:0 16px 10px;font-size:13px;color:#333;border-bottom:1px solid #e1e1e1;flex:none}
+  .pinfo{display:flex;align-items:center;gap:6px;padding:8px 16px;font-size:13px;color:#333;border-bottom:1px solid #e1e1e1;flex:none}
+  .pinfo .pguide{margin-left:auto;height:26px;padding:0 10px;border:1px solid #adb5bd;border-radius:3px;background:#fff;color:#333;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+  .pinfo .pguide:hover{background:#f1f3f5}
   .pinfo i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid #33c3b4;color:#33c3b4;font-size:10px;font-weight:800;font-style:normal}
   #aiPop .footbar{background:#f6f7f8;padding:10px 12px}
   #aiPop .bfbtn{height:28px;width:auto;padding:0 12px;font-size:13px;font-weight:500;border-radius:2px}
@@ -755,7 +757,7 @@
   #viewA .screen.rv .sbar{background:#000;color:#fff}
   .rvh{height:46px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;flex:none;padding:0 4px}
   .rvh b{text-align:center;font-size:15px;font-weight:700}
-  .rvi{width:36px;height:36px;margin:-9px -36px -9px 0;border:0;background:none;color:#CED4DA;display:inline-grid;place-items:center;vertical-align:middle;cursor:pointer} /* 이용 안내 다시 보기 — 제목은 가운데 그대로 */
+  #viewA .rvi{align-self:center;flex:none;height:32px;margin:2px 0 6px;padding:0 12px 0 10px;border:1px solid #495057;border-radius:16px;background:none;color:#fff;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:600;cursor:pointer} /* 이용 안내 다시 보기 */
   .gframe{position:absolute;inset:0;z-index:60;background:#fff}
   .gframe iframe{border:0;width:320px;height:686px;transform:scale(.875);transform-origin:0 0}
   .rvh .rvl{display:flex}
@@ -1003,8 +1005,9 @@
       <div class="pcol"><div class="pcap">② 촬영사진 검수 · 올리기</div>
         <div class="phone"><div class="screen rv">
           <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
-          <div class="rvh"><span class="rvl"><button class="hico" aria-label="거래명세표 목록" title="거래명세표 목록" onclick="toast('④ 거래명세표 목록으로 이동합니다')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2"/></svg></button></span><b>촬영사진 검수<button class="rvi" aria-label="이용 안내" title="이용 안내" onclick="guideOpen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button></b><button class="rvx" aria-label="닫기" onclick="leavePh()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-                    <div class="rvbody"><div class="rvtrack" id="phGrid"></div></div>
+          <div class="rvh"><span class="rvl"><button class="hico" aria-label="거래명세표 목록" title="거래명세표 목록" onclick="toast('④ 거래명세표 목록으로 이동합니다')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2"/></svg></button></span><b>촬영사진 검수</b><button class="rvx" aria-label="닫기" onclick="leavePh()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <button class="rvi" onclick="guideOpen()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>이용 안내</button>
+          <div class="rvbody"><div class="rvtrack" id="phGrid"></div></div>
           <div class="rvpg"><b id="phCur">1</b> / <span id="phTot">3</span></div>
           <div class="rvnote">* AI가 읽은 내용은 굿팜 3.0에서 원본과 비교해 확인한 뒤 반영해 주세요.</div>
           <div class="rvbar"><button class="rvre" id="phRe" onclick="phRetake()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>다시 찍기</button><button class="rvre rvnx" onclick="phNext()">＋ 명세표 추가</button><button class="abtn rvup" id="phUp" onclick="phUp()">3장 올리기</button></div>
@@ -1126,7 +1129,7 @@
     <div class="overlay" id="aiPop">
     <div class="win popwin">
       <div class="titlebar ctl"><b>AI 입고장</b><button class="x" onclick="askClose()">✕</button></div>
-      <div class="pinfo"><i>i</i>앱에서 올린 거래명세표를 원본과 비교해 검수하고 <b>[반영]</b>하면 사입 관리에 입고됩니다.</div>
+      <div class="pinfo"><i>i</i>앱에서 올린 거래명세표를 원본과 비교해 검수하고 <b>[반영]</b>하면 사입 관리에 입고됩니다.<button class="pguide" onclick="cGuide()">이용 안내</button></div>
       <div class="gbody bf">
         <div class="col-list">
           <div class="pane-h"><span class="lh">검수 대기 <span id="waitCnt">0</span>건</span><button class="rfbtn" onclick="refreshOcr()" title="서버에서 최신 처리 상태 불러오기">↻ 새로고침</button><select id="lSort" class="lsel" style="margin-left:0;flex:none" onchange="sortList(this.value)"><option value="new">최신순</option><option value="old">오래된순</option></select></div>
@@ -1635,6 +1638,8 @@ function openPop(){ var p=document.getElementById('aiPop'), w=document.querySele
 /* 베타 안내 — 처음 열 때 한 번. 스토리보드(?sb=)에서는 CNT-01-010에서만 보인다 */
 var CBK='beta-ack:ai-inbound-client:v1';
 (function(){ var op=openPop; openPop=function(){ op(); if(/[?&]sb=/.test(location.search)) return; try{ if(!localStorage.getItem(CBK)) document.getElementById('betaPop').classList.add('on'); }catch(e){} }; })();
+/* [이용 안내] — 처음 이용 안내를 다시 본다 */
+function cGuide(){ document.getElementById('betaPop').classList.add('on'); }
 function betaOk(){ try{ localStorage.setItem(CBK,'1'); }catch(e){} document.getElementById('betaPop').classList.remove('on'); }
 var STL={wip:'AI 검수중', chk:'반영전', done:'입고 확정'};
 function renderList(){
