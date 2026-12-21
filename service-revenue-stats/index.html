@@ -151,8 +151,8 @@
   .sfil{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.sfil .ckgrp{margin:0}/* 필터 줄 — 묶음마다 같은 높이(32px) · 같은 간격 · 세로 구분선, 좁아지면 묶음 단위로 줄바꿈(12-18) */
 .sfil{gap:8px 24px}
 .sfil>*,.sfil .ckgrp{display:inline-flex;align-items:center;height:32px;margin:0;padding:0;white-space:nowrap;flex:none}
-/* 필터 두 줄(12-21) — 첫 줄 = 약국 분류 · 유/무료 여부 · 금액 할인 · 계약 확인 필요만 / 둘째 줄 = 결제 방식 · 결제 카드, 오른쪽 선택 목록(매출 항목 · 설치 장비) */
-.sfil .msel:not(#fEquip){margin-left:auto}.sfil #fEquip{margin-left:-12px}
+/* 필터 두 줄(12-21) — 첫 줄 = 약국 분류 · 유/무료 여부 · 금액 할인 · 계약 확인 필요만 / 둘째 줄 = 결제 방식(선택 목록) · 결제 카드, 오른쪽 선택 목록(매출 항목 · 설치 장비) */
+.sfil .msel:not(#fEquip):not(#fMeth){margin-left:auto}.sfil #fMeth .mpanel{left:0;right:auto}.sfil #fEquip{margin-left:-12px}
 .sfil .sbrk{flex:0 0 100%;height:0!important;margin:-4px 0!important}   /* 선택 목록(매출 항목 · 설치 장비)은 둘째 줄 오른쪽(12-21 — 결제 필터가 늘어 한 줄에 다 들어가지 않음) */
 .sfil .msel .btn{height:32px;min-height:32px;padding:0 12px;font-size:12.5px;line-height:1}
 .sfil .ckf input{margin:0 5px 0 0;width:15px;height:15px}
@@ -1288,7 +1288,7 @@ function renderMain(){
           <span class="ckgrp" id="fDsc" title="금액 할인 : 그 달 금액 할인이 걸린 약국입니다"><span class="cklab">금액 할인</span>${['있음','없음'].map(t=>`<label class="ckf"><input type="checkbox" data-dsc="${t}" ${S.flt.dsc.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
           <span class="ckgrp" id="fCause"><label class="ckf"><input type="checkbox" id="cause" ${S.cause==='chk'?'checked':''}> 계약 확인 필요만 (${fmt(memoCnt('chk'))})</label></span>
           <span class="sbrk"></span>
-          <span class="ckgrp" id="fMeth" title="결제 방식 : 약국 상세의 결제 방식입니다"><span class="cklab">결제 방식</span>${METHS.map(t=>`<label class="ckf"><input type="checkbox" data-meth="${t}" ${S.flt.meth.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
+          <div class="msel" id="fMeth" title="결제 방식 : 약국 상세의 결제 방식입니다"><button class="btn sm ${S.flt.meth.size?'on':''}" id="methBtn">결제 방식 · ${S.flt.meth.size?(S.flt.meth.size===1?[...S.flt.meth][0]:[...S.flt.meth][0]+' 외 '+(S.flt.meth.size-1)):'전체'} ▾</button>${S.methOpen?`<div class="mpanel">${METHS.map(t=>`<label><input type="checkbox" data-meth="${t}" ${S.flt.meth.has(t)?'checked':''}>${t}</label>`).join('')}<div class="mfoot"><button class="btn sm" id="methClear">초기화</button></div></div>`:''}</div>
           <span class="ckgrp" id="fCard" title="결제 카드 : 정기 결제 카드 등록 여부입니다"><span class="cklab">결제 카드</span>${['등록','미등록'].map(t=>`<label class="ckf"><input type="checkbox" data-card="${t}" ${S.flt.card.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
           <div class="msel"><button class="btn sm ${S.opts.size?'on':''}" id="optBtn">매출 항목 · ${S.opts.size? (S.opts.size===1?SVC_NAME[[...S.opts][0]]:SVC_NAME[[...S.opts][0]]+' 외 '+(S.opts.size-1)) : '전체'} ▾</button>
           ${S.optOpen?`<div class="mpanel">${ALL_OPTS.map(o=>`<label><input type="checkbox" data-opt="${o}" ${S.opts.has(o)?'checked':''}>${SVC_NAME[o]}</label>`).join('')}
@@ -1318,7 +1318,7 @@ function bindMain(){
   const $=id=>document.getElementById(id);
   const fm=$('fMonth'); if(fm) fm.onchange=e=>{ S.month=e.target.value; S.cf='all'; S.q=''; S.opts=new Set(); S.cause='all'; S.nos=false; S.sort=null; resetList(); render(); };
   const ng=$('noGo'); if(ng) ng.onclick=()=>{ S.nos=!S.nos; if(S.nos) S.opts=new Set(); resetList(); render(); if(S.nos){ const pp=$('phPanel'); if(pp) pp.scrollIntoView({block:'start'}); } };
-  const ob=$('optBtn'); if(ob) ob.onclick=e=>{ e.stopPropagation(); S.optOpen=!S.optOpen; render(); };
+  const ob=$('optBtn'); if(ob) ob.onclick=e=>{ e.stopPropagation(); S.optOpen=!S.optOpen; S.methOpen=false; render(); };
   document.querySelectorAll('[data-opt]').forEach(c=>c.onchange=()=>{ c.checked?S.opts.add(c.dataset.opt):S.opts.delete(c.dataset.opt); resetList(); render(); });
   const oc=$('optClear'); if(oc) oc.onclick=()=>{ S.opts=new Set(); resetList(); render(); };
   // 매출 항목 행 클릭 → 약국별 청구를 그 항목으로 거름(다시 누르면 해제)
@@ -1339,7 +1339,7 @@ function bindMain(){
   const qg=$('qGo'); if(qg) qg.onclick=()=>{ S.q=$('q').value; resetList(); render(); };
   const qr=$('qReset'); if(qr) qr.onclick=()=>{ S.q=''; S.qk='name'; S.flt={cls:new Set(),eqs:new Set(),pay:new Set(),meth:new Set(),card:new Set(),dsc:new Set(),funnel:'',prog:'',ocr:'',way:''}; resetList(); render(); };
   const qkS=$('qk'); if(qkS) qkS.onchange=e=>{ S.qk=e.target.value; render(); };
-  const eb=$('eqBtn'); if(eb) eb.onclick=e=>{ e.stopPropagation(); S.eqOpen=!S.eqOpen; S.optOpen=false; render(); };
+  const eb=$('eqBtn'); if(eb) eb.onclick=e=>{ e.stopPropagation(); S.eqOpen=!S.eqOpen; S.optOpen=false; S.methOpen=false; render(); };
   document.querySelectorAll('[data-eq]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.eqs.add(c.dataset.eq):S.flt.eqs.delete(c.dataset.eq); resetList(); render(); });
   const ec=$('eqClear'); if(ec) ec.onclick=()=>{ S.flt.eqs=new Set(); resetList(); render(); };
   document.querySelectorAll('[data-cls]').forEach(c=>c.onchange=()=>{ c.checked?S.flt.cls.add(c.dataset.cls):S.flt.cls.delete(c.dataset.cls); resetList(); render(); });
