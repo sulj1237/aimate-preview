@@ -151,7 +151,7 @@
   .sfil{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.sfil .ckgrp{margin:0}/* 필터 줄 — 묶음마다 같은 높이(32px) · 같은 간격 · 세로 구분선, 좁아지면 묶음 단위로 줄바꿈(12-18) */
 .sfil{gap:8px 24px}
 .sfil>*,.sfil .ckgrp{display:inline-flex;align-items:center;height:32px;margin:0;padding:0;white-space:nowrap;flex:none}
-/* 필터 두 줄(12-21) — 첫 줄 = 약국 분류 · 유/무료 여부 · 금액 할인 · 계약 확인 필요만 / 둘째 줄 = 결제 방식(선택 목록) · 결제 카드, 오른쪽 선택 목록(매출 항목 · 설치 장비) */
+/* 필터 두 줄(12-21) — 첫 줄 = 약국 분류 · 유/무료 여부 · 금액 할인 · 계약 확인 필요만 / 둘째 줄 = 결제 방식(선택 목록), 오른쪽 선택 목록(매출 항목 · 설치 장비) */
 .sfil .msel:not(#fEquip):not(#fMeth){margin-left:auto}.sfil #fMeth .mpanel{left:0;right:auto}.sfil #fEquip{margin-left:-12px}
 .sfil .sbrk{flex:0 0 100%;height:0!important;margin:-4px 0!important}   /* 선택 목록(매출 항목 · 설치 장비)은 둘째 줄 오른쪽(12-21 — 결제 필터가 늘어 한 줄에 다 들어가지 않음) */
 .sfil .msel .btn{height:32px;min-height:32px;padding:0 12px;font-size:12.5px;line-height:1}
@@ -870,7 +870,7 @@ const infoLine = n => { const f=pinfo(n); return f.biz?f.biz+' · '+f.tel:''; };
 const QK={name:'약국명',biz:'사업자번호',tel:'전화번호',sid:'스토어 ID'};
 const matchQ = n => { const q=S.q.trim(); if(!q) return true; const f=pinfo(n), d=v=>String(v||'').replace(/[-\s]/g,'');
   return S.qk==='biz'?d(f.biz).includes(d(q)) : S.qk==='tel'?d(f.tel).includes(d(q)) : S.qk==='sid'?storeId(n).includes(q) : n.includes(q); };
-// 결제 필터(12-21) — 약국 관리 목록과 같은 필터 : 결제 방식(약국 상세 결제 방식 값) · 결제 카드(등록 · 미등록) · 금액 할인(있음 · 없음)
+// 결제 필터(12-21) — 약국 관리 목록과 같은 필터 : 결제 방식(약국 상세 결제 방식 값) · 금액 할인(있음 · 없음)
 const METHS=['정기','수기','계좌이체']; let _CP=null, _MS=null;   // 결제 내역의 결제 방식 표기(정기 · 수기 · 계좌이체)와 같은 말. 결제 안함은 통계 필터에서 뺌 — 미결제 탭으로 확인(12-21)
 const cardPay = n => (_CP||(_CP=new Set(PAYS.filter(x=>!x.bank).map(x=>x.name)))).has(n), manPh = n => (_MS||(_MS=new Set(MAN_M.map(p=>p.name)))).has(n);
 const methOf = n => BANK.has(n)?'계좌이체':manPh(n)?'수기':cardPay(n)?'정기':'결제 안함';
@@ -1305,7 +1305,6 @@ function renderMain(){
           <span class="ckgrp" id="fCause"><label class="ckf"><input type="checkbox" id="cause" ${S.cause==='chk'?'checked':''}> 계약 확인 필요만 (${fmt(memoCnt('chk'))})</label></span>
           <span class="sbrk"></span>
           <div class="msel" id="fMeth" title="결제 방식 : 약국 상세의 결제 방식입니다"><button class="btn sm ${S.flt.meth.size?'on':''}" id="methBtn">결제 방식 · ${S.flt.meth.size?(S.flt.meth.size===1?[...S.flt.meth][0]:[...S.flt.meth][0]+' 외 '+(S.flt.meth.size-1)):'전체'} ▾</button>${S.methOpen?`<div class="mpanel">${METHS.map(t=>`<label><input type="checkbox" data-meth="${t}" ${S.flt.meth.has(t)?'checked':''}>${t}</label>`).join('')}<div class="mfoot"><button class="btn sm" id="methClear">초기화</button></div></div>`:''}</div>
-          <span class="ckgrp" id="fCard" title="결제 카드 : 정기 결제 카드 등록 여부입니다"><span class="cklab">결제 카드</span>${['등록','미등록'].map(t=>`<label class="ckf"><input type="checkbox" data-card="${t}" ${S.flt.card.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
           <div class="msel"><button class="btn sm ${S.opts.size?'on':''}" id="optBtn">매출 항목 · ${S.opts.size? (S.opts.size===1?SVC_NAME[[...S.opts][0]]:SVC_NAME[[...S.opts][0]]+' 외 '+(S.opts.size-1)) : '전체'} ▾</button>
           ${S.optOpen?`<div class="mpanel">${ALL_OPTS.map(o=>`<label><input type="checkbox" data-opt="${o}" ${S.opts.has(o)?'checked':''}>${SVC_NAME[o]}</label>`).join('')}
             <div class="mfoot"><button class="btn sm" id="optClear">초기화</button></div></div>`:''}</div>
