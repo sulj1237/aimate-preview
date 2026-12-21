@@ -809,16 +809,32 @@
   .gp-info::before{content:"";flex:none;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg width='13.3334' height='13.3334' viewBox='0 0 13.3334 13.3334' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cg id='info'%3E %3Cpath id='Vector %28Stroke%29' d='M6.66667 1.02564C3.55121 1.02564 1.02564 3.55121 1.02564 6.66667C1.02564 9.78212 3.55121 12.3077 6.66667 12.3077C9.78212 12.3077 12.3077 9.78212 12.3077 6.66667C12.3077 3.55121 9.78212 1.02564 6.66667 1.02564ZM0 6.66667C0 2.98477 2.98477 0 6.66667 0C10.3486 0 13.3333 2.98477 13.3333 6.66667C13.3333 10.3486 10.3486 13.3333 6.66667 13.3333C2.98477 13.3333 0 10.3486 0 6.66667ZM5.64103 6.15385C5.64103 5.87062 5.87062 5.64103 6.15385 5.64103H6.66667C6.94989 5.64103 7.17949 5.87062 7.17949 6.15385V9.23077C7.46271 9.23077 7.69231 9.46037 7.69231 9.74359C7.69231 10.0268 7.46271 10.2564 7.17949 10.2564H6.66667C6.38344 10.2564 6.15385 10.0268 6.15385 9.74359V6.66667C5.87062 6.66667 5.64103 6.43707 5.64103 6.15385Z' fill-rule='evenodd' clip-rule='evenodd' fill='#17A7A1'/%3E %3Cpath id='Vector' d='M6.66667 4.61538C7.0915 4.61538 7.4359 4.27099 7.4359 3.84615C7.4359 3.42132 7.0915 3.07692 6.66667 3.07692C6.24183 3.07692 5.89744 3.42132 5.89744 3.84615C5.89744 4.27099 6.24183 4.61538 6.66667 4.61538Z' fill='#17A7A1'/%3E %3C/g%3E %3C/svg%3E ") center/13.33px no-repeat}
 
   .bf-done:empty{display:none}
-  #betaPop .bpwin{width:440px;max-width:calc(100vw - 32px)}
-  #betaPop .bp-body{padding:22px 24px 6px}
-  #betaPop .bp-t{font-size:17px;font-weight:700;color:#1f2328;letter-spacing:-0.02em;margin:0 0 14px}
-  #betaPop .bp-l{margin:0;padding:0 0 0 20px;font-size:14.5px;line-height:1.7;color:#3d444b}
-  #betaPop .bp-l li+li{margin-top:4px}
-  #betaPop .bp-key{display:flex;margin-top:14px;font-size:14.5px;font-weight:700;color:#08756C}
+  #betaPop .bpwin{width:720px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto}
+  #betaPop .titlebar{height:46px;border-bottom:1px solid #e9ecef}
+  #betaPop .titlebar b{display:inline-flex;align-items:center;gap:6px}
+  #betaPop .bp-body{padding:18px 24px 0;word-break:keep-all}
+  #betaPop .bp-t{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:20px;font-weight:700;line-height:1.35;color:#1f2328;letter-spacing:-0.02em}
+  #betaPop .bp-t span{color:#08756C}
+  #betaPop .bp-t em{font-style:normal;font-size:12.5px;font-weight:600;letter-spacing:0;line-height:24px;padding:0 8px;border-radius:4px;background:#DDF5F3;color:#08756C}
+  #betaPop .bp-d{margin:6px 0 0;font-size:14px;line-height:1.5;color:#3d444b}
+  #betaPop .bp-h{margin:18px 0 8px;padding-left:9px;border-left:3px solid #0AB4AD;font-size:14.5px;font-weight:700;line-height:1.15;color:#1f2328}
+  #betaPop .bp-s{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr;gap:6px;align-items:center;margin:0;padding:0;list-style:none}
+  #betaPop .bp-s li{align-self:stretch;padding:12px;border-radius:8px;background:#F3FAFA}
+  #betaPop .bp-s .ar{align-self:center;padding:0;background:none;color:#adb5bd;display:grid;place-items:center}
+  #betaPop .bp-s .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  #betaPop .bp-s .hd svg{flex:none}
+  #betaPop .bp-s b{font-size:14px;font-weight:700;line-height:1.3;color:#1f2328}
+  #betaPop .bp-s i{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:5px;border-radius:50%;background:#B9EFEA;color:#08756C;font-style:normal;font-size:11.5px;font-weight:700}
+  #betaPop .bp-s p{margin:0;font-size:13px;line-height:1.5;color:#3d444b}
+  #betaPop .bp-l{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.7;color:#3d444b}
+  #betaPop .bp-l li::marker{color:#adb5bd}
+  #betaPop .bp-l b{font-weight:700;color:#08756C}
+  #betaPop .bp-fee{display:flex;align-items:center;gap:14px;margin:16px 0 0;padding:12px 16px;background:#E6F7F6;border-radius:8px;font-size:13px;line-height:1.5;color:#33383E}
+  #betaPop .bp-fee svg{flex:none;color:#08756C}
+  #betaPop .bp-fee span{padding-left:14px;border-left:1px solid #b8dcd9}
+  #betaPop .bp-fee b{display:block;font-size:14.5px;font-weight:700;color:#08756C}
   #betaPop .bp-foot{display:flex;justify-content:flex-end;padding:16px 24px 20px}
-  #betaPop .bp-fee{margin:16px 0 0;padding:12px 14px;background:#E6F7F6;border-radius:8px;font-size:13px;line-height:1.55;color:#33383E;word-break:keep-all}
-  #betaPop .bp-fee b{display:block;font-size:14px;font-weight:700;color:#08756C}
-  #betaPop .bp-ok{min-width:120px;height:40px;font-size:14px;border-radius:8px}
+  #betaPop .bp-ok{min-width:160px;height:42px;font-size:15px;border-radius:8px}
   .cwin .tx-tabs .iictip{white-space:normal;font-size:12.5px;padding:10px 12px;color:#333;font-weight:400}
   /* [AI 입고장] 탭 건수 표시 시안 — tv1 괄호 숫자 · tv2 민트 배지 · tv3 점 */
   .cwin.tv1 .tx-tabs span.aitab .cnt{display:inline;background:none;color:#1fa395;font-weight:800;min-width:0;height:auto;padding:0;font-size:inherit;margin-left:-1px}
@@ -1260,15 +1276,23 @@
 <!-- 베타 안내 — 로그인 사용자마다 AI 입고장 화면을 처음 열 때 한 번(정책서 §17) -->
 <div class="overlay" id="betaPop">
   <div class="srchwin dd bpwin">
-    <div class="titlebar"><b>AI 입고장 이용 안내</b><button class="x" style="margin-left:auto" onclick="betaOk()" aria-label="닫기">✕</button></div>
+    <div class="titlebar"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="#0AA39C" aria-hidden="true"><path d="M10 5l2.200 6.300L18.500 13.500l-6.300 2.200L10 22l-2.200-6.300L1.500 13.500l6.300-2.200Z"/><path d="M19 1l1.100 2.900L23 5l-2.900 1.100L19 9l-1.100-2.900L15 5l2.900-1.100Z"/></svg>AI 입고장 이용 안내</b><button class="x" style="margin-left:auto" onclick="betaOk()" aria-label="닫기">✕</button></div>
     <div class="bp-body">
-      <div class="bp-t">AI가 작성한 입고장 확인</div>
-      <ol class="bp-l">
-        <li>약사앱에서 올린 거래명세표를 AI가 읽어 입고장 초안을 작성합니다.</li>
-        <li>일부 정보가 빠지거나 잘못 읽힐 수 있습니다.</li>
+      <div class="bp-t"><em>AI 입고장</em><div>AI가 작성한 입고장을 <span>확인해 주세요</span></div></div>
+      <p class="bp-d">거래명세표를 찍으면 AI가 품목 · 수량 · 금액을 읽어 입고장 초안을 작성합니다.</p>
+      <div class="bp-h">이용 방법</div>
+      <ol class="bp-s">
+        <li><div class="hd"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h20a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" fill="#fff" stroke="#B4BEC7" stroke-width="1.8"/><path d="M12 13h14M12 19h14M12 25h7" stroke="#CDD5DB" stroke-width="1.8"/><path d="M2 9V4a3 3 0 0 1 3-3h4M29 1h4a3 3 0 0 1 3 3v5M2 31v5a3 3 0 0 0 3 3h4" stroke="#0AB4AD" stroke-width="2"/><rect x="22" y="25" width="20" height="16" rx="4" fill="#0AA39C"/><path d="M26 31h2.2l1.3-2h5l1.3 2H38v6.5H26Z" fill="#fff"/><circle cx="32" cy="34" r="2" fill="#0AA39C"/></svg><b><i>1</i>거래명세표 촬영</b></div><p>약사앱에서 거래명세표를 찍거나 앨범에서 골라 올립니다.</p></li><li class="ar" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6 6-6 6"/></svg></li>
+        <li><div class="hd"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h20a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" fill="#fff" stroke="#B4BEC7" stroke-width="1.8"/><path d="M12 13h14M12 19h14M12 25h7" stroke="#CDD5DB" stroke-width="1.8"/><path d="M35 1.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z" fill="#0AB4AD" stroke="#fff"/><rect x="22" y="25" width="20" height="16" rx="4" fill="#0AA39C"/><path d="M27 37l2.7-8 2.7 8M28 34.6h3.4M36.5 29v8" stroke="#fff" stroke-width="1.8"/></svg><b><i>2</i>AI가 입고장 작성</b></div><p>품목 · 수량 · 금액을 읽어 입고장 초안을 만듭니다.</p></li><li class="ar" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6 6-6 6"/></svg></li>
+        <li><div class="hd"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h20a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" fill="#fff" stroke="#B4BEC7" stroke-width="1.8"/><path d="M11 13l2 2 3-3.500M11 21l2 2 3-3.500" stroke="#0AB4AD" stroke-width="2"/><path d="M20 13.500h7M20 21.500h7M12 29h6" stroke="#CDD5DB" stroke-width="1.8"/><circle cx="32" cy="33" r="9" fill="#08837E"/><path d="M28 33l3 3 5-5.500" stroke="#fff" stroke-width="2.200"/></svg><b><i>3</i>확인 후 반영</b></div><p>원본과 비교해 확인하고 <span style="white-space:nowrap">[반영]을</span> 누르면 사입 관리에 등록됩니다.</p></li>
       </ol>
-      <div class="bp-key gp-info">원본과 비교해 확인한 뒤 [반영]해 주세요.</div>
-      <p class="bp-fee"><b>시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다.</b>요금과 적용 시점은 사전에 안내합니다.</p>
+      <div class="bp-h">이용 전 확인해 주세요</div>
+      <ul class="bp-l">
+        <li>AI가 작성한 입고장은 <b>초안</b>이며, <b>실제 거래와 다를 수 있습니다.</b></li>
+        <li><b>원본과 비교해</b> 품목 · 수량 · 금액을 확인한 뒤 <b>[반영]</b>해 주세요.</li>
+        <li>사진이 흐리거나 가려지거나 기울어지면 잘못 읽을 수 있습니다.</li>
+      </ul>
+      <div class="bp-fee"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 7v6M12 16.500v.1"/></svg><span><b>시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다.</b>요금과 적용 시점은 사전에 안내합니다.</span></div>
     </div>
     <div class="bp-foot"><button class="btn bp-ok" onclick="betaOk()">확인</button></div>
   </div>
