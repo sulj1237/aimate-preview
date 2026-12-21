@@ -225,13 +225,13 @@ function renderList(){ const C=calc();
   $('content').innerHTML=`<div class="panel" id="phHead"><div class="ph"><h3>약국 상세 · ${P0[0]}</h3><span class="right"><button class="btn sm" data-pg="plist">목록으로</button></span></div><div class="pb" style="display:flex;gap:28px;flex-wrap:wrap;font-size:12.5px"><span>지역 <b>${P0[1]}</b></span><span>사업자번호 <b>${P0[2]}</b></span><span>전화번호 <b>${P0[3]}</b></span><span>스토어 ID <b>20194</b></span></div></div>
     <div class="panel" id="svcList"><div class="ph"><h3>약국 서비스 목록</h3><span id="svcChips" style="display:inline-flex;gap:6px">${S.vipPh?'<span class="chip on" title="광동 VIP 회원">광동 VIP</span>':''}${S.vipPh&&!S.vipCode?'<span class="tag" id="vipNone" style="margin:0;align-self:center;background:#fff;color:#6941c6;border:1px solid #d6bbfb" title="광동 VIP 약국인데 VIP 지원 서비스를 고르지 않음 — 서비스 수정 › 3. 수량 및 할인의 VIP 지원 칸에서 지정">VIP 지원 서비스 미등록</span>':''}${S.drsPh?'<span class="chip on" title="DRS 회원">DRS</span>':''}</span><span class="right"><button class="btn sm pri" data-pg="reg">서비스 등록</button></span></div>
     <table class="t"><thead><tr><th></th><th>버전</th><th>서비스 · 상태</th><th class="num">총 과금액(부가세 포함)</th><th>담당자 · 저장일시</th><th>변경 사유</th><th></th><th></th></tr></thead><tbody>${cur}${chgRow(VERS[0])}${arc}</tbody></table></div>
-    ${ctx('phPay','정기 결제','결제 카드 · 정기 결제일 · 최근 결제 내역')}${ctx('phPartner','제휴 · 지원 정보','광동 VIP · DRS 자격 · 지원 서비스 · 변경 이력')}`; }
+    ${ctx('phPay','결제 수단 관리','결제 카드 · 정기 결제일 · 최근 결제 내역')}${ctx('phPartner','제휴 · 지원 정보','광동 VIP · DRS 자격 · 지원 서비스 · 변경 이력')}`; }
 
 /* ── 추가 화면 (12-02 회의 반영) ── 비교하기 · 제휴 · 지원 · 약국관리 목록 · 굿팜 서비스 관리(서비스 관리 · 장비 관리 · 금액 할인 옵션 · 감사 이력) */
 const tbl=(h,rows,id)=>`<table class="t"${id?` id="${id}"`:''}><thead><tr>${h.map(x=>`<th${/^수량/.test(x)?' style="text-align:center"':/금액|요금|장비비|%|할인/.test(x)&&!/옵션|사유/.test(x)?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 const yn=v=>v?'<span class="chip on">사용</span>':'<span class="chip">사용 안 함</span>';
 // 비교하기 — 기존(슈퍼어드민) 서비스와 작성 중 서비스를 같은 표 형식으로(이관 검증). '확인 완료 저장' → '금액 비교 전' 배지가 사라짐
-// 정기 결제 카드 — 서비스 계약 때 계약서로 받아 약국 상세 › 정기 결제에서 등록(12-07). 서비스 등록은 카드와 관계없이 저장
+// 정기 결제 카드 — 서비스 계약 때 계약서로 받아 약국 상세 › 결제 수단 관리에서 등록(12-07). 서비스 등록은 카드와 관계없이 저장
 // 화면 표시 상태 — 승인인데 종료일 없이 0원(VIP · DRS 지원 제외)이면 저장 때 자동으로 무료 승인(12-09)
 const vst=(c,C)=>{ C=C||calc(); const st=S.st[c]||'승인', l=C.L[c], e=S.etc, eo=ETC.find(x=>x[0]===e.o)||ETC[0], ff=C.etc>0&&e.full&&!(eo[3]&&e.to); return st==='승인'&&l&&(l.amt===0||ff)&&!l.vip&&!l.drs?'무료 승인':st; };   // ff = 금액 할인 전액 + 종료일 없음(상시 무료) — 과금 유예처럼 종료일이 있으면 승인
 const needDr=()=>{ const C=calc(); return C.xd>0||(S.etc.o&&(S.etc.a||0)>0); };
@@ -377,7 +377,7 @@ function renderPAdd(){
 const PLX=['결제 불가'];
 const plCan=r=>r[9].t?'계좌이체':!r[9].c?'카드 미등록':!r[9].g?'정기결제 미등록':'결제 가능';   // 계좌이체 = 약국 상세 결제 방식 계좌이체(12-17). 카드 없이 입금으로 받는 약국이라 결제 불가(빨강)에서 빠짐
 //   // 결제 가능 = 카드 등록 + 결제 방식 시스템 정기결제 · 수기 정기결제(레거시, 이관 전까지). 정기결제 미등록 = 카드 있음 + 결제 안함
-const plMeth=r=>r[9].t?'계좌이체':r[9].g?(r[9].l?'수기 정기결제':'시스템 정기결제'):'결제 안함';   // 결제 방식 필터(12-21) = 약국 상세 › 정기 결제의 결제 방식 값
+const plMeth=r=>r[9].t?'계좌이체':r[9].g?(r[9].l?'수기':'정기'):'결제 안함';   // 정기 = 시스템 정기결제 · 수기 = 수기 정기결제(결제 내역의 결제 방식 표기와 같은 말)   // 결제 방식 필터(12-21) = 약국 상세 › 결제 수단 관리의 결제 방식 값
 const plCard=r=>r[9].c?'등록':'미등록';   // 결제 카드 필터(12-21) = 정기 결제 카드 등록 여부
 const plDays=d=>(new Date(d+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5;
 const plEx=r=>!plFree(r)&&!['결제 가능','계좌이체'].includes(plCan(r))?[PLX[0]]:[];   // 빨간 글씨 = 유료 + 결제 불가(12-09 — 유료 여부 유료 + 결제 가능에서 카드 미등록 · 정기결제 미등록 체크로 찾음)
@@ -416,7 +416,7 @@ function renderPList(){
     &&(!plEqS.size||plEqOf(r).some(e=>plEqS.has(e)))
     &&(!(S.plInsF||S.plInsT)||r[4].some(x=>svcHit(x)&&x[3]&&(!S.plInsF||x[3]>=S.plInsF)&&(!S.plInsT||x[3]<=S.plInsT)));   // 설치일 = 서비스 중 하나라도 기간 안
   // 약국 분류 — 예시 데이터는 광동 VIP · DRS만 있음. 지원 서비스 없는 VIP 약국도 광동 VIP(배지 같음), 일반 요금 약국은 유료 여부 · 결제 방식 필터로 찾음
-  const clsOf=(r,c)=>c==='광동 VIP'?r[5]>=1:c==='DRS'?!!r[6]:false, plClsS=S.plClsS||(S.plClsS=new Set()), plMethS=S.plMethS||(S.plMethS=new Set()), METHI=['결제 안함','수기 정기결제','시스템 정기결제','계좌이체'], plClsOf=r=>{ const c=CLS.filter(x=>clsOf(r,x)); return c.length?c:['분류 없음']; }, plClsOk=r=>!plClsS.size||plClsOf(r).every(c=>plClsS.has(c));   // 약국 분류 — 엑셀식(12-09) : 처음엔 전체 체크(분류 없음 포함), 끈 분류에 하나라도 해당하면 빠짐. 위 적용된 필터 줄 = 실서버와 같은 걸어 둔 조건 칩(× 로 해제)
+  const clsOf=(r,c)=>c==='광동 VIP'?r[5]>=1:c==='DRS'?!!r[6]:false, plClsS=S.plClsS||(S.plClsS=new Set()), plMethS=S.plMethS||(S.plMethS=new Set()), METHI=['정기','수기','계좌이체','결제 안함'], plClsOf=r=>{ const c=CLS.filter(x=>clsOf(r,x)); return c.length?c:['분류 없음']; }, plClsOk=r=>!plClsS.size||plClsOf(r).every(c=>plClsS.has(c));   // 약국 분류 — 엑셀식(12-09) : 처음엔 전체 체크(분류 없음 포함), 끈 분류에 하나라도 해당하면 빠짐. 위 적용된 필터 줄 = 실서버와 같은 걸어 둔 조건 칩(× 로 해제)
   const SVI=(()=>{const q={};PL.forEach(r=>r[4].forEach(x=>{const k=svcN(x);q[k]=(q[k]||0)+svcQ(x)}));return Object.values(SV).map(v=>v.n).sort((a,b)=>(q[b]||0)-(q[a]||0))})();   // 서비스명 선택지 = 서비스 수 많은 순
   const list=PL.filter(r=>(!S.plChk||why(r).length)&&plClsOk(r)&&plOk(r));
   const rows2=list.map(r=>`<tr><td>${r[5]?`<span class="tag vip" style="margin:0 4px 0 0">VIP</span>`:''}${r[6]?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''}<b data-pg="list" style="cursor:pointer;text-decoration:underline" title="약국 상세">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">${why(r).map(([t])=>`<span class="tag chk" style="margin:0">${t}</span>`).join('')}${plChips(r)}</div></td><td style="white-space:nowrap">${plPayCell(r)}</td><td></td></tr>`).join('');

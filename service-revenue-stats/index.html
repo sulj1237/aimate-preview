@@ -151,10 +151,9 @@
   .sfil{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.sfil .ckgrp{margin:0}/* 필터 줄 — 묶음마다 같은 높이(32px) · 같은 간격 · 세로 구분선, 좁아지면 묶음 단위로 줄바꿈(12-18) */
 .sfil{gap:8px 24px}
 .sfil>*,.sfil .ckgrp{display:inline-flex;align-items:center;height:32px;margin:0;padding:0;white-space:nowrap;flex:none}
-/* 왼쪽 = 체크박스 묶음(약국 분류 · 유료 여부 · 결제 방식 · 결제 카드 · 금액 할인 · 계약 확인 필요만), 오른쪽 = 선택 목록(매출 항목 · 설치 장비) */
-.sfil #fCause{order:1}.sfil .msel{order:2}.sfil .msel:not(#fEquip){margin-left:auto}.sfil #fEquip{margin-left:-12px}
-.sfil #fMeth.msel{order:0;margin-left:0}
-.sfil .sbrk{order:2;flex:0 0 100%;height:0!important;margin:-4px 0!important}   /* 선택 목록(매출 항목 · 설치 장비)은 둘째 줄 오른쪽(12-21 — 결제 필터가 늘어 한 줄에 다 들어가지 않음) */
+/* 필터 두 줄(12-21) — 첫 줄 = 약국 분류 · 유료 여부 · 금액 할인 · 계약 확인 필요만 / 둘째 줄 = 결제 방식 · 결제 카드, 오른쪽 선택 목록(매출 항목 · 설치 장비) */
+.sfil .msel:not(#fEquip){margin-left:auto}.sfil #fEquip{margin-left:-12px}
+.sfil .sbrk{flex:0 0 100%;height:0!important;margin:-4px 0!important}   /* 선택 목록(매출 항목 · 설치 장비)은 둘째 줄 오른쪽(12-21 — 결제 필터가 늘어 한 줄에 다 들어가지 않음) */
 .sfil .msel .btn{height:32px;min-height:32px;padding:0 12px;font-size:12.5px;line-height:1}
 .sfil .ckf input{margin:0 5px 0 0;width:15px;height:15px}
 .srow{flex-wrap:wrap}.srow .srch2{flex:1 1 260px;max-width:420px;min-width:180px}
@@ -872,9 +871,9 @@ const QK={name:'약국명',biz:'사업자번호',tel:'전화번호',sid:'스토�
 const matchQ = n => { const q=S.q.trim(); if(!q) return true; const f=pinfo(n), d=v=>String(v||'').replace(/[-\s]/g,'');
   return S.qk==='biz'?d(f.biz).includes(d(q)) : S.qk==='tel'?d(f.tel).includes(d(q)) : S.qk==='sid'?storeId(n).includes(q) : n.includes(q); };
 // 결제 필터(12-21) — 약국 관리 목록과 같은 필터 : 결제 방식(약국 상세 결제 방식 값) · 결제 카드(등록 · 미등록) · 금액 할인(있음 · 없음)
-const METHS=['수기 정기결제','시스템 정기결제','계좌이체'];   // 결제 안함은 통계 필터에서 뺌 — 미결제 탭으로 확인(12-21) let _CP=null, _MS=null;
+const METHS=['정기','수기','계좌이체']; let _CP=null, _MS=null;   // 결제 내역의 결제 방식 표기(정기 · 수기 · 계좌이체)와 같은 말. 결제 안함은 통계 필터에서 뺌 — 미결제 탭으로 확인(12-21)
 const cardPay = n => (_CP||(_CP=new Set(PAYS.filter(x=>!x.bank).map(x=>x.name)))).has(n), manPh = n => (_MS||(_MS=new Set(MAN_M.map(p=>p.name)))).has(n);
-const methOf = n => BANK.has(n)?'계좌이체':manPh(n)?'수기 정기결제':cardPay(n)?'시스템 정기결제':'결제 안함';
+const methOf = n => BANK.has(n)?'계좌이체':manPh(n)?'수기':cardPay(n)?'정기':'결제 안함';
 const cardOf = n => !BANK.has(n)&&(cardPay(n)||manPh(n))?'등록':'미등록';
 const passF = n => { const f=pinfo(n), F=S.flt; if(F.meth.size && !F.meth.has(methOf(n))) return false; if(F.card.size===1 && !F.card.has(cardOf(n))) return false;
   if(!f.biz) return true;
@@ -1286,15 +1285,15 @@ function renderMain(){
         <div class="sfil" id="sfil">
           <span class="ckgrp" id="fCls" title="약국 분류 : 선택한 분류의 약국만 표시됩니다"><span class="cklab">약국 분류</span>${[['kd','광동 VIP'],['drs','DRS']].map(([k,t])=>`<label class="ckf"><input type="checkbox" data-cls="${k}" ${S.flt.cls.has(k)?'checked':''}> ${t}</label>`).join('')}</span>
           <span class="ckgrp" id="fPay" title="유료 여부 : 기준월 결제 예정 금액이 0원보다 크면 유료, 0원이면 무료입니다"><span class="cklab">유료 여부</span>${[['pay','유료'],['free','무료']].map(([k,t])=>`<label class="ckf"><input type="checkbox" data-pay="${k}" ${S.flt.pay.has(k)?'checked':''}> ${t}</label>`).join('')}</span>
-          <div class="msel" id="fMeth" title="결제 방식 : 약국 상세 › 정기 결제의 결제 방식입니다"><button class="btn sm ${S.flt.meth.size?'on':''}" id="methBtn">결제 방식 · ${S.flt.meth.size?(S.flt.meth.size===1?[...S.flt.meth][0]:[...S.flt.meth][0]+' 외 '+(S.flt.meth.size-1)):'전체'} ▾</button>${S.methOpen?`<div class="mpanel">${METHS.map(e=>`<label><input type="checkbox" data-meth="${e}" ${S.flt.meth.has(e)?'checked':''}>${e}</label>`).join('')}<div class="mfoot"><button class="btn sm" id="methClear">초기화</button></div></div>`:''}</div>
-          <span class="ckgrp" id="fCard" title="결제 카드 : 정기 결제 카드 등록 여부입니다"><span class="cklab">결제 카드</span>${['등록','미등록'].map(t=>`<label class="ckf"><input type="checkbox" data-card="${t}" ${S.flt.card.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
           <span class="ckgrp" id="fDsc" title="금액 할인 : 그 달 금액 할인이 걸린 약국입니다"><span class="cklab">금액 할인</span>${['있음','없음'].map(t=>`<label class="ckf"><input type="checkbox" data-dsc="${t}" ${S.flt.dsc.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
+          <span class="ckgrp" id="fCause"><label class="ckf"><input type="checkbox" id="cause" ${S.cause==='chk'?'checked':''}> 계약 확인 필요만 (${fmt(memoCnt('chk'))})</label></span>
           <span class="sbrk"></span>
+          <span class="ckgrp" id="fMeth" title="결제 방식 : 약국 상세의 결제 방식입니다 (정기 = 시스템 정기결제 · 수기 = 수기 정기결제)"><span class="cklab">결제 방식</span>${METHS.map(t=>`<label class="ckf"><input type="checkbox" data-meth="${t}" ${S.flt.meth.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
+          <span class="ckgrp" id="fCard" title="결제 카드 : 정기 결제 카드 등록 여부입니다"><span class="cklab">결제 카드</span>${['등록','미등록'].map(t=>`<label class="ckf"><input type="checkbox" data-card="${t}" ${S.flt.card.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
           <div class="msel"><button class="btn sm ${S.opts.size?'on':''}" id="optBtn">매출 항목 · ${S.opts.size? (S.opts.size===1?SVC_NAME[[...S.opts][0]]:SVC_NAME[[...S.opts][0]]+' 외 '+(S.opts.size-1)) : '전체'} ▾</button>
           ${S.optOpen?`<div class="mpanel">${ALL_OPTS.map(o=>`<label><input type="checkbox" data-opt="${o}" ${S.opts.has(o)?'checked':''}>${SVC_NAME[o]}</label>`).join('')}
             <div class="mfoot"><button class="btn sm" id="optClear">초기화</button></div></div>`:''}</div>
           <div class="msel" id="fEquip" title="설치 장비 : 약국에 설치된 장비입니다"><button class="btn sm ${S.flt.eqs.size?'on':''}" id="eqBtn">설치 장비 · ${S.flt.eqs.size?(S.flt.eqs.size===1?[...S.flt.eqs][0]:[...S.flt.eqs][0]+' 외 '+(S.flt.eqs.size-1)):'전체'} ▾</button>${S.eqOpen?`<div class="mpanel">${EQUIPS.map(e=>`<label><input type="checkbox" data-eq="${e}" ${S.flt.eqs.has(e)?'checked':''}>${e}</label>`).join('')}<div class="mfoot"><button class="btn sm" id="eqClear">초기화</button></div></div>`:''}</div>
-          <span class="ckgrp" id="fCause"><label class="ckf"><input type="checkbox" id="cause" ${S.cause==='chk'?'checked':''}> 계약 확인 필요만 (${fmt(memoCnt('chk'))})</label></span>
         </div>
         </div>
       <div class="ptabs" role="tablist">${TABS.filter(x=>!x.fix).map(x=>`<button class="ptab ${T===x.k?'on':''}" role="tab" aria-selected="${T===x.k}" data-tab="${x.k}">${x.t}</button>`).join('')}</div>
@@ -1561,7 +1560,7 @@ function renderInputs(){
     <h2>입력 화면 시안</h2>
     <p class="lead">통계를 정확히 내기 위해 다른 화면에 추가가 필요한 입력 항목입니다. 카테고리는 실데이터(결제 6개월 · 금액 할인 13곳) 기준 제안이며, 개발 범위는 확인이 필요합니다.</p>
     <div class="inx-row">
-    <div class="panel"><div class="ph"><h3>① 수기 결제</h3><p>약국 상세 &gt; 정기 결제 &gt; 수기 결제</p></div>
+    <div class="panel"><div class="ph"><h3>① 수기 결제</h3><p>약국 상세 &gt; 결제 수단 관리 &gt; 수기 결제</p></div>
       <div class="frm">
         <label class="fl">결제 카드</label><div class="ro">현대카드 · 뒤 4자리 ****</div>
         <label class="fl">결제 금액</label><input class="fi" id="ipAmt" value="49,500">
