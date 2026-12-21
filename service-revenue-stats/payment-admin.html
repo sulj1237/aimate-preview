@@ -262,7 +262,7 @@ function phTop(nm, store, svc){
 }
 /* 약국 상세 — 상단 기본 정보 + 약국 서비스 목록 */
 function svcList(){
-  // 약국 분류 — 광동 VIP 하나. 지원 서비스 없는 VIP 약국(굿팜 가입 뒤 VIP 전환 등)은 일반 요금, 배지는 같음(유료 여부 · 결제 가능 필터로 찾음)
+  // 약국 분류 — 광동 VIP 하나. 지원 서비스 없는 VIP 약국(굿팜 가입 뒤 VIP 전환 등)은 일반 요금, 배지는 같음(유무료 여부 · 결제 가능 필터로 찾음)
   return phTop(PH.name, PH.store, '스마트 OCR · 굿팜 POS · 스마트2D')+`
   <div class="panel" id="svcPanel"><div class="ph"><h3>약국 서비스 목록</h3><div class="right"><button class="btn pri">서비스등록</button></div></div>
     <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금 시작일</th><th class="num">과금액</th><th>서비스 상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
