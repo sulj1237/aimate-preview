@@ -294,7 +294,7 @@ function dashTrend(){
       <text x="${x+bw/2}" y="${y(tot)-5}" text-anchor="middle" font-size="${n>6?9.5:11}" fill="#2b2f33" font-weight="700">${(tot/1e6).toFixed(n>6?0:1)}${n>6?'':'백만'}</text>
       <text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#8a9099">${r[0].slice(2).replace('-','.')}</text></g>`; }).join('');
   const grid=ticks.map(v=>`<line x1="${L}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="#eff1f3"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="#8a9099">${v/1e6}백만</text>`).join('');
-  return `<div class="panel" id="dTrend" style="flex:1"><div class="ph"><h3 style="white-space:nowrap">월별 추이</h3>${qt('막대에 마우스를 올리면 : 상세 금액이 표시됩니다'+(S.per>6?'\n막대 위 숫자 : 백만 원 단위입니다':''))}${perSel('dPer')}<button class="btn sm" id="tvT">표로 보기</button>
+  return `<div class="panel" id="dTrend" style="flex:1"><div class="ph"><h3 style="white-space:nowrap">월별 추이</h3>${qt('막대에 마우스를 올리면 : 상세 금액이 표시됩니다'+(S.per>6?'\n막대 위 숫자 : 백만 원 단위입니다':''))}${perSel('dPer')}
     <div class="right" style="font-size:11.5px;color:#5b6168;gap:12px;white-space:nowrap">${L3.map((l,i)=>`<span><i style="display:inline-block;width:10px;height:10px;background:${C3[i]};border-radius:2px;vertical-align:-1px"></i> ${l}</span>`).join('')}</div></div>
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;padding:0 12px 12px">${grid}${bars}</svg></div>`;
 }
@@ -360,7 +360,7 @@ D.forEach((o,i)=>{ const h=[...String(o.b)].reduce((a,c)=>(a*31+c.charCodeAt(0))
   o.ocr = o.st!=='ok' || i%4===3 ? 0 : Math.round(150+Math.pow((h%1000)/1000,2)*3900); });
 (()=>{ const ok=D.filter(o=>o.ocr>0); [6981,6210,4870,4620].forEach((n,j)=>{ if(ok[j*7+1]) ok[j*7+1].ocr=n; }); })();
 const ocrCost=o=>Math.round((o.ocr||0)*OCR_UNIT), netOf=o=>totOf(o)-ocrCost(o);
-const ocrCell=o=>!o.ocr?'<span class="sub2">−</span>':fmt(o.ocr)+(o.ocr>6000?' <span class="ocb hi" title="추가 과금 : 월 6,000건을 초과한 약국입니다">추가 과금</span>':o.ocr>4500?' <span class="ocb" title="손익분기 : 월 4,500건을 초과한 약국입니다">손익분기 ↑</span>':'');
+const ocrCell=o=>!o.ocr?'<span class="sub2">−</span>':fmt(o.ocr);
 function trend(){
   return `<div class="panel" id="trendPanel" style="flex:1"><div class="ph"><h3 style="white-space:nowrap">월별 추이</h3>${perSel('tPer')}<button class="btn sm on" id="tvT">그래프로 보기</button></div>
   <div class="tblwrap" style="max-height:260px;overflow:auto"><table class="tbl" id="tTbl"><thead><tr><th>월</th><th class="num">총매출</th><th class="num">이용료</th><th class="num">VAN</th><th class="num">광동 VIP (비중)</th><th class="num">기타 판매</th></tr></thead><tbody>
@@ -434,7 +434,7 @@ function kdList(){
   return `<div class="panel" id="kList"><div class="ph"><h3>광동 약정 약국 대조</h3>${qt("광동 약정 목록과 굿팜 VIP 약국을 사업자번호로 비교한 결과입니다\n탭별로 필요한 조치를 확인해 주세요")}
     <div class="right" id="kBtns"><button class="btn" id="kTpl">파일 양식 다운로드</button><button class="btn pri" id="kUp">광동 약정 목록 업로드</button></div></div>
   <div class="tools"><div class="ptabs">${KDTABS.map(([k,l])=>`<button class="ptab ${t===k?'on':''}" data-tab="${k}">${l}<b>${k==='new'?kdNew().length:kdOf(k).length}</b></button>`).join('')}</div>
-    ${t==='notkd'?'<button class="btn sm" id="kReq">청구 요청 목록 다운로드</button>':t==='end'?'<button class="btn sm" id="kEndDl">VIP 해제 대상 다운로드</button>':''}
+    
     <input class="q" id="q" placeholder="약국명 · 사업자번호 검색" value="${esc(S.q)}"></div>
   <div class="tblwrap"><table class="tbl" id="kTbl"><thead><tr><th>약국명</th><th>사업자번호</th><th>협력도매</th><th>약정 등급</th><th>약정 적용월</th><th class="ctr">약정현황</th><th class="ctr">굿팜</th><th class="num">청구 금액</th><th>할 일</th></tr></thead><tbody>
   ${A.map(o=>`<tr class="${o.cat==='bill'?'':'unm'}"><td>${esc(o.n)}${KDB(o)}<div class="sub2">${o.gp==='없음'?'굿팜에 없는 약국 — 광동 파일 값만':o.r+' · '+o.sid}</div></td><td>${o.biz}</td><td>${o.wh}</td>

@@ -6,7 +6,7 @@
 <title>약국 상세 · 약국 서비스 · 정기 결제 화면 시안</title>
 <!--
   약국 상세(약국관리 > 약국 관리 > 상세)의 약국 서비스 · 정기 결제 입력 시안 — 서비스 청구 통계 스토리보드 SA-01-004 · SA-01-004 등에서 iframe으로 사용
-  화면: svc 약국 서비스 수정(금액 할인 사유) / sub 정기 결제 내역(결제 취소 · 상태) / cancel 결제 취소 창 / manual 수기 결제 창
+  화면: svc 약국 서비스 수정(금액 할인 사유) / sub 결제 내역(결제 취소 · 상태) / cancel 결제 취소 창 / manual 수기 결제 창
   약국 · 카드 정보는 예시값. 카테고리는 실데이터(결제 6개월 · 금액 할인 13곳 · A/S · 메모 환불 사례) 기준
 -->
 <style>
@@ -95,7 +95,8 @@
   .sum b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
   .anote{font-size:11.5px;color:#8a9099;margin-top:8px;line-height:1.5}   /* 꼭 필요한 안내만 섹션 아래 '* 안내문구'로 통일(11-30) */
   .note{font-size:11.5px;color:#5b6168;background:#f3f7ff;border:1px solid #d7e3fb;border-radius:6px;padding:9px 12px;line-height:1.6}
-  .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
+  .bkf{display:flex;align-items:center;gap:8px;padding:0 24px 12px;font-size:13px}.bkf[hidden]{display:none}.bkf label{width:64px;flex:none;color:var(--muted);text-align:left}#bkAddMdl .bkf label{width:78px}.bkf .fi{flex:1;min-width:0;height:34px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:13px}.bkf #bkAmt{text-align:right}.cfb{padding:28px 24px 20px;text-align:center;font-size:14px;line-height:1.7}.cff{display:flex;justify-content:center;gap:12px;padding:0 24px 22px}.cff .btn{min-width:120px}
+.mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
   code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#eef2f6;border-radius:4px;padding:0 4px}
   .req{display:none;font-weight:800;color:var(--up);margin-left:2px}   /* 필수 = 라벨 옆 빨간 * (배지 X) */
   .req.on{display:inline-block}
@@ -116,8 +117,8 @@
 .lnk{border:0;background:none;color:#159b8d;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
 .dmr td{background:#f5f8ff}.dmt{display:inline-block;background:#2f5bd6;color:#fff;font-size:11px;font-weight:700;border-radius:3px;padding:0 6px;margin-right:4px}
 </style>
-<style>.side-item{cursor:pointer}</style><link rel="stylesheet" href="../btn.css">
-</head>
+<link rel="stylesheet" href="../btn.css">
+<style>.side-item{cursor:pointer}</style></head>
 <body>
 <div class="wrap">
   <aside class="side" id="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">약국관리</div><div class="side-item on">약국 관리</div><div class="side-item">신규 약국 관리</div><div class="side-item">약국 A/S</div><div class="side-item">약국 결제 관리</div><div class="side-item">태블릿 관리</div></aside>
@@ -126,7 +127,7 @@
       <div class="crumb">약국관리 &gt; 약국 관리 &gt; <b>상세</b></div>
       <div class="demo">시안 화면
         <button data-go="svc">약국 서비스 수정</button>
-        <button data-go="sub" class="on">정기 결제 내역</button>
+        <button data-go="sub" class="on">결제 내역</button>
         <button data-go="cancel">결제 취소</button>
         <button data-go="manual">수기 결제</button>
       </div>
@@ -149,9 +150,9 @@
     </div><div class="panel"><div class="ph"><h3>처방전 OCR 정보</h3><div class="right"><button class="btn sm pri">수정하기</button></div></div><div class="kvg"><div class="k">사용중인 OCR 엔진</div><div>지킴</div><div class="k"></div><div></div></div></div>
   <div class="panel"><div class="ph"><h3>태블릿 정보</h3><div class="right"><button class="btn sm pri">태블릿 등록</button></div></div><div class="empty">데이터가 존재하지 않습니다.</div></div>
   <div class="panel" id="vanPanel"><div class="ph"><h3>VAN 가맹점</h3><div class="right"><button class="btn sm pri" data-van="1">수정하기</button></div></div><div class="kvg"><div class="k">가맹점</div><div>크레소티</div><div class="k">갯수</div><div>1</div><div class="k">관리 업체</div><div>만송</div><div class="k">약정 만료일</div><div>2028-06-30</div></div></div>
-  <div class="panel" id="subPanel"><div class="ph"><h3>정기 결제</h3><div class="right"><button class="btn navy" id="manualBtn" data-go="manual">수기 결제</button><button class="btn sm pri">카드 등록</button></div></div>
-    <div class="kvg"><div class="k">결제 방식 <span style="color:#e5484d">*</span></div><div>수기 정기 결제(레거시)</div><div class="k">결제카드정보</div><div>신한카드 · 뒤 4자리 ****</div></div></div>
-  <div class="panel" id="histPanel"><div class="ph"><h3>정기 결제 내역 <span class="sub">전체 7</span></h3><span class="st fail" id="unpaidSum">미결제 1개월 · 2026-09</span><div class="right"><button class="btn line" onclick="location.href='index.html#pay'">약국 결제 관리</button></div></div>
+  <div class="panel" id="subPanel"><div class="ph"><h3>정기 결제</h3><div class="right"><button class="btn navy" id="bkAddBtn">입금 내역 등록</button><button class="btn navy" id="manualBtn" data-go="manual">수기 결제</button><button class="btn sm pri">카드 등록</button></div></div>
+    <div class="kvg"><div class="k">결제 방식 <span style="color:#e5484d">*</span></div><div style="display:flex;gap:8px;align-items:center"><select class="fi" id="payMethod" style="width:200px"><option>결제 안함</option><option selected="">수기 정기결제</option><option>시스템 정기결제</option><option>계좌이체</option></select><button class="btn sm pri" id="payMethodSave">저장</button></div><div class="k">결제카드정보</div><div>신한카드 · 뒤 4자리 ****</div></div></div>
+  <div class="panel" id="histPanel"><div class="ph"><h3>결제 내역 <span class="sub">전체 7</span></h3><div class="right"><button class="btn line" onclick="location.href='index.html#pay'">약국 결제 관리</button></div></div>
     
     <table class="tbl" id="hTbl"><thead><tr><th>과금일</th><th>결제 방식</th><th>청구월</th><th>결제 상태</th><th>실패사유</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 취소 사유</th><th class="ctr">결제 취소</th></tr></thead>
     <tbody><tr data-id="6"><td>2027-01-05 10:02</td><td><span class="wy">정기</span></td><td>2027-01</td><td><span class="st cx">취소 완료</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
@@ -165,14 +166,14 @@
       <td style="white-space:normal;min-width:180px;max-width:230px">12월 서비스 이용료</td>
       <td class="ctr"></td></tr><tr data-id="3"><td>2026-11-05 10:03</td><td><span class="wy">정기</span></td><td>2026-11</td><td><span class="st rq">취소 요청 중</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"><span class="red">−71,500</span><div class="hint cxd">요청 01-06 11:15</div></td>
-      <td style="white-space:normal;min-width:180px;max-width:230px">11월 서비스 이용료<div class="rs"><b>취소</b> <span class="ctag">과다 청구</span>정산 후 취소 요청<span class="hint"> · 등록자 김운영</span></div><div class="rs"><b>반환금</b> 71,500원 · 페이앱 입금 계좌 OO은행 ***-****-**** — 입금하면 페이앱이 카드 취소 후 알려 줘 취소 완료로 바뀜</div></td>
+      <td style="white-space:normal;min-width:180px;max-width:230px">11월 서비스 이용료<div class="rs"><b>취소</b> <span class="ctag">과다 청구</span>정산 후 취소 요청<span class="hint"> · 등록자 김운영</span></div><div class="rs"><b>반환금</b> 71,500원 · 페이앱 입금 계좌 OO은행 ***-****-****</div></td>
       <td class="ctr"></td></tr><tr data-id="2"><td>2026-10-05 10:04</td><td><span class="wy">정기</span></td><td>2026-10</td><td><span class="st fail">취소 실패</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"><div class="hint cxd">요청 10-05 14:30</div></td>
       <td style="white-space:normal;min-width:180px;max-width:230px">10월 서비스 이용료<div class="rs"><b>취소</b> <span class="ctag">과다 청구</span>페이앱 취소 실패 — 카드 취소 가능 기간 경과<span class="hint"> · 등록자 김운영</span></div></td>
       <td class="ctr"><button class="btn sm" data-bank="2">수기 취소 처리</button></td></tr><tr data-id="1"><td>2026-10-05 10:02</td><td><span class="wy">정기</span></td><td>2026-10</td><td><span class="st cx">취소 완료</span> <span class="wy">수기 취소</span></td><td></td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"><span class="red">−71,500</span><div class="hint cxd">취소금 입금 01-17</div></td>
       <td style="white-space:normal;min-width:180px;max-width:230px">10월 서비스 이용료<div class="rs"><b>수기 취소</b> <span class="ctag">폐업 · 양도</span>취소 불가 건으로 인한 취소금 입금<span class="hint"> · 등록자 김운영</span></div></td>
-      <td class="ctr"></td></tr><tr data-id="0"><td>2026-09-05 10:03</td><td><span class="wy">정기</span></td><td>2026-09 <span class="st fail">미결제</span></td><td><span class="st fail">실패</span></td><td>기타오류(8324 : 거래 정지 카드)</td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
+      <td class="ctr"></td></tr><tr data-id="0"><td>2026-09-05 10:03</td><td><span class="wy">정기</span></td><td>2026-09</td><td><span class="st fail">실패</span></td><td>기타오류(8324 : 거래 정지 카드)</td><td class="num">65,000</td><td class="num">6,500</td><td class="num">71,500</td>
       <td class="num"></td>
       <td style="white-space:normal;min-width:180px;max-width:230px">9월 서비스 이용료</td>
       <td class="ctr"></td></tr></tbody></table></div><div class="panel"><div class="ph"><h3>PayApp 정보</h3><div class="right"><button class="btn sm pri">등록</button></div></div><div class="kvg"><div class="k">연동 Key</div><div>••••</div><div class="k">PayApp ID</div><div>sample</div></div></div></div>

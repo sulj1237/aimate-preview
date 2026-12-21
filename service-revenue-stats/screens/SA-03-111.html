@@ -147,8 +147,8 @@
 .ocb{display:inline-block;margin-left:3px;padding:0 5px;border-radius:4px;background:#eef0f3;color:#4b5563;font-size:10.5px;font-weight:600}.ocb.hi{background:#fff7ed;color:#c2410c}
 .pager{display:flex;gap:4px;justify-content:center;padding:12px}.pg{min-width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:12px;cursor:pointer}.pg.on{background:#1f2328;color:#fff;border-color:#1f2328}
 </style>
-<style>.side-item{cursor:pointer}</style><style>.cmp{display:flex;flex-direction:column;gap:22px;padding:2px 0 24px}.cmp.g2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.cmp-h{font-size:13px;font-weight:700;color:#0f6f65;margin:0 0 8px 2px}.cmp-b .dlg,.cmp-b .panel{position:static!important;transform:none!important;max-height:none!important;overflow:visible!important;margin:0!important}.cmp-b>.dlg,.cmp-b>.panel{box-shadow:0 2px 10px rgba(16,24,40,.10)!important;width:100%!important;max-width:none!important}.cmp-b>.panel+.panel{margin-top:12px!important}tbody[data-cmp] tr.cmp-r td{background:#eef7f5;color:#0f6f65;font-size:12px;font-weight:700;padding:7px 14px!important;border-top:2px solid #cfe7e2;text-align:left}</style><link rel="stylesheet" href="../btn.css">
-</head>
+<link rel="stylesheet" href="../btn.css">
+<style>.side-item{cursor:pointer}</style><style>.cmp{display:flex;flex-direction:column;gap:22px;padding:2px 0 24px}.cmp.g2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}.cmp-h{font-size:13px;font-weight:700;color:#0f6f65;margin:0 0 8px 2px}.cmp-b .dlg,.cmp-b .panel{position:static!important;transform:none!important;max-height:none!important;overflow:visible!important;margin:0!important}.cmp-b>.dlg,.cmp-b>.panel{box-shadow:0 2px 10px rgba(16,24,40,.10)!important;width:100%!important;max-width:none!important}.cmp-b>.panel+.panel{margin-top:12px!important}tbody[data-cmp] tr.cmp-r td{background:#eef7f5;color:#0f6f65;font-size:12px;font-weight:700;padding:7px 14px!important;border-top:2px solid #cfe7e2;text-align:left}</style></head>
 <body>
 <div class="wrap">
   <aside class="side" id="side"><div class="side-logo"><span class="side-mark"></span><span class="side-word">goodpharm</span></div><div class="side-grp">통계</div><div class="side-item">경영 요약<span class="addb">NEW</span></div><div class="side-item">서비스 청구 통계</div><div class="side-item on">광동 VIP 정산<span class="addb">NEW</span></div><div class="side-item">굿팜플러스</div><div class="side-item">굿팜솔루션NEW</div><div class="side-item">모바일약국</div><div class="side-item">AI MATE</div></aside>
@@ -167,7 +167,7 @@
 탭별로 필요한 조치를 확인해 주세요">?</span>
     <div class="right" id="kBtns"><button class="btn" id="kTpl">파일 양식 다운로드</button><button class="btn pri" id="kUp">광동 약정 목록 업로드</button></div></div>
   <div class="tools"><div class="ptabs"><button class="ptab " data-tab="bill">청구 대상<b>291</b></button><button class="ptab on" data-tab="end">VIP 해제 필요<b>232</b></button><button class="ptab " data-tab="set">굿팜 VIP 설정 필요<b>15</b></button><button class="ptab " data-tab="noreg">굿팜 미등록<b>31</b></button><button class="ptab " data-tab="notkd">광동 목록에 없음<b>15</b></button><button class="ptab " data-tab="stop">광동 확인 필요<b>9</b></button><button class="ptab " data-tab="new">금월 신규<b>4</b></button></div>
-    <button class="btn sm" id="kEndDl">VIP 해제 대상 다운로드</button>
+    
     <input class="q" id="q" placeholder="약국명 · 사업자번호 검색" value=""></div>
   <div class="tblwrap"><table class="tbl" id="kTbl"><thead><tr><th>약국명</th><th>사업자번호</th><th>협력도매</th><th>약정 등급</th><th>약정 적용월</th><th class="ctr">약정현황</th><th class="ctr">굿팜</th><th class="num">청구 금액</th><th>할 일</th></tr></thead><tbody>
   <tr class="unm"><td>중앙들약국<span class="ms no" style="margin-left:6px">VIP 해제 필요</span><div class="sub2">대전 서구 · 38982</div></td><td>431-46-85874</td><td>인천약품</td>
@@ -359,7 +359,7 @@
 탭별로 필요한 조치를 확인해 주세요">?</span>
     <div class="right" id="kBtns"><button class="btn" id="kTpl">파일 양식 다운로드</button><button class="btn pri" id="kUp">광동 약정 목록 업로드</button></div></div>
   <div class="tools"><div class="ptabs"><button class="ptab " data-tab="bill">청구 대상<b>291</b></button><button class="ptab " data-tab="end">VIP 해제 필요<b>232</b></button><button class="ptab " data-tab="set">굿팜 VIP 설정 필요<b>15</b></button><button class="ptab " data-tab="noreg">굿팜 미등록<b>31</b></button><button class="ptab on" data-tab="notkd">광동 목록에 없음<b>15</b></button><button class="ptab " data-tab="stop">광동 확인 필요<b>9</b></button><button class="ptab " data-tab="new">금월 신규<b>4</b></button></div>
-    <button class="btn sm" id="kReq">청구 요청 목록 다운로드</button>
+    
     <input class="q" id="q" placeholder="약국명 · 사업자번호 검색" value=""></div>
   <div class="tblwrap"><table class="tbl" id="kTbl"><thead><tr><th>약국명</th><th>사업자번호</th><th>협력도매</th><th>약정 등급</th><th>약정 적용월</th><th class="ctr">약정현황</th><th class="ctr">굿팜</th><th class="num">청구 금액</th><th>할 일</th></tr></thead><tbody>
   <tr class="unm"><td>꽃정약국<span class="ms no" style="margin-left:6px">광동 목록에 없음</span><div class="sub2">부산 해운대구 · 89915</div></td><td>464-54-08909</td><td>—</td>

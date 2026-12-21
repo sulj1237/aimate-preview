@@ -6,7 +6,7 @@
 <title>약국 상세 · 약국 서비스 · 정기 결제 화면 시안</title>
 <!--
   약국 상세(약국관리 > 약국 관리 > 상세)의 약국 서비스 · 정기 결제 입력 시안 — 서비스 청구 통계 스토리보드 SA-01-004 · SA-01-004 등에서 iframe으로 사용
-  화면: svc 약국 서비스 수정(금액 할인 사유) / sub 정기 결제 내역(결제 취소 · 상태) / cancel 결제 취소 창 / manual 수기 결제 창
+  화면: svc 약국 서비스 수정(금액 할인 사유) / sub 결제 내역(결제 취소 · 상태) / cancel 결제 취소 창 / manual 수기 결제 창
   약국 · 카드 정보는 예시값. 카테고리는 실데이터(결제 6개월 · 금액 할인 13곳 · A/S · 메모 환불 사례) 기준
 -->
 <style>
@@ -95,7 +95,8 @@
   .sum b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
   .anote{font-size:11.5px;color:#8a9099;margin-top:8px;line-height:1.5}   /* 꼭 필요한 안내만 섹션 아래 '* 안내문구'로 통일(11-30) */
   .note{font-size:11.5px;color:#5b6168;background:#f3f7ff;border:1px solid #d7e3fb;border-radius:6px;padding:9px 12px;line-height:1.6}
-  .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
+  .bkf{display:flex;align-items:center;gap:8px;padding:0 24px 12px;font-size:13px}.bkf[hidden]{display:none}.bkf label{width:64px;flex:none;color:var(--muted);text-align:left}#bkAddMdl .bkf label{width:78px}.bkf .fi{flex:1;min-width:0;height:34px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:13px}.bkf #bkAmt{text-align:right}.cfb{padding:28px 24px 20px;text-align:center;font-size:14px;line-height:1.7}.cff{display:flex;justify-content:center;gap:12px;padding:0 24px 22px}.cff .btn{min-width:120px}
+.mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
   code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#eef2f6;border-radius:4px;padding:0 4px}
   .req{display:none;font-weight:800;color:var(--up);margin-left:2px}   /* 필수 = 라벨 옆 빨간 * (배지 X) */
   .req.on{display:inline-block}
@@ -126,7 +127,7 @@
       <div class="crumb">약국관리 &gt; 약국 관리 &gt; <b>상세</b><script>/* 다른 화면에서 왔으면 이전 페이지로 돌아가는 링크(11-26) */(()=>{const f=new URLSearchParams(location.search).get('from'); if(f) document.write('<a class="back" onclick="history.back()" style="color:#159b8d;cursor:pointer;font-weight:700;margin-left:10px">‹ '+f.replace(/[<>&"]/g,'')+'</a>');})();</script></div>
       <div class="demo">시안 화면
         <button data-go="svc">약국 서비스 수정</button>
-        <button data-go="sub">정기 결제 내역</button>
+        <button data-go="sub">결제 내역</button>
         <button data-go="cancel">결제 취소</button>
         <button data-go="manual">수기 결제</button>
       </div>
@@ -156,6 +157,7 @@ const PAY_CAT=[ // 수기 결제 사유
   ['MRO','장비 · 소모품(MRO) 납품 대금 — 서비스 청구 통계 정기 이용료에서 제외'],
   ['서비스 외 결제','장비(PC · 바코드건) · 설치 · 개국 작업비 · 라벨지처럼 서비스 요금이 아닐 때 — 서비스 청구 통계에서 빼고 기타 판매로 집계'],
   ['기타','위에 해당하지 않을 때 — 메모에 이유 입력']];
+const BA_CAT=PAY_CAT.filter(([c])=>c!=='취소 후 재결제');   // 입금 내역 등록 결제 사유(12-21)
 const CANCEL_CAT=[ // 결제 취소 사유
   ['해지','서비스를 해지해 그 달 결제를 돌려줄 때'],
   ['폐업 · 양도','폐업 · 양도양수로 결제를 돌려줄 때'],
@@ -169,8 +171,8 @@ const rsn=s=>{ const m=/^\[([^\]]+)\]\s*(.*)$/.exec(s||''); return m?'<span clas
 const hintOf=(a,v)=>(a.find(x=>x[0]===v)||a[0])[1];
 
 /* 예시 약국 — 스마트 OCR 단독(49,500) · 12월 말 파머시 퍼스트 해지 */
-const PH={name:'샘플약국', store:'2024047xxxx', card:'신한카드 · 뒤 4자리 ****', method:'수기 정기 결제(레거시)'};
-// 정기 결제 내역: [id, 과금일, 청구월, 결제 상태, 결제액, 취소 금액, 실패 사유, 결제 이유, 취소 사유 · 메모] (+ [9] 취소 등록자 · [10] 결제 등록자 · [11] 취소일시 — CXAT)
+const PH={name:'샘플약국', store:'2024047xxxx', card:'신한카드 · 뒤 4자리 ****', method:'수기 정기결제'};
+// 결제 내역: [id, 과금일, 청구월, 결제 상태, 결제액, 취소 금액, 실패 사유, 결제 이유, 취소 사유 · 메모] (+ [9] 취소 등록자 · [10] 결제 등록자 · [11] 취소일시 — CXAT)
 // 취소일시 — 한 줄에 결제와 취소를 같이 보여 주므로 취소 금액 칸 아래에 취소일(수기 취소는 입금일)을 따로 표시
 const CXAT={6:'2027-01-06 11:15',2:'2026-10-05 14:30'};
 const cxAt=h=>h[11]||CXAT[h[0]]||'2027-01-06 11:15';
@@ -184,7 +186,17 @@ const HIST=[
   [2,'2026-10-05 10:04','2026-10','cx',71500,71500,'','10월 서비스 이용료','[중복 결제] 같은 날 두 번 결제'],
   [1,'2026-10-05 10:02','2026-10','ok',71500,0,'','10월 서비스 이용료',''],
   [0,'2026-09-05 10:03','2026-09','fail',71500,0,'기타오류(8324 : 거래 정지 카드)','9월 서비스 이용료','']];
-const ST={ok:['ok','성공'],fail:['fail','실패'],cx:['cx','취소 완료'],rq:['rq','취소 요청 중'],bank:['cx','취소 완료'],cf:['fail','취소 실패']};
+// 계좌이체 약국 예시(?bank, 12-17) — 결제 방식 계좌이체. 카드 결제가 없어 청구월마다 '미결제' 줄로 시작하고, 입금을 확인해 '수기 입금 완료'로 처리하면 그 줄이 성공으로 바뀜
+const BANKV=/[?&]bank\b/.test(location.search);
+// 결제 방식을 바꾸기 전 카드 결제 줄(9 ~ 11월)은 그대로 남고, 계좌이체로 바꾼 12월분부터 계좌이체 줄이 쌓임(12-17)
+if(BANKV){ PH.method='계좌이체'; PH.card='−'; HIST.splice(0,4); HIST.unshift(
+  [21,'','2027-01','unpaid',49500,0,'','',''],
+  [23,'2027-01-12','2027-01','ok',22000,0,'','[계좌이체 입금] 청구 누락분 결제 · 파머시 퍼스트 가입',''],
+  [22,'2026-12-20','2026-12','ok',110000,0,'','[계좌이체 입금] 서비스 외 결제 · 키오스크 설치비',''],
+  [20,'2026-12-09','2026-12','ok',49500,0,'','[계좌이체 입금] 12월분','']); }
+const isBank=h=>h[3]==='unpaid'||/^\[계좌이체 입금\]/.test(h[7]);   // 계좌이체 줄 — 결제 방식 열 '계좌이체', 결제 취소 버튼 없음
+const PAYM=['결제 안함','수기 정기결제','시스템 정기결제','계좌이체'];
+const ST={unpaid:['fail','미결제'],ok:['ok','성공'],fail:['fail','실패'],cx:['cx','취소 완료'],rq:['rq','취소 요청 중'],bank:['cx','취소 완료'],cf:['fail','취소 실패']};
 
 const S={page:'sub'}; if(/[?&]nomgr\b/.test(location.search)) S.noMgr=1;   // 결제 관리자 권한 없음(12-08) — 결제 취소 · 수기 취소 처리 버튼 대신 목록 위 안내 한 줄
  if(/[?&]v2\b/.test(location.search)) S.v2=1;   // 2차 개발 화면(매출전표 보기) — ?v2
@@ -263,7 +275,7 @@ function svcList(){
 /* 결제 취소 — 정산 전 = 바로 취소, 정산 후 = 취소 요청 → 반환금 입금 → 취소 완료. 성공 건은 모두 결제 취소 버튼 표시 */
 const TODAY='2027-01-17';
 
-/* 정기 결제 내역 — 과금일(결제일) 최신순 한 줄씩. 몇 월분인지는 청구월 칸 (11-24 회의: 결제일 최신순) */
+/* 결제 내역 — 과금일(결제일) 최신순 한 줄씩. 몇 월분인지는 청구월 칸 (11-24 회의: 결제일 최신순) */
 const isMan=h=>h[1].slice(8,10)!=='05'||/^\[/.test(h[7]);
 /* 실패 건을 재결제한 수기 결제 — 같은 청구월, 실패 뒤 성공 */
 const paidBy=h=>h[3]==='fail'?HIST.find(x=>x[2]===h[2]&&x[3]==='ok'&&x[1]>h[1]):null;
@@ -281,16 +293,16 @@ function subPanel(){
   return `<div class="panel"><div class="ph"><h3>처방전 OCR 정보</h3><div class="right"><button class="btn sm pri">수정하기</button></div></div><div class="kvg"><div class="k">사용중인 OCR 엔진</div><div>지킴</div><div class="k"></div><div></div></div></div>
   <div class="panel"><div class="ph"><h3>태블릿 정보</h3><div class="right"><button class="btn sm pri">태블릿 등록</button></div></div><div class="empty">데이터가 존재하지 않습니다.</div></div>
   ${vanPanel()}
-  <div class="panel" id="subPanel"><div class="ph"><h3>정기 결제</h3><div class="right"><button class="btn navy" id="manualBtn" data-go="manual">수기 결제</button><button class="btn sm pri">카드 등록</button></div></div>
-    <div class="kvg"><div class="k">결제 방식 <span style="color:#e5484d">*</span></div><div>${PH.method}</div><div class="k">결제카드정보</div><div>${PH.card}</div></div></div>
-  <div class="panel" id="histPanel"><div class="ph"><h3>정기 결제 내역 <span class="sub">전체 ${HIST.length}</span></h3>${unpaid().length?`<span class="st fail" id="unpaidSum">미결제 ${unpaid().length}개월 · ${unpaid().join(' · ')}</span>`:''}<div class="right"><button class="btn line" onclick="location.href='index.html#pay'">약국 결제 관리</button></div></div>
-    ${S.noMgr?'<div class="anote" id="noMgrNote" style="margin:0 0 8px">* 취소 권한 : 결제 취소와 수기 취소 처리는 결제 관리자만 할 수 있습니다</div>':''}
-    <table class="tbl" id="hTbl"><thead><tr><th>과금일</th><th>결제 방식</th><th>청구월</th><th>결제 상태</th><th>실패사유</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 취소 사유</th><th class="ctr">결제 취소</th></tr></thead>
-    <tbody>${[...HIST].sort((a,b)=>b[1].localeCompare(a[1])).map(h=>{ const [c,t]=ST[h[3]], can=h[3]==='ok';
-      return `<tr data-id="${h[0]}"><td>${h[1]}</td><td><span class="wy">${isMan(h)?'수기':'정기'}</span></td><td>${h[2]}${h[3]==='fail'&&unpaid().includes(h[2])?' <span class="st fail">미결제</span>':''}</td><td><span class="st ${c}">${t}</span>${h[3]==='bank'?' <span class="wy">수기 취소</span>':''}</td><td>${h[6]||''}</td><td class="num">${fmt(Math.round(h[4]/1.1))}</td><td class="num">${fmt(h[4]-Math.round(h[4]/1.1))}</td><td class="num">${fmt(h[4])}${S.v2&&h[4]>0&&h[3]!=='fail'?'<div><a class="link slip" style="font-size:11.5px" data-toast="시안 — 페이앱 매출전표를 새 창으로 엽니다">매출전표 ↗</a></div>':''}</td>
+  <div class="panel" id="subPanel"><div class="ph"><h3>정기 결제</h3><div class="right">${!S.noMgr?'<button class="btn navy" id="bkAddBtn">입금 내역 등록</button>':''}<button class="btn navy" id="manualBtn" data-go="manual">수기 결제</button><button class="btn sm pri">카드 등록</button></div></div>
+    <div class="kvg"><div class="k">결제 방식 <span style="color:#e5484d">*</span></div><div style="display:flex;gap:8px;align-items:center"><select class="fi" id="payMethod" style="width:200px">${PAYM.map(x=>`<option${x===PH.method?' selected':''}>${x}</option>`).join('')}</select><button class="btn sm pri" id="payMethodSave">저장</button></div><div class="k">결제카드정보</div><div>${PH.card}</div></div></div>
+  <div class="panel" id="histPanel"><div class="ph"><h3>결제 내역 <span class="sub">전체 ${HIST.length}</span></h3><div class="right"><button class="btn line" onclick="location.href='index.html#pay'">약국 결제 관리</button></div></div>
+    ${S.noMgr?'<div class="anote" id="noMgrNote" style="margin:0 0 8px">* 결제 관리자 권한 : 결제 취소 · 수기 취소 처리 · 수기 입금 완료 · 입금 내역 등록은 결제 관리자만 할 수 있습니다</div>':''}
+    <table class="tbl" id="hTbl"><thead><tr><th>과금일</th><th>결제 방식</th><th>청구월</th><th>결제 상태</th><th>실패사유</th><th class="num">공급가액</th><th class="num">부가세</th><th class="num">결제액</th><th class="num">취소 금액 · 취소일</th><th>결제 이유 · 취소 사유</th><th class="ctr">${BANKV?'처리':'결제 취소'}</th></tr></thead>
+    <tbody>${[...HIST].sort((a,b)=>(b[1]||'9').localeCompare(a[1]||'9')).map(h=>{ const [c,t]=ST[h[3]], can=h[3]==='ok'&&!isBank(h);
+      return `<tr data-id="${h[0]}"><td>${h[1]||'−'}</td><td><span class="wy">${isBank(h)?'계좌이체':isMan(h)?'수기':'정기'}</span></td><td>${h[2]}</td><td><span class="st ${c}">${t}</span>${h[3]==='bank'?' <span class="wy">수기 취소</span>':''}</td><td>${h[6]||''}</td><td class="num">${fmt(Math.round(h[4]/1.1))}</td><td class="num">${fmt(h[4]-Math.round(h[4]/1.1))}</td><td class="num">${fmt(h[4])}${S.v2&&h[4]>0&&h[3]!=='fail'?'<div><a class="link slip" style="font-size:11.5px" data-toast="시안 — 페이앱 매출전표를 새 창으로 엽니다">매출전표 ↗</a></div>':''}</td>
       <td class="num">${h[5]?'<span class="red">−'+fmt(h[5])+'</span>':''}${CXLB[h[3]]?'<div class="hint cxd">'+(CXLB[h[3]].trim()?CXLB[h[3]]+' ':'')+(h[3]==='bank'?cxAt(h).slice(5,10):cxAt(h).slice(5))+'</div>':''}</td>
-      <td style="white-space:normal;min-width:180px;max-width:230px">${rsn(h[7])}${isMan(h)&&h[3]!=='fail'?'<span class="hint"> · 등록자 '+(h[10]||'김운영')+'</span>':''}${h[8]?'<div class="rs"><b>'+(h[3]==='bank'?'수기 취소':'취소')+'</b> '+rsn(h[8])+(/^(cx|bank|rq|cf)$/.test(h[3])?'<span class="hint"> · 등록자 '+(h[9]||'김운영')+'</span>':'')+'</div>':''}${h[3]==='rq'?'<div class="rs"><b>반환금</b> '+fmt(h[5])+'원 · 페이앱 입금 계좌 OO은행 ***-****-****'+' — 입금하면 페이앱이 카드 취소 후 알려 줘 취소 완료로 바뀜'+'</div>':''}</td>
-      <td class="ctr">${S.noMgr?'':`${can?`<button class="btn sm" data-cancel="${h[0]}">결제 취소</button>`:''}${h[3]==='cf'?`<button class="btn sm" data-bank="${h[0]}">수기 취소 처리</button>`:''}`}</td></tr>`; }).join('')}</tbody></table></div>`;
+      <td style="white-space:normal;min-width:180px;max-width:230px">${rsn(h[7])}${isMan(h)&&h[3]!=='fail'&&h[3]!=='unpaid'?'<span class="hint"> · 등록자 '+(h[10]||'김운영')+'</span>':''}${h[8]?'<div class="rs"><b>'+(h[3]==='bank'?'수기 취소':'취소')+'</b> '+rsn(h[8])+(/^(cx|bank|rq|cf)$/.test(h[3])?'<span class="hint"> · 등록자 '+(h[9]||'김운영')+'</span>':'')+'</div>':''}${h[3]==='rq'?'<div class="rs"><b>반환금</b> '+fmt(h[5])+'원 · 페이앱 입금 계좌 OO은행 ***-****-****'+'</div>':''}</td>
+      <td class="ctr">${S.noMgr?'':`${h[3]==='unpaid'?`<button class="btn sm" data-bankok="${h[0]}">수기 입금 완료</button>`:''}${can?`<button class="btn sm" data-cancel="${h[0]}">결제 취소</button>`:''}${h[3]==='cf'?`<button class="btn sm" data-bank="${h[0]}">수기 취소 처리</button>`:''}`}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 
 /* ① 약국 서비스 수정 — 옵션별 상태 · 일정 · 결합 할인 + 금액 할인 사유 */
@@ -334,7 +346,7 @@ function cancelModal(){
     <div class="fr" id="cxCatRow"><span class="fl">취소 사유</span><div><select class="fi" id="cxCat">${opt(CANCEL_CAT,'과다 청구')}</select></div></div>
     <div class="fr" id="cxMemoRow"><span class="fl">메모<span class="req" id="cxReq">*</span></span><div><input class="fi" id="cxMemo" value="${bk?'취소 불가 건으로 인한 취소금 입금':'파머시 퍼스트 12월 해지 미반영'}" placeholder="${bk?'예: 취소 불가 건으로 인한 취소금 입금 — 약국 계좌로 송금':'기타 사유를 입력해 주세요'}"></div></div>
     <div class="fr" id="cxWhoRow"><span class="fl">등록자</span><div class="ro">김운영</div></div>
-    ${bk?`<div class="anote" id="cxNote">* 저장 전 확인 : 약국 계좌로 먼저 입금한 뒤 저장해 주세요</div>`:`<div class="anote" id="cxNote">* 정산 후 취소 : 페이앱이 안내한 계좌로 반환금을 입금해야 취소가 완료됩니다</div>`}
+    
   </div>
   <div class="mf"><button class="btn" data-close>닫기</button><button class="btn pri" id="cxGo">${bk?'수기 취소 처리':'결제 취소'}</button></div></div>`;
 }
@@ -363,7 +375,7 @@ function memoReq(catId,memoId,reqId,btn,always){
   if(btn) btn.addEventListener('click',e=>{ if(need()&&!$(memoId).value.trim()){ e.stopImmediatePropagation(); toast(always?'메모를 입력해 주세요':'기타를 선택한 경우 메모를 입력해 주세요'); $(memoId).focus(); } },true);
 }
 
-/* 청구월 선택지 — 항상 표시. 미결제 청구월 = 정기 결제 내역에서 실패만 있고 성공(정기 · 수기)이 없는 달 */
+/* 청구월 선택지 — 항상 표시. 미결제 청구월 = 결제 내역에서 실패만 있고 성공(정기 · 수기)이 없는 달 */
 // 선택지 = 과금시작월(2024-08) ~ 이번 달 전체, 미결제 청구월은 맨 위 묶음
 const BILL_START='2024-08';
 const BM=(()=>{ const a=[]; let m=BILL_START; while(m<=NOW){ a.unshift(m); m=nextM(m); } return a; })();
@@ -397,9 +409,25 @@ function bindAll(){
   // 금액 할인 메모 — 최대 30자, 입력 칸 아래 글자 수(11-26)
   document.querySelectorAll('.memoN').forEach(n=>{ const i=document.getElementById(n.dataset.for); if(!i) return; const u=()=>{ n.textContent=i.value.length+'/30자'; }; i.addEventListener('input',u); u(); });
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  // 수기 결제 = 카드 결제 — 등록된 카드가 없으면 버튼 비활성(계좌이체 입금은 수기 입금 완료로 처리, 12-17)
+  if(PH.card==='−') document.querySelectorAll('[data-go="manual"]').forEach(b=>{ b.disabled=true; b.title='카드 등록 후 사용할 수 있습니다'; b.style.opacity='.45'; b.style.cursor='default'; });
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>go('sub'));
   document.querySelectorAll('[data-toast]').forEach(b=>b.onclick=()=>toast(b.dataset.toast));
   document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{ S.cid=+b.dataset.cancel; go('cancel'); });
+  // 수기 입금 완료 — 확인 창에서 처리하면 미결제 줄이 성공(계좌이체 입금 N월분)으로 바뀜
+  // 결제 방식 변경 — 선택 후 저장. 계좌이체로 저장하면 계좌이체 약국(다음 청구월부터 미결제 한 줄 + 수기 입금 완료)
+  if($('payMethodSave')) $('payMethodSave').onclick=()=>{ const v=$('payMethod').value; if(v===PH.method) return; S.pmAsk=v; render(); };
+  if($('pmGo')) $('pmGo').onclick=()=>{ const v=S.pmAsk; try{ sessionStorage.setItem('pmToast','결제 방식을 '+v+'(으)로 변경했습니다'.replace('(으)로',/[체]$/.test(v)?'로':'으로')); }catch(e){} location.href='payment-admin.html'+(v==='계좌이체'?'?bank':''); };
+  document.querySelectorAll('[data-pmx]').forEach(b=>b.onclick=()=>{ S.pmAsk=null; render(); });
+  document.querySelectorAll('[data-bankok]').forEach(b=>b.onclick=()=>{ S.bankAsk=+b.dataset.bankok; render(); });
+  if($('bkAskGo')){ const h0=HIST.find(x=>x[0]===S.bankAsk); (()=>{ const a=document.getElementById('bkAmt'), c=document.getElementById('bkCat'), y=document.getElementById('bkWhy'), row=document.getElementById('bkWhyRow'), er=document.getElementById('bkEtcRow'), go=document.getElementById('bkAskGo'); const val=()=>+a.value.replace(/[^0-9]/g,''); const up=()=>{ const d=val()!==h0[4]; row.hidden=!d; er.hidden=!(d&&c.value==='기타'); go.disabled=!val()||!document.getElementById('bkDate').checkValidity()||(d&&(!c.value||(c.value==='기타'&&!y.value.trim()))); }; document.getElementById('bkDate').onchange=up; a.oninput=()=>{ const v=val(); a.value=v?v.toLocaleString('ko-KR'):''; up(); }; c.onchange=up; y.oninput=up; up(); })(); }
+  if($('bkAskGo')) $('bkAskGo').onclick=()=>{ const h=HIST.find(x=>x[0]===S.bankAsk); const v=+$('bkAmt').value.replace(/[^0-9]/g,''), why=(c=>c==='기타'?'기타 : '+document.getElementById('bkWhy').value.trim():c)(document.getElementById('bkCat').value); h[1]=$('bkDate').value||'2027-01-23'; h[3]='ok'; h[7]='[계좌이체 입금] '+(+h[2].slice(5))+'월분'+(v!==h[4]?' · 예정 '+fmt(h[4])+'원 · '+why:''); h[4]=v; S.bankAsk=null; render(); toast((+h[2].slice(5))+'월분 입금 완료로 처리했습니다'); };
+  document.querySelectorAll('[data-bkx]').forEach(b=>b.onclick=()=>{ S.bankAsk=null; render(); });
+  // 입금 내역 등록(12-21) — 월 요금 외에 계좌로 받은 돈(설치비 · 장비비 등)을 한 줄로 기록. 모든 약국 · 결제 관리자만 버튼 표시. 입금일은 이번 달 1일 ~ 오늘(지난달 결제 완료 금액 유지). 청구월(기본 이번 청구월 · 이후 달 없음) · 입금일(선택) · 입금 금액 · 결제 사유(목록) · 메모 입력 → 과금일 = 입금일 · 결제 방식 '계좌이체' · 성공 줄 추가
+  if($('bkAddBtn')) $('bkAddBtn').onclick=()=>{ S.bkAdd=1; render(); };
+  document.querySelectorAll('[data-bax]').forEach(b=>b.onclick=()=>{ S.bkAdd=0; render(); });
+  if($('baGo')){ const a=$('baAmt'), y=$('baWhy'), c=$('baCat'), d=$('baDate'), g=$('baGo'); const val=()=>+a.value.replace(/[^0-9]/g,''); const up=()=>{ $('baHintRow').hidden=!c.value; if(c.value) $('baHint').textContent=hintOf(BA_CAT,c.value); g.disabled=!val()||!c.value||(c.value==='기타'&&!y.value.trim())||!d.checkValidity(); }; a.oninput=()=>{ const v=val(); a.value=v?v.toLocaleString('ko-KR'):''; up(); }; y.oninput=up; c.onchange=up; d.onchange=up; up();
+    g.onclick=()=>{ HIST.unshift([Math.max(...HIST.map(x=>x[0]))+1,d.value||'2027-01-23',$('baMon').value,'ok',val(),0,'','[계좌이체 입금] '+c.value+(y.value.trim()?' · '+y.value.trim():''),'']); S.bkAdd=0; render(); toast('입금 내역을 등록했습니다'); }; }
   document.querySelectorAll('[data-bank]').forEach(b=>b.onclick=()=>{ S.cid=+b.dataset.bank; go('bank'); });
   document.querySelectorAll('[data-payback]').forEach(b=>b.onclick=()=>{ S.cid=+b.dataset.payback; go('payback'); });
   if($('pbGo')) $('pbGo').onclick=()=>{ const h=HIST.find(x=>x[0]===S.cid); if(h) h[9]=$('pbDate').value.slice(5).replace('-','-')+' · 김운영'; go('sub'); };
@@ -422,7 +450,7 @@ function bindAll(){
         else if(cxr){ $('mpLink').innerHTML=HIST.filter(h=>h[3]==='cx').map((h,k)=>`<label class="mpR"><input type="radio" name="mpR" data-bm="${h[2]}" ${k===0?'checked':''}> ${h[2]} · ${h[1].slice(5,10)} 결제 ${fmt(h[4])}원 · 취소 ${fmt(h[5])}원${h[8]?' · '+esc(h[8].replace(/^\[([^\]]+)\].*$/,'$1')):''}</label>`).join(''); }
         else $('mpLink').innerHTML='';
         const L=MP_BM(c); $('mpBm').innerHTML=L.map(m=>`<option value="${m}">${m}${m===NOW?' (이번 달)':''}</option>`).join(''); $('mpBm').disabled=L.length<2;
-        $('mpAmt').value=''; $('mpAmt').placeholder=cxr?'예: 49,500 (취소 금액 이하)':'예: 22,000';
+        $('mpAmt').value=''; $('mpAmt').placeholder=cxr?'예: 49,500':'예: 22,000';
         document.querySelectorAll('#mpLink input').forEach(x=>x.onchange=u); }
       $('mpLinkRow').style.display=unp||cxr?'':'none';
       $('mpLinkRow').querySelector('.fl').textContent=cxr?'취소한 결제':'미결제 청구월';
@@ -468,14 +496,14 @@ function fLogTbl(rows,id){
   return `<table class="tbl" id="${id}" style="margin-top:6px"><thead><tr><th>일시</th><th>등록자</th><th>내용</th><th>변경 전</th><th>변경 후</th><th>적용 시작월</th></tr></thead><tbody>${rows.length?rows.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td><b>${l[3]}</b>${l[7]?`<div class="hint">메모: ${esc(l[7])}</div>`:''}</td><td style="color:#8a9099">${l[4]}</td><td style="color:#c2410c;font-weight:700">${l[5]}</td><td>${l[6]?(+l[6].slice(0,4))+'년 '+(+l[6].slice(5))+'월 청구분':'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="hint">해당하는 변경 이력이 없습니다.</td></tr>'}</tbody></table>`;
 }
 function fList(){
-  const FL=['전체','서비스','옵션','일정'], rows=F.log.filter(l=>F.flt==='전체'||l[2]===F.flt);
+  const rows=F.log;
   return phTop('새봄약국','2026112xxxx',F.opts.map(o=>o.n).join(' · '))+`
   <div class="panel" id="fSvcPanel"><div class="ph"><h3>약국 서비스 목록</h3><div class="right"><button class="btn pri">서비스등록</button></div></div>
     <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금 시작일</th><th class="num">과금액</th><th>서비스 상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
     <tbody><tr id="fSvcRow" style="cursor:pointer"><td><b>굿팜 솔루션 (NEW)</b></td><td>${F.common['신청일']}</td><td>${F.common['계약일']}</td><td>${F.common['설치일']||'미정'}</td><td>${F.common['과금 시작일']||'미정'}</td><td class="num">${fmt(Math.round(fTot('2027-02')*1.1))}</td><td>설치 예정</td><td>서명 완료</td><td>이영업 · 2027-01-24</td></tr></tbody></table>
     <div class="opt" style="display:flex;gap:8px;align-items:center"><span style="font-size:12.5px;color:#5b6168;font-weight:600">옵션:</span>${fChips()}</div>
     <div class="kvg" style="grid-template-columns:120px 1fr 120px 1fr 120px 1fr"><div class="k">서비스 수</div><div>1</div><div class="k">정기 과금액</div><div>${fmt(Math.round(fTot('2027-02')*1.1))}</div><div class="k">결제일</div><div>5일</div></div>
-    <div class="opt" id="fLog"><b style="color:#1f2328">서비스 변경 이력</b> <span class="fflt">${FL.map(f=>`<span class="${F.flt===f?'on':''}" data-fflt="${f}">${f}</span>`).join('')}</span>${fLogTbl(rows,'fLogTbl')}</div>
+    <div class="opt" id="fLog"><b style="color:#1f2328">서비스 변경 이력</b>${fLogTbl(rows,'fLogTbl')}</div>
   </div>`;
 }
 function fSchCell(o){ const d=fInd(o); if(!d.length) return '<span class="hint" style="margin:0">공통 일정</span>'; return d.map(k=>fMode(o,k)==='u'?`${k} <b>미정</b>`:`${k} <b style="color:#c2410c">${fmd(fEff(o,k))}</b>`).join(' · '); }
@@ -572,7 +600,6 @@ function renderFlow(){
   q('[data-fedit]').forEach(b=>b.onclick=()=>{F.edit=1;render();});
   q('[data-fcancel]').forEach(b=>b.onclick=()=>{F.edit=0;F.form={};F.cform={};render();});
   q('[data-fhist]').forEach(b=>b.onclick=()=>{F.hist=!F.hist;render();});
-  q('[data-fflt]').forEach(b=>b.onclick=()=>{F.flt=b.dataset.fflt;render();});
   q('input[name=fsc]').forEach(x=>x.onchange=()=>{F.scope=x.value;render();});
   q('[data-fsel]').forEach(x=>x.onchange=()=>{x.checked?F.sel.add(x.dataset.fsel):F.sel.delete(x.dataset.fsel);render();});
   q('[data-fm]').forEach(x=>x.onchange=()=>{const k=x.dataset.fm;F.form[k]={m:x.value,v:(F.form[k]||{}).v};render();});
@@ -608,8 +635,16 @@ function renderBase(){
   side();
   document.querySelectorAll('.demo button').forEach(b=>b.classList.toggle('on',b.dataset.go===S.page));
   const base = svcList()+subPanel()+`<div class="panel"><div class="ph"><h3>PayApp 정보</h3><div class="right"><button class="btn sm pri">등록</button></div></div><div class="kvg"><div class="k">연동 Key</div><div>••••</div><div class="k">PayApp ID</div><div>sample</div></div></div>`;
-  const mdl = S.page==='svc'?svcModal():S.page==='payback'?paybackModal():S.page==='cancel'||S.page==='bank'?cancelModal():S.page==='manual'?manualModal():'';
-  $('content').innerHTML = base + mdl;
+  const mdl = S.page==='cancel'||S.page==='bank'?cancelModal():S.page==='manual'?manualModal():'';
+  const bkAsk = S.bankAsk!=null ? (h=>`<div class="dim"></div><div class="mdl cfm" id="bkAskMdl" style="width:min(400px,92vw);position:fixed;top:50%;transform:translate(-50%,-50%)"><div class="cfb">${h[2].slice(0,4)}년 ${+h[2].slice(5)}월분 <b>${fmt(h[4])}원</b>(부가세 포함)을<br>입금 완료로 처리할까요?</div><div class="bkf"><label>입금일</label><input class="fi" id="bkDate" type="date" value="2027-01-23" min="2027-01-01" max="2027-01-23"></div><div class="bkf"><label>입금 금액</label><input class="fi" id="bkAmt" inputmode="numeric" value="${fmt(h[4])}"><span>원</span></div><div class="bkf" id="bkWhyRow" hidden><label>사유 <b style="color:#e5484d">*</b></label><select class="fi" id="bkCat"><option value="">선택</option><option>일부 입금</option><option>초과 입금</option><option>이전 달 차액 정산</option><option>협의 금액</option><option>기타</option></select></div><div class="bkf" id="bkEtcRow" hidden><label></label><input class="fi" id="bkWhy" placeholder="기타 사유를 입력해 주세요"></div>
+  <div class="cff"><button class="btn" data-bkx>취소</button><button class="btn pri" id="bkAskGo">입금 완료 처리</button></div></div>`)(HIST.find(x=>x[0]===S.bankAsk)) : '';
+  // 입금 내역 등록 창 — 결제 사유는 수기 결제 사유와 같은 목록(취소 후 재결제 제외). 미납분 결제 = 카드 결제가 실패한 청구월을 계좌로 받았을 때(청구월 칸에서 그 달 선택), 기타 = 메모 필수. 입금일은 선택(비우면 처리한 날)
+  const bkAdd = S.bkAdd ? `<div class="dim"></div><div class="mdl cfm" id="bkAddMdl" style="width:min(420px,92vw);position:fixed;top:50%;transform:translate(-50%,-50%)"><div class="cfb"><b>입금 내역 등록</b></div><div class="bkf"><label>청구월</label><select class="fi" id="baMon">${['2027-01','2026-12','2026-11'].map(m=>'<option>'+m+'</option>').join('')}</select></div><div class="bkf"><label>입금일</label><input class="fi" id="baDate" type="date" value="2027-01-23" min="2027-01-01" max="2027-01-23"></div><div class="bkf"><label>입금 금액 <b style="color:#e5484d">*</b></label><input class="fi" id="baAmt" inputmode="numeric" placeholder="0" style="text-align:right"><span>원</span></div><div class="bkf"><label>결제 사유 <b style="color:#e5484d">*</b></label><select class="fi" id="baCat"><option value="">선택</option>${opt(BA_CAT,'')}</select></div><div class="bkf" id="baHintRow" hidden><label></label><span class="hint" id="baHint" style="flex:1;text-align:left;line-height:1.5"></span></div><div class="bkf"><label>메모</label><input class="fi" id="baWhy" maxlength="30" placeholder="최대 30자"></div>
+  <div class="cff"><button class="btn" data-bax>취소</button><button class="btn pri" id="baGo">등록</button></div></div>` : '';
+  const pmAsk = S.pmAsk ? `<div class="dim"></div><div class="mdl cfm" id="pmAskMdl" style="width:min(400px,92vw);position:fixed;top:50%;transform:translate(-50%,-50%)"><div class="cfb"><b>${PH.method}</b>에서 <b>${S.pmAsk}</b>${/[체]$/.test(S.pmAsk)?'로':'으로'} 변경할까요?</div>
+  <div class="cff"><button class="btn" data-pmx>취소</button><button class="btn pri" id="pmGo">변경</button></div></div>` : '';
+  $('content').innerHTML = base + mdl + bkAsk + bkAdd + pmAsk;
+  try{ const m=sessionStorage.getItem('pmToast'); if(m){ sessionStorage.removeItem('pmToast'); setTimeout(()=>toast(m),50); } }catch(e){}
   bindAll();
   if($('dCat')) memoReq('dCat','dMemo','dReq',document.querySelector('#svcMdl .btn.pri'));
   if($('fCat')){ const u=()=>{ if($('fCatHint')) $('fCatHint').textContent=hintOf(DISC_CAT,$('fCat').value); }; $('fCat').addEventListener('change',u); u(); memoReq('fCat','fMemo','fReq',document.querySelector('[data-foptsave]')); }   // 새 버전 수정 창 — 할인 사유 · 메모(기타면 필수)
@@ -617,12 +652,12 @@ function renderBase(){
   if($('mpCat')) memoReq('mpCat','mpMemo','mpReq',document.querySelector('#mpMdl .btn.pri'),()=>['기타','청구 누락분 결제'].includes($('mpCat').value));
 }
 // 약국 서비스 수정은 최신 버전(공통 일정 · 옵션별 상태 · 일정 변경 이력, 새봄약국 예시)으로 연다 — 옛 회차 버전은 쓰지 않음(11-26)
-function go(p){ if(p==='svc'){ fScene('mod'); return; } S.f=0; if(p!=='svc') S.sedit=0; S.page=p; if(p==='cancel'&&!S.cid) S.cid=6; render(); }
+function go(p){ if(p==='svc'){ location.href='service-register.html#list'; return; } S.f=0; if(p!=='svc') S.sedit=0; S.page=p; if(p==='cancel'&&!S.cid) S.cid=6; render(); }
 S.cid=6;
-const P0=new URLSearchParams(location.search).get('p'); if(['sub','cancel','bank','manual','payback'].includes(P0)) S.page=P0; if(P0==='svc') S.f2='mod';
+const P0=new URLSearchParams(location.search).get('p'); if(['sub','cancel','bank','manual'].includes(P0)&&!(P0==='manual'&&PH.card==='−')) S.page=P0;
 // 다른 화면에서 #svcLog · #histPanel 로 열면 그 위치로(11-26)
 setTimeout(()=>{ const h=location.hash&&document.getElementById(location.hash.slice(1)); if(h) h.scrollIntoView({block:'start'}); },60);
-const FS=new URLSearchParams(location.search).get('f')||S.f2; if(FS) fScene(FS); else render();
+render();
 </script>
 
 <script>/* 사이드 메뉴 — 이번 기획 화면은 그 화면으로 이동, 그 외 메뉴는 기존 어드민 화면(시안 없음) */
