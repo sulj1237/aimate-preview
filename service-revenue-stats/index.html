@@ -1405,14 +1405,14 @@ function openAct(k){ let manInit=null; const {kind,x,g}=PACT[k], o=(a,v)=>a.map(
     const unp=st.map(x=>`<label class="aunp"><input type="radio" name="aUnpR" data-amt="${x.amt||0}" ${x.m===pick?'checked':''}> ${x.m} · ${fmt(x.amt||0)}원 · ${x.fl.date.slice(5)} 결제 실패</label>`).join('');   // 미결제 청구월이 없으면 '미납분 결제' · 취소한 결제가 없으면 '취소 후 재결제'를 사유 목록에서 뺌(12-08)
     const selBm=(id,a,emp)=>a.length?`<select class="fi" id="${id}">${a.map((m,k)=>`<option>${m}${k===0&&m===now?' (이번 달)':''}</option>`).join('')}</select>`:`<span class="aro aEmpty">${emp}</span>`;
     const amtIn='<input class="fi aAmtIn" placeholder="예: 22,000">';
-    // 수기 결제 창(12-21) — 줄 순서 = 결제 카드 → 청구월 → 결제 사유 → 금액 → 메모. 청구월을 먼저 고르면 그 달에 쓸 수 있는 사유만 목록에 나옴. 결제 사유 기본값 = '사유 선택'
+    // 수기 결제 창(12-21) — 줄 순서 = 결제 카드 → 청구월 → 결제 사유 → 결제 금액 → 메모. 청구월을 먼저 고르면 그 달에 쓸 수 있는 사유만 목록에 나옴. 결제 사유 기본값 = '사유 선택'
     //   미납분 결제 = 결제가 비어 있는 청구월만(금액 자동) · 취소 후 재결제 = 취소한 결제가 있는 청구월만 · 요금제 변경 · 개국 · MRO · 서비스 외 결제 = 이번 달만 · 청구 누락분 결제 · 기타 = 모든 청구월
     const RQ='<span class="areq" style="display:inline">*</span>', bm0=bmsAll.includes(g.bm)&&(g.st!=='ok')?g.bm:now;
     body=fr('결제 카드','<span class="aro">등록 카드 · 뒤 4자리 ****</span>')+
       fr('청구월'+RQ,`<select class="fi" id="aBm">${bmsAll.map(m=>{ const u=st.find(x=>x.m===m); return `<option value="${m}" ${m===bm0?'selected':''}>${m}${m===now?' (이번 달)':''}${u?' · 미결제 '+fmt(u.amt||0)+'원':''}</option>`; }).join('')}</select>`,'aBmRow')+
       fr('결제 사유'+RQ,`<select class="fi aCat" id="aPayCat"></select>`,'aCatRow')+
       fr('취소한 결제','<span class="aro" id="aCxInfo"></span>','aCxRow')+
-      fr('금액'+RQ,'<input class="fi aAmtIn" id="aAmt" placeholder="예: 22,000">','aAmtRow')+
+      fr('결제 금액'+RQ,'<input class="fi aAmtIn" id="aAmt" placeholder="예: 22,000">','aAmtRow')+
       fr('메모','<input class="fi aMemo" maxlength="30" placeholder="사유를 입력해 주세요">','aMemoRow','off');
     manInit=w=>{ const bmS=w.querySelector('#aBm'), cat=w.querySelector('#aPayCat'), amt=w.querySelector('#aAmt'), memo=w.querySelector('.aMemo'), rq=w.querySelector('#aMemoRow .areq'), btn=w.querySelector('.af .btn.pri');
       const catsOf=m=>PAY_CAT.map(([t])=>t).filter(t=>t==='미납분 결제'?st.some(x=>x.m===m):t==='취소 후 재결제'?cxL.some(x=>x.bm===m):['요금제 변경','개국','MRO','서비스 외 결제'].includes(t)?m===now:true);
