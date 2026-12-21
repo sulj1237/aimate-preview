@@ -886,7 +886,9 @@ function openCalc(key){ const c=CALC_G[key]; if(!c) return; const {rows,first,pm
     (()=>{ const cur=calcTable(rows, ym, 'cur'), prev=first?'':calcTable(rows, pm, 'prev');
       // 전월 · 당월 내용이 같으면 한 번만, 금액이 바뀌면 두 달을 함께
       const bo=t=>t.split('<div class="mh">결제 · 취소')[0];   // 청구 계산만 비교(결제 · 취소 내역은 당월만)
-      return !first && bo(cur)===bo(prev) ? '<div class="mh">전월 · 당월 동일 · '+pm+' ~ '+ym+'</div>'+cur
+      /* 지난 청구월분을 기준월에 결제했으면 그 청구월 결제 내역도 함께(12-21) */
+      const lateP=!first && PAYS.some(p=>p.name===name && p.bm===pm && p.ok && p.date.slice(0,7)===ym && p.date<=TODAY_S), pv=prev.indexOf('<div class="mh">결제 · 취소');
+      return !first && bo(cur)===bo(prev) ? '<div class="mh">전월 · 당월 동일 · '+pm+' ~ '+ym+'</div>'+cur+(lateP&&pv>=0?prev.slice(pv):'')
         : '<div class="mh">당월 · '+ym+'</div>'+cur+(first?'':'<div class="mh">전월 · '+pm+'</div>'+prev); })()+'</div></div>';
   const close=()=>{ w.remove(); document.removeEventListener('keydown',esc); }, esc=e=>{ if(e.key==='Escape') close(); };
   w.onclick=e=>{ if(e.target===w||e.target.closest('.x')) close(); }; document.addEventListener('keydown',esc); document.body.appendChild(w); }
@@ -900,7 +902,7 @@ const wayOf = x => x.bank || +x.date.slice(8)!==5 || +x.date.slice(5,7)!==+x.bm.
 const payWayCell = (name, ym) => { const w=new Set(PAYS.filter(x=>x.ok && !cxOut(x) && x.name===name && x.bm===ym && x.date<=TODAY_S).map(wayOf));
   const t=w.has('수기')&&w.has('자동')?'자동 + 수기':w.has('수기')?'수기':w.has('자동')?'자동':'';
   return '<td class="ctr">'+(t?'<b class="pway'+(t!=='자동'?' man':'')+'">'+t+'</b>':'<span class="flat">−</span>')+'</td>'; };
-/* 결제 완료 탭 상세 구분(12-21) — 약국 행 = 기준월 청구분(정기 · 그 달 미납분 · 취소 후 재결제), 지난 청구월 미납분 = 청구월별 별도 줄, 개별 결제(청구 누락분 · 요금제 변경 · 개국 · 서비스 외 결제 · 기타) = 약국 아래 하위 줄.
+/* 결제 완료 탭 상세 구분(12-21) — 약국 행 = 기준월 청구분 + 지난 청구월 미납분(일시 · 비고 두 줄), 개별 결제(청구 누락분 · 요금제 변경 · 개국 · 서비스 외 결제 · 기타) = 약국 아래 하위 줄.
    실결제 합계 · 약국 수 · 요약 카드는 결제월 기준 그대로(줄만 나눔) */
 const EXTRA_CAT=['청구 누락분 결제','요금제 변경','개국','서비스 외 결제','기타'];
 const isExtraPay = x => EXTRA_CAT.some(k=>(x.reason||'').indexOf('['+k+']')===0 || (x.bank && (x.reason||'').replace(/^\[[^\]]+\]\s*/,'').indexOf(k)===0));
@@ -919,8 +921,8 @@ function payNote(name, ym){
   // 기준월에 받은 다른 청구월분(전월 미납분 등) — 결제 사유 · 메모
   const oth=PAYS.filter(x=>x.ok && !cxOut(x) && !isMRO(x) && x.name===name && x.bm!==ym && x.date.slice(0,7)===ym && x.date<=TODAY_S);
   // 결제 사유는 실제로 결제한 달의 비고에만(결제월 기준) — 1월에 받은 12월분은 1월 비고에 'N월분'으로, 12월 비고에는 나오지 않음
-  const sp=S.tab==='paid';   /* 결제 완료 탭 — 지난 청구월분 · 개별 결제는 자기 줄 비고에(12-21) */
-  return [...cxL, ...ok.filter(x=>wayOf(x)==='수기' && x.date.slice(0,7)===ym && !(sp&&isExtraPay(x))).map(x=>'<span class="mt">'+rsnH(x.reason)+'</span>'), ...(sp?[]:oth).map(x=>'<span class="mt">'+rsnH(x.reason)+'</span>')].join('<br>');
+  const sp=S.tab==='paid';   /* 결제 완료 탭 — 개별 결제는 하위 줄 비고에(12-21) */
+  return [...cxL, ...ok.filter(x=>wayOf(x)==='수기' && x.date.slice(0,7)===ym && !(sp&&isExtraPay(x))).map(x=>'<span class="mt">'+rsnH(x.reason)+'</span>'), ...oth.map(x=>'<span class="mt">'+rsnH(x.reason)+'</span>')].join('<br>');
 }
 // 비고의 결제 상태 — 결제 완료 목록에서는 `미결제` 배지를 빼고 결제 내역만
 // 미결제 탭 = 실패 사유만 (결제 시도일시는 열에, 미결제인 것은 탭으로 이미 알 수 있음)
@@ -1057,12 +1059,12 @@ function phRowHtml(g, c){
   const dl=d=>first?NA:(d===0?'<span class="flat">0</span>':`<span class="${d>0?'upc':'downc'}">${d>0?'+':'−'}${mS(Math.abs(d))}</span>`);
   const orig=r=>r.fc && !isPre(PH_BY[r.name],c.ym) ? (r.fc.amt||0)+(r.fc.dsc||0) : 0;
   const optCell=r=>(r.svc==='UNALLOC'?'0':mS(orig(r)))+(isKdFree(r.fc)?'<div class="dsv" style="white-space:nowrap;color:#5b6168;font-weight:500"><span class="vipb">VIP 할인</span> (원가: '+fmt(45000)+')</div>':isDrsFree(r.fc)?'<div class="dsv" style="white-space:nowrap;color:#5b6168;font-weight:500"><span class="vipb">DRS 지원</span> (원가: '+mS(r.fc.gross)+')</div>':'')   // 광동 VIP 지원 = 배지 + 원가(11-26);
-  const sp0=S.tab==='paid'?paySplit(g.name,c.ym):null, spX=sp0?sp0.old.reduce((a,o)=>a+o.amt,0)+sp0.ex.reduce((a,x)=>a+x.amt,0):0, sp=sp0&&spX&&g.a.paid-spX>=0?sp0:null;
-  const spC=sp?sp.cur.reduce((a,p)=>a+p.amt,0):0, spD=sp&&sp.ex.length?g.a.paid-spC-spX:0;   /* spD = 서비스별로 나눈 금액과 결제 건 합의 차이 — 개별 결제 줄에서 맞춰 약국 합계를 그대로 둠 */
-  const mainPaid=sp?(sp.ex.length?spC:g.a.paid-spX):g.a.paid, mainPd=sp?(sp.cur.length?[payDT(sp.cur[0])]:[]):g.pds;
+  const sp0=S.tab==='paid'?paySplit(g.name,c.ym):null, sp=sp0&&(sp0.old.length||sp0.ex.length)?sp0:null;
+  const spO=sp?sp.old.reduce((a,o)=>a+o.amt,0):0, spE=sp?sp.ex.reduce((a,p)=>a+p.amt,0):0, spC=sp?sp.cur.reduce((a,p)=>a+p.amt,0):0, spD=sp&&sp.ex.length?g.a.paid-spC-spO-spE:0;   /* spD = 서비스별로 나눈 금액과 결제 건 합의 차이 — 개별 결제 줄에서 맞춰 약국 합계를 그대로 둠 */
+  /* 약국 행 = 기준월 청구분 + 지난 청구월 미납분(일시 · 비고 두 줄), 개별 결제만 하위 줄 */
+  const mainPaid=sp&&sp.ex.length?spC+spO:g.a.paid, mainPd=sp?[...(sp.cur.length?[payDT(sp.cur[0])]:[]), ...sp.old.map(o=>payDT(o.ps[0]))]:g.pds;
   const paidTd=v=>`<td class="num"><b>${mS(v)}</b>${v?`<div class="hint" style="white-space:nowrap">부가세 포함 ${fmt(v)}</div>`:''}</td>`;
-  const xr=!sp?'':sp.old.map(o=>`<tr class="ph-row bmr"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num">${mS(o.amt)}</td>${paidTd(o.amt)}<td class="ctr dt">${payDT(o.ps[0])}</td><td class="memo">${o.ps.map(p=>'<span class="mt">'+rsnH(p.reason)+'</span>').join('<br>')}</td></tr>`).join('')
-    + sp.ex.map((p,i)=>`<tr class="sv-row exr"><td>└</td><td></td><td></td><td class="svcn">개별 결제</td><td></td><td></td><td></td><td></td><td></td>${paidTd(p.amt+(i?0:spD))}<td class="ctr dt">${payDT(p)}</td><td class="memo"><span class="mt">${rsnH(p.reason)}</span></td></tr>`).join('');
+  const xr=!sp?'':sp.ex.map((p,i)=>`<tr class="sv-row exr"><td>└</td><td></td><td></td><td class="svcn">개별 결제</td><td></td><td></td><td></td><td></td><td></td>${paidTd(p.amt+(i?0:spD))}<td class="ctr dt">${payDT(p)}</td><td class="memo"><span class="mt">${rsnH(p.reason)}</span></td></tr>`).join('');
   const attN=0, attOn=false, attR=xr;   /* 12-21 — 통계는 최종 결제만 표시. 결제 과정(실패 · 취소 · 재결제)은 약국 결제 관리 · 약국 상세 결제 내역에서 확인 */
   const nm=`${clsBadge(g.name)}<span class="link" data-open="payment-admin.html" title="약국 상세 열기">${g.name}</span>`;
   // 약국 정보 — 사업자번호 · 전화번호를 열로 (약국 관리와 같은 값)
