@@ -1069,7 +1069,7 @@
           <div class="apph"><span class="bk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span>○○약품(주) · 11/05</div>
           <div class="abody dbody">
             <div class="dsec"><div class="dsum"><span class="it">다비듀오정 외 9품목</span><b>1,930,412원</b></div><div class="kv"><span class="k">올린 일시</span><span class="v">2026-11-05 14:10</span></div>
-              <div class="hintb">클라이언트 재고운영 <b>[AI 입고장]</b>에서 검수·반영해 주세요.</div></div>
+              <div class="hintb"><b>굿팜 3.0 › 재고운영 › AI 입고장</b>에서 확인한 뒤 반영해 주세요.</div></div>
             <div class="dsec"><div class="stit"><i></i>원본<span class="cap">누르면 크게 보기</span></div>
             <div class="thumbs"><div class="sthumb tap" id="aTh1" onclick="vOpen(1)"></div></div></div>
             
@@ -1129,7 +1129,7 @@
     <div class="overlay" id="aiPop">
     <div class="win popwin">
       <div class="titlebar ctl"><b>AI 입고장</b><button class="x" onclick="askClose()">✕</button></div>
-      <div class="pinfo"><i>i</i>앱에서 올린 거래명세표를 원본과 비교해 검수하고 <b>[반영]</b>하면 사입 관리에 입고됩니다.<button class="pguide" onclick="cGuide()">이용 안내</button></div>
+      <div class="pinfo"><i>i</i>앱에서 올린 거래명세표를 원본과 비교해 검수하고 <b>[반영]</b>하면 사입 관리에 등록됩니다.<button class="pguide" onclick="cGuide()">이용 안내</button></div>
       <div class="gbody bf">
         <div class="col-list">
           <div class="pane-h"><span class="lh">검수 대기 <span id="waitCnt">0</span>건</span><button class="rfbtn" onclick="refreshOcr()" title="서버에서 최신 처리 상태 불러오기">↻ 새로고침</button><select id="lSort" class="lsel" style="margin-left:0;flex:none" onchange="sortList(this.value)"><option value="new">최신순</option><option value="old">오래된순</option></select></div>
@@ -1206,16 +1206,16 @@
     <div class="vnh">신규 거래처 등록</div>
     <div class="vng">
       <label for="vnName">거래처명<i>*</i></label><input id="vnName" placeholder="기본값 : 미등록 거래처N">
-      <label for="vnBiz">사업자번호<i>*</i></label><input id="vnBiz" placeholder="사업자번호를 입력해주세요">
+      <label for="vnBiz">사업자번호<i>*</i></label><input id="vnBiz" placeholder="사업자번호를 입력해 주세요">
       <label for="vnCls">분류<i>*</i></label><select id="vnCls"><option>플랫폼</option><option>제조사</option><option selected>도매상</option><option>약국</option><option>기타</option></select>
-      <label for="vnCeo">대표명</label><input id="vnCeo" placeholder="대표명을 입력해주세요">
-      <label for="vnInd">업종</label><input id="vnInd" placeholder="업종을 입력해주세요">
-      <label for="vnBt">업태</label><input id="vnBt" placeholder="업태를 입력해주세요">
+      <label for="vnCeo">대표명</label><input id="vnCeo" placeholder="대표명을 입력해 주세요">
+      <label for="vnInd">업종</label><input id="vnInd" placeholder="업종을 입력해 주세요">
+      <label for="vnBt">업태</label><input id="vnBt" placeholder="업태를 입력해 주세요">
       <div class="vnmsg" id="vnMsg"></div>
       <div class="sub">부가정보</div>
-      <label for="vnTel">연락처</label><input id="vnTel" placeholder="전화번호를 입력해주세요">
-      <label for="vnFax">FAX</label><input id="vnFax" placeholder="FAX번호를 입력해주세요">
-      <label for="vnNote">특이사항</label><input id="vnNote" class="full" placeholder="특이사항을 입력해주세요">
+      <label for="vnTel">연락처</label><input id="vnTel" placeholder="전화번호를 입력해 주세요">
+      <label for="vnFax">FAX</label><input id="vnFax" placeholder="FAX번호를 입력해 주세요">
+      <label for="vnNote">특이사항</label><input id="vnNote" class="full" placeholder="특이사항을 입력해 주세요">
     </div>
     <div class="vnf"><button class="c" onclick="closeVendNew()">취소</button><button class="o" id="vnOk" onclick="vnSave()">등록</button></div>
   </div>
@@ -1239,7 +1239,7 @@
 <div class="overlay" id="leavePop">
   <div class="srchwin" style="width:400px">
     <div class="titlebar"><button class="x" style="margin-left:auto" onclick="leaveStay()">✕</button></div>
-    <div class="sb" style="font-size:13px;line-height:1.6">페이지를 벗어나면 입력한 정보는 저장되지 않습니다.<br><b>페이지에서 나가시겠습니까?</b></div>
+    <div class="sb" style="font-size:13px;line-height:1.6">나가면 고친 내용이 지워집니다.<br><b>반영하지 않고 나가시겠습니까?</b></div>
     <div class="foot" style="justify-content:flex-end;gap:6px"><button class="btn gray" onclick="leaveGo()">나가기</button><button class="btn" onclick="leaveStay()">계속 검수</button></div>
   </div>
 </div>
@@ -1260,7 +1260,7 @@
 <!-- 베타 안내 — 로그인 사용자마다 AI 입고장 화면을 처음 열 때 한 번(정책서 §17) -->
 <div class="overlay" id="betaPop">
   <div class="srchwin dd bpwin">
-    <div class="titlebar"><b>AI 입고장 안내</b><button class="x" style="margin-left:auto" onclick="betaOk()" aria-label="닫기">✕</button></div>
+    <div class="titlebar"><b>AI 입고장 이용 안내</b><button class="x" style="margin-left:auto" onclick="betaOk()" aria-label="닫기">✕</button></div>
     <div class="bp-body">
       <div class="bp-t">AI가 작성한 입고장 확인</div>
       <ol class="bp-l">
@@ -1481,7 +1481,7 @@ function runSrch(){
   // 학습한 표기와 비슷하게 읽힌 품목 — 학습한 상품을 맨 위 후보로 선택해 둔다(정책서 §16)
   var pc=items[srchI]&&items[srchI].pc, pk=-1; if(pc){ pk=CAT.findIndex(function(c){ return c.code===pc; }); if(pk>=0){ r=[CAT[pk]].concat(r.filter(function(c){ return c!==CAT[pk]; })); sxSel=pk; } }
   sxBtns();
-  document.getElementById('srchRows').innerHTML=r.length?r.map(function(c){ var k=CAT.indexOf(c), jo=/^\d/.test(c.code), cd=k===pk; return '<tr'+(cd?' class="cand sel"':'')+' onclick="sxPick('+k+',this)"><td>'+c.code+'</td><td>'+c.name+(cd?'<span class="pcb">학습 후보</span>':'')+'</td><td>'+c.mk+'</td><td class="c">'+(jo?'조제':'판매')+'</td><td class="c">약품</td><td class="n">'+fmt(c.stock||(c.code.length*100+300))+'</td><td class="n"></td><td>적정</td></tr>'; }).join(''):'<tr class="ph"><td colspan="8">검색 결과가 없습니다 · [상품 등록]으로 등록해 주세요</td></tr>';
+  document.getElementById('srchRows').innerHTML=r.length?r.map(function(c){ var k=CAT.indexOf(c), jo=/^\d/.test(c.code), cd=k===pk; return '<tr'+(cd?' class="cand sel"':'')+' onclick="sxPick('+k+',this)"><td>'+c.code+'</td><td>'+c.name+(cd?'<span class="pcb">학습 후보</span>':'')+'</td><td>'+c.mk+'</td><td class="c">'+(jo?'조제':'판매')+'</td><td class="c">약품</td><td class="n">'+fmt(c.stock||(c.code.length*100+300))+'</td><td class="n"></td><td>적정</td></tr>'; }).join(''):'<tr class="ph"><td colspan="8">검색 결과가 없습니다. [상품 등록]으로 상품을 등록해 주세요.</td></tr>';
 }
 function sxPick(k,tr){ sxSel=k; document.querySelectorAll('#srchRows tr').forEach(function(r){ r.classList.remove('sel'); }); tr.classList.add('sel'); sxBtns(); }
 function sxRegister(){ if(sxSel==null) return; var it=items[srchI], c=CAT[sxSel];
@@ -1502,7 +1502,7 @@ function render(){
       vat:'<td'+(it.vat?'':' class="c-chk"')+'><select data-i="'+i+'" data-k="vat">'+(it.vat?'':'<option value="" selected>선택</option>')+['포함','별도','비과세'].map(function(o){ return '<option'+(it.vat===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select></td>',
       code:'<td class="code'+(it.st==='chk'?' c-dep':'')+'">'+(it.st==='chk'?'—':it.code)+'</td>',
       bc:'<td class="code'+(it.st==='chk'?' c-dep':'')+'">'+(it.st==='chk'?'—':bcOf(it))+'</td>',
-      name:'<td'+(it.st==='chk'?' class="c-chk"':'')+'><div class="nmwrap"><input data-i="'+i+'" data-k="name" value="'+it.name+'" title="고치려면 입력 후 Enter → 상품 검색"><button class="sbtn ico" title="상품 검색" aria-label="상품 검색" onclick="openSrch('+i+')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>'+(tagOf(it,i)?'<div class="match">'+tagOf(it,i)+'</div>':'')+'</td>',
+      name:'<td'+(it.st==='chk'?' class="c-chk"':'')+'><div class="nmwrap"><input data-i="'+i+'" data-k="name" value="'+it.name+'" title="상품명을 고치고 Enter를 누르면 상품을 검색합니다."><button class="sbtn ico" title="상품 검색" aria-label="상품 검색" onclick="openSrch('+i+')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>'+(tagOf(it,i)?'<div class="match">'+tagOf(it,i)+'</div>':'')+'</td>',
       type:'<td style="text-align:center"'+(it.st==='chk'?' class="c-dep"':'')+'>'+(it.st==='chk'?'—':ty)+'</td>',
       unit:'<td style="text-align:center">'+unitOf(it)+'</td>',
       price:'<td'+(it.price==null||warnP(it)?' class="c-chk"':'')+'><input class="num'+(warnP(it)?' warn':'')+(it.price==null?' empty':'')+'" data-i="'+i+'" data-k="price" value="'+(it.price==null?'':fmt(it.price))+'"></td>',
@@ -1607,7 +1607,7 @@ function runVend(){ var q=document.getElementById('vendQ').value.trim(), qd=q.re
   var isC=function(v){ return !!(D.cand&&D.cand.indexOf(v[0])>=0); };
   r.sort(function(a,b){ return (isC(b)?1:0)-(isC(a)?1:0); });
   if(vendSel==null){ var c0=r.filter(isC)[0]; if(c0){ vendSel=c0[0]; document.getElementById('vendReg').disabled=false; } }
-  document.getElementById('vendRows').innerHTML=r.map(function(v){ return '<tr class="'+(vendSel===v[0]?'sel':'')+'" onclick="vendPick(this,\''+v[0]+'\')"><td class="c">'+v[2]+'</td><td>'+v[0]+'</td><td class="c">'+v[1]+'</td><td>'+v[3]+'</td></tr>'; }).join('') || '<tr><td colspan="4" class="c" style="color:#888;padding:18px">검색 결과가 없습니다 · [신규 등록]으로 거래처를 등록해 주세요</td></tr>'; }
+  document.getElementById('vendRows').innerHTML=r.map(function(v){ return '<tr class="'+(vendSel===v[0]?'sel':'')+'" onclick="vendPick(this,\''+v[0]+'\')"><td class="c">'+v[2]+'</td><td>'+v[0]+'</td><td class="c">'+v[1]+'</td><td>'+v[3]+'</td></tr>'; }).join('') || '<tr><td colspan="4" class="c" style="color:#888;padding:18px">검색 결과가 없습니다. [신규 등록]으로 거래처를 등록해 주세요.</td></tr>'; }
 // 거래처 등록 — 명세표에서 읽은 거래처명 · 사업자번호를 채워 두고, 번호 검증 · 중복 확인 뒤 등록한다
 function openVendNew(){ var D=DOCS[cur]||{}; ['vnName','vnBiz','vnCeo','vnInd','vnBt','vnTel','vnFax','vnNote'].forEach(function(id){ var e=document.getElementById(id); e.value=''; e.classList.remove('err'); });
   // 명세표에서 읽은 공급자 정보를 채워 둔다 — 원본과 다르면 약사가 고친다
@@ -1618,7 +1618,7 @@ function vnSave(){ var n=document.getElementById('vnName').value.trim(), b=docum
   if(!n){ vnMsg('','vnName'); return; }
   if(!bizOk(b)){ vnMsg('사업자번호가 올바르지 않습니다. 원본을 보고 고쳐 주세요.','vnBiz'); return; }
   var dup=VENDORS.filter(function(v){ return v[1].replace(/\D/g,'')===b.replace(/\D/g,'')||v[0]===n; })[0];
-  if(dup){ vnMsg('이미 등록된 거래처입니다 — '+dup[0]+' ('+dup[1]+'). 거래처 찾기에서 골라 연결해 주세요.',dup[1].replace(/\D/g,'')===b.replace(/\D/g,'')?'vnBiz':'vnName'); return; }
+  if(dup){ vnMsg('이미 등록된 거래처입니다('+dup[0]+' · '+dup[1]+'). 거래처 찾기에서 골라 연결해 주세요.',dup[1].replace(/\D/g,'')===b.replace(/\D/g,'')?'vnBiz':'vnName'); return; }
   var d=b.replace(/\D/g,''); b=d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5);
   VENDORS.push([n,b,'A'+(800000+VENDORS.length*137),c]); closeVendNew(); pickVend(n); }
 // 행을 골라 [등록]하면 연결
