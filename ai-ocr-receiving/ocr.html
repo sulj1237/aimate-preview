@@ -755,6 +755,9 @@
   #viewA .screen.rv .sbar{background:#000;color:#fff}
   .rvh{height:46px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;flex:none;padding:0 4px}
   .rvh b{text-align:center;font-size:15px;font-weight:700}
+  .rvi{width:36px;height:36px;margin:-9px -36px -9px 0;border:0;background:none;color:#CED4DA;display:inline-grid;place-items:center;vertical-align:middle;cursor:pointer} /* 이용 안내 다시 보기 — 제목은 가운데 그대로 */
+  .gframe{position:absolute;inset:0;z-index:60;background:#fff}
+  .gframe iframe{border:0;width:320px;height:686px;transform:scale(.875);transform-origin:0 0}
   .rvh .rvl{display:flex}
   #viewA .rvh .hico{margin:0;color:#fff}
   .rvx{width:36px;height:36px;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;justify-self:end}
@@ -999,7 +1002,7 @@
       <div class="pcol"><div class="pcap">② 촬영사진 검수 · 올리기</div>
         <div class="phone"><div class="screen rv">
           <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
-          <div class="rvh"><span class="rvl"><button class="hico" aria-label="거래명세표 목록" title="거래명세표 목록" onclick="toast('④ 거래명세표 목록으로 이동합니다')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2"/></svg></button></span><b>촬영사진 검수</b><button class="rvx" aria-label="닫기" onclick="leavePh()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <div class="rvh"><span class="rvl"><button class="hico" aria-label="거래명세표 목록" title="거래명세표 목록" onclick="toast('④ 거래명세표 목록으로 이동합니다')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2"/></svg></button></span><b>촬영사진 검수<button class="rvi" aria-label="이용 안내" title="이용 안내" onclick="guideOpen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button></b><button class="rvx" aria-label="닫기" onclick="leavePh()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                     <div class="rvbody"><div class="rvtrack" id="phGrid"></div></div>
           <div class="rvpg"><b id="phCur">1</b> / <span id="phTot">3</span></div>
           <div class="rvnote">* AI가 읽은 내용은 굿팜 3.0에서 원본과 비교해 확인한 뒤 반영해 주세요.</div>
@@ -1418,6 +1421,9 @@ function phDelOk(){ phDelNo(); if(phDelI<0) return; PH.splice(phDelI,1); phDelI=
 // [명세표 추가] — 스캐너를 다시 열어 찍은 장을 뒤에 더한다
 function phNext(){ toast('스캐너가 열려요 · [다음]하면 찍은 장이 뒤에 더해져요'); }
 function phUp(){ toast('거래명세표 '+PH.length+'장을 올렸습니다 · ③ 완료 모달이 뜹니다'); }
+/* 이용 안내 다시 보기 — 홈과 같은 화면(design/home.html)을 휴대폰 화면 위에 연다 */
+function guideOpen(){ var s=document.querySelector('.rvi').closest('.screen'), g=document.createElement('div'); g.className='gframe'; g.innerHTML='<iframe title="이용 안내" src="design/home.html?guide=1"></iframe>'; s.appendChild(g); }
+window.addEventListener('message',function(e){ if(e.data==='guide-close'){ var g=document.querySelector('.gframe'); if(g) g.remove(); } });
 function leavePh(){ if(!PH.length){ toast('목록으로 이동합니다'); return; } document.getElementById('phLeaveN').textContent=phFlat().length; document.getElementById('phLeave').classList.add('on'); }
 // 앱 ⑤ · ⑥에 보여 주는 원본 사진(예시) — ○○약품(주) No.1627, 2장
 function stPage(pg,k){ var D=DOCS[k||'A'], PER=8, its=D.items.slice((pg-1)*PER,pg*PER), off=(pg-1)*PER, sub=0;

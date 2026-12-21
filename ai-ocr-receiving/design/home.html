@@ -41,11 +41,8 @@
   .bmodal .bno{border:1px solid #DEE2E6;background:#fff;color:#495057}
   .bmodal .bok{border:0;background:#0AB4AD;color:#fff}
   .bmodal .bb button{white-space:nowrap}
-  /* 기능 안내 — 왼쪽 정렬 · 시범 운영 칩 */
-  #betaAsk .bmodal,.bmodal.bfirst{position:relative}
-  .bmodal .bchip{display:inline-flex;margin-bottom:10px}
+  /* 이미지 이용 동의 — 왼쪽 정렬 제목 */
   .bmodal .bt.bl{text-align:left;font-size:19px;line-height:1.4;margin:0 0 6px}
-  .bmodal .blead{margin:0 0 16px;font-size:14px;line-height:1.5;color:#5F666D;word-break:keep-all}
   /* 이미지 이용 동의 — 앱 기존 동의 모달(타인 처방전 정보 수신)과 같은 모양 */
   .bmodal.bag .bt{margin-bottom:10px}
   .bmodal.bag .bterm{margin:0 0 16px;font-size:14px;line-height:1.55;color:#5F666D;word-break:keep-all}
@@ -60,29 +57,51 @@
   .bmodal .bck{align-items:flex-start;padding:8px 0}
   .bmodal .bck .bdot{margin-top:1px}
   .bmodal .bok:disabled{background:#E9ECEF;color:#ADB5BD;cursor:default}
-  /* 이용 안내 3단계 · 요금 안내 · 필수 동의 */
-  .bmodal .bs{margin:0;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
-  .bmodal .bs li{word-break:keep-all;counter-increment:st;position:relative;padding-left:30px;font-size:15px;line-height:1.5;color:#495057}
-  .bmodal .bs li:before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:99px;background:#E7FBFA;color:#08756C;font-size:12.5px;font-weight:700;display:grid;place-items:center}
-  .bmodal .bs li{font-size:14px}
-  .bmodal .bs li b{display:block;font-size:15px;font-weight:600;color:#1F2328;line-height:22px}
-  .bmodal .bver{margin:14px 0 0;padding:12px;border-radius:10px;background:#F7F8F9;word-break:keep-all}
-  .bmodal .bver b{display:block;font-size:14px;font-weight:600;color:#1F2328;line-height:1.4}
-  .bmodal .bvs{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0;font-size:13px;color:#495057}
-  .bmodal .bvs span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-  .bmodal .bvs .on{font-weight:700;color:#1F2328}
-  .bmodal .bvs i{width:12px;height:12px;border-radius:4px}
-  .bmodal .bver p{margin:0;font-size:13px;line-height:1.5;color:#5F666D}
-  .bmodal .bver strong{font-weight:700;color:#1F2328;white-space:nowrap}
-  .bmodal .bfee{margin:12px 0 0;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
-  .bmodal .bs .path{display:block;margin-top:2px;font-size:13px;color:#5F666D}
-  /* 작은 화면 — 내용만 스크롤, 버튼은 늘 보이게 */
-  .bmodal.bfirst{display:flex;flex-direction:column;max-height:100%;padding:0}
-  .bmodal.bfirst .bscr{overflow-y:auto;padding:24px 20px 4px;min-height:0}
-  .bmodal.bfirst .bb{padding:12px 20px 16px;margin-top:0}
+  /* 이용 안내 — 전체 화면 4단계(정책서 §17) */
+  .guide{position:absolute;inset:0;z-index:30;background:#fff;display:none;flex-direction:column}
+  .guide.on{display:flex}
+  .guide .statusbar{background:#fff}
+  .gd-h{flex:none;height:52px;padding:0 6px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+  .gd-h b{text-align:center;font-size:17px;font-weight:700;color:#1F2328;letter-spacing:-0.02em}
+  .gd-h button{width:44px;height:44px;border:0;background:none;color:#1F2328;display:grid;place-items:center;cursor:pointer;padding:0}
+  .gd-h button[hidden]{display:none}
+  .gd-h .gd-x{grid-column:3}
+  .gd-h b{grid-column:2;grid-row:1}
+  .gd-p{flex:none;display:flex;gap:4px;padding:0 20px}
+  .gd-p i{flex:1;height:4px;border-radius:99px;background:#E9ECEF}
+  .gd-p i.on{background:#0AB4AD}
+  .gd-s{flex:1;min-height:0;display:none;flex-direction:column;padding:18px 20px 8px;overflow-y:auto}
+  .gd-s.on{display:flex}
+  .gd-v{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:0 0 8px;font-size:14px;line-height:1.4;color:#5F666D;word-break:keep-all}
+  .gd-t{flex:none;margin:0;font-size:21px;line-height:1.35;font-weight:700;letter-spacing:-0.03em;color:#1F2328;word-break:keep-all}
+  .gd-t em{font-style:normal;color:#08756C;margin-right:6px}
+  .gd-i{flex:1 1 0;min-height:210px;max-height:420px;margin:14px 0;padding:14px;border-radius:14px;background:#F1F3F5;display:grid;place-items:center;container-type:size}
+  .gd-f{position:relative;border-radius:10px;box-shadow:0 0 0 1px #DEE2E6}
+  .gd-f img{display:block;width:100%;height:100%;border-radius:10px}
+  .gd-f.app{aspect-ratio:280/450;height:100cqh;max-width:100%}
+  .gd-f.pc{aspect-ratio:603/545;width:min(100cqw,calc(100cqh * 603 / 545))}
+  /* 가리키는 부분 — 테두리 + 설명 번호 */
+  .gd-m{position:absolute;border:2.5px solid #0AB4AD;border-radius:6px;box-shadow:0 0 0 1.5px #fff}
+  .gd-m:before{content:attr(data-n);position:absolute;left:-11px;top:-11px;width:20px;height:20px;border-radius:99px;background:#08756C;box-shadow:0 0 0 1.5px #fff;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .gd-m.r:before{left:auto;right:-11px}
+  .gd-m.t:before{left:auto;right:-13px;top:-21px}
+  .gd-l{flex:none;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .gd-l li{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;line-height:1.45;color:#33383E;word-break:keep-all}
+  .gd-l li i{width:20px;height:20px;margin-top:1px;border-radius:99px;background:#08756C;color:#fff;font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .gd-l b{font-weight:700;color:#1F2328}
+  /* 4단계 — 버전 확인 */
+  .gd-k{margin:20px 0 12px;font-size:16px;line-height:1.45;font-weight:600;color:#1F2328;word-break:keep-all}
+  .gd-c{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}
+  .gd-c li{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 4px 12px;border-radius:12px;background:#F7F8F9;border:1.5px solid transparent;font-size:14px;color:#495057;white-space:nowrap}
+  .gd-c li.on{border-color:#0AB4AD;background:#fff;font-weight:700;color:#1F2328}
+  .gd-c span{width:44px;height:44px;border-radius:11px;display:grid;place-items:center}
+  .gd-c svg{width:28px;height:26px}
+  .gd-q{margin:20px 0 0;font-size:15px;line-height:1.55;color:#33383E;word-break:keep-all}
+  .gd-q strong{font-weight:700;color:#08756C;white-space:nowrap}
+  .gd-fee{margin:auto 0 0;padding-top:20px;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
+  .gd-b{flex:none;padding:10px 20px 20px}
+  .gd-b button{width:100%;min-height:52px;border:0;border-radius:10px;background:#0AB4AD;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
   .bmask{padding:16px 24px}
-  /* 동의 내용 보기 */
-  .bmodal .bp{margin:0;font-size:15px;line-height:1.55;color:#495057;text-align:center;word-break:keep-all}
   /* 좁은 화면(스토리보드 320 등) — 실제 앱 375 기준 크기를 같은 비율(약 0.85)로 줄여 2칸 격자에서 이름 · 베타 배지가 칸 안에 들게 한다 */
   @media (max-width:374px){
     .hbar{height:52px;padding:0 14px}
@@ -102,17 +121,16 @@
     .tabbar{left:16px;right:16px;bottom:18px;height:56px}
     .tab{font-size:11px}
     .bmodal .bt{font-size:17px}
-    .bmodal .bs li,.bmodal .bs li b{font-size:14px}
-    .bmodal.bfirst .bscr{padding:18px 18px 2px}
-    .bmodal.bfirst .bb{padding:10px 18px 14px}
-    .bmodal .bchip{margin-bottom:6px}
-    .bmodal .blead{margin-bottom:10px;font-size:13px}
-    .bmodal .bs{gap:6px}
-    .bmodal .bver{margin-top:10px;padding:10px}
-    .bmodal .bver b{font-size:13px}
-    .bmodal .bvs{gap:4px 10px;margin:6px 0}
-    .bmodal .bvs,.bmodal .bver p,.bmodal .bfee{font-size:12px}
-    .bmodal .bfee{margin-top:8px}
+    .guide .statusbar{height:36px}
+    .gd-h{height:46px}
+    .gd-s{padding:14px 18px 6px}
+    .gd-p{padding:0 18px}
+    .gd-t{font-size:19px}
+    .gd-v{font-size:13px;margin-bottom:6px}
+    .gd-i{margin:10px 0;padding:12px}
+    .gd-l{gap:6px}
+    .gd-l li{font-size:14px}
+    .gd-b{padding:8px 18px 14px}
   }
 </style>
 </head>
@@ -171,28 +189,41 @@
       <div class="tab"><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3a8.5 8.5 0 0 0-7.6 12.3L3 20.5l5.4-1.3A8.5 8.5 0 1 0 12 3z" fill="currentColor"/><path d="M12 7.8v7M8.5 11.3h7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>약국채팅</div>
       <div class="tab"><span><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4" fill="currentColor"/><path d="M3.5 20.5c0-4 3.8-6.5 8.5-6.5s8.5 2.5 8.5 6.5z" fill="currentColor"/></svg></span>MY</div>
     </div>
-    <!-- 기능 안내(온보딩) — 가치 → 이용 방법 → 주의 → [시작하기]. 동의 전 약사 계정이 카드를 누를 때(정책서 §17) -->
-    <div class="bmask" id="betaAsk"><div class="bmodal bfirst" role="dialog" aria-modal="true">
-      <div class="bscr">
-      <span class="gp-beta bchip">시범 운영</span>
-      <h3 class="bt bl">거래명세표를 찍으면<br>입고장이 작성됩니다</h3>
-      <p class="blead">품목 · 수량 · 금액을 하나씩 입력하지 않아도 됩니다.</p>
-      <ol class="bs">
-        <li><b>거래명세표 촬영</b></li>
-        <li><b>AI가 입고장 작성</b>사진을 읽어 초안을 만듭니다.</li>
-        <li><b>굿팜 3.0에서 확인 후 반영</b>원본과 비교해 확인한 뒤 반영합니다.<span class="path">굿팜 3.0 › 재고운영 › AI 입고장</span></li>
-      </ol>
-      <!-- 내 굿팜 버전 확인 · 3.0 전환 문의 -->
-      <div class="bver">
-        <b>PC 굿팜 아이콘이 녹색이면 3.0입니다</b>
-        <div class="bvs"><span><i style="background:#5FD3CB"></i>1.0 민트</span><span><i style="background:#1F2328"></i>2.0 검정</span><span class="on"><i style="background:#1E9E4A"></i>3.0 녹색</span></div>
-        <p>3.0으로 전환하면 바로 이용할 수 있습니다. 버전 확인 · 전환은 고객센터 <strong>1600-3122</strong>로 문의해 주세요.</p>
+    <!-- 이용 안내(4단계) — 동의 전 약사 계정이 카드를 누를 때, 촬영사진 검수 ⓘ에서 다시 볼 때(정책서 §17) -->
+    <div class="guide" id="guide" role="dialog" aria-modal="true" aria-label="이용 안내">
+      <div class="statusbar"><span class="num">10:57</span></div>
+      <div class="gd-h">
+        <button class="gd-back" aria-label="이전" onclick="gdGo(-1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <b>이용 안내</b>
+        <button class="gd-x" aria-label="닫기" onclick="gdClose()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <p class="bfee">* 시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다. 요금과 적용 시점은 사전에 안내합니다.</p>
-      </div>
-      <div class="bb"><button class="bgr" onclick="betaClose()">닫기</button><button class="bok" onclick="agreeOpen()">시작하기</button></div>
-    </div></div>
-    <!-- 이미지 이용 동의 — 기능 안내에서 [시작하기]. 앱 기존 동의 모달 모양, 입고장 작성(필수) · AI 학습(선택) 나눠 받음 -->
+      <div class="gd-p" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <section class="gd-s">
+        <p class="gd-v"><span class="gp-beta">시범 운영</span>거래명세표를 찍으면 입고장이 작성됩니다.</p>
+        <h3 class="gd-t"><em>1</em>거래명세표 촬영</h3>
+        <div class="gd-i"><div class="gd-f app"><img src="guide/step-1.jpg" alt="촬영 화면. 거래명세표 테두리와 촬영 버튼을 표시"><span class="gd-m" data-n="1" style="left:7%;top:10.5%;width:86%;height:56%"></span><span class="gd-m" data-n="2" style="left:36%;top:82%;width:28%;height:17%"></span></div></div>
+        <ol class="gd-l"><li><i>1</i><span>명세표 전체가 화면 안에 들어오게 맞춥니다.</span></li><li><i>2</i><span>자동으로 찍힙니다. 버튼을 눌러 찍을 수도 있습니다.</span></li></ol>
+      </section>
+      <section class="gd-s">
+        <h3 class="gd-t"><em>2</em>AI가 입고장 작성</h3>
+        <div class="gd-i"><div class="gd-f app"><img src="guide/step-2.jpg" alt="촬영사진 검수 화면. 찍은 사진과 올리기 버튼을 표시"><span class="gd-m" data-n="1" style="left:15%;top:1%;width:70%;height:46%"></span><span class="gd-m" data-n="2" style="left:3.5%;top:84%;width:93%;height:13.5%"></span></div></div>
+        <ol class="gd-l"><li><i>1</i><span>사진이 잘 찍혔는지 확인합니다.</span></li><li><i>2</i><span><b>[올리기]</b>를 누르면 AI가 품목 · 수량 · 금액을 읽어 입고장 초안을 만듭니다. 최대 5분 걸립니다.</span></li></ol>
+      </section>
+      <section class="gd-s">
+        <h3 class="gd-t"><em>3</em>굿팜 3.0에서 확인 후 반영</h3>
+        <div class="gd-i"><div class="gd-f pc"><img src="guide/step-3.jpg" alt="PC 굿팜 3.0 AI 입고장 화면. AI 입고장 탭, 원본, 반영 버튼을 표시"><span class="gd-m" data-n="1" style="left:1%;top:0.5%;width:43%;height:10.5%"></span><span class="gd-m r" data-n="2" style="left:61%;top:11.5%;width:38%;height:42.5%"></span><span class="gd-m t" data-n="3" style="left:88.5%;top:92%;width:10.5%;height:7.4%"></span></div></div>
+        <ol class="gd-l"><li><i>1</i><span>PC에서 <b>굿팜 3.0 › 재고운영 › AI 입고장</b>을 엽니다.</span></li><li><i>2</i><span>원본과 비교해 확인합니다.</span></li><li><i>3</i><span><b>[반영]</b>을 누르면 사입 관리에 등록됩니다.</span></li></ol>
+      </section>
+      <section class="gd-s">
+        <h3 class="gd-t">버전 확인은 어떻게 하나요?</h3>
+        <p class="gd-k">PC 굿팜 아이콘이 녹색이면 3.0입니다</p>
+        <ul class="gd-c"><li><span style="background:#5FD3CB"><svg viewBox="0 0 24 22" aria-hidden="true"><circle cx="4" cy="17.5" r="3.6" fill="#fff"/><path d="M9.5 3.5 18.5 20" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></span>1.0 민트</li><li><span style="background:#1F2328"><svg viewBox="0 0 24 22" aria-hidden="true"><circle cx="4" cy="17.5" r="3.6" fill="#fff"/><path d="M9.5 3.5 18.5 20" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></span>2.0 검정</li><li class=on><span style="background:#1E9E4A"><svg viewBox="0 0 24 22" aria-hidden="true"><circle cx="4" cy="17.5" r="3.6" fill="#fff"/><path d="M9.5 3.5 18.5 20" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></span>3.0 녹색</li></ul>
+        <p class="gd-q">3.0으로 전환하면 바로 이용할 수 있습니다.<br>버전 확인 · 전환은 고객센터 <strong>1600-3122</strong>로 문의해 주세요.</p>
+        <p class="gd-fee">* 시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다. 요금과 적용 시점은 사전에 안내합니다.</p>
+      </section>
+      <div class="gd-b"><button id="gdNext" onclick="gdNext()">다음</button></div>
+    </div>
+    <!-- 이미지 이용 동의 — 이용 안내 마지막 단계에서 [시작하기]. 앱 기존 동의 모달 모양, 입고장 작성(필수) · AI 학습(선택) 나눠 받음 -->
     <div class="bmask" id="agreeAsk"><div class="bmodal bag" role="dialog" aria-modal="true">
       <h3 class="bt bl">이미지 이용 동의</h3>
       <p class="bterm">찍어 올린 거래명세표 사진은 입고장 작성에 이용하며, {보유 기간} 보관합니다.</p>
@@ -203,17 +234,25 @@
   </div>
 </div>
 <script>
-/* 기능 안내 → 이미지 이용 동의. 동의한 계정은 바로 스캐너(프로토타입은 이 브라우저에 기록) */
-var BK='first-use-agree:ai-inbound:v4';
+/* 이용 안내 4단계 → 이미지 이용 동의. 동의한 계정은 바로 스캐너(프로토타입은 이 브라우저에 기록) */
+var BK='first-use-agree:ai-inbound:v5', GD=0, GDR=false; /* GD: 지금 단계, GDR: 다시 보기(촬영사진 검수 ⓘ) */
 function $m(id){ return document.getElementById(id); }
-function betaOpen(){ try{ if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} $m('betaAsk').classList.add('on'); }
-function betaClose(){ $m('betaAsk').classList.remove('on'); }
-function agreeOpen(){ betaClose(); $m('agreeAsk').classList.add('on'); }
-function agreeClose(){ $m('agreeAsk').classList.remove('on'); $m('betaAsk').classList.add('on'); }
+function gdShow(n){ GD=n; var s=document.querySelectorAll('.gd-s'); [].forEach.call(s,function(x,i){ x.classList.toggle('on',i===n); }); s[n].scrollTop=0;
+  [].forEach.call(document.querySelectorAll('.gd-p i'),function(x,i){ x.classList.toggle('on',i<=n); });
+  document.querySelector('.gd-back').hidden=n===0; $m('gdNext').textContent=n<s.length-1?'다음':(GDR?'확인':'시작하기'); $m('guide').classList.add('on'); }
+function gdGo(d){ gdShow(GD+d); }
+function gdNext(){ if(GD<3) gdGo(1); else if(GDR) gdClose(); else agreeOpen(); }
+function gdClose(){ if(GDR&&parent!==window){ parent.postMessage('guide-close','*'); return; } $m('guide').classList.remove('on'); }
+function betaOpen(){ try{ if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} gdShow(0); }
+function agreeOpen(){ $m('agreeAsk').classList.add('on'); }
+function agreeClose(){ $m('agreeAsk').classList.remove('on'); }
 function bChk(){ document.querySelector('#agreeAsk .bok').disabled=!document.querySelector('#agreeAsk .bchk[data-req]').checked; }
-function betaOk(){ try{ localStorage.setItem(BK,'1'); }catch(e){} $m('agreeAsk').classList.remove('on'); alertScan(); }
-if(/[?&]sb=APP-01-008/.test(location.search)) $m('betaAsk').classList.add('on');
-if(/[?&]sb=APP-01-010/.test(location.search)) $m('agreeAsk').classList.add('on');
+function betaOk(){ try{ localStorage.setItem(BK,'1'); }catch(e){} $m('agreeAsk').classList.remove('on'); $m('guide').classList.remove('on'); alertScan(); }
+var SBG={'APP-01-008':0,'APP-01-011':1,'APP-01-012':2,'APP-01-013':3,'APP-01-010':3,'APP-01-014':3}, sbm=(/[?&]sb=([\w-]+)/.exec(location.search)||[])[1];
+if(sbm==='APP-01-014'||/[?&]guide=1/.test(location.search)) GDR=true;
+if(/[?&]guide=1/.test(location.search)) gdShow(0);
+if(sbm in SBG) gdShow(SBG[sbm]);
+if(sbm==='APP-01-010') agreeOpen();
 function alertScan(){ var t=document.getElementById('hToast'); if(!t){ t=document.createElement('div'); t.id='hToast'; t.style.cssText='position:absolute;left:20px;right:20px;bottom:96px;z-index:31;background:rgba(33,37,41,.92);color:#fff;font-size:13px;border-radius:10px;padding:12px 14px;text-align:center'; document.querySelector('.device').appendChild(t); } t.textContent='문서 스캐너가 열립니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){ t.style.display='none'; },1500); }
 /* 스토리보드(?sb=)로 열면 AI 입고장 작성 카드가 보이게 아래로 내려 둔다 */
 if(/[?&]sb=/.test(location.search)){ var go=function(){ var t=document.querySelector('.ai-in'), s=t&&t.closest('.scroll'); if(s) s.scrollTop=t.getBoundingClientRect().top-s.getBoundingClientRect().top+s.scrollTop-170; };
