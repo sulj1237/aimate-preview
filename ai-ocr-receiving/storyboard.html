@@ -106,7 +106,7 @@ var APP=[
     ['[다음]','2단계(APP-01-011)로 간다.']],
  nx:'[✕] → APP-01-001 · [다음] → APP-01-011',
  pol:[['뜨는 때','이미지 이용 동의 전인 약사 계정이 카드를 누를 때. 동의하면 다시 뜨지 않고, 다른 휴대폰으로 로그인해도 바로 스캐너가 열린다. 안내 버전을 올리면 한 번 더 뜬다(정책서 §17).'],
-      ['다시 보기','촬영사진 검수 [이용 안내](APP-01-005)를 누르면 1단계부터 열린다(Q81).'],
+      ['다시 보기','올리기 완료 모달 [이용 안내 보기](APP-01-007)를 누르면 1단계부터 열린다(Q81).'],
       ['화면 이미지','앱 · 클라이언트 화면이 바뀌면 안내 이미지도 함께 바꾼다.'],
       ['작은 화면','이미지가 먼저 줄고, 그래도 넘치면 내용만 스크롤된다. 버튼은 늘 아래에 보인다.']]},
 
@@ -130,7 +130,7 @@ var APP=[
 {id:'APP-01-013',nm:'이용 안내 4 · 버전 확인',tg:'new',src:'design/home.html',
  marks:['.gd-s.on .gd-t','.gd-c','.gd-q','.gd-fee','#gdNext'],
  d:[['제목',"<q>버전 확인은 어떻게 하나요?</q>"],
-    ['아이콘 색',"<q>PC 굿팜 아이콘이 녹색이면 3.0입니다.</q><span class=sl>1.0 : 민트</span><span class=sl>2.0 : 검정</span><span class=sl>3.0 : 녹색 · 민트 테두리로 강조</span>아이콘은 실제 PC 프로그램 이미지로 바꾼다. <span class=\"ask\">확인 필요</span>실제 이미지 3종"],
+    ['아이콘 색',"<q>PC 굿팜 아이콘이 녹색이면 3.0입니다.</q><span class=sl>1.0 : 민트</span><span class=sl>2.0 : 검정</span><span class=sl>3.0 : 녹색 · 민트 테두리로 강조</span>2.0은 실제 PC 프로그램 아이콘이고, 1.0 · 3.0도 실제 이미지로 바꾼다. <span class=\"ask\">확인 필요</span>1.0 · 3.0 실제 이미지"],
     ['전환 문의',"<q>3.0으로 전환하면 바로 이용할 수 있습니다.</q><span class=sl><q>버전 확인 · 전환은 고객센터 1600-3122로 문의해 주세요.</q></span>"],
     ['요금 안내',"<q>시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다. 요금과 적용 시점은 사전에 안내합니다.</q>"],
     ['[시작하기]','이미지 이용 동의(APP-01-010)를 연다.']],
@@ -196,9 +196,8 @@ var APP=[
       ['화면 · 문구','SDK 기본 화면 그대로 쓴다 — 버튼 · 문구는 앱에서 바꿀 수 없다.']]},
 
 {id:'APP-01-005',nm:'촬영사진 검수',tg:'new',cap:'②',setup:function(w,d){ var g=d.getElementById('phGrid'); [].forEach.call(g.children,function(c){ c.style.transform='translateX(calc(-100% - 12px))'; }); d.getElementById('phCur').textContent='2'; },
- marks:['.rvh .hico','.rvi@r','.rvx','.rvbody','.rvtrack .sthumb:nth-child(2) .rvdel','.rvpg','#phRe','.rvbar .rvnx','#phUp','.rvnote'],
+ marks:['.rvh .hico','.rvx','.rvbody','.rvtrack .sthumb:nth-child(2) .rvdel','.rvpg','#phRe','.rvbar .rvnx','#phUp','.rvnote'],
  d:[['이력 아이콘','<span class="advk">추후 고도화</span>거래명세표 목록(2차)으로 간다(실재고 스캔의 제출 이력 아이콘과 같은 모양). 처방전 스캔의 촬영사진 검수와 같은 검은 화면이고, 왼쪽 위 뒤로가기는 두지 않는다.'],
-    ['[이용 안내]','제목 아래. 누르면 이용 안내(APP-01-008)를 1단계부터 다시 본다. 마지막 단계 버튼은 [확인](APP-01-014).'],
     ['[✕]','올리지 않고 나가기 확인 창(APP-01-006).'],
     ['사진','찍은 순서대로 한 장씩 크게, 옆으로 밀어 넘긴다. 다음 장이 오른쪽에 살짝 보인다. 마지막 장 화면은 APP-03-003.'],
     ['휴지통','사진 오른쪽 위. 누르면 삭제 확인 창(APP-03-020) → [삭제]하면 그 장만 빠진다(APP-03-004) — 흐리거나 잘못 찍은 장을 빼고 올릴 때.'],
@@ -207,20 +206,13 @@ var APP=[
     ['[＋ 명세표 추가]','스캐너를 다시 열고, [다음]하면 찍은 장이 뒤에 더해진다.'],
     ['[N장 올리기]','전체 장수를 버튼에 보여 준다. 누르면 올리고, 끝나면 완료 모달.'],
     ['검수 안내',"<q>* AI가 읽은 내용은 굿팜 3.0에서 원본과 비교해 확인한 뒤 반영해 주세요.</q> — 올리기 바로 위에 늘 보인다. 정식 출시 뒤에도 둔다(정책서 §17)."]],
- nx:'[이용 안내] → APP-01-008 · [✕] → APP-01-006 · [N장 올리기] → APP-01-007 · 실패 → APP-03-001 · 이력 아이콘 → APP-02-001(2차)',
+ nx:'[✕] → APP-01-006 · [N장 올리기] → APP-01-007 · 실패 → APP-03-001 · 이력 아이콘 → APP-02-001(2차)',
  pol:[['여러 장 · 여러 명세표','이 화면에서는 찍은 사진이 한 장씩 따로 보이고, 그대로 올린다 — 처방전 스캔(Android)과 같은 방식. 1차 : 사진 한 장 = 명세표 1건으로 클라이언트 AI 입고장에 내려간다(Q10).'],
       ['같은 명세표 기준','<span class="advk">추후 고도화</span>여러 장짜리 명세표를 1건으로 묶는 기준(정책서 §7~§15).<span class=sl>자동 묶기 : 한 번에 올린 사진 중 공급자(사업자번호, 못 읽으면 상호) · 거래명세표 번호 · 거래일자가 모두 같고 서로 충돌이 없는 장</span><span class=sl>장 순서 : 인쇄된 페이지 표기(1/2 · 2/2) 순서, 표기가 없으면 올린 순서</span><span class=sl>근거가 부족한 장 : 번호가 없거나 일부만 읽힘 · 공급자 · 거래일자만 같음 → 자동으로 묶지 않고 따로 둔다 — 약사가 원본을 보고 [장 옮기기]로 합친다</span><span class=sl>묶는 범위 : 한 번에 올린 사진 안에서만 — 따로 올린 사진끼리는 합치지 않고, 클라이언트 [장 옮기기]로 합친다</span>'],
       ['올리기','[N장 올리기]를 누르면 바로 올리고, 끝나면 완료 모달(APP-01-007)이 뜬다. 올리지 못하면 APP-03-001.'],
       ['올리기 실패','사진을 그대로 두고 못 올린 이유와 할 일을 토스트로 알린다. 버튼은 다시 누를 수 있다(APP-03-001 · Q59).'],
       ['촬영 후 확인','찍자마자 올리지 않고 이 화면에서 확인한 뒤 올린다 — 제대로 찍혔는지 보고 올리고, 촬영 완료와 업로드 완료를 완료 모달로 구분한다(Q57).'],
       ['사진 보관','찍은 사진은 앱 임시 공간에만 둔다. 올린 뒤 · 나가기 뒤에 지운다.']]},
-
-{id:'APP-01-014',nm:'이용 안내 다시 보기 · 마지막 단계',tg:'new',src:'design/home.html',
- marks:['.gd-x@r','#gdNext'],
- d:[['[✕]','어느 단계에서든 닫고 촬영사진 검수로 돌아간다. 찍은 사진은 그대로 있다.'],
-    ['[확인]','[시작하기] 자리. 닫고 촬영사진 검수로 돌아간다.']],
- nx:'[✕] · [확인] → APP-01-005',
- pol:[['상황','촬영사진 검수 [이용 안내]로 열어 마지막 단계까지 넘겼을 때. 1~3단계는 처음 볼 때와 같다.']]},
 
 {id:'APP-01-006',nm:'올리지 않고 나가기 확인',tg:'new',cap:'②',setup:function(w){ w.leavePh(); },
  marks:['#phLeave .t','#phLeave .bb button:first-child','#phLeave .bb button:last-child'],
@@ -229,14 +221,22 @@ var APP=[
     ['[계속 올리기]','창을 닫고 촬영사진 검수에 머문다.']]},
 
 {id:'APP-01-007',nm:'올리기 완료 모달',tg:'new',cap:'③',
- marks:['.dmodal h4','.dmodal p','.m-path','.m-note','.m-list','.m-ok'],
+ marks:['.dmodal h4','.dmodal p','.m-path','.m-guide','.m-note','.m-list','.m-ok'],
  d:[['제목',"<q>거래명세표 n장을 올렸습니다.</q> — 실재고 제출 완료 모달과 같은 형식."],
     ['안내',"<q>굿팜 3.0에서 확인한 뒤 반영해 주세요.</q>"],
     ['반영 경로 칩','굿팜 3.0 › 재고운영 › AI 입고장'],
+    ['[이용 안내 보기]','반영 경로 아래 밑줄 링크. 누르면 이용 안내(APP-01-008)를 1단계부터 다시 본다. 마지막 단계 버튼은 [확인](APP-01-014).'],
     ['소요 시간',"<q>* AI 검수는 최대 5분 걸립니다.</q> — AI 검수가 끝나야 클라이언트에서 검수할 수 있다."],
     ['[목록 보기]','<span class="advk">추후 고도화</span>거래명세표 목록(2차)으로 간다. 1차는 [확인]만 쓴다.'],
     ['[확인]','모달을 닫고 홈(APP-01-001)으로 돌아간다(2차에는 들어온 화면 — 홈 · 거래명세표 목록).']],
- nx:'[확인] → APP-01-001 · [목록 보기] → APP-02-001(2차)'},
+ nx:'[이용 안내 보기] → APP-01-008 · [확인] → APP-01-001 · [목록 보기] → APP-02-001(2차)'},
+
+{id:'APP-01-014',nm:'이용 안내 다시 보기 · 마지막 단계',tg:'new',src:'design/home.html',
+ marks:['.gd-x@r','#gdNext'],
+ d:[['[✕]','어느 단계에서든 닫고 올리기 완료 모달로 돌아간다.'],
+    ['[확인]','[시작하기] 자리. 닫고 올리기 완료 모달로 돌아간다.']],
+ nx:'[✕] · [확인] → APP-01-007',
+ pol:[['상황','올리기 완료 모달 [이용 안내 보기]로 열어 마지막 단계까지 넘겼을 때. 1~3단계는 처음 볼 때와 같다.']]},
 
 {id:'APP-02-001',nm:'거래명세표 목록',tg:'adv',cap:'④',setup:function(w,d){ var r=d.__sbRoot, st=r.querySelector('.lcard .st.done'), c=st&&st.closest('.lcard'), f=r.querySelector('.lcard:not(.wipc)'); if(c&&f&&c!==f) f.parentNode.insertBefore(c,f.nextSibling); },
  marks:['.mhead','.mcnt','.chips','.lcard.wipc','.lcard:not(.wipc) .r1','.lcard:not(.wipc) .r2','.lcard:not(.wipc) .r5','.lcard .st.done','.abar .abtn'],
@@ -921,7 +921,7 @@ APP.concat(CNT).forEach(function(sc){ if(!sc.nx) return; sc.nx.split(' · ').for
 function entryOf(id){ return (INC[id]||[]).concat(FROM[id]||[]); }
 var TGN={new:'신규',sdk:'SDK',chg:'변경',prop:'제안 · 확인 필요',adv:'추후 고도화'};
 var FLOWS=[
- {p:'app',f:'up',t:'올리기',pf:'약사앱 · 매장관리 › AI 입고장 작성',ids:['APP-01-001','APP-01-008','APP-01-011','APP-01-012','APP-01-013','APP-01-010','APP-01-002','APP-01-003','APP-01-004','APP-01-005','APP-01-014','APP-01-006','APP-01-007'],
+ {p:'app',f:'up',t:'올리기',pf:'약사앱 · 매장관리 › AI 입고장 작성',ids:['APP-01-001','APP-01-008','APP-01-011','APP-01-012','APP-01-013','APP-01-010','APP-01-002','APP-01-003','APP-01-004','APP-01-005','APP-01-006','APP-01-007','APP-01-014'],
   chain:['APP-01-001','APP-01-008','APP-01-011','APP-01-012','APP-01-013','APP-01-010',['APP-01-002','APP-01-003'],'APP-01-004','APP-01-005',['APP-01-007','APP-01-006']],
   as:'거래명세표를 보고 클라이언트 사입 관리에서 품목을 한 줄씩 직접 입력',
   tb:'약사앱 홈에서 문서 스캐너로 명세표를 찍어 올리면 AI가 입고장을 작성해 클라이언트로 내려 준다'},
@@ -1013,7 +1013,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261221g';
+var SBV='20261221h';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }

@@ -443,7 +443,7 @@
   #viewA .dmodal h4{font-size:17px;font-weight:700;margin:0 0 8px;letter-spacing:-0.014em}
   #viewA .dmodal p{font-size:13px;color:#868E96;line-height:1.5;margin:0}
   #viewA .dmodal .m-path{margin-top:12px;padding:10px 8px;letter-spacing:-0.02em;border-radius:10px;background:#E7FBFA;color:#08837E;font-size:11.5px;font-weight:700;line-height:1.4}
-  #viewA .dmodal .m-note{font-size:11.5px;color:#ADB5BD;margin-top:8px}
+  #viewA .dmodal .m-note{font-size:11.5px;color:#ADB5BD;margin-top:4px}
   #viewA .dmodal .m-bb{display:flex;gap:8px;margin-top:16px}
   #viewA .dmodal .m-bb button{flex:1;margin-top:0 !important}
   #viewA .dmodal .m-list{height:44px;border:0;border-radius:10px;background:#F1F3F5;color:#495057;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -757,7 +757,7 @@
   #viewA .screen.rv .sbar{background:#000;color:#fff}
   .rvh{height:46px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;flex:none;padding:0 4px}
   .rvh b{text-align:center;font-size:15px;font-weight:700}
-  #viewA .rvi{align-self:center;flex:none;height:32px;margin:2px 0 6px;padding:0 12px 0 10px;border:1px solid #495057;border-radius:16px;background:none;color:#fff;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:600;cursor:pointer} /* 이용 안내 다시 보기 */
+  #viewA .dmodal .m-guide{height:36px;margin-top:4px;padding:0 12px;border:0;background:none;color:#495057;font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer} /* 이용 안내 다시 보기 */
   .gframe{position:absolute;inset:0;z-index:60;background:#fff}
   .gframe iframe{border:0;width:320px;height:686px;transform:scale(.875);transform-origin:0 0}
   .rvh .rvl{display:flex}
@@ -1022,7 +1022,6 @@
         <div class="phone"><div class="screen rv">
           <div class="sbar"><span>9:41</span><span class="sbi"><svg width="15" height="9" viewBox="0 0 18 11"><path d="M1 8.5h2v1.5H1zM5 6h2v4H5zM9 3.5h2V10H9zM13 1h2v9h-2z" fill="currentColor"/></svg><svg width="20" height="9" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="16" height="7" rx="1" fill="currentColor"/></svg></span></div>
           <div class="rvh"><span class="rvl"><button class="hico" aria-label="거래명세표 목록" title="거래명세표 목록" onclick="toast('④ 거래명세표 목록으로 이동합니다')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2"/></svg></button></span><b>촬영사진 검수</b><button class="rvx" aria-label="닫기" onclick="leavePh()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-          <button class="rvi" onclick="guideOpen()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>이용 안내</button>
           <div class="rvbody"><div class="rvtrack" id="phGrid"></div></div>
           <div class="rvpg"><b id="phCur">1</b> / <span id="phTot">3</span></div>
           <div class="rvnote">* AI가 읽은 내용은 굿팜 3.0에서 원본과 비교해 확인한 뒤 반영해 주세요.</div>
@@ -1053,6 +1052,7 @@
             <h4>거래명세표 3장을 올렸습니다.</h4>
             <p>굿팜 3.0에서 확인한 뒤 반영해 주세요.</p>
             <div class="m-path">굿팜 3.0 › 재고운영 › AI 입고장</div>
+            <button class="m-guide" onclick="guideOpen()">이용 안내 보기</button>
             <div class="m-note">* AI 검수는 최대 5분 걸립니다.</div>
             <div class="m-bb"><button class="m-list" onclick="toast('④ 거래명세표 목록으로 이동합니다')">목록 보기</button><button class="m-ok" onclick="toast('모달을 닫고 들어온 화면으로 돌아갑니다')">확인</button></div>
           </div></div>
@@ -1450,7 +1450,7 @@ function phDelOk(){ phDelNo(); if(phDelI<0) return; PH.splice(phDelI,1); phDelI=
 function phNext(){ toast('스캐너가 열립니다 · [다음]하면 찍은 장이 뒤에 더해집니다'); }
 function phUp(){ toast('거래명세표 '+PH.length+'장을 올렸습니다 · ③ 완료 모달이 뜹니다'); }
 /* 이용 안내 다시 보기 — 홈과 같은 화면(design/home.html)을 휴대폰 화면 위에 연다 */
-function guideOpen(){ var s=document.querySelector('.rvi').closest('.screen'), g=document.createElement('div'); g.className='gframe'; g.innerHTML='<iframe title="이용 안내" src="design/home.html?guide=1"></iframe>'; s.appendChild(g); }
+function guideOpen(){ var s=document.querySelector('.m-guide').closest('.screen'), g=document.createElement('div'); g.className='gframe'; g.innerHTML='<iframe title="이용 안내" src="design/home.html?guide=1"></iframe>'; s.appendChild(g); }
 window.addEventListener('message',function(e){ if(e.data==='guide-close'){ var g=document.querySelector('.gframe'); if(g) g.remove(); } });
 function leavePh(){ if(!PH.length){ toast('목록으로 이동합니다'); return; } document.getElementById('phLeaveN').textContent=phFlat().length; document.getElementById('phLeave').classList.add('on'); }
 // 앱 ⑤ · ⑥에 보여 주는 원본 사진(예시) — ○○약품(주) No.1627, 2장
