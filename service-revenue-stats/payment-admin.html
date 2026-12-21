@@ -77,7 +77,7 @@
   .mh{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
   .mh h3{margin:0;font-size:15px} .mh .x{margin-left:auto;border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer}
   .mb{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
-  .fr{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:start}
+  .fr{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:start}.fr[hidden]{display:none}
   .fl{font-size:12.5px;font-weight:700;color:#4b5158;padding-top:7px}
   .fi{height:34px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:12.5px;color:var(--ink);background:#fff;width:100%}
   .fi[disabled]{background:#f6f7f9;color:var(--muted)}
@@ -426,7 +426,7 @@ function bindAll(){
   // 입금 내역 등록(12-21) — 월 요금 외에 계좌로 받은 돈(설치비 · 장비비 등)을 한 줄로 기록. 모든 약국 · 결제 관리자만 버튼 표시. 입금일은 이번 달 1일 ~ 오늘(지난달 결제 완료 금액 유지). 청구월(기본 이번 청구월 · 이후 달 없음) · 입금일(선택) · 입금 금액 · 결제 사유(목록) · 메모 입력 → 과금일 = 입금일 · 결제 방식 '계좌이체' · 성공 줄 추가
   if($('bkAddBtn')) $('bkAddBtn').onclick=()=>{ S.bkAdd=1; render(); };
   document.querySelectorAll('[data-bax]').forEach(b=>b.onclick=()=>{ S.bkAdd=0; render(); });
-  if($('baGo')){ const a=$('baAmt'), y=$('baWhy'), c=$('baCat'), d=$('baDate'), g=$('baGo'); const val=()=>+a.value.replace(/[^0-9]/g,''); const up=()=>{ $('baHintRow').hidden=!c.value; if(c.value) $('baHint').textContent=hintOf(BA_CAT,c.value); g.disabled=!val()||!c.value||(c.value==='기타'&&!y.value.trim())||!d.checkValidity(); }; a.oninput=()=>{ const v=val(); a.value=v?v.toLocaleString('ko-KR'):''; up(); }; y.oninput=up; c.onchange=up; d.onchange=up; up();
+  if($('baGo')){ const a=$('baAmt'), y=$('baWhy'), c=$('baCat'), d=$('baDate'), g=$('baGo'); const val=()=>+a.value.replace(/[^0-9]/g,''); const up=()=>{ $('baHintRow').hidden=!c.value; if($('baReq')) $('baReq').style.display=c.value==='기타'?'inline':'none'; if(c.value) $('baHint').textContent=hintOf(BA_CAT,c.value); g.disabled=!val()||!c.value||(c.value==='기타'&&!y.value.trim())||!d.checkValidity(); }; a.oninput=()=>{ const v=val(); a.value=v?v.toLocaleString('ko-KR'):''; up(); }; y.oninput=up; c.onchange=up; d.onchange=up; up();
     g.onclick=()=>{ HIST.unshift([Math.max(...HIST.map(x=>x[0]))+1,d.value||'2027-01-23',$('baMon').value,'ok',val(),0,'','[계좌이체 입금] '+c.value+(y.value.trim()?' · '+y.value.trim():''),'']); S.bkAdd=0; render(); toast('입금 내역을 등록했습니다'); }; }
   document.querySelectorAll('[data-bank]').forEach(b=>b.onclick=()=>{ S.cid=+b.dataset.bank; go('bank'); });
   document.querySelectorAll('[data-payback]').forEach(b=>b.onclick=()=>{ S.cid=+b.dataset.payback; go('payback'); });
@@ -636,11 +636,28 @@ function renderBase(){
   document.querySelectorAll('.demo button').forEach(b=>b.classList.toggle('on',b.dataset.go===S.page));
   const base = svcList()+subPanel()+`<div class="panel"><div class="ph"><h3>PayApp 정보</h3><div class="right"><button class="btn sm pri">등록</button></div></div><div class="kvg"><div class="k">연동 Key</div><div>••••</div><div class="k">PayApp ID</div><div>sample</div></div></div>`;
   const mdl = S.page==='cancel'||S.page==='bank'?cancelModal():S.page==='manual'?manualModal():'';
-  const bkAsk = S.bankAsk!=null ? (h=>`<div class="dim"></div><div class="mdl cfm" id="bkAskMdl" style="width:min(400px,92vw);position:fixed;top:50%;transform:translate(-50%,-50%)"><div class="cfb">${h[2].slice(0,4)}년 ${+h[2].slice(5)}월분 <b>${fmt(h[4])}원</b>(부가세 포함)을<br>입금 완료로 처리할까요?</div><div class="bkf"><label>입금일</label><input class="fi" id="bkDate" type="date" value="2027-01-23" min="2027-01-01" max="2027-01-23"></div><div class="bkf"><label>입금 금액</label><input class="fi" id="bkAmt" inputmode="numeric" value="${fmt(h[4])}"><span>원</span></div><div class="bkf" id="bkWhyRow" hidden><label>사유 <b style="color:#e5484d">*</b></label><select class="fi" id="bkCat"><option value="">선택</option><option>일부 입금</option><option>초과 입금</option><option>이전 달 차액 정산</option><option>협의 금액</option><option>기타</option></select></div><div class="bkf" id="bkEtcRow" hidden><label></label><input class="fi" id="bkWhy" placeholder="기타 사유를 입력해 주세요"></div>
-  <div class="cff"><button class="btn" data-bkx>취소</button><button class="btn pri" id="bkAskGo">입금 완료 처리</button></div></div>`)(HIST.find(x=>x[0]===S.bankAsk)) : '';
+  // 수기 입금 완료 창 — 수기 결제 창과 같은 모양(제목 · 줄 · 등록자 · 아래 버튼, 12-21)
+  const bkAsk = S.bankAsk!=null ? (h=>`<div class="dim"></div><div class="mdl" id="bkAskMdl" style="position:fixed"><div class="mh"><h3>수기 입금 완료</h3><button class="x" data-bkx>×</button></div>
+  <div class="mb"><div class="cfq" style="font-size:13px">${h[2].slice(0,4)}년 ${+h[2].slice(5)}월분 <b>${fmt(h[4])}원</b>(부가세 포함)을 입금 완료로 처리할까요?</div>
+    <div class="fr"><span class="fl">청구월</span><div class="ro">${h[2]}</div></div>
+    <div class="fr"><span class="fl">입금일</span><div><input class="fi" id="bkDate" type="date" value="2027-01-23" min="2027-01-01" max="2027-01-23"></div></div>
+    <div class="fr"><span class="fl">입금 금액</span><div><input class="fi" id="bkAmt" inputmode="numeric" value="${fmt(h[4])}"></div></div>
+    <div class="fr" id="bkWhyRow" hidden><span class="fl">사유<span class="req" style="display:inline">*</span></span><div><select class="fi" id="bkCat"><option value="">선택</option><option>일부 입금</option><option>초과 입금</option><option>이전 달 차액 정산</option><option>협의 금액</option><option>기타</option></select></div></div>
+    <div class="fr" id="bkEtcRow" hidden><span class="fl"></span><div><input class="fi" id="bkWhy" placeholder="기타 사유를 입력해 주세요"></div></div>
+    <div class="fr"><span class="fl">등록자</span><div class="ro">김운영</div></div>
+  </div>
+  <div class="mf"><button class="btn" data-bkx>취소</button><button class="btn pri" id="bkAskGo">입금 완료 처리</button></div></div>`)(HIST.find(x=>x[0]===S.bankAsk)) : '';
   // 입금 내역 등록 창 — 결제 사유는 수기 결제 사유와 같은 목록(취소 후 재결제 제외). 미납분 결제 = 카드 결제가 실패한 청구월을 계좌로 받았을 때(청구월 칸에서 그 달 선택), 기타 = 메모 필수. 입금일은 선택(비우면 처리한 날)
-  const bkAdd = S.bkAdd ? `<div class="dim"></div><div class="mdl cfm" id="bkAddMdl" style="width:min(420px,92vw);position:fixed;top:50%;transform:translate(-50%,-50%)"><div class="cfb"><b>입금 내역 등록</b></div><div class="bkf"><label>청구월 <b style="color:#e5484d">*</b></label><select class="fi" id="baMon">${['2027-01','2026-12','2026-11'].map(m=>'<option>'+m+'</option>').join('')}</select></div><div class="bkf"><label>입금일</label><input class="fi" id="baDate" type="date" value="2027-01-23" min="2027-01-01" max="2027-01-23"></div><div class="bkf"><label>입금 금액 <b style="color:#e5484d">*</b></label><input class="fi" id="baAmt" inputmode="numeric" placeholder="0" style="text-align:right"><span>원</span></div><div class="bkf"><label>결제 사유 <b style="color:#e5484d">*</b></label><select class="fi" id="baCat"><option value="">선택</option>${opt(BA_CAT,'')}</select></div><div class="bkf" id="baHintRow" hidden><label></label><span class="hint" id="baHint" style="flex:1;text-align:left;line-height:1.5"></span></div><div class="bkf"><label>메모</label><input class="fi" id="baWhy" maxlength="30" placeholder="최대 30자"></div>
-  <div class="cff"><button class="btn" data-bax>취소</button><button class="btn pri" id="baGo">등록</button></div></div>` : '';
+  const bkAdd = S.bkAdd ? `<div class="dim"></div><div class="mdl" id="bkAddMdl" style="position:fixed"><div class="mh"><h3>입금 내역 등록</h3><button class="x" data-bax>×</button></div>
+  <div class="mb">
+    <div class="fr"><span class="fl">결제 사유<span class="req" style="display:inline">*</span></span><div><select class="fi" id="baCat"><option value="">선택</option>${opt(BA_CAT,'')}</select><div id="baHintRow" hidden style="margin-top:6px"><span class="hint" id="baHint" style="line-height:1.5"></span></div></div></div>
+    <div class="fr"><span class="fl">청구월<span class="req" style="display:inline">*</span></span><div><select class="fi" id="baMon">${['2027-01','2026-12','2026-11'].map(m=>'<option>'+m+'</option>').join('')}</select></div></div>
+    <div class="fr"><span class="fl">입금일</span><div><input class="fi" id="baDate" type="date" value="2027-01-23" min="2027-01-01" max="2027-01-23"></div></div>
+    <div class="fr"><span class="fl">입금 금액<span class="req" style="display:inline">*</span></span><div><input class="fi" id="baAmt" inputmode="numeric" placeholder="0"></div></div>
+    <div class="fr"><span class="fl">메모<span class="req" id="baReq">*</span></span><div><input class="fi" id="baWhy" maxlength="30" placeholder="최대 30자"></div></div>
+    <div class="fr"><span class="fl">등록자</span><div class="ro">김운영</div></div>
+  </div>
+  <div class="mf"><button class="btn" data-bax>취소</button><button class="btn pri" id="baGo">등록</button></div></div>` : '';
   const pmAsk = S.pmAsk ? `<div class="dim"></div><div class="mdl cfm" id="pmAskMdl" style="width:min(400px,92vw);position:fixed;top:50%;transform:translate(-50%,-50%)"><div class="cfb"><b>${PH.method}</b>에서 <b>${S.pmAsk}</b>${/[체]$/.test(S.pmAsk)?'로':'으로'} 변경할까요?</div>
   <div class="cff"><button class="btn" data-pmx>취소</button><button class="btn pri" id="pmGo">변경</button></div></div>` : '';
   $('content').innerHTML = base + mdl + bkAsk + bkAdd + pmAsk;
