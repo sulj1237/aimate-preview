@@ -45,20 +45,11 @@
   .bmodal .bb button{white-space:nowrap}
   /* 이미지 이용 동의 — 왼쪽 정렬 제목 */
   .bmodal .bt.bl{text-align:left;font-size:19px;line-height:1.4;margin:0 0 6px}
-  /* 이미지 이용 동의 — 앱 기존 동의 모달(타인 처방전 정보 수신)과 같은 모양 */
+  /* 이미지 이용 동의 — 제목 · 내용 · 버튼 */
   .bmodal.bag .bt{margin-bottom:10px}
   .bmodal.bag .bterm{margin:0 0 16px;font-size:14px;line-height:1.55;color:#5F666D;word-break:keep-all}
-  .bmodal .bck{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14.5px;color:#33383E;font-weight:500;min-height:44px}
-  .bmodal .bck input{position:absolute;opacity:0;pointer-events:none}
-  .bmodal .bdot{flex:none;width:22px;height:22px;border-radius:99px;border:1.5px solid #CED4DA;display:grid;place-items:center}
-  .bmodal .bck input:checked+.bdot{background:#0AB4AD;border-color:#0AB4AD}
-  .bmodal .bck input:checked+.bdot:after{content:'';width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+  .bmodal.bag .bok{flex:2}
   .bmodal .bgr{border:0;background:#F1F3F5;color:#495057}
-  .bmodal .bck+.bck{margin-top:2px}
-  .bmodal .bck .bsub{display:block;font-style:normal;font-size:12.5px;color:#5F666D;margin-top:2px}
-  .bmodal .bck{align-items:flex-start;padding:8px 0}
-  .bmodal .bck .bdot{margin-top:1px}
-  .bmodal .bok:disabled{background:#E9ECEF;color:#ADB5BD;cursor:default}
   /* 이용 안내 — 전체 화면 4단계(정책서 §17) */
   .guide{position:absolute;inset:0;z-index:30;background:#fff;display:none;flex-direction:column}
   .guide.on{display:flex}
@@ -226,19 +217,17 @@
       </section>
       <div class="gd-b"><button id="gdNext" onclick="gdNext()">다음</button></div>
     </div>
-    <!-- 이미지 이용 동의 — 이용 안내 마지막 단계에서 [시작하기]. 앱 기존 동의 모달 모양, 입고장 작성(필수) · AI 학습(선택) 나눠 받음 -->
+    <!-- 이미지 이용 동의 — 이용 안내 마지막 단계에서 [시작하기]. [동의하고 시작하기]로 동의 -->
     <div class="bmask" id="agreeAsk"><div class="bmodal bag" role="dialog" aria-modal="true">
       <h3 class="bt bl">이미지 이용 동의</h3>
-      <p class="bterm">찍어 올린 거래명세표 사진은 입고장 작성에 이용하며, {보유 기간} 보관합니다.</p>
-      <label class="bck"><input type="checkbox" class="bchk" data-req="1" onchange="bChk()"><span class="bdot"></span><span>[필수] 입고장 작성을 위한 이미지 처리에 동의합니다.</span></label>
-      <label class="bck"><input type="checkbox" class="bchk" onchange="bChk()"><span class="bdot"></span><span>[선택] AI 정확도 향상을 위한 학습 이용에 동의합니다.<em class="bsub">동의하지 않아도 이용할 수 있습니다.</em></span></label>
-      <div class="bb"><button class="bgr" onclick="agreeClose()">취소</button><button class="bok" onclick="betaOk()" disabled>확인</button></div>
+      <p class="bterm">거래명세표 사진은 AI 입고장 작성과 원본 확인에 이용하며, {보관 기간} 보관합니다.</p>
+      <div class="bb"><button class="bgr" onclick="agreeClose()">취소</button><button class="bok" onclick="betaOk()">동의하고 시작하기</button></div>
     </div></div>
   </div>
 </div>
 <script>
 /* 이용 안내 4단계 → 이미지 이용 동의. 동의한 계정은 바로 스캐너(프로토타입은 이 브라우저에 기록) */
-var BK='first-use-agree:ai-inbound:v5', GD=0, GDR=false; /* GD: 지금 단계, GDR: 다시 보기(올리기 완료 모달) */
+var BK='first-use-agree:ai-inbound:v6', GD=0, GDR=false; /* GD: 지금 단계, GDR: 다시 보기(올리기 완료 모달) */
 function $m(id){ return document.getElementById(id); }
 function gdShow(n){ GD=n; var s=document.querySelectorAll('.gd-s'); [].forEach.call(s,function(x,i){ x.classList.toggle('on',i===n); }); s[n].scrollTop=0;
   [].forEach.call(document.querySelectorAll('.gd-p i'),function(x,i){ x.classList.toggle('on',i<=n); });
@@ -249,7 +238,6 @@ function gdClose(){ if(GDR&&parent!==window){ parent.postMessage('guide-close','
 function betaOpen(){ try{ if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} gdShow(0); }
 function agreeOpen(){ $m('agreeAsk').classList.add('on'); }
 function agreeClose(){ $m('agreeAsk').classList.remove('on'); }
-function bChk(){ document.querySelector('#agreeAsk .bok').disabled=!document.querySelector('#agreeAsk .bchk[data-req]').checked; }
 function betaOk(){ try{ localStorage.setItem(BK,'1'); }catch(e){} $m('agreeAsk').classList.remove('on'); $m('guide').classList.remove('on'); alertScan(); }
 var SBG={'APP-01-008':0,'APP-01-011':1,'APP-01-012':2,'APP-01-013':3,'APP-01-010':3,'APP-01-014':3}, sbm=(/[?&]sb=([\w-]+)/.exec(location.search)||[])[1];
 if(sbm==='APP-01-014'||/[?&]guide=1/.test(location.search)) GDR=true;
