@@ -1288,7 +1288,7 @@ function renderMain(){
           <span class="ckgrp" id="fDsc" title="금액 할인 : 그 달 금액 할인이 걸린 약국입니다"><span class="cklab">금액 할인</span>${['있음','없음'].map(t=>`<label class="ckf"><input type="checkbox" data-dsc="${t}" ${S.flt.dsc.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
           <span class="ckgrp" id="fCause"><label class="ckf"><input type="checkbox" id="cause" ${S.cause==='chk'?'checked':''}> 계약 확인 필요만 (${fmt(memoCnt('chk'))})</label></span>
           <span class="sbrk"></span>
-          <span class="ckgrp" id="fMeth" title="결제 방식 : 약국 상세의 결제 방식입니다 (정기 = 시스템 정기결제 · 수기 = 수기 정기결제)"><span class="cklab">결제 방식</span>${METHS.map(t=>`<label class="ckf"><input type="checkbox" data-meth="${t}" ${S.flt.meth.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
+          <span class="ckgrp" id="fMeth" title="결제 방식 : 약국 상세의 결제 방식입니다"><span class="cklab">결제 방식</span>${METHS.map(t=>`<label class="ckf"><input type="checkbox" data-meth="${t}" ${S.flt.meth.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
           <span class="ckgrp" id="fCard" title="결제 카드 : 정기 결제 카드 등록 여부입니다"><span class="cklab">결제 카드</span>${['등록','미등록'].map(t=>`<label class="ckf"><input type="checkbox" data-card="${t}" ${S.flt.card.has(t)?'checked':''}> ${t}</label>`).join('')}</span>
           <div class="msel"><button class="btn sm ${S.opts.size?'on':''}" id="optBtn">매출 항목 · ${S.opts.size? (S.opts.size===1?SVC_NAME[[...S.opts][0]]:SVC_NAME[[...S.opts][0]]+' 외 '+(S.opts.size-1)) : '전체'} ▾</button>
           ${S.optOpen?`<div class="mpanel">${ALL_OPTS.map(o=>`<label><input type="checkbox" data-opt="${o}" ${S.opts.has(o)?'checked':''}>${SVC_NAME[o]}</label>`).join('')}
