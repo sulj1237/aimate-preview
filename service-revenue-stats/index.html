@@ -872,7 +872,7 @@ const QK={name:'약국명',biz:'사업자번호',tel:'전화번호',sid:'스토�
 const matchQ = n => { const q=S.q.trim(); if(!q) return true; const f=pinfo(n), d=v=>String(v||'').replace(/[-\s]/g,'');
   return S.qk==='biz'?d(f.biz).includes(d(q)) : S.qk==='tel'?d(f.tel).includes(d(q)) : S.qk==='sid'?storeId(n).includes(q) : n.includes(q); };
 // 결제 필터(12-21) — 약국 관리 목록과 같은 필터 : 결제 방식(약국 상세 결제 방식 값) · 결제 카드(등록 · 미등록) · 금액 할인(있음 · 없음)
-const METHS=['결제 안함','수기 정기결제','시스템 정기결제','계좌이체']; let _CP=null, _MS=null;
+const METHS=['수기 정기결제','시스템 정기결제','계좌이체'];   // 결제 안함은 통계 필터에서 뺌 — 미결제 탭으로 확인(12-21) let _CP=null, _MS=null;
 const cardPay = n => (_CP||(_CP=new Set(PAYS.filter(x=>!x.bank).map(x=>x.name)))).has(n), manPh = n => (_MS||(_MS=new Set(MAN_M.map(p=>p.name)))).has(n);
 const methOf = n => BANK.has(n)?'계좌이체':manPh(n)?'수기 정기결제':cardPay(n)?'시스템 정기결제':'결제 안함';
 const cardOf = n => !BANK.has(n)&&(cardPay(n)||manPh(n))?'등록':'미등록';
