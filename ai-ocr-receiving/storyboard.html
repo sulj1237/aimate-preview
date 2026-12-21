@@ -96,17 +96,18 @@ var APP=[
  nx:'카드 → APP-01-008(동의 전) · APP-01-002(동의한 뒤)'},
 
 {id:'APP-01-008',nm:'기능 안내',tg:'new',src:'design/home.html',
- marks:['#betaAsk .bchip','#betaAsk .bt','#betaAsk .bs','#betaAsk .bfee','#betaAsk .bok'],
+ marks:['#betaAsk .bchip','#betaAsk .bt','#betaAsk .bs','#betaAsk .bver','#betaAsk .bfee','#betaAsk .bok'],
  d:[['순서','기능의 가치 → 이용 방법 → 주의 → [시작하기].'],
     ['시범 운영','제목 위 <q>시범 운영</q> 칩 — 홈 카드 배지와 같은 모양.'],
     ['제목 · 설명',"<q>거래명세표를 찍으면 입고장이 작성됩니다</q><span class=sl>설명 : <q>품목 · 수량 · 금액을 하나씩 입력하지 않아도 됩니다.</q></span>"],
-    ['이용 방법',"3단계.<span class=sl>1 : <q>거래명세표 촬영</q></span><span class=sl>2 : <q>AI가 입고장 작성</q> · <q>품목 · 수량 · 금액을 읽어 초안을 만듭니다.</q></span><span class=sl>3 : <q>굿팜 3.0에서 확인 후 반영</q> · <q>원본과 비교해 확인한 뒤 반영합니다.</q> · 경로 <q>굿팜 3.0 › 재고운영 › AI 입고장</q></span>"],
-    ['안내',"<span class=sl>이용 대상 : <q>* 굿팜 3.0을 사용하는 약국에서 이용할 수 있습니다.</q></span><span class=sl>요금 : <q>* 시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다. 요금과 적용 시점은 사전에 안내합니다.</q></span>"],
+    ['이용 방법',"3단계.<span class=sl>1 : <q>거래명세표 촬영</q></span><span class=sl>2 : <q>AI가 입고장 작성</q> · <q>사진을 읽어 초안을 만듭니다.</q></span><span class=sl>3 : <q>굿팜 3.0에서 확인 후 반영</q> · <q>원본과 비교해 확인한 뒤 반영합니다.</q> · 경로 <q>굿팜 3.0 › 재고운영 › AI 입고장</q></span>"],
+    ['굿팜 버전 확인 · 전환',"<q>PC 굿팜 아이콘이 녹색이면 3.0입니다</q><span class=sl>아이콘 색 : 1.0 민트 · 2.0 검정 · 3.0 녹색</span><span class=sl>전환 문의 : <q>3.0으로 전환하면 바로 이용할 수 있습니다. 버전 확인 · 전환은 고객센터 1600-3122로 문의해 주세요.</q></span>"],
+    ['요금 안내',"<span class=sl><q>* 시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다. 요금과 적용 시점은 사전에 안내합니다.</q></span>"],
     ['[닫기]','닫고 홈에 머문다. 다음에 카드를 누르면 다시 뜬다.'],
     ['[시작하기]','이미지 이용 동의(APP-01-010)를 연다.']],
  nx:'[닫기] → APP-01-001 · [시작하기] → APP-01-010',
  pol:[['뜨는 때','이미지 이용 동의 전인 약사 계정이 카드를 누를 때. 동의하면 다시 뜨지 않고, 다른 휴대폰으로 로그인해도 바로 스캐너가 열린다. 안내 버전을 올리면 한 번 더 뜬다(정책서 §17).'],
-      ['이용 대상','검수 · 반영은 굿팜 3.0에서만 할 수 있어 안내 줄로 알린다. 약국의 굿팜 버전을 서버에서 알 수 있으면 1.0 · 2.0 약국에 굿팜 3.0 도입 안내를 띄운다(Q88, 추후 고도화).'],
+      ['이용 대상','검수 · 반영은 굿팜 3.0에서만 할 수 있다. 약사가 PC 아이콘 색으로 버전을 확인하고, 버전을 모르거나 전환을 원하면 고객센터로 문의하게 한다. 약국의 굿팜 버전을 서버에서 알 수 있으면 1.0 · 2.0 약국에 굿팜 3.0 도입 안내를 띄운다(Q88, 추후 고도화).'],
       ['정식 출시','서버 설정에서 베타를 끄면 시범 운영 칩 · 요금 안내가 사라진다. 유료 전환 전에는 요금과 적용 시점을 따로 공지한다.'],
       ['작은 화면','내용만 스크롤되고 [닫기] · [시작하기]는 늘 아래에 보인다.']]},
 
@@ -978,7 +979,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261218f';
+var SBV='20261221a';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }

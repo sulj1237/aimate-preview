@@ -66,6 +66,14 @@
   .bmodal .bs li:before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:99px;background:#E7FBFA;color:#08756C;font-size:12.5px;font-weight:700;display:grid;place-items:center}
   .bmodal .bs li{font-size:14px}
   .bmodal .bs li b{display:block;font-size:15px;font-weight:600;color:#1F2328;line-height:22px}
+  .bmodal .bver{margin:14px 0 0;padding:12px;border-radius:10px;background:#F7F8F9;word-break:keep-all}
+  .bmodal .bver b{display:block;font-size:14px;font-weight:600;color:#1F2328;line-height:1.4}
+  .bmodal .bvs{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0;font-size:13px;color:#495057}
+  .bmodal .bvs span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .bmodal .bvs .on{font-weight:700;color:#1F2328}
+  .bmodal .bvs i{width:12px;height:12px;border-radius:4px}
+  .bmodal .bver p{margin:0;font-size:13px;line-height:1.5;color:#5F666D}
+  .bmodal .bver strong{font-weight:700;color:#1F2328;white-space:nowrap}
   .bmodal .bfee{margin:12px 0 0;font-size:13px;line-height:1.5;color:#5F666D;word-break:keep-all}
   .bmodal .bs .path{display:block;margin-top:2px;font-size:13px;color:#5F666D}
   /* 작은 화면 — 내용만 스크롤, 버튼은 늘 보이게 */
@@ -95,6 +103,16 @@
     .tab{font-size:11px}
     .bmodal .bt{font-size:17px}
     .bmodal .bs li,.bmodal .bs li b{font-size:14px}
+    .bmodal.bfirst .bscr{padding:18px 18px 2px}
+    .bmodal.bfirst .bb{padding:10px 18px 14px}
+    .bmodal .bchip{margin-bottom:6px}
+    .bmodal .blead{margin-bottom:10px;font-size:13px}
+    .bmodal .bs{gap:6px}
+    .bmodal .bver{margin-top:10px;padding:10px}
+    .bmodal .bver b{font-size:13px}
+    .bmodal .bvs{gap:4px 10px;margin:6px 0}
+    .bmodal .bvs,.bmodal .bver p,.bmodal .bfee{font-size:12px}
+    .bmodal .bfee{margin-top:8px}
   }
 </style>
 </head>
@@ -161,10 +179,16 @@
       <p class="blead">품목 · 수량 · 금액을 하나씩 입력하지 않아도 됩니다.</p>
       <ol class="bs">
         <li><b>거래명세표 촬영</b></li>
-        <li><b>AI가 입고장 작성</b>품목 · 수량 · 금액을 읽어 초안을 만듭니다.</li>
+        <li><b>AI가 입고장 작성</b>사진을 읽어 초안을 만듭니다.</li>
         <li><b>굿팜 3.0에서 확인 후 반영</b>원본과 비교해 확인한 뒤 반영합니다.<span class="path">굿팜 3.0 › 재고운영 › AI 입고장</span></li>
       </ol>
-      <p class="bfee">* 굿팜 3.0을 사용하는 약국에서 이용할 수 있습니다.<br>* 시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다. 요금과 적용 시점은 사전에 안내합니다.</p>
+      <!-- 내 굿팜 버전 확인 · 3.0 전환 문의 -->
+      <div class="bver">
+        <b>PC 굿팜 아이콘이 녹색이면 3.0입니다</b>
+        <div class="bvs"><span><i style="background:#5FD3CB"></i>1.0 민트</span><span><i style="background:#1F2328"></i>2.0 검정</span><span class="on"><i style="background:#1E9E4A"></i>3.0 녹색</span></div>
+        <p>3.0으로 전환하면 바로 이용할 수 있습니다. 버전 확인 · 전환은 고객센터 <strong>1600-3122</strong>로 문의해 주세요.</p>
+      </div>
+      <p class="bfee">* 시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다. 요금과 적용 시점은 사전에 안내합니다.</p>
       </div>
       <div class="bb"><button class="bgr" onclick="betaClose()">닫기</button><button class="bok" onclick="agreeOpen()">시작하기</button></div>
     </div></div>
