@@ -1011,7 +1011,7 @@ const attHtml = (name, ym) => { const a=attempts(name,ym);
   return `<tr class="att-row"><td></td><td colspan="11"><div class="attw"><b class="attt">${+ym.slice(5)}월분 결제 이력</b><table class="attt2"><thead><tr><th>결제 일시</th><th>결제 방식</th><th class="num">시도 금액</th><th>결과</th><th>사유</th></tr></thead><tbody>${a.map(x=>`<tr><td>${payDT(x)}</td><td>${x.bank?'계좌이체':wayOf(x)==='수기'?'수기':'정기'}</td><td class="num">${fmt(x.amt)}</td><td>${x.ok?'<span class="okc">성공</span>':'<span class="upc">실패</span>'}</td><td>${x.ok?rsnH(x.reason):esc(x.fail||'')}</td></tr>`).join('')}</tbody></table></div></td></tr>`; };
 const esc2 = t => String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 결제 일시 — 결제 완료: 그 청구월분이 결제된 일시(여러 번이면 모두, 다음 달에 결제해도 그 일시) · 미결제: 마지막 결제 시도(실패) 일시
-// 결제 일시 — 기준월에 결제된 건 중 최종 1건(12-21 이름 변경, 옛 '최근 결제 일시'). 결제 과정은 약국 결제 관리 · 약국 상세 결제 내역에서
+// 최근 결제 일시 — 기준월에 결제된 건 중 가장 최근 1건(실결제 금액은 그 달 결제 건 합계). 건별 일시는 계산 내역 창, 결제 과정은 약국 결제 관리 · 약국 상세 결제 내역에서
 const payDates = (name, ym) => PAYS.filter(x=>x.ok && !cxOut(x) && !isMRO(x) && x.name===name && x.date.slice(0,7)===ym && x.date<=TODAY_S).sort((a,b)=>payDT(b).localeCompare(payDT(a))).slice(0,1).map(payDT);   // 몇 월분인지는 비고의 결제 사유(예: 미납분 결제 12월분)로 봄
 const lastTry = (name, ym) => PAYS.filter(x=>x.name===name && x.bm===ym && x.date<=TODAY_S).map(payDT).sort().pop()||'';
 // 약국 금액 — 서비스 요금(금액 할인 전) → 금액 할인 → 할인 후 요금 / 결제 예정 금액(등록된 정기 결제 금액) / 실결제 금액
@@ -1074,7 +1074,7 @@ function phRowHtml(g, c){
 // 옵션 행 금액 할인 = 그 옵션의 개별 할인(금액 + 사유 태그). 사유 전문은 계산 내역
 function ownDc(r){ const f=r.fc, d=f&&!isPre(PH_BY[r.name],S.month)?f.dsc||0:0, w=d&&f.why?(f.why.match(/개별 할인 사유 `([^`]+)`/)||[])[1]:'';
   return '<td class="num">'+(d?'<span class="downc">−'+mS(d)+'</span>'+(w?'<div class="drs"><span class="ctag">'+discCat(w)+'</span></div>':''):'<span class="flat">0</span>')+'</td>'; }
-const PH_HEAD=(T,sh)=>`<thead><tr><th>약국명</th><th>사업자번호</th><th>전화번호</th><th>서비스 옵션</th><th class="num">수량</th><th class="num">옵션별 금액<span class="tip" data-tip="결합 할인을 적용한 등록 옵션 금액입니다 (약국 행은 옵션 총액)">i</span></th><th class="num">금액 할인</th><th class="num">할인 후 요금<span class="tip" data-tip="옵션 총액에서 금액 할인을 뺀 금액입니다">i</span></th>${sh('plan','결제 예정 금액')}${sh('paid','실결제 금액')}${sh('date',T==='unpaid'?'결제 시도일시':'결제 일시')}<th>비고</th></tr></thead>`;
+const PH_HEAD=(T,sh)=>`<thead><tr><th>약국명</th><th>사업자번호</th><th>전화번호</th><th>서비스 옵션</th><th class="num">수량</th><th class="num">옵션별 금액<span class="tip" data-tip="결합 할인을 적용한 등록 옵션 금액입니다 (약국 행은 옵션 총액)">i</span></th><th class="num">금액 할인</th><th class="num">할인 후 요금<span class="tip" data-tip="옵션 총액에서 금액 할인을 뺀 금액입니다">i</span></th>${sh('plan','결제 예정 금액')}${sh('paid','실결제 금액')}${sh('date',T==='unpaid'?'결제 시도일시':'최근 결제 일시')}<th>비고</th></tr></thead>`;
 
 /* ───────── 케이스별 예시 (약국별 청구 아래) ─────────
    케이스마다 대표 약국 1곳을 약국별 청구와 같은 양식으로. 케이스 = [이름, 언제 · 어떻게 보이는지, 목록(paid · unpaid), 청구월, 조건] */
