@@ -111,7 +111,7 @@ var APP=[
       ['출력 시점','이미지 이용 동의 전인 약사 계정이 카드를 누를 때. 동의하면 다시 뜨지 않고, 다른 휴대폰으로 로그인해도 바로 스캐너가 열린다. 안내 버전을 올리면 한 번 더 뜬다(정책서 §17).'],
       ['다시 보기','올리기 완료 모달 [이용 안내 보기](APP-01-007)를 누르면 1단계부터 열린다(Q81).'],
       ['화면 이미지','앱 · 클라이언트 화면이 바뀌면 안내 이미지도 함께 바꾼다.'],
-      ['작은 화면','이미지가 먼저 줄고, 그래도 넘치면 내용만 스크롤된다. 버튼은 늘 아래에 보인다.']]},
+      ['화면 규격','<span class=sl>기준 : 375 × 812(9 : 19.5) — 이미지 칸 최대 높이 420</span><span class=sl>작은 화면 : 375 × 667(iPhone SE) · 360 × 640dp(Android), 9 : 16 — 이미지 칸이 최소 210까지 줄고, 그래도 넘치면 내용만 스크롤된다</span><span class=sl>버튼 : 화면 크기와 글자 크기에 상관없이 늘 아래에 보인다</span>']]},
 
 {id:'APP-01-011',nm:'이용 안내 2 · AI가 입고장 작성',tg:'new',src:'design/home.html',
  marks:['.gd-back','.gd-s.on .gd-t','.gd-s.on .gd-i','.gd-s.on .gd-l','#gdNext'],
@@ -1022,7 +1022,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261222i';
+var SBV='20261222j';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
