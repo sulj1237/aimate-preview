@@ -97,8 +97,9 @@ var APP=[
  pol:[['이미지 파일','누르면 파일이 열린다(design/guide 폴더).<span class=sl><a href="design/guide/app-home-ai-inbound.svg" target="_blank">app-home-ai-inbound.svg</a> — AI 입고장 작성 카드 아이콘</span>']]},
 
 {id:'APP-01-008',nm:'이용 안내 1 · 거래명세표 촬영',tg:'new',src:'design/home.html',
- marks:['.gd-x@r','.gd-p','.gd-s.on .gd-v','.gd-s.on .gd-t','.gd-s.on .gd-i','.gd-s.on .gd-l','#gdNext'],
+ marks:['.gd-x@r','.gd-h b','.gd-p','.gd-s.on .gd-v','.gd-s.on .gd-t','.gd-s.on .gd-i','.gd-s.on .gd-l','#gdNext'],
  d:[['[✕]','닫고 홈에 머문다. 다음에 카드를 누르면 1단계부터 다시 뜬다.'],
+    ['상단 제목',"<q>AI 입고장 작성 기능 안내</q> — 4단계 모두 같다."],
     ['단계 표시','4칸 중 지금 단계까지 민트로 채운다.'],
     ['시범 운영 · 설명',"홈 카드와 같은 <q>시범 운영</q> 배지 + <q>거래명세표를 찍으면 입고장이 작성됩니다.</q> 1단계에만 둔다."],
     ['제목',"<q>1 거래명세표 촬영</q>"],
@@ -1021,7 +1022,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261222g';
+var SBV='20261222h';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
