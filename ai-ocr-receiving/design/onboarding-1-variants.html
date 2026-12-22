@@ -110,6 +110,46 @@
   .nt dl{margin:0;display:grid;grid-template-columns:64px 1fr;gap:6px 10px}
   .nt dt{font-weight:700;color:#5F666D}
   .nt dd{margin:0;word-break:keep-all}
+  /* 그림 보기 — 일러스트 / 실제 화면 */
+  body:not(.real) .rl{display:none!important} body.real .ill{display:none!important}
+  .ix{flex:none;position:relative;margin:22px 0 20px;height:262px}
+  .xblob{position:absolute;inset:0 -10%;border-radius:50%;background:radial-gradient(closest-side,#D6F4F1,rgba(214,244,241,0))}
+  .xa-r{position:absolute;z-index:3;width:40px;height:40px;border-radius:99px;background:#fff;color:#08756C;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(10,180,173,.14),0 6px 14px -6px rgba(0,0,0,.3);transform:translate(-50%,-50%)}
+  .xsp{position:absolute;right:-8px;top:-6px;z-index:3}
+  .xlf{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
+  .xcd{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #0AB4AD,0 0 0 8px rgba(10,180,173,.12),0 18px 30px -12px rgba(8,117,108,.5)}
+  .xch{display:flex;align-items:center;gap:5px;padding:9px 12px;background:#0AB4AD;color:#fff;font-size:14px;font-weight:800}
+  .xr{display:flex;justify-content:space-between;gap:6px;padding:8px 12px;border-top:1px solid #EEF1F4;font-size:15px;font-weight:600;color:#1F2328}
+  .xr b{font-weight:800}
+  .xr.x3{display:grid;grid-template-columns:1fr 28px 62px;text-align:right} .xr.x3 span:first-child{text-align:left}
+  .xth.xr,.xr.xth{padding:6px 12px;background:#F3F5F7;border-top:0;font-size:12px;font-weight:700;color:#5F666D}
+  .xmn{display:flex;flex-direction:column;align-items:center}
+  .xms{align-self:stretch;padding:6px 6px 10px;background:#2B3036;border-radius:8px;box-shadow:0 0 0 7px rgba(10,180,173,.12),0 18px 30px -14px rgba(8,117,108,.5)}
+  .xms > *{background:#fff}
+  .xmb{display:flex;align-items:center;gap:4px;padding:7px 10px;border-radius:4px 4px 0 0;background:#E6F7F6!important;font-size:12px;font-weight:800;color:#08756C}
+  .xmb i{width:6px;height:6px;border-radius:9px;background:#B7DCD9} .xmb span{margin-left:4px}
+  .xms .xr{font-size:14px;padding:6px 10px}
+  .xbtn{padding:6px 10px 8px;border-radius:0 0 4px 4px;text-align:right;font-size:0}
+  .xbtn::after{content:"반영";display:inline-block;padding:3px 10px;border-radius:5px;background:#0AB4AD;color:#fff;font-size:11px;font-weight:800}
+  .xnk{display:block;width:16%;height:12px;background:#3A3F45}
+  .xft{display:block;width:40%;height:6px;border-radius:3px;background:#2B3036}
+  /* A — 휴대폰 촬영 → PC 모니터 */
+  .xa .xph{position:absolute;left:-6px;top:22px;width:40%;z-index:2}
+  .xa .xa-r{left:41%;top:52%}
+  .xa .xmn{position:absolute;right:0;top:20px;width:54%;z-index:1}
+  /* B — 거래명세표 → AI 입고장 초안 */
+  .xpp{position:absolute;left:0;top:0;width:60%;padding:12px 12px 16px;background:#fff;border-radius:6px;transform:rotate(-4deg);box-shadow:0 0 0 1px #D5DBE1,0 12px 22px -12px rgba(0,0,0,.35)}
+  .xpp b{display:block;text-align:center;font-size:13px;font-weight:800;letter-spacing:.1em;color:#33383E}
+  .xpp > i{display:block;height:4px;width:70%;margin:8px 0 0;border-radius:2px;background:#DDE2E7} .xpp > i.s{width:45%;margin-top:5px}
+  .xpp .pt{margin-top:10px;border:1px solid #DDE2E7;border-radius:3px}
+  .xpp .pr{display:grid;grid-template-columns:1fr 24px 46px;gap:4px;padding:5px 6px;border-top:1px solid #EEF1F4;font-size:10.5px;color:#495057;text-align:right}
+  .xpp .pr span:first-child{text-align:left} .xpp .pr.ph{border-top:0;background:#F6F8FA;font-weight:700}
+  .xb .xa-r{left:26%;top:80%}
+  .xb .xcd{position:absolute;right:0;bottom:4px;width:66%;z-index:2}
+  /* C — 단계별 작은 일러스트 */
+  .st .xth{order:2;display:flex;justify-content:center;align-items:center;padding:16px 12px;border-radius:12px;background:#F1FAF9}
+  .st .xth .xlf{width:44%} .st .xth .xcd{width:72%} .st .xth .xmn{width:82%}
+  .sz.pic{margin-top:8px}
   /* D안 일러스트 */
   .ild{flex:none;position:relative;margin:22px 0 20px;height:262px}
   .ild .blob{position:absolute;inset:0 -10%;border-radius:50%;background:radial-gradient(closest-side,#D6F4F1,rgba(214,244,241,0))}
@@ -127,8 +167,12 @@
 <body>
 <div class="top">
   <h1>이용 안내 1페이지 시안 비교 — A · B · C · D</h1>
-  <p>AI 입고장 작성 이용 안내(APP-01-008)의 첫 페이지만 바꾼 시안입니다. 2~4페이지 · 이미지 이용 동의 · 요금 안내는 그대로이고, 기존 화면에는 아직 적용하지 않았습니다.<br>상단 헤더 · 4단계 진행 표시 · 시범 운영 배지 · 하단 고정 버튼 [이용 방법 알아보기]는 모든 시안이 같습니다.</p>
-  <div class="sz" role="group" aria-label="화면 크기">
+  <p>AI 입고장 작성 이용 안내(APP-01-008)의 첫 페이지만 바꾼 시안입니다. 위 버튼으로 그림을 일러스트 · 실제 화면 캡처로 바꿔 볼 수 있습니다. 2~4페이지 · 이미지 이용 동의 · 요금 안내는 그대로이고, 기존 화면에는 아직 적용하지 않았습니다.<br>상단 헤더 · 4단계 진행 표시 · 시범 운영 배지 · 하단 고정 버튼 [이용 방법 알아보기]는 모든 시안이 같습니다.</p>
+  <div class="sz pic" role="group" aria-label="그림">
+    <button class="on" data-p="">그림: 일러스트</button>
+    <button data-p="real">그림: 실제 화면 캡처</button>
+  </div>
+  <div class="sz" id="szg" role="group" aria-label="화면 크기">
     <button class="on" data-s="">375 × 812 (기준)</button>
     <button data-s="s667">375 × 667 (작은 화면)</button>
     <button data-s="s320">320 × 568 (가장 작은 화면)</button>
@@ -147,7 +191,29 @@
         <span class="gp-beta">시범 운영</span>
         <h2 class="mc">거래명세표는 <em>찰칵!</em><svg class="hb" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#0AB4AD" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 12V4M15 15l6-7M17 22l9-3"/></svg><br>입고장은 <em>척척!</em></h2>
         <p class="sc">사진 하나로 <u>입고장 초안이 순식간에</u> 작성됩니다!</p>
-        <div class="il il-a" aria-hidden="true">
+        <div class="ix xa ill" aria-hidden="true"><span class="xblob"></span><div class="xph"><svg class="xlf" viewBox="0 0 170 220" aria-hidden="true">
+            <g transform="rotate(-9 50 110)">
+              <rect x="4" y="34" width="104" height="138" rx="6" fill="#fff" stroke="#D5DBE1" stroke-width="1.5"/>
+              <text x="16" y="56" font-size="11" font-weight="800" fill="#33383E">거래명세표</text>
+              <rect x="16" y="66" width="70" height="4" rx="2" fill="#DDE2E7"/><rect x="16" y="75" width="56" height="4" rx="2" fill="#DDE2E7"/><rect x="16" y="84" width="70" height="4" rx="2" fill="#DDE2E7"/>
+              <rect x="16" y="98" width="80" height="58" rx="3" fill="#F6F8FA" stroke="#DDE2E7"/>
+              <path d="M16 112h80M16 126h80M16 140h80M48 98v58M72 98v58" stroke="#DDE2E7"/>
+            </g>
+            <g transform="rotate(8 112 116)">
+              <rect x="66" y="22" width="92" height="184" rx="16" fill="#2B3036"/>
+              <rect x="71" y="27" width="82" height="174" rx="12" fill="#4A525B"/>
+              <rect x="98" y="31" width="28" height="6" rx="3" fill="#2B3036"/>
+              <rect x="80" y="62" width="64" height="84" rx="3" fill="#fff"/>
+              <text x="112" y="76" font-size="7.5" font-weight="800" fill="#33383E" text-anchor="middle">거래명세표</text>
+              <rect x="87" y="82" width="46" height="4" rx="2" fill="#DDE2E7"/><rect x="87" y="89" width="32" height="4" rx="2" fill="#DDE2E7"/>
+              <rect x="87" y="98" width="50" height="38" rx="2" fill="#F6F8FA" stroke="#DDE2E7"/>
+              <path d="M87 111h50M87 124h50M106 98v38" stroke="#DDE2E7"/>
+              <path d="M76 70v-12h12M148 70v-12h-12M76 138v12h12M148 138v12h-12" fill="none" stroke="#3EE0D6" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="112" cy="180" r="11" fill="#fff"/><circle cx="112" cy="180" r="14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+            </g>
+            <g stroke="#FFC233" stroke-width="3.5" stroke-linecap="round"><path d="M150 14l4-10M160 24l9-6M162 38l10 0"/></g>
+          </svg></div><span class="xa-r"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="xmn"><div class="xms"><div class="xmb"><i></i><i></i><i></i><span>굿팜 3.0 · AI 입고장</span></div><div class="xr xth"><span>품목</span><span>수량</span></div><div class="xr"><span>다비듀오정</span><b>10</b></div><div class="xr"><span>로미젯정</span><b>3</b></div><div class="xr"><span>박카스디</span><b>5</b></div><div class="xbtn">반영</div></div><i class="xnk"></i><i class="xft"></i></div><svg class="xsp" width="30" height="30" viewBox="0 0 34 34"><path d="M14 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z" fill="#0AB4AD"/><path d="M27 20c.5 3 1.5 4 4.5 4.5-3 .5-4 1.5-4.5 4.5-.5-3-1.5-4-4.5-4.5 3-.5 4-1.5 4.5-4.5z" fill="#23C5BE"/></svg></div>
+        <div class="il il-a rl" aria-hidden="true">
           <span class="blob"></span>
           <figure class="mon"><span class="scr"><img src="guide/step-3.jpg" alt=""></span><i class="neck"></i><i class="foot"></i><figcaption><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill="currentColor"/></svg>굿팜 3.0 · AI 입고장 초안</figcaption></figure>
           <span class="arw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -176,7 +242,8 @@
         <span class="gp-beta">시범 운영</span>
         <h2 class="mc">입고장 입력,<br>이제 <em>AI가 먼저!</em><svg class="hb" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#0AB4AD" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 12V4M15 15l6-7M17 22l9-3"/></svg></h2>
         <p class="sc">거래명세표를 촬영하면 AI가 품목 · 수량 · 금액을 읽어 <u>입고장 초안</u>을 작성합니다.</p>
-        <div class="ilb" aria-hidden="true">
+        <div class="ix xb ill" aria-hidden="true"><span class="xblob"></span><div class="xpp"><b>거래명세표</b><i></i><i class="s"></i><div class="pt"><div class="pr ph"><span>품목</span><span>수량</span><span>금액</span></div><div class="pr"><span>다비듀오정</span><span>10</span><span>240,900</span></div><div class="pr"><span>로미젯정</span><span>3</span><span>49,500</span></div><div class="pr"><span>박카스디</span><span>5</span><span>25,000</span></div></div><span class="fold"></span></div><span class="xa-r"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="xcd"><div class="xch"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill="currentColor"/></svg>AI 입고장 초안</div><div class="xr x3 xth"><span>품목</span><span>수량</span><span>금액</span></div><div class="xr x3"><span>다비듀오정</span><b>10</b><b>240,900</b></div><div class="xr x3"><span>로미젯정</span><b>3</b><b>49,500</b></div><div class="xr x3"><span>박카스디</span><b>5</b><b>25,000</b></div></div><svg class="xsp" width="30" height="30" viewBox="0 0 34 34"><path d="M14 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z" fill="#0AB4AD"/><path d="M27 20c.5 3 1.5 4 4.5 4.5-3 .5-4 1.5-4.5 4.5-.5-3-1.5-4-4.5-4.5 3-.5 4-1.5 4.5-4.5z" fill="#23C5BE"/></svg></div>
+        <div class="ilb rl" aria-hidden="true">
           <span class="blob"></span>
           <figure class="src"><figcaption>거래명세표 사진</figcaption><img src="guide/hero-statement.jpg" alt=""></figure>
           <span class="arw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -204,11 +271,32 @@
         <h2 class="mc">번거로운 입고장 작성,<br>이제 <em>사진 하나로</em> 손쉽게!</h2>
         <p class="sc">하나씩 입력하던 품목 · 수량 · 금액을 AI가 먼저 정리합니다.</p>
         <ol class="st">
-          <li><span class="th ph"><img src="guide/step-1.jpg" alt=""></span>
+          <li><span class="th ph rl"><img src="guide/step-1.jpg" alt=""></span><span class="xth ill"><svg class="xlf" viewBox="0 0 170 220" aria-hidden="true">
+            <g transform="rotate(-9 50 110)">
+              <rect x="4" y="34" width="104" height="138" rx="6" fill="#fff" stroke="#D5DBE1" stroke-width="1.5"/>
+              <text x="16" y="56" font-size="11" font-weight="800" fill="#33383E">거래명세표</text>
+              <rect x="16" y="66" width="70" height="4" rx="2" fill="#DDE2E7"/><rect x="16" y="75" width="56" height="4" rx="2" fill="#DDE2E7"/><rect x="16" y="84" width="70" height="4" rx="2" fill="#DDE2E7"/>
+              <rect x="16" y="98" width="80" height="58" rx="3" fill="#F6F8FA" stroke="#DDE2E7"/>
+              <path d="M16 112h80M16 126h80M16 140h80M48 98v58M72 98v58" stroke="#DDE2E7"/>
+            </g>
+            <g transform="rotate(8 112 116)">
+              <rect x="66" y="22" width="92" height="184" rx="16" fill="#2B3036"/>
+              <rect x="71" y="27" width="82" height="174" rx="12" fill="#4A525B"/>
+              <rect x="98" y="31" width="28" height="6" rx="3" fill="#2B3036"/>
+              <rect x="80" y="62" width="64" height="84" rx="3" fill="#fff"/>
+              <text x="112" y="76" font-size="7.5" font-weight="800" fill="#33383E" text-anchor="middle">거래명세표</text>
+              <rect x="87" y="82" width="46" height="4" rx="2" fill="#DDE2E7"/><rect x="87" y="89" width="32" height="4" rx="2" fill="#DDE2E7"/>
+              <rect x="87" y="98" width="50" height="38" rx="2" fill="#F6F8FA" stroke="#DDE2E7"/>
+              <path d="M87 111h50M87 124h50M106 98v38" stroke="#DDE2E7"/>
+              <path d="M76 70v-12h12M148 70v-12h-12M76 138v12h12M148 138v12h-12" fill="none" stroke="#3EE0D6" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="112" cy="180" r="11" fill="#fff"/><circle cx="112" cy="180" r="14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+            </g>
+            <g stroke="#FFC233" stroke-width="3.5" stroke-linecap="round"><path d="M150 14l4-10M160 24l9-6M162 38l10 0"/></g>
+          </svg></span>
             <span class="tx"><small>STEP 1 · 약사님용앱</small><b>거래명세표 촬영</b><span>명세표를 찍어 올립니다.</span></span></li>
-          <li><span class="th ph"><img src="guide/step-2.jpg" alt=""></span>
+          <li><span class="th ph rl"><img src="guide/step-2.jpg" alt=""></span><span class="xth ill"><div class="xcd"><div class="xch"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill="currentColor"/></svg>AI 입고장 초안</div><div class="xr xth"><span>품목</span><span>수량</span></div><div class="xr"><span>다비듀오정</span><b>10</b></div><div class="xr"><span>로미젯정</span><b>3</b></div><div class="xr"><span>박카스디</span><b>5</b></div></div></span>
             <span class="tx"><small>STEP 2 · AI</small><b>입고장 초안 작성</b><span>AI가 품목 · 수량 · 금액을 읽어 초안을 만듭니다.</span></span></li>
-          <li><span class="th pc"><img src="guide/step-3.jpg" alt=""></span>
+          <li><span class="th pc rl"><img src="guide/step-3.jpg" alt=""></span><span class="xth ill"><div class="xmn"><div class="xms"><div class="xmb"><i></i><i></i><i></i><span>굿팜 3.0 · AI 입고장</span></div><div class="xr xth"><span>품목</span><span>수량</span></div><div class="xr"><span>다비듀오정</span><b>10</b></div><div class="xr"><span>로미젯정</span><b>3</b></div><div class="xr"><span>박카스디</span><b>5</b></div><div class="xbtn">반영</div></div><i class="xnk"></i><i class="xft"></i></div></span>
             <span class="tx"><small>STEP 3 · 굿팜 3.0</small><b>검수 · 반영</b><span>원본과 비교해 확인한 뒤 반영합니다.</span></span></li>
         </ol>
       </div>
@@ -273,9 +361,14 @@
   </div>
 </div>
 <script>
-  document.querySelectorAll('.sz button').forEach(function(b){ b.onclick=function(){
-    document.querySelectorAll('.sz button').forEach(function(x){ x.classList.toggle('on',x===b); });
-    document.body.className=b.dataset.s; }; });
+  var SZ='', PIC='';
+  function apply(){ document.body.className=(SZ+' '+PIC).trim(); }
+  document.querySelectorAll('#szg button').forEach(function(b){ b.onclick=function(){
+    document.querySelectorAll('#szg button').forEach(function(x){ x.classList.toggle('on',x===b); });
+    SZ=b.dataset.s; apply(); }; });
+  document.querySelectorAll('.sz.pic button').forEach(function(b){ b.onclick=function(){
+    document.querySelectorAll('.sz.pic button').forEach(function(x){ x.classList.toggle('on',x===b); });
+    PIC=b.dataset.p; apply(); }; });
 </script>
 </body>
 </html>
