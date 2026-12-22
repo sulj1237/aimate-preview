@@ -153,14 +153,19 @@
   /* D안 일러스트 */
   .ild{flex:none;position:relative;margin:22px 0 20px;height:262px}
   .ild .blob{position:absolute;inset:0 -10%;border-radius:50%;background:radial-gradient(closest-side,#D6F4F1,rgba(214,244,241,0))}
-  .ild .lf{position:absolute;left:-8px;top:0;width:52%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
-  .ild .arw{position:absolute;left:46%;top:50%;transform:translate(-50%,-50%);z-index:2;width:40px;height:40px;border-radius:99px;background:#fff;color:#08756C;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(10,180,173,.14),0 6px 14px -6px rgba(0,0,0,.3)}
+  .ild .lf{position:absolute;left:-8px;top:6px;width:45%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
+  .ild .arw{position:absolute;left:41%;top:50%;transform:translate(-50%,-50%);z-index:2;width:40px;height:40px;border-radius:99px;background:#fff;color:#08756C;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(10,180,173,.14),0 6px 14px -6px rgba(0,0,0,.3)}
   .ild .cd{position:absolute;right:0;top:34px;width:49%;z-index:1;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #0AB4AD,0 0 0 8px rgba(10,180,173,.12),0 18px 30px -12px rgba(8,117,108,.5)}
   .ild .ch{display:flex;align-items:center;gap:5px;padding:9px 12px;background:#0AB4AD;color:#fff;font-size:14px;font-weight:800}
   .ild .cr{display:flex;justify-content:space-between;padding:8px 12px 8px 16px;border-top:1px solid #EEF1F4;font-size:15px;font-weight:600;color:#1F2328}
   .ild .cr b{font-weight:800}
   .ild .cth{padding:6px 12px;background:#F3F5F7;border-top:0;font-size:12px;font-weight:700;color:#5F666D}
   .ild .sp{position:absolute;right:-8px;top:-6px;z-index:2}
+  .ild .dmn{position:absolute;right:0;top:18px;width:56%;z-index:1;display:flex;flex-direction:column;align-items:center}
+  .ild .dmn .xms{padding:5px 5px 9px}
+  .ild .dmn .cd{position:static;width:auto;border-radius:3px;box-shadow:none}
+  .ild .dmn .cr{font-size:14px;padding:7px 10px}
+  .ild .dlb{margin-top:6px;font-size:12px;font-weight:700;color:#08756C}
   body.s320 .ild{height:205px} body.s320 .ild .cr{font-size:14px;padding:7px 10px}
 </style>
 </head>
@@ -343,11 +348,11 @@
             <g stroke="#FFC233" stroke-width="3.5" stroke-linecap="round"><path d="M150 14l4-10M160 24l9-6M162 38l10 0"/></g>
           </svg>
           <span class="arw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          <div class="cd"><div class="ch"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill="currentColor"/></svg>AI 입고장 초안</div>
+          <div class="dmn"><div class="xms"><div class="cd"><div class="ch"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill="currentColor"/></svg>AI 입고장 초안</div>
             <div class="cr cth"><span>품목</span><span>수량</span></div>
             <div class="cr"><span>다비듀오정</span><b>10</b></div>
             <div class="cr"><span>로미젯정</span><b>3</b></div>
-            <div class="cr"><span>박카스디</span><b>5</b></div></div>
+            <div class="cr"><span>박카스디</span><b>5</b></div></div></div><i class="xnk"></i><i class="xft"></i><span class="dlb">굿팜 3.0 (PC)</span></div>
           <svg class="sp" width="30" height="30" viewBox="0 0 34 34"><path d="M14 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z" fill="#0AB4AD"/><path d="M27 20c.5 3 1.5 4 4.5 4.5-3 .5-4 1.5-4.5 4.5-.5-3-1.5-4-4.5-4.5 3-.5 4-1.5 4.5-4.5z" fill="#23C5BE"/></svg>
         </div>
         <p class="bn"><span class="bi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="btx">번거로운 수기 입력을 줄여 보세요.<span class="bs">굿팜 3.0에서 원본과 비교해 확인 후 반영합니다.</span></span></p>
@@ -356,7 +361,7 @@
     </div>
     <div class="nt"><h3>특징</h3><dl>
       <dt>강점</dt><dd>작은 휴대폰 화면에서도 읽히도록 실물 캡처 대신 단순한 일러스트를 썼습니다. 입고장 초안은 큰 글자(품목 · 수량 3줄)라 한눈에 결과가 보입니다.</dd>
-      <dt>구성</dt><dd>제목은 C안, 그림은 거래명세표 → 휴대폰 촬영 → AI 입고장 초안, 혜택은 B안.</dd>
+      <dt>구성</dt><dd>제목은 C안, 그림은 거래명세표 → 휴대폰 촬영 → PC(굿팜 3.0) AI 입고장 초안, 혜택은 B안.</dd>
       <dt>약점</dt><dd>실제 화면과 모양이 달라, 실제 화면은 2~4페이지에서 보여 줍니다.</dd></dl></div>
   </div>
 </div>
