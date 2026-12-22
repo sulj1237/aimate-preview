@@ -41,9 +41,9 @@
   .mc{margin:0;font-size:28px;line-height:1.32;font-weight:800;letter-spacing:-0.04em;word-break:keep-all}
   .mc em{font-style:normal;color:#08756C}
   .sc{margin:12px 0 0;font-size:17px;line-height:1.55;color:#33383E;word-break:keep-all}
-  .bn{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:#E6F7F6;font-size:16px;line-height:1.5;font-weight:600;color:#08756C;word-break:keep-all}
+  .bn{margin:auto 0 0;padding:14px 16px;border-radius:12px;background:#E6F7F6;font-size:16px;line-height:1.5;font-weight:600;color:#08756C;word-break:keep-all}
   .bn .bs{display:block;margin-top:6px;font-size:14px;font-weight:500;color:#495057}
-  .il{flex:1 1 auto;min-height:190px;max-height:330px;margin:20px 0 0;display:grid;place-items:center}
+  .il{flex:none;margin:20px 0 18px}
   .il svg{width:100%;height:100%;max-height:330px}
   body.s320 .mc{font-size:25px} body.s320 .sc{font-size:16px} body.s320 .bn{font-size:15px}
   body.s320 .ct{padding:18px 16px 12px} body.s320 .bt{padding:10px 16px 16px}
@@ -65,27 +65,32 @@
   .il{display:flex;align-items:center;justify-content:center;gap:10px}
   .il figure{margin:0}
   .il .ar{flex:none;width:32px;height:32px;border-radius:99px;background:#E6F7F6;color:#08756C;display:grid;place-items:center}
-  .il-a .phn{flex:none;width:38%;max-width:128px;aspect-ratio:840/1350;padding:5px;border-radius:20px;background:#1F2328;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
-  .il-a .phn img{width:100%;height:100%;object-fit:cover;border-radius:15px;display:block}
-  .il-a .drf{flex:1;min-width:0;max-width:170px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #DEE2E6,0 10px 24px -14px rgba(0,0,0,.3)}
-  .il-a .drf figcaption{padding:8px 10px;background:#0AB4AD;color:#fff;font-size:13px;font-weight:700}
-  .il-a .drf img{display:block;width:100%}
-  .ilb{display:flex;align-items:center;gap:8px;width:100%;margin:18px 0 0}
-  .ilb figure{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;gap:8px}
-  .ilb .src img{display:block;width:100%;aspect-ratio:420/375;object-fit:cover;object-position:top;border-radius:10px;box-shadow:0 0 0 1px #DEE2E6}
-  .ilb .card{border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #0AB4AD}
-  .ilb .dh{padding:7px 10px;background:#0AB4AD;color:#fff;font-size:13px;font-weight:700}
-  .ilb .ch{display:flex;justify-content:space-between;padding:6px 10px 2px;font-size:11px;font-weight:600;color:#5F666D}
-  .ilb ul{margin:0;padding:0;list-style:none}
-  .ilb li{display:flex;justify-content:space-between;gap:6px;padding:6px 10px;border-top:1px solid #F1F3F5;font-size:14px;line-height:1.3;color:#1F2328;white-space:nowrap}
-  .ilb li b{font-weight:700}
-  .ilb figcaption{text-align:center;font-size:13px;font-weight:600;color:#5F666D}
-  .ilb .dst figcaption{color:#08756C}
-  .ilb .ai{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:24px;font-size:12px;font-weight:800;color:#08756C}
-  .ilb .ai i{width:30px;height:30px;border-radius:99px;background:#E6F7F6;display:grid;place-items:center}
+  .il.il-a{display:block;position:relative;flex:none;width:calc(100% + 8px);margin:18px -4px 0;aspect-ratio:335/320;max-height:none;min-height:0}
+  .il-a figure{position:absolute;margin:0}
+  .il-a figcaption{margin-top:6px;font-size:12px;font-weight:700;color:#5F666D;text-align:center}
+  .il-a .mon{right:0;top:0;width:80%}
+  .il-a .scr{display:block;padding:6px 6px 14px;background:#1F2328;border-radius:6px}
+  .il-a .scr img{display:block;width:100%;border-radius:2px}
+  .il-a .neck{display:block;width:16%;height:16px;margin:0 auto;background:linear-gradient(#3A3F45,#2A2E33)}
+  .il-a .foot{display:block;width:40%;height:6px;margin:0 auto;border-radius:3px 3px 1px 1px;background:#2A2E33}
+  .il-a .phn{left:0;bottom:0;width:38%}
+  .il-a .phn img{display:block;width:100%;padding:4px;background:#111;border-radius:14px;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+  .il-a .phn figcaption{color:#08756C}
+  .ilb{flex:none;position:relative;width:calc(100% + 8px);margin:18px -4px 18px;aspect-ratio:335/330}
+  .ilb figure{position:absolute;margin:0;background:#fff;border-radius:4px;overflow:hidden}
+  .ilb figure img{display:block;width:100%}
+  .ilb figcaption{padding:6px 10px;font-size:12px;font-weight:700}
+  .ilb .src{left:0;top:0;width:84%;box-shadow:0 0 0 1px #D0D5DB,0 10px 24px -14px rgba(0,0,0,.35)}
+  .ilb .src figcaption{background:#F1F3F5;color:#5F666D}
+  .ilb .dst{right:0;bottom:0;width:80%;box-shadow:0 0 0 2px #0AB4AD,0 16px 32px -12px rgba(8,117,108,.5)}
+  .ilb .dst figcaption{background:#0AB4AD;color:#fff}
   .st li{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding-bottom:28px}
-  .st .th{order:2;width:100%;aspect-ratio:16/11;border-radius:12px;overflow:hidden;background:#F1F3F5;box-shadow:0 0 0 1px #E3E6EA}
-  .st .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .st .th{order:2;display:block}
+  .st .th img{display:block;width:100%;height:auto}
+  .st .th.ph{width:62%;align-self:center;padding:4px;background:#111;border-radius:16px;box-shadow:0 12px 26px -12px rgba(0,0,0,.45)}
+  .st .th.ph img{border-radius:12px}
+  .st .th.pc{width:calc(100% + 8px);margin:0 -4px;padding:6px 6px 12px;background:#1F2328;border-radius:6px;box-shadow:0 12px 26px -12px rgba(0,0,0,.45)}
+  .st .th.pc img{border-radius:2px}
   .st li:not(:last-child):after{display:none}
   .st small{letter-spacing:.02em}
   /* 시안 특징 */
@@ -120,9 +125,8 @@
         <h2 class="mc">거래명세표는 <em>찰칵!</em><br>입고장은 <em>척척!</em></h2>
         <p class="sc">사진 하나로 입고장 초안이 순식간에 작성됩니다!</p>
         <div class="il il-a" aria-hidden="true">
-          <figure class="phn"><img src="guide/step-1.jpg" alt=""></figure>
-          <span class="ar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          <figure class="drf"><figcaption>입고장 초안</figcaption><img src="guide/hero-draft.jpg" alt=""></figure>
+          <figure class="mon"><span class="scr"><img src="guide/step-3.jpg" alt=""></span><i class="neck"></i><i class="foot"></i><figcaption>굿팜 3.0 · AI 입고장 초안</figcaption></figure>
+          <figure class="phn"><img src="guide/step-1.jpg" alt=""><figcaption>약사님용앱 · 촬영</figcaption></figure>
         </div>
         <p class="bn">이제 하나씩 입력하는 수기 입력은 그만! AI가 자동으로 초안을 작성해 드립니다.</p>
       </div>
@@ -146,9 +150,8 @@
         <h2 class="mc">입고장 입력,<br>이제 <em>AI가 먼저!</em></h2>
         <p class="sc">거래명세표를 촬영하면 AI가 품목 · 수량 · 금액을 읽어 입고장 초안을 작성합니다.</p>
         <div class="ilb" aria-hidden="true">
-          <figure class="src"><img src="guide/hero-statement.jpg" alt=""><figcaption>거래명세표 사진</figcaption></figure>
-          <span class="ai"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>AI</span>
-          <figure class="dst"><div class="card"><div class="dh">입고장 초안</div><div class="ch"><span>품목</span><span>수량</span></div><ul><li><span>다비듀오정</span><b>10</b></li><li><span>로미젯정</span><b>3</b></li><li><span>박카스디</span><b>5</b></li></ul></div><figcaption>AI 입고장 초안</figcaption></figure>
+          <figure class="src"><figcaption>거래명세표 사진</figcaption><img src="guide/hero-statement.jpg" alt=""></figure>
+          <figure class="dst"><figcaption>AI 입고장 초안</figcaption><img src="guide/hero-draft-head.jpg" alt=""><img src="guide/hero-draft-rows.jpg" alt=""></figure>
         </div>
         <p class="bn">번거로운 수기 입력을 줄여 보세요.<span class="bs">굿팜 3.0에서 원본과 비교해 확인 후 반영합니다.</span></p>
       </div>
@@ -156,7 +159,7 @@
     </div>
     <div class="nt"><h3>특징</h3><dl>
       <dt>선정 이유</dt><dd>명세표 사진 → 입고장 초안 전후 비교로 '무엇이 편해지는지'를 사용 전에 예상할 수 있습니다. 카피는 약사가 할 일(촬영)과 AI가 하는 일(초안)을 바로 나눠 보여 주고, 반영은 굿팜 3.0에서 한다는 기대치를 함께 둡니다.</dd>
-      <dt>바뀐 점</dt><dd>메인 '입고장 입력, 이제 AI가 먼저!' · 서브 카피 교체, 그림은 거래명세표 사진 → 글자가 큰 입고장 초안으로 단순화(빨간 강조 제거), 혜택은 크게 · 검수 안내는 작게.</dd></dl></div>
+      <dt>바뀐 점</dt><dd>메인 '입고장 입력, 이제 AI가 먼저!' · 서브 카피 교체, 그림은 실제 화면 캡처 — 거래명세표 사진 위에 AI 입고장 초안 표를 크게 겹침(빨간 강조 없는 줄만), 혜택은 크게 · 검수 안내는 작게.</dd></dl></div>
   </div>
 
   <!-- ============ C안 — 업무 편의 중심 ============ -->
@@ -171,11 +174,11 @@
         <h2 class="mc">번거로운 입고장 작성,<br>이제 <em>사진 하나로</em> 손쉽게!</h2>
         <p class="sc">하나씩 입력하던 품목 · 수량 · 금액을 AI가 먼저 정리합니다.</p>
         <ol class="st">
-          <li><span class="th"><img src="guide/step-1.jpg" alt="" style="object-position:50% 40%"></span>
+          <li><span class="th ph"><img src="guide/step-1.jpg" alt=""></span>
             <span class="tx"><small>STEP 1 · 약사님용앱</small><b>거래명세표 촬영</b><span>명세표를 찍어 올립니다.</span></span></li>
-          <li><span class="th"><img src="guide/hero-draft.jpg" alt="" style="object-position:70% 50%"></span>
+          <li><span class="th ph"><img src="guide/step-2.jpg" alt=""></span>
             <span class="tx"><small>STEP 2 · AI</small><b>입고장 초안 작성</b><span>AI가 품목 · 수량 · 금액을 읽어 초안을 만듭니다.</span></span></li>
-          <li><span class="th pc"><img src="guide/hero-pc.jpg" alt="" style="object-position:0 0"></span>
+          <li><span class="th pc"><img src="guide/step-3.jpg" alt=""></span>
             <span class="tx"><small>STEP 3 · 굿팜 3.0</small><b>검수 · 반영</b><span>원본과 비교해 확인한 뒤 반영합니다.</span></span></li>
         </ol>
       </div>
