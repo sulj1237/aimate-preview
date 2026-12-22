@@ -152,20 +152,22 @@
   .sz.pic{margin-top:8px}
   /* E안 — 3D 이미지 · 한 화면 (앱 기준: 헤더 52 · 좌우 20 · 메인 28/800 · 서브 17 · 강조 #08756C · 버튼 54/10) */
   .ep .hdl i:first-child{grid-column:1;grid-row:1} .ep .hdl i:last-child{grid-row:1}
-  .ep .ct{align-items:center;text-align:center;padding-top:20px}
-  .ep .ct .gp-beta{align-self:center;margin-bottom:12px}
+  .ep .ct{align-items:stretch;text-align:left;padding-top:20px}
+  .ep .ct .gp-beta{align-self:flex-start;margin-bottom:10px}
+  .ep .mc{font-size:24px;line-height:1.35}
+  .ep .sc{font-size:16px;line-height:1.55}
   .ep .mc em{background:none;padding:0}
-  .ep .sc{margin-top:12px}
-  .ep .ehero{flex:none;display:block;width:min(84%,288px);height:auto;margin:12px 0 0}
-  .ebx{flex:none;align-self:stretch;margin:8px 0 0;padding:14px 16px;border-radius:12px;background:#E6F7F6;font-size:15px;line-height:1.5;color:#33383E;word-break:keep-all}
-  .ebx b{display:block;margin-top:2px;font-size:17px;font-weight:700;color:#1F2328} .ebx em{font-style:normal;color:#08756C}
-  .egd{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:4px 0 0;padding:0 8px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#08756C;cursor:pointer}
+  .ep .sc{margin-top:8px}
+  .ep .ehero{flex:none;display:block;width:min(80%,272px);height:auto;margin:12px auto 0}
+  .ebx{flex:none;align-self:stretch;margin:8px 0 0;padding:14px 16px;border-radius:12px;background:#E6F7F6;font-size:14px;line-height:1.5;color:#33383E;word-break:keep-all}
+  .ebx b{display:block;margin-top:2px;font-size:16px;font-weight:700;color:#1F2328} .ebx em{font-style:normal;color:#08756C}
+  .egd{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:2px;min-height:48px;margin:12px 0 0;padding:0 16px;border:1px solid #0AB4AD;border-radius:10px;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#08756C;cursor:pointer}
   .ecf{flex:none;align-self:stretch;margin:12px 0 0;padding:16px 0 0;border-top:1px solid #F1F3F5;text-align:left}
   .ecf h3{margin:0 0 8px;font-size:15px;font-weight:700;color:#1F2328}
   .ecf ul{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.55;color:#495057;word-break:keep-all} .ecf li+li{margin-top:4px}
   .elk{flex:none;display:flex;justify-content:center;margin:8px 0 0}
   .elk button{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 8px;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:#6F767D;cursor:pointer}
-  body.s320 .ep .ehero{width:min(76%,230px)}
+  body.s320 .ep .ehero{width:min(76%,230px)} body.s320 .ep .mc{font-size:22px} body.s320 .ep .sc{font-size:15px}
   /* D안 일러스트 */
   .ild{flex:none;position:relative;margin:22px 0 20px;height:262px}
   .ild .blob{position:absolute;inset:0 -10%;border-radius:50%;background:radial-gradient(closest-side,#D6F4F1,rgba(214,244,241,0))}
@@ -389,9 +391,9 @@
       <div class="ct">
         <span class="gp-beta">시범 운영</span>
         <h2 class="mc">거래명세표만 찍으면<br><em>입고장 초안</em>이 자동으로</h2>
-        <p class="sc">복잡한 입력 없이, 거래명세표를 촬영해<br>굿팜 3.0에 입고장 초안을 등록하세요.</p>
+        <p class="sc">복잡한 입력 없이, 거래명세표를 촬영해 굿팜 3.0에 입고장 초안을 등록하세요.</p>
         <img class="ehero" src="guide/e-hero-scan.webp" alt="" width="640" height="640">
-        <p class="ebx">촬영한 내용은<br><b><em>굿팜 3.0</em>에 입고장 초안으로 등록됩니다.</b></p>
+        <p class="ebx">촬영한 내용은<b><em>굿팜 3.0</em>에 입고장 초안으로 등록됩니다.</b></p>
         <button class="egd">이용 방법 보러 가기<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
         <div class="ecf"><h3>이용 전 확인해 주세요</h3><ul>
           <li>AI가 작성한 초안은 원본과 비교해 확인한 뒤 반영해 주세요.</li>
@@ -404,7 +406,7 @@
     <div class="nt"><h3>특징</h3><dl>
       <dt>구성</dt><dd>3D 이미지(손으로 거래명세표 촬영) + 핵심 안내 + 이용 전 확인 + 이미지 이용 동의를 한 화면에 담았습니다. [동의하고 이용하기]로 바로 스캐너.</dd>
       <dt>이용 방법</dt><dd>안내 상자 바로 아래 [이용 방법 보러 가기]로 기존 이용 안내(촬영 · AI 작성 · 확인 반영 · 버전 확인)를 따로 봅니다.</dd>
-      <dt>디자인 기준</dt><dd>앱 화면과 같은 헤더([←] + 제목) · 좌우 20 · 메인 28 · 서브 17 · 강조 색 · 안내 상자(옅은 청록, 모서리 12) · 하단 버튼 54. 링크는 누르기 쉽게 높이 44.</dd>
+      <dt>디자인 기준</dt><dd>앱 화면과 같은 헤더([←] + 제목) · 좌우 20 · 왼쪽 정렬 · 메인 24 · 서브 16 · 강조 색 · 안내 상자(옅은 청록, 모서리 12) · [이용 방법 보러 가기]는 보조 버튼(테두리, 높이 48) · 하단 버튼 54.</dd>
       <dt>약점</dt><dd>지금 흐름(이용 안내 5페이지 → 동의 모달)이 한 화면으로 바뀌어, 정하면 흐름도 · 정책서 · 스토리보드를 함께 바꿔야 합니다. 글이 많아 작은 화면은 스크롤합니다.</dd></dl></div>
   </div>
 </div>
