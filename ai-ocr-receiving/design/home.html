@@ -107,16 +107,21 @@
   .gd-mc{flex:none;margin:0;font-size:28px;line-height:1.32;font-weight:800;letter-spacing:-0.04em;color:#1F2328;word-break:keep-all}
   .gd-mc em{font-style:normal;color:#08756C}
   .gd-sc{flex:none;margin:12px 0 0;font-size:17px;line-height:1.55;color:#33383E;word-break:keep-all}
-  .gd-il{flex:none;position:relative;width:100%;max-width:335px;aspect-ratio:335/300;margin:18px auto 0}
-  .gd-il figure{position:absolute;margin:0;border-radius:10px;overflow:hidden;background:#fff}
-  .gd-il img{display:block;width:100%}
-  .gd-il .src{left:0;top:0;width:70%;box-shadow:0 0 0 1px #DEE2E6,0 8px 20px -14px rgba(0,0,0,.35)}
-  .gd-il .src figcaption{padding:6px 10px;background:#F1F3F5;font-size:12px;font-weight:600;color:#5F666D}
-  .gd-il .dst{right:0;bottom:0;width:72%;box-shadow:0 0 0 2px #0AB4AD,0 14px 28px -12px rgba(8,117,108,.45)}
-  .gd-il .dst figcaption{padding:6px 10px;background:#0AB4AD;font-size:12px;font-weight:700;color:#fff}
-  .gd-il .ai{position:absolute;right:4%;top:16%;display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:99px;background:#08756C;color:#fff;font-size:13px;font-weight:800}
-  .gd-bn{flex:none;margin:16px 0 8px;padding:14px 16px;border-radius:12px;background:#E6F7F6;font-size:16px;line-height:1.5;font-weight:600;color:#08756C;word-break:keep-all}
-  .gd-bn span{display:block;margin-top:4px;font-size:14px;font-weight:500;color:#33383E}
+  .gd-il{display:flex;align-items:center;gap:8px;width:100%;margin:18px 0 0}
+  .gd-il figure{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;gap:8px}
+  .gd-il .src img{display:block;width:100%;aspect-ratio:420/375;object-fit:cover;object-position:top;border-radius:10px;box-shadow:0 0 0 1px #DEE2E6}
+  .gd-il .card{border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #0AB4AD}
+  .gd-il .dh{padding:7px 10px;background:#0AB4AD;color:#fff;font-size:13px;font-weight:700}
+  .gd-il .ch{display:flex;justify-content:space-between;padding:6px 10px 2px;font-size:11px;font-weight:600;color:#5F666D}
+  .gd-il ul{margin:0;padding:0;list-style:none}
+  .gd-il li{display:flex;justify-content:space-between;gap:6px;padding:6px 10px;border-top:1px solid #F1F3F5;font-size:14px;line-height:1.3;color:#1F2328;white-space:nowrap}
+  .gd-il li b{font-weight:700}
+  .gd-il figcaption{text-align:center;font-size:13px;font-weight:600;color:#5F666D}
+  .gd-il .dst figcaption{color:#08756C}
+  .gd-il .ai{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:24px;font-size:12px;font-weight:800;color:#08756C}
+  .gd-il .ai i{width:30px;height:30px;border-radius:99px;background:#E6F7F6;display:grid;place-items:center}
+  .gd-bn{flex:none;margin:18px 0 8px;padding:14px 16px;border-radius:12px;background:#E6F7F6;font-size:17px;line-height:1.45;font-weight:700;color:#08756C;word-break:keep-all}
+  .gd-bn span{display:block;margin-top:6px;font-size:14px;font-weight:500;color:#495057}
   /* 5페이지 — 버전 확인 */
   .gd-k{margin:20px 0 12px;font-size:16px;line-height:1.45;font-weight:600;color:#1F2328;word-break:keep-all}
   .gd-c{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}
@@ -229,14 +234,14 @@
       <div class="gd-p" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <section class="gd-s gd-hero">
         <span class="gp-beta">시범 운영</span>
-        <h2 class="gd-mc">사진만 찍으세요.<br>입고장은 <em>AI가 먼저!</em></h2>
-        <p class="gd-sc">거래명세표의 품목 · 수량 · 금액을 읽어 입고장 초안을 작성합니다.</p>
+        <h2 class="gd-mc">입고장 입력,<br>이제 <em>AI가 먼저!</em></h2>
+        <p class="gd-sc">거래명세표를 촬영하면 AI가 품목 · 수량 · 금액을 읽어 입고장 초안을 작성합니다.</p>
         <div class="gd-il" aria-hidden="true">
-          <figure class="src"><figcaption>기존 거래명세표</figcaption><img src="guide/hero-statement.jpg" alt=""></figure>
-          <span class="ai">AI<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          <figure class="dst"><figcaption>AI가 작성한 초안</figcaption><img src="guide/hero-draft.jpg" alt=""></figure>
+          <figure class="src"><img src="guide/hero-statement.jpg" alt=""><figcaption>거래명세표 사진</figcaption></figure>
+          <span class="ai"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>AI</span>
+          <figure class="dst"><div class="card"><div class="dh">입고장 초안</div><div class="ch"><span>품목</span><span>수량</span></div><ul><li><span>다비듀오정</span><b>10</b></li><li><span>로미젯정</span><b>3</b></li><li><span>박카스디</span><b>5</b></li></ul></div><figcaption>AI 입고장 초안</figcaption></figure>
         </div>
-        <p class="gd-bn">번거로운 수기 입력을 줄여 보세요.<span>굿팜 3.0에서 원본과 비교해 확인한 뒤 반영합니다.</span></p>
+        <p class="gd-bn">번거로운 수기 입력을 줄여 보세요.<span>굿팜 3.0에서 원본과 비교해 확인 후 반영합니다.</span></p>
       </section>
       <section class="gd-s">
         <h3 class="gd-t"><em>1</em>거래명세표 촬영</h3>
