@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>홈 · AI 입고장 작성 진입</title>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet" />
-<link href="ds.css" rel="stylesheet" />
+<link href="../../pharmacist-product-scan/design/ds.css" rel="stylesheet" />
 <link href="beta-badge.css" rel="stylesheet" />
 <style>
   /* 실제 약사님용앱 홈(2026-12-18 캡처) 기준 */
@@ -56,6 +56,19 @@
   .bmodal.bag .bnote{margin:10px 0 16px;font-size:12.5px;line-height:1.5;color:#5F666D;word-break:keep-all}
   .bmodal .bgr{border:0;background:#F1F3F5;color:#495057}
   .bmodal.bag .bok{flex:2}
+  /* 동의 모달 — 상세 안내 링크 · 상세 화면(APP-01-015) */
+  .bmodal.bag .bdesc{margin:0 0 6px}
+  .bmodal.bag .blink{display:inline-flex;align-items:center;gap:2px;margin:0;padding:6px 0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#5F666D;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .bmodal.bag .bb{margin-top:18px}
+  #agreeInfo{z-index:32}
+  .ai-back{grid-column:1}
+  .ai-body{flex:1;min-height:0;overflow-y:auto;padding:16px 20px}
+  .ai-body .btab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.5;color:#495057;word-break:keep-all}
+  .ai-body .btab th,.ai-body .btab td{border:1px solid #E9ECEF;padding:9px 7px;text-align:left;vertical-align:top}
+  .ai-body .btab th{background:#F7F8F9;color:#33383E;font-weight:600}
+  .ai-body .btab td span{display:block}
+  .ai-body .btab td span+span{margin-top:2px}
+  .ai-body .bnote{margin:10px 0 0;font-size:13px;line-height:1.55;color:#5F666D;word-break:keep-all}
   /* 이용 안내 — 전체 화면 4단계(정책서 §17) */
   .guide{position:absolute;inset:0;z-index:30;background:#fff;display:none;flex-direction:column}
   .guide.on{display:flex}
@@ -223,15 +236,27 @@
       </section>
       <div class="gd-b"><button id="gdNext" onclick="gdNext()">다음</button></div>
     </div>
-    <!-- 이미지 이용 동의 — 이용 안내 마지막 단계에서 [시작하기]. 앱 기존 동의 모달 모양, [동의하고 시작하기]로 동의 -->
+    <!-- 이미지 이용 동의 — 이용 안내 마지막 단계에서 [시작하기]. 핵심 한 문장 + [이미지 이용 및 보관 안내](APP-01-015) + [동의하고 시작하기] -->
     <div class="bmask" id="agreeAsk"><div class="bmodal bag" role="dialog" aria-modal="true">
-      <h3 class="bt bl">이미지 이용 동의</h3>
-      <p class="bdesc">AI 입고장 작성은 거래명세표 사진의 글자를 읽어, AI가 품목 · 수량 · 금액을 입고장으로 정리해 주는 기능입니다.</p>
-      <table class="btab"><colgroup><col style="width:27%"><col style="width:29%"><col></colgroup><thead><tr><th>수집 항목</th><th>수집 목적</th><th>보관 기간</th></tr></thead>
-        <tbody><tr><td>거래명세표 사진</td><td>AI 입고장 작성, 원본 확인</td><td><span>검수 전 최대 90일</span><span>수정 후 반영 1년</span><span>수정 없이 반영하면 삭제</span></td></tr></tbody></table>
-      <p class="bnote">* 개인정보를 제외한 데이터만 AI 정확도 개선에 활용하며, 원본 사진은 학습에 사용하지 않습니다.</p>
+      <h3 class="bt bl">거래명세표 이미지 이용 안내</h3>
+      <p class="bdesc">거래명세표 사진은 AI 입고장 작성과 원본 확인을 위해 보관합니다.</p>
+      <button class="blink" onclick="agreeInfo(1)">이미지 이용 및 보관 안내<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="bb"><button class="bgr" onclick="agreeClose()">취소</button><button class="bok" onclick="betaOk()">동의하고 시작하기</button></div>
     </div></div>
+    <!-- 이미지 이용 및 보관 안내 (APP-01-015) — 동의 모달의 [이미지 이용 및 보관 안내]. [←]로 동의 모달로 돌아간다 -->
+    <div class="guide" id="agreeInfo" role="dialog" aria-modal="true" aria-label="이미지 이용 및 보관 안내">
+      <div class="statusbar"><span class="num">10:57</span></div>
+      <div class="gd-h">
+        <button class="ai-back" aria-label="이전" onclick="agreeInfo(0)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <b>이미지 이용 및 보관 안내</b>
+      </div>
+      <div class="ai-body">
+        <table class="btab"><colgroup><col style="width:27%"><col style="width:29%"><col></colgroup><thead><tr><th>수집 항목</th><th>수집 목적</th><th>보관 기간</th></tr></thead>
+          <tbody><tr><td>거래명세표 사진</td><td>AI 입고장 작성, 원본 확인</td><td><span>검수 전 최대 90일</span><span>수정 후 반영 1년</span><span>수정 없이 반영하면 삭제</span></td></tr></tbody></table>
+        <p class="bnote">* 개인정보를 제외한 데이터만 AI 정확도 개선에 활용하며, 원본 사진은 학습에 사용하지 않습니다.</p>
+        <p class="bnote">* 동의하지 않을 수 있으며, 동의해야 AI 입고장 작성을 이용할 수 있습니다.</p>
+      </div>
+    </div>
   </div>
 </div>
 <script>
@@ -247,12 +272,14 @@ function gdClose(){ if(GDR&&parent!==window){ parent.postMessage('guide-close','
 function betaOpen(){ try{ if(localStorage.getItem(BK)){ alertScan(); return; } }catch(e){} gdShow(0); }
 function agreeOpen(){ $m('agreeAsk').classList.add('on'); }
 function agreeClose(){ $m('agreeAsk').classList.remove('on'); }
+function agreeInfo(on){ $m('agreeInfo').classList.toggle('on',!!on); }
 function betaOk(){ try{ localStorage.setItem(BK,'1'); }catch(e){} $m('agreeAsk').classList.remove('on'); $m('guide').classList.remove('on'); alertScan(); }
 var SBG={'APP-01-008':0,'APP-01-011':1,'APP-01-012':2,'APP-01-013':3,'APP-01-010':3,'APP-01-014':3}, sbm=(/[?&]sb=([\w-]+)/.exec(location.search)||[])[1];
 if(sbm==='APP-01-014'||/[?&]guide=1/.test(location.search)) GDR=true;
 if(/[?&]guide=1/.test(location.search)) gdShow(0);
 if(sbm in SBG) gdShow(SBG[sbm]);
 if(sbm==='APP-01-010') agreeOpen();
+if(sbm==='APP-01-015'){ gdShow(3); agreeOpen(); agreeInfo(1); }
 function alertScan(){ var t=document.getElementById('hToast'); if(!t){ t=document.createElement('div'); t.id='hToast'; t.style.cssText='position:absolute;left:20px;right:20px;bottom:96px;z-index:31;background:rgba(33,37,41,.92);color:#fff;font-size:13px;border-radius:10px;padding:12px 14px;text-align:center'; document.querySelector('.device').appendChild(t); } t.textContent='문서 스캐너가 열립니다'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){ t.style.display='none'; },1500); }
 /* 스토리보드(?sb=)로 열면 AI 입고장 작성 카드가 보이게 아래로 내려 둔다 */
 if(/[?&]sb=/.test(location.search)){ var go=function(){ var t=document.querySelector('.ai-in'), s=t&&t.closest('.scroll'); if(s) s.scrollTop=t.getBoundingClientRect().top-s.getBoundingClientRect().top+s.scrollTop-170; };
