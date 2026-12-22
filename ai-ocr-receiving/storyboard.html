@@ -162,7 +162,7 @@ var APP=[
  marks:['#agreeAsk .bt','#agreeAsk .bdesc','#agreeAsk .blink','#agreeAsk .bgr','#agreeAsk .bok'],
  d:[['제목',"<q>거래명세표 이미지 이용 안내</q> — 앱 기존 동의 모달(타인 처방전 정보 수신)과 같은 모양."],
     ['핵심 안내','<q>거래명세표 사진은 AI 입고장 작성과 원본 확인을 위해 보관합니다.</q>'],
-    ['[이미지 이용 및 보관 안내]','수집 항목 · 목적 · 보관 기간을 전체 화면(APP-01-015)으로 연다.'],
+    ['[이미지 이용 및 보관 안내]','연한 회색 글자 링크(＞). 수집 항목 · 목적 · 보관 기간을 전체 화면(APP-01-015)으로 연다.'],
     ['[취소]','이용 안내 5페이지(APP-01-013)로 돌아간다.'],
     ['[동의하고 시작하기]','동의를 기록하고 문서 스캐너(APP-01-002)를 연다.']],
  nx:'[이미지 이용 및 보관 안내] → APP-01-015 · [취소] → APP-01-013 · [동의하고 시작하기] → APP-01-002',
@@ -1043,7 +1043,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261222q';
+var SBV='20261222r';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
