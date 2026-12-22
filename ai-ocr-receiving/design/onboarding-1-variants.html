@@ -150,23 +150,22 @@
   .st .xth{order:2;display:flex;justify-content:center;align-items:center;padding:16px 12px;border-radius:12px;background:#F1FAF9}
   .st .xth .xlf{width:44%} .st .xth .xcd{width:72%} .st .xth .xmn{width:82%}
   .sz.pic{margin-top:8px}
-  /* E안 — 3D 일러스트 · 한 화면 */
-  .ep .hdl b{visibility:hidden} .ep .hdl i:first-child{grid-column:1;grid-row:1} .ep .hdl i:last-child{grid-row:1}
-  .ep .ct .gp-beta{align-self:center}
-  .ep .ct{align-items:center;text-align:center}
-  .ep .mc{font-size:27px;line-height:1.3}
-  .ep .mc em{background:none;padding:0;color:#0A9A94}
-  .ep .sc{color:#495057}
-  .ep .e3d{flex:none;display:block;width:88%;height:auto;margin:16px 0 6px}
-  .ebx{flex:none;align-self:stretch;margin:4px 0 0;padding:14px 12px;border-radius:14px;background:#EAF8F6;font-size:15px;line-height:1.5;color:#33383E}
-  .ebx b{font-size:16px;font-weight:800;color:#1F2328} .ebx em{font-style:normal;color:#08756C}
-  .ecf{flex:none;align-self:stretch;margin:18px 0 0;text-align:left}
-  .ecf h3{margin:0 0 6px;font-size:15px;font-weight:800;color:#33383E}
-  .ecf ul{margin:0;padding:0 0 0 18px;font-size:13.5px;line-height:1.55;color:#495057} .ecf li+li{margin-top:3px}
-  .egd{flex:none;display:inline-flex;align-items:center;gap:2px;margin:10px 0 0;padding:8px 16px;border:1px solid #BFE9E5;border-radius:99px;background:#fff;font:inherit;font-size:14.5px;font-weight:700;color:#08756C;cursor:pointer}
-  .elk{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px 0 4px}
-  .elk button{display:inline-flex;align-items:center;gap:2px;padding:7px 4px;border:0;background:none;font:inherit;font-size:14.5px;font-weight:700;color:#08756C;cursor:pointer}
-  .elk button.g{font-size:13.5px;font-weight:500;color:#6F767D}
+  /* E안 — 3D 이미지 · 한 화면 (앱 기준: 헤더 52 · 좌우 20 · 메인 28/800 · 서브 17 · 강조 #08756C · 버튼 54/10) */
+  .ep .hdl i:first-child{grid-column:1;grid-row:1} .ep .hdl i:last-child{grid-row:1}
+  .ep .ct{align-items:center;text-align:center;padding-top:20px}
+  .ep .ct .gp-beta{align-self:center;margin-bottom:12px}
+  .ep .mc em{background:none;padding:0}
+  .ep .sc{margin-top:12px}
+  .ep .ehero{flex:none;display:block;width:min(84%,288px);height:auto;margin:12px 0 0}
+  .ebx{flex:none;align-self:stretch;margin:8px 0 0;padding:14px 16px;border-radius:12px;background:#E6F7F6;font-size:15px;line-height:1.5;color:#33383E;word-break:keep-all}
+  .ebx b{display:block;margin-top:2px;font-size:17px;font-weight:700;color:#1F2328} .ebx em{font-style:normal;color:#08756C}
+  .egd{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:4px 0 0;padding:0 8px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#08756C;cursor:pointer}
+  .ecf{flex:none;align-self:stretch;margin:12px 0 0;padding:16px 0 0;border-top:1px solid #F1F3F5;text-align:left}
+  .ecf h3{margin:0 0 8px;font-size:15px;font-weight:700;color:#1F2328}
+  .ecf ul{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.55;color:#495057;word-break:keep-all} .ecf li+li{margin-top:4px}
+  .elk{flex:none;display:flex;justify-content:center;margin:8px 0 0}
+  .elk button{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 8px;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:#6F767D;cursor:pointer}
+  body.s320 .ep .ehero{width:min(76%,230px)}
   /* D안 일러스트 */
   .ild{flex:none;position:relative;margin:22px 0 20px;height:262px}
   .ild .blob{position:absolute;inset:0 -10%;border-radius:50%;background:radial-gradient(closest-side,#D6F4F1,rgba(214,244,241,0))}
@@ -383,60 +382,15 @@
   </div>
   <!-- ============ E안 — 3D 일러스트 · 한 페이지 안내 + 동의 ============ -->
   <div class="col">
-    <div class="lbl"><b>E안</b><span>3D 일러스트 · 안내와 동의를 한 화면에</span></div>
+    <div class="lbl"><b>E안</b><span>3D 이미지 · 안내와 동의를 한 화면에</span></div>
     <div class="phone ep">
       <div class="sb">10:57</div>
-      <div class="hd hdl"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></i><b></b><i></i></div>
+      <div class="hd hdl"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></i><b>AI 입고장 작성</b><i></i></div>
       <div class="ct">
         <span class="gp-beta">시범 운영</span>
         <h2 class="mc">거래명세표만 찍으면<br><em>입고장 초안</em>이 자동으로</h2>
         <p class="sc">복잡한 입력 없이, 거래명세표를 촬영해<br>굿팜 3.0에 입고장 초안을 등록하세요.</p>
-        <svg class="e3d" viewBox="0 0 300 250" aria-hidden="true">
-            <defs>
-              <linearGradient id="eBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B646E"/><stop offset=".5" stop-color="#363C43"/><stop offset="1" stop-color="#1E2227"/></linearGradient>
-              <linearGradient id="eRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#D5DADF"/><stop offset="1" stop-color="#AEB5BC"/></linearGradient>
-              <linearGradient id="eScr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A525B"/><stop offset="1" stop-color="#2E3339"/></linearGradient>
-              <linearGradient id="ePaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E8EC"/></linearGradient>
-              <linearGradient id="eSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3CF"/><stop offset=".6" stop-color="#F9C6A4"/><stop offset="1" stop-color="#EFA885"/></linearGradient>
-              <linearGradient id="eSleeve" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9F0EA"/><stop offset="1" stop-color="#6FD3CA"/></linearGradient>
-              <linearGradient id="eY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE07A"/><stop offset="1" stop-color="#FFB800"/></linearGradient>
-              <radialGradient id="eBtn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D3D8DD"/></radialGradient>
-              <radialGradient id="eFloor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0AB4AD" stop-opacity=".18"/><stop offset="1" stop-color="#0AB4AD" stop-opacity="0"/></radialGradient>
-              <filter id="eSh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="4" dy="10" stdDeviation="8" flood-color="#0B3B38" flood-opacity=".28"/></filter>
-            </defs>
-            <ellipse cx="160" cy="232" rx="118" ry="14" fill="url(#eFloor)"/>
-            <!-- 뒤 종이 -->
-            <g transform="rotate(7 215 110)" filter="url(#eSh)">
-              <rect x="178" y="48" width="84" height="120" rx="8" fill="url(#ePaper)"/>
-              <rect x="190" y="64" width="50" height="6" rx="3" fill="#DCE1E6"/><rect x="190" y="78" width="58" height="5" rx="2.5" fill="#E6EAEE"/><rect x="190" y="90" width="44" height="5" rx="2.5" fill="#E6EAEE"/><rect x="190" y="102" width="56" height="5" rx="2.5" fill="#E6EAEE"/><rect x="190" y="114" width="40" height="5" rx="2.5" fill="#E6EAEE"/><rect x="190" y="126" width="52" height="5" rx="2.5" fill="#E6EAEE"/>
-            </g>
-            <!-- 손바닥(휴대폰 뒤) -->
-            <path d="M44 250 C52 222 64 204 84 196 L112 190 L118 250 Z" fill="url(#eSleeve)"/>
-            <path d="M80 204 C74 178 84 150 104 140 C116 134 126 140 128 152 L132 214 C120 232 96 232 80 204 Z" fill="url(#eSkin)"/>
-            <!-- 휴대폰 -->
-            <g transform="rotate(-6 160 120)" filter="url(#eSh)">
-              <rect x="102" y="18" width="118" height="208" rx="26" fill="url(#eRim)"/>
-              <rect x="107" y="23" width="108" height="198" rx="22" fill="url(#eBody)"/>
-              <rect x="113" y="29" width="96" height="186" rx="17" fill="url(#eScr)"/>
-              <rect x="142" y="31" width="38" height="10" rx="5" fill="#1B1F23"/>
-              <rect x="129" y="62" width="64" height="92" rx="5" fill="#F8F9FA"/>
-              <text x="161" y="80" font-size="10" font-weight="800" fill="#33383E" text-anchor="middle" font-family="Pretendard,sans-serif">거래명세표</text>
-              <rect x="136" y="88" width="50" height="54" rx="3" fill="#E7EBEF"/>
-              <path d="M136 101h50M136 114h50M136 127h50M153 88v54M170 88v54" stroke="#FFFFFF" stroke-width="2"/>
-              <path d="M121 66v-12h12M201 66v-12h-12M121 150v12h12M201 150v12h-12" fill="none" stroke="#F1F3F5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="161" cy="192" r="14" fill="url(#eBtn)" stroke="#9AA2AA" stroke-width="2"/>
-              <path d="M112 34c-1 30-1 120 0 170" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="3" stroke-linecap="round"/>
-            </g>
-            <!-- 손가락(휴대폰 오른쪽) -->
-            <g fill="url(#eSkin)"><rect x="208" y="118" width="22" height="16" rx="8"/><rect x="210" y="138" width="22" height="16" rx="8"/><rect x="209" y="158" width="20" height="15" rx="7.5"/><rect x="206" y="177" width="18" height="14" rx="7"/></g>
-            <g stroke="#FFFFFF" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><path d="M216 122h8M218 142h8M216 162h7M213 181h6"/></g>
-            <!-- 엄지 -->
-            <path d="M96 186 C92 160 100 140 114 132 C124 127 130 134 128 146 L122 190 C114 200 100 198 96 186 Z" fill="url(#eSkin)"/>
-            <path d="M104 152 C106 142 112 136 118 135" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="3" stroke-linecap="round" fill="none"/>
-            <!-- 반짝임 -->
-            <g stroke="url(#eY)" stroke-width="7" stroke-linecap="round"><path d="M226 10l6 14M250 22l-12 8M258 44l-15 0"/></g>
-            <g stroke="#8FE0D8" stroke-width="7" stroke-linecap="round"><path d="M58 84l16 10M50 108l18 -2"/></g>
-          </svg>
+        <img class="ehero" src="guide/e-hero-scan.webp" alt="" width="640" height="640">
         <p class="ebx">촬영한 내용은<br><b><em>굿팜 3.0</em>에 입고장 초안으로 등록됩니다.</b></p>
         <button class="egd">이용 방법 보러 가기<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
         <div class="ecf"><h3>이용 전 확인해 주세요</h3><ul>
@@ -448,8 +402,9 @@
       <div class="bt"><button>동의하고 이용하기</button></div>
     </div>
     <div class="nt"><h3>특징</h3><dl>
-      <dt>구성</dt><dd>3D 느낌 일러스트(손으로 거래명세표 촬영) + 핵심 안내 + 이용 전 확인 + 이미지 이용 동의를 한 화면에 담았습니다. [동의하고 이용하기]로 바로 스캐너.</dd>
+      <dt>구성</dt><dd>3D 이미지(손으로 거래명세표 촬영) + 핵심 안내 + 이용 전 확인 + 이미지 이용 동의를 한 화면에 담았습니다. [동의하고 이용하기]로 바로 스캐너.</dd>
       <dt>이용 방법</dt><dd>안내 상자 바로 아래 [이용 방법 보러 가기]로 기존 이용 안내(촬영 · AI 작성 · 확인 반영 · 버전 확인)를 따로 봅니다.</dd>
+      <dt>디자인 기준</dt><dd>앱 화면과 같은 헤더([←] + 제목) · 좌우 20 · 메인 28 · 서브 17 · 강조 색 · 안내 상자(옅은 청록, 모서리 12) · 하단 버튼 54. 링크는 누르기 쉽게 높이 44.</dd>
       <dt>약점</dt><dd>지금 흐름(이용 안내 5페이지 → 동의 모달)이 한 화면으로 바뀌어, 정하면 흐름도 · 정책서 · 스토리보드를 함께 바꿔야 합니다. 글이 많아 작은 화면은 스크롤합니다.</dd></dl></div>
   </div>
 </div>
