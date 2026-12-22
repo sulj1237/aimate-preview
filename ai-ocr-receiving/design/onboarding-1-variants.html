@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 입고장 작성 — 이용 안내 1페이지 시안 비교 (A · B · C)</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet" />
+<link href="beta-badge.css" rel="stylesheet" />
+<style>
+  /* 이용 안내(APP-01-008) 1페이지 시안 비교용 — 기존 화면(home.html)은 바꾸지 않는다 */
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Pretendard,-apple-system,sans-serif;background:#EEF0F3;color:#1F2328;-webkit-font-smoothing:antialiased}
+  .top{max-width:1240px;margin:0 auto;padding:28px 24px 8px}
+  .top h1{margin:0 0 6px;font-size:22px;letter-spacing:-0.03em}
+  .top p{margin:0;font-size:14px;line-height:1.6;color:#495057}
+  .sz{display:flex;gap:6px;margin:16px 0 0;flex-wrap:wrap}
+  .sz button{border:1px solid #CED4DA;background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;color:#495057;cursor:pointer}
+  .sz button.on{background:#1F2328;border-color:#1F2328;color:#fff}
+  .row{max-width:1240px;margin:0 auto;padding:20px 24px 48px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:start}
+  @media (max-width:1180px){ .row{grid-template-columns:1fr;justify-items:center} }
+  .col{display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+  .lbl{align-self:stretch;display:flex;align-items:baseline;gap:8px}
+  .lbl b{font-size:18px}
+  .lbl span{font-size:13px;color:#5F666D}
+
+  /* 휴대폰 화면 */
+  .phone{--w:375px;--h:812px;width:var(--w);height:var(--h);background:#fff;border-radius:28px;box-shadow:0 0 0 1px #DADDE2,0 18px 40px -18px rgba(20,30,40,.35);overflow:hidden;display:flex;flex-direction:column;position:relative}
+  body.s667 .phone{--h:667px} body.s320 .phone{--w:320px;--h:568px}
+  .sb{flex:none;height:44px;padding:0 24px;display:flex;align-items:center;font-size:15px;font-weight:600}
+  .hd{flex:none;height:52px;padding:0 6px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+  .hd b{grid-column:2;text-align:center;font-size:17px;font-weight:700;letter-spacing:-0.02em}
+  .hd i{grid-column:3;width:44px;height:44px;display:grid;place-items:center;color:#1F2328}
+  .pg{flex:none;display:flex;gap:4px;padding:0 20px}
+  .pg i{flex:1;height:4px;border-radius:99px;background:#E9ECEF}
+  .pg i.on{background:#0AB4AD}
+  .ct{flex:1;min-height:0;overflow-y:auto;padding:22px 20px 16px;display:flex;flex-direction:column}
+  .bt{flex:none;padding:12px 20px 22px;background:#fff;box-shadow:0 -1px 0 #F1F3F5}
+  .bt button{width:100%;min-height:54px;border:0;border-radius:10px;background:#0AB4AD;color:#fff;font:inherit;font-size:17px;font-weight:700}
+
+  .ct .gp-beta{align-self:flex-start;margin:0 0 12px;--gp-beta-h:24px;--gp-beta-px:8px;--gp-beta-fs:13px}
+  .mc{margin:0;font-size:28px;line-height:1.32;font-weight:800;letter-spacing:-0.04em;word-break:keep-all}
+  .mc em{font-style:normal;color:#08756C}
+  .sc{margin:12px 0 0;font-size:17px;line-height:1.55;color:#33383E;word-break:keep-all}
+  .bn{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:#E6F7F6;font-size:16px;line-height:1.5;font-weight:600;color:#08756C;word-break:keep-all}
+  .il{flex:1 1 auto;min-height:190px;max-height:330px;margin:20px 0 0;display:grid;place-items:center}
+  .il svg{width:100%;height:100%;max-height:330px}
+  body.s320 .mc{font-size:25px} body.s320 .sc{font-size:16px} body.s320 .bn{font-size:15px}
+  body.s320 .ct{padding:18px 16px 12px} body.s320 .bt{padding:10px 16px 16px}
+
+  /* C안 — 3단계 */
+  .st{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-direction:column}
+  .st li{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;position:relative;padding:0 0 22px}
+  .st li:last-child{padding-bottom:0}
+  .st li:not(:last-child):after{content:'';position:absolute;left:27px;top:58px;bottom:2px;width:2px;background:#D3F1EF}
+  .st .ic{width:56px;height:56px;border-radius:16px;background:#E6F7F6;display:grid;place-items:center}
+  .st .tx{display:flex;flex-direction:column;gap:3px}
+  .st small{font-size:13px;font-weight:700;color:#08756C}
+  .st b{font-size:18px;line-height:1.35;letter-spacing:-0.02em;word-break:keep-all}
+  .st span{font-size:15px;line-height:1.45;color:#495057;word-break:keep-all}
+  body.s320 .st b{font-size:17px} body.s320 .st span{font-size:14px}
+
+  /* 시안 특징 */
+  .nt{align-self:stretch;background:#fff;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.6;color:#33383E}
+  .nt h3{margin:0 0 8px;font-size:15px}
+  .nt dl{margin:0;display:grid;grid-template-columns:64px 1fr;gap:6px 10px}
+  .nt dt{font-weight:700;color:#5F666D}
+  .nt dd{margin:0;word-break:keep-all}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>이용 안내 1페이지 시안 비교 — A · B · C</h1>
+  <p>AI 입고장 작성 이용 안내(APP-01-008)의 첫 페이지만 바꾼 시안입니다. 2~4페이지 · 이미지 이용 동의 · 요금 안내는 그대로이고, 기존 화면에는 아직 적용하지 않았습니다.<br>상단 헤더 · 4단계 진행 표시 · 시범 운영 배지 · 하단 고정 버튼 [이용 방법 알아보기]는 세 시안이 같습니다.</p>
+  <div class="sz" role="group" aria-label="화면 크기">
+    <button class="on" data-s="">375 × 812 (기준)</button>
+    <button data-s="s667">375 × 667 (작은 화면)</button>
+    <button data-s="s320">320 × 568 (가장 작은 화면)</button>
+  </div>
+</div>
+
+<div class="row">
+  <!-- ============ A안 — 캐치카피 중심 ============ -->
+  <div class="col">
+    <div class="lbl"><b>A안</b><span>캐치카피 중심</span></div>
+    <div class="phone">
+      <div class="sb">10:57</div>
+      <div class="hd"><b>AI 입고장 작성 기능 안내</b><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></i></div>
+      <div class="pg"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="ct">
+        <span class="gp-beta">시범 운영</span>
+        <h2 class="mc">거래명세표는 <em>찰칵!</em><br>입고장은 <em>척척!</em></h2>
+        <p class="sc">사진만 찍으면 AI가 입고장 초안을 작성해 드립니다.</p>
+        <div class="il" aria-hidden="true">
+          <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet">
+            <circle cx="160" cy="122" r="112" fill="#F2FBFA"/>
+            <!-- 휴대폰으로 명세표 촬영 -->
+            <g transform="translate(34 40)">
+              <rect x="0" y="0" width="104" height="168" rx="18" fill="#1F2328"/>
+              <rect x="7" y="9" width="90" height="150" rx="12" fill="#fff"/>
+              <rect x="17" y="24" width="70" height="92" rx="3" fill="#fff" stroke="#0AB4AD" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <rect x="27" y="34" width="38" height="5" rx="2.5" fill="#495057"/>
+              <rect x="27" y="47" width="50" height="3.5" rx="1.7" fill="#CED4DA"/>
+              <rect x="27" y="56" width="50" height="3.5" rx="1.7" fill="#CED4DA"/>
+              <rect x="27" y="65" width="50" height="3.5" rx="1.7" fill="#CED4DA"/>
+              <rect x="27" y="74" width="50" height="3.5" rx="1.7" fill="#CED4DA"/>
+              <rect x="27" y="83" width="32" height="3.5" rx="1.7" fill="#CED4DA"/>
+              <circle cx="52" cy="138" r="12" fill="#fff" stroke="#0AB4AD" stroke-width="3"/>
+              <circle cx="52" cy="138" r="7" fill="#0AB4AD"/>
+            </g>
+            <!-- 찰칵 효과 -->
+            <g stroke="#23C5BE" stroke-width="3" stroke-linecap="round"><path d="M30 32l-8-8M86 22v-11M142 32l8-8"/></g>
+            <!-- 화살표 + AI -->
+            <g transform="translate(142 104)">
+              <path d="M6 18h30" stroke="#0AB4AD" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M30 10l9 8-9 8" fill="none" stroke="#0AB4AD" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="6" y="-14" width="30" height="20" rx="6" fill="#08756C"/>
+              <text x="21" y="0.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Pretendard">AI</text>
+            </g>
+            <!-- AI 입고장 초안 -->
+            <g transform="translate(188 56)">
+              <rect x="0" y="0" width="112" height="140" rx="12" fill="#fff" stroke="#BFEAE7" stroke-width="2"/>
+              <rect x="0" y="0" width="112" height="30" rx="12" fill="#0AB4AD"/>
+              <rect x="0" y="18" width="112" height="12" fill="#0AB4AD"/>
+              <text x="56" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="Pretendard">입고장 초안</text>
+              <g font-family="Pretendard" font-size="9" fill="#5F666D" font-weight="600"><text x="10" y="46">품목</text><text x="62" y="46">수량</text><text x="86" y="46">금액</text></g>
+              <g fill="#DEE2E6"><rect x="10" y="56" width="44" height="6" rx="3"/><rect x="62" y="56" width="16" height="6" rx="3"/><rect x="86" y="56" width="16" height="6" rx="3"/>
+                <rect x="10" y="72" width="38" height="6" rx="3"/><rect x="62" y="72" width="16" height="6" rx="3"/><rect x="86" y="72" width="16" height="6" rx="3"/>
+                <rect x="10" y="88" width="44" height="6" rx="3"/><rect x="62" y="88" width="16" height="6" rx="3"/><rect x="86" y="88" width="16" height="6" rx="3"/></g>
+              <circle cx="88" cy="118" r="13" fill="#E6F7F6"/><path d="M82 118l4.5 4.5 8-9" fill="none" stroke="#08756C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </div>
+        <p class="bn">번거로운 수기 입력을 줄여 보세요.</p>
+      </div>
+      <div class="bt"><button>이용 방법 알아보기</button></div>
+    </div>
+    <div class="nt"><h3>특징</h3><dl>
+      <dt>강점</dt><dd>짧고 리듬 있는 카피로 기억에 잘 남고, 첫인상이 가장 밝습니다.</dd>
+      <dt>약점</dt><dd>'척척!'은 결과를 자동으로 끝내 주는 느낌을 줄 수 있어, 서브 카피의 '초안'으로 보완해야 합니다.</dd>
+      <dt>추천 상황</dt><dd>새 기능을 알리고 써 보게 만드는 것이 우선일 때.</dd></dl></div>
+  </div>
+
+  <!-- ============ B안 — 기능 결과 중심 ============ -->
+  <div class="col">
+    <div class="lbl"><b>B안</b><span>기능 결과 중심</span></div>
+    <div class="phone">
+      <div class="sb">10:57</div>
+      <div class="hd"><b>AI 입고장 작성 기능 안내</b><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></i></div>
+      <div class="pg"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="ct">
+        <span class="gp-beta">시범 운영</span>
+        <h2 class="mc">사진 한 장으로,<br><em>입고장 입력</em>을 더 간편하게</h2>
+        <p class="sc">품목 · 수량 · 금액을 AI가 먼저 읽어 드립니다.</p>
+        <div class="il" aria-hidden="true">
+          <svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid meet">
+            <!-- 거래명세표 -->
+            <g transform="translate(8 18)">
+              <rect x="0" y="0" width="118" height="168" rx="6" fill="#fff" stroke="#CED4DA" stroke-width="1.5"/>
+              <text x="59" y="22" text-anchor="middle" font-size="11.5" font-weight="800" fill="#33383E" font-family="Pretendard" letter-spacing="3">거래명세표</text>
+              <rect x="10" y="32" width="98" height="1.5" fill="#495057"/>
+              <g fill="#ADB5BD"><rect x="10" y="40" width="40" height="4" rx="2"/><rect x="62" y="40" width="46" height="4" rx="2"/></g>
+              <g stroke="#DEE2E6" stroke-width="1"><path d="M10 56h98M10 72h98M10 88h98M10 104h98M10 120h98M10 136h98M60 56v80M80 56v80"/></g>
+              <g fill="#868E96"><rect x="13" y="62" width="40" height="4" rx="2"/><rect x="64" y="62" width="10" height="4" rx="2"/><rect x="84" y="62" width="20" height="4" rx="2"/>
+                <rect x="13" y="78" width="34" height="4" rx="2"/><rect x="64" y="78" width="10" height="4" rx="2"/><rect x="84" y="78" width="20" height="4" rx="2"/>
+                <rect x="13" y="94" width="42" height="4" rx="2"/><rect x="64" y="94" width="10" height="4" rx="2"/><rect x="84" y="94" width="20" height="4" rx="2"/>
+                <rect x="13" y="110" width="30" height="4" rx="2"/><rect x="64" y="110" width="10" height="4" rx="2"/><rect x="84" y="110" width="20" height="4" rx="2"/></g>
+              <rect x="62" y="148" width="46" height="5" rx="2.5" fill="#495057"/>
+              <text x="59" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#5F666D" font-family="Pretendard">찍은 사진</text>
+            </g>
+            <!-- 변환 화살표 -->
+            <g transform="translate(132 86)">
+              <circle cx="28" cy="16" r="22" fill="#E6F7F6"/>
+              <path d="M17 16h20" stroke="#08756C" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M31 9l7 7-7 7" fill="none" stroke="#08756C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="28" y="56" text-anchor="middle" font-size="12" font-weight="800" fill="#08756C" font-family="Pretendard">AI</text>
+            </g>
+            <!-- AI 입고장 초안 -->
+            <g transform="translate(194 18)">
+              <rect x="0" y="0" width="118" height="168" rx="10" fill="#fff" stroke="#0AB4AD" stroke-width="2"/>
+              <rect x="1" y="1" width="116" height="28" rx="9" fill="#E6F7F6"/>
+              <rect x="1" y="18" width="116" height="11" fill="#E6F7F6"/>
+              <text x="59" y="19" text-anchor="middle" font-size="11.5" font-weight="700" fill="#08756C" font-family="Pretendard">입고장 초안</text>
+              <g font-family="Pretendard" font-size="9.5" font-weight="700" fill="#495057"><text x="10" y="46">품목</text><text x="62" y="46">수량</text><text x="110" y="46" text-anchor="end">금액</text></g>
+              <g stroke="#F1F3F5" stroke-width="1"><path d="M8 54h102M8 74h102M8 94h102M8 114h102"/></g>
+              <g font-family="Pretendard" font-size="9.5" fill="#1F2328">
+                <text x="10" y="68">타이레놀정</text><text x="72" y="68" text-anchor="middle">10</text><text x="110" y="68" text-anchor="end">32,000</text>
+                <text x="10" y="88">판콜에이</text><text x="72" y="88" text-anchor="middle">20</text><text x="110" y="88" text-anchor="end">18,000</text>
+                <text x="10" y="108">베아제정</text><text x="72" y="108" text-anchor="middle">5</text><text x="110" y="108" text-anchor="end">21,500</text></g>
+              <rect x="8" y="128" width="102" height="28" rx="7" fill="#F7F8F9"/>
+              <text x="59" y="146" text-anchor="middle" font-size="10" font-weight="600" fill="#5F666D" font-family="Pretendard">확인 후 굿팜 3.0에서 반영</text>
+              <text x="59" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#08756C" font-family="Pretendard">AI가 작성한 초안</text>
+            </g>
+          </svg>
+        </div>
+        <p class="bn">일일이 입력하지 않고, 초안을 확인한 뒤 굿팜 3.0에서 검수 · 반영해 주세요.</p>
+      </div>
+      <div class="bt"><button>이용 방법 알아보기</button></div>
+    </div>
+    <div class="nt"><h3>특징</h3><dl>
+      <dt>강점</dt><dd>명세표 → 입고장 초안 변환을 그대로 보여 줘 '무엇이 편해지는지'가 가장 정확하게 전달됩니다. '초안 · 굿팜 3.0 반영'까지 한 화면에 담겨 오해가 적습니다.</dd>
+      <dt>약점</dt><dd>그림 안 글자가 작아 작은 화면에서는 표 내용이 잘 안 보입니다(분위기 전달용).</dd>
+      <dt>추천 상황</dt><dd>정확한 기대치 설정이 우선일 때. 시범 운영 단계에 가장 맞습니다.</dd></dl></div>
+  </div>
+
+  <!-- ============ C안 — 업무 편의 중심 ============ -->
+  <div class="col">
+    <div class="lbl"><b>C안</b><span>업무 편의 중심</span></div>
+    <div class="phone">
+      <div class="sb">10:57</div>
+      <div class="hd"><b>AI 입고장 작성 기능 안내</b><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></i></div>
+      <div class="pg"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="ct">
+        <span class="gp-beta">시범 운영</span>
+        <h2 class="mc">입고장 작성,<br>이제 <em>사진으로</em> 시작하세요</h2>
+        <p class="sc">하나씩 입력하던 품목 · 수량 · 금액을 AI가 먼저 정리합니다.</p>
+        <ol class="st">
+          <li><span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#08756C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/><rect x="8.5" y="6" width="7" height="8.5" rx="1"/></svg></span>
+            <span class="tx"><small>1단계 · 약사님용앱</small><b>거래명세표 촬영</b><span>명세표를 찍어 올립니다.</span></span></li>
+          <li><span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#08756C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="M17.5 14.5l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#08756C" stroke="none"/></svg></span>
+            <span class="tx"><small>2단계 · AI</small><b>입고장 초안 작성</b><span>AI가 품목 · 수량 · 금액을 읽어 초안을 만듭니다.</span></span></li>
+          <li><span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#08756C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="1.8"/><path d="M8.5 21h7M12 17v4"/><path d="M8.5 10.5l2.3 2.3 4.7-4.6"/></svg></span>
+            <span class="tx"><small>3단계 · 굿팜 3.0</small><b>검수 · 반영</b><span>원본과 비교해 확인한 뒤 반영합니다.</span></span></li>
+        </ol>
+      </div>
+      <div class="bt"><button>이용 방법 알아보기</button></div>
+    </div>
+    <div class="nt"><h3>특징</h3><dl>
+      <dt>강점</dt><dd>전체 흐름(앱 촬영 → AI 초안 → 굿팜 3.0 반영)을 한눈에 보여 줘 '어디서 무엇을 하는지'가 가장 분명합니다. 그림이 없어 작은 화면에서도 글자가 크게 유지됩니다.</dd>
+      <dt>약점</dt><dd>2~4페이지가 단계별 설명이라 내용이 겹치고, 시각적 인상은 가장 약합니다.</dd>
+      <dt>추천 상황</dt><dd>앱 · PC 역할 구분을 먼저 알려야 할 때.</dd></dl></div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.sz button').forEach(function(b){ b.onclick=function(){
+    document.querySelectorAll('.sz button').forEach(function(x){ x.classList.toggle('on',x===b); });
+    document.body.className=b.dataset.s; }; });
+</script>
+</body>
+</html>
