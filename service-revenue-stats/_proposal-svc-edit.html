@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[제안] 약국 서비스 수정 — 공통 일정 · 옵션별 일정 · 일정 변경 이력</title>
+<!--
+  기획안(docs/service-revenue-stats/서비스수정-일정-이력-기획안.md) 추천안 반영 시안 — 11-26
+  · 일정 항목마다 공통 일정 사용 / 직접 지정 / 미정. 공통을 바꾸면 '공통 일정 사용' 항목만 따라감. 미정은 공통 날짜로 채우지 않음
+  · 이력은 한 번 저장 → 약국 상세 서비스 변경 이력(종류 필터) + 수정 모달 '일정 변경 이력 N건 ▾'(2차)
+  · 결정(추천안): 재설치일 = 이력 한 줄로만 / 청구된 달에 걸친 과금 시작일 · 해지일 수정 허용, 다음 청구분부터 /
+    기존 데이터 = 공통과 같으면 공통 사용 · 다르면 직접 지정 / 1차 = 이력 저장 · 상세 표 필터, 모달 접어 보기 = 2차 / 재가입 일정 = 미정에서 시작
+  약국 · 금액 · 날짜는 예시값
+-->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#1fb6a6;--teal-d:#159b8d;--ink:#2b2f33;--muted:#8a9099;--line:#e3e6ea;--bg:#f4f5f7;--org:#c2410c;--blue:#2f5bd6}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 80px}
+h1{font-size:20px;margin:0 0 6px}.lead{color:#5b6168;margin:0 0 12px;line-height:1.7}
+.scn{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.scn button{height:30px;border:1px solid var(--line);background:#fff;border-radius:16px;padding:0 12px;font:inherit;font-size:12px;cursor:pointer}.scn button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dec{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#4b5158;line-height:1.8}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 16px}.ph h3{margin:0;font-size:14px}.ph .r{margin-left:auto;display:flex;gap:6px}
+.btn{height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:12px;padding:0 10px;color:#3d444b;cursor:pointer}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{background:#f7f8fa;color:#5b6168;font-weight:600;font-size:12px;text-align:left;padding:8px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #eef0f2;font-size:12.5px;vertical-align:top}
+.num{text-align:right}.mut{color:var(--muted)}
+.optline{padding:8px 16px 12px;color:#4b5158;font-size:12.5px;border-bottom:1px solid var(--line)}
+.bd{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+.bd.ind{background:#fff1e6;color:var(--org)}.bd.dm{background:#eef3ff;color:var(--blue)}.bd.end{background:#fff3d6;color:#a86b00}
+.flt{display:flex;gap:6px;padding:0 16px 10px}.flt span{border:1px solid var(--line);border-radius:14px;padding:2px 10px;font-size:12px;cursor:pointer;background:#fff}.flt span.on{background:#eef0fc;border-color:#c7cdf5;color:#3b4bc8;font-weight:700}
+.chg-b{color:var(--muted)}.chg-a{color:var(--org);font-weight:700}
+.tg{display:inline-block;font-size:11px;border:1px solid #cfd3d8;border-radius:4px;padding:0 5px;color:#5b6168;margin-right:4px}
+/* modal */
+.dim{position:fixed;inset:0;background:rgba(20,24,28,.45);z-index:5}
+.mdl{position:fixed;left:50%;top:24px;transform:translateX(-50%);width:min(1040px,calc(100% - 32px));max-height:calc(100vh - 48px);overflow:auto;background:#fff;border-radius:14px;z-index:6;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.mh{display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}.mh h3{margin:0;font-size:16px}.mh .x{margin-left:auto;border:0;background:none;font-size:20px;cursor:pointer;color:#8a9099}
+.mb{padding:16px 20px}.mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.sec{margin-bottom:16px}.sec-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.sec-h b{font-size:13.5px}.sec-h .r{margin-left:auto}
+.cgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.cgrid div{background:#f7f8fa;border-radius:6px;padding:6px 8px}.cgrid span{display:block;font-size:11px;color:var(--muted)}.cgrid b{font-size:12.5px}
+.hint{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.6}
+.hbtn{border:1px solid var(--line);background:#fff;border-radius:14px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:#3d444b}
+.ph2{font-size:10.5px;font-weight:800;color:#fff;background:#8a9099;border-radius:4px;padding:0 5px;margin-left:4px}
+.hbox{border:1px solid #c7cdf5;border-left:3px solid #6b7bd8;border-radius:8px;padding:8px 12px;margin-top:8px;font-size:12px;line-height:1.8}
+.ebox{border:1px solid var(--teal);border-radius:10px;padding:12px 14px;background:#f3fbfa}
+.rad{display:inline-flex;align-items:center;gap:5px;margin-right:14px;cursor:pointer;font-size:12.5px}
+.ck{display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:12.5px}
+select.fi,input.fi{height:28px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;padding:0 6px;background:#fff}
+.lnk{border:0;background:none;color:var(--teal-d);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
+.diff{color:#a86b00;font-weight:600}
+.conf{background:#fff;border:1px dashed #c7cbd0;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:12px;line-height:1.8}
+.cell-sm{font-size:12px;color:#4b5158}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2f33;color:#fff;border-radius:8px;padding:8px 14px;font-size:12px;z-index:9;display:none}
+.htbl th,.htbl td{font-size:12px;padding:6px 10px}.htbl tr.g0 td{border-top:2px solid #e3e6ea}.htbl td[rowspan]{background:#fafbfc}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;gap:6px;height:26px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px}
+.chip .s{font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;line-height:18px}.chip .p{color:#5b6168;font-size:11.5px}.chip .ind{width:6px;height:6px;border-radius:50%;background:var(--org)}
+.chip.dmo{border-color:#bcd0fb;background:#f5f8ff}.chip.dmo .s{background:#2f5bd6;color:#fff}.chip.px{border-color:#f3d08a;background:#fffaf0}.chip.px .s{background:#e5a100;color:#fff}.chip.ex{border-color:#f0b4a8;background:#fff6f4}.chip.ex .s{background:#c2410c;color:#fff}
+.chip.off{color:#8a9099;background:#f7f8fa}.chip.off .nm{text-decoration:line-through}.chip.off .s{background:#9aa0a6;color:#fff}
+</style></head><body><div class="wrap">
+<h1>약국 서비스 수정 — 공통 일정 · 옵션별 일정 · 일정 변경 이력 <span class="mut" style="font-size:13px;font-weight:500">제안 시안 (추천안 반영)</span></h1>
+<p class="lead">약국관리 › 약국 관리 › 약국 상세. 같은 예시 데이터(샘플약국 · 굿팜 솔루션 (NEW))로 <b>기본 조회 → POS 일정만 수정 → 저장 후 이력</b>을 눌러 볼 수 있어요. 버튼 · 입력도 실제로 움직여요.</p>
+<div class="scn" id="scn"></div>
+<div class="dec"><b>추천안으로 정한 것</b> · 일정 항목마다 <b>공통 일정 사용 / 직접 지정 / 미정</b> · 공통을 바꾸면 <q>공통 일정 사용</q> 항목만 따라감 · 미정은 공통 날짜로 채우지 않음 · 재설치일은 이력 한 줄로 · 청구된 달에 걸친 과금 시작일 · 해지일 수정은 다음 청구분부터 반영 · 기존 데이터는 공통과 같으면 공통 사용, 다르면 직접 지정으로 옮김 · 재가입 옵션 일정은 미정에서 시작 · <b>1차</b> = 이력 저장 + 상세 표 필터, <b>2차</b> = 수정 모달 안 접어 보기</div>
+<div id="app"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const K=['신청일','설치 예정일','계약일','설치일','과금 시작일','해지일'];
+const BILL=new Set(['과금 시작일','해지일']); // 과금에 영향 → 적용 시작월 표시
+const fmt=n=>n.toLocaleString('ko-KR');
+const md=d=>d?d.slice(5).replace('-','.'):'';
+let S, LOG0;
+function init(){
+  S={common:{'신청일':'2024-04-22','설치 예정일':'2024-04-30','계약일':'2024-04-22','설치일':'2024-05-02','과금 시작일':'2024-06-05','해지일':null},
+     opts:[{n:'스마트 OCR',p:45000,q:1,dc:0,st:'승인',s:{}},{n:'굿팜 POS',p:20000,q:1,dc:50,st:'승인',s:{}},{n:'스마트2D',p:30000,q:1,dc:0,st:'데모',demo:['2026-11','2026-12'],s:{}}],
+     log:[['2026-11-03 10:12','김운영','데모','데모 지정 · 스마트2D','30,000','0 (데모 2026-11 ~ 2026-12)','2026-11'],
+          ['2026-09-28 15:40','김운영','금액 할인','금액 할인 수정','−5,500 [계약 할인]','−11,000 [계약 할인] DRS 파머시 퍼스트 중복','2026-10'],
+          ['2024-06-03 11:20','이영업','결제 카드','결제 카드 등록','없음','신한카드 · 뒤 4자리 ****',''],
+          ['2024-04-22 09:30','이영업','서비스','서비스 등록 · 승인','없음','굿팜 솔루션 (NEW) · 스마트 OCR · 굿팜 POS','2024-06']],
+     modal:0, edit:0, add:null, dr:{}, termOpen:null, scope:'opt', sel:new Set(['굿팜 POS']), form:{}, cform:{}, memo:'POS 장비 교체 재설치', who:'김운영', flt:'전체', hist:0, scn:1};
+  // 각 옵션 항목 모드: c=공통 일정 사용, d=직접 지정, u=미정  (없으면 c)
+}
+const mode=(o,k)=>(o.s[k]||{m:k==='해지일'&&!S.common[k]?'c':'c'}).m;
+const eff=(o,k)=>{ const x=o.s[k]; if(!x||x.m==='c') return S.common[k]; if(x.m==='u') return null; return x.v; };
+const lab=(o,k)=>{ const m=mode(o,k), v=eff(o,k); return m==='c'?`${v||'미정'} (공통)`:m==='u'?'미정':`${v} (직접 지정)`; };
+const indiv=o=>K.filter(k=>mode(o,k)!=='c');
+const NOWM='2026-11', TODAY='2026-11-26';
+// 추가할 수 있는 옵션 = 서비스 청구 통계 집계 서비스 전체(미등록 청구 · 금액 할인 · 서비스 미지정 제외). 금액 = 요금표 정상가(VAT 별도), 결합 할인은 서비스별 할인으로
+const CAT=[['키오스크',45000,'서비스 30,000 + 장비임대료 15,000'],['스마트 OCR',45000,'서비스 30,000 + 장비임대료 15,000 · 모바일 OCR 기본 제공'],['파머시 퍼스트',40000,''],['스마트2D',30000,''],
+  ['모바일 OCR',15000,'스마트 OCR을 쓰면 무료'],['ESL',180000,'정액 · 할인 불가'],['EDB 연동',20000,'할인 불가'],['굿팜 POS',0,'기본 무료 · 계약 때 유료로 한 약국만 20,000'],['모바일 바코드프리',15000,'']];
+const NODC=new Set(['ESL','EDB 연동']);
+function demoBadge(o){ const [f,t]=o.demo; if(t<NOWM) return `<span class="bd end">데모 기간 종료</span>`; if(t===NOWM) return `<span class="bd end">데모 종료 예정</span>`; return `<span class="bd dm">데모 ${f.replace('-','.')}~${t.slice(5)}</span>`; }
+
+function listPanel(){
+  const paid=S.opts.filter(o=>!['데모','해지'].includes(o.st)&&!o.pend).reduce((a,o)=>a+o.p*o.q*(100-o.dc)/100,0);
+  // 옵션 칩 A안(11-26) — 모든 옵션 같은 칩, 상태가 있는 옵션만 꼬리표 · 기간, 개별 일정은 주황 점
+  const opts='<div class="chips">'+S.opts.map(o=>{ const dot=indiv(o).length?'<span class="ind" title="개별 일정"></span>':'';
+    if(o.st==='해지') return `<span class="chip off"><span class="nm">${o.n}</span><span class="s">해지</span><span class="p">${md(eff(o,'해지일'))}</span></span>`;
+    if(o.st==='데모'){ const [f,t]=o.demo, [c,l,pp]=t<NOWM?['ex','데모 기간 종료',`${f} ~ ${t} · 승인 전까지 그대로`]:t===NOWM?['px','데모 종료 예정',t.slice(5)+'월 말까지']:['dmo','데모',`${f} ~ ${t}`]; return `<span class="chip ${c}">${o.n}${dot}<span class="s">${l}</span><span class="p">${pp}</span></span>`; }
+    if(['신청','설치 예정','설치 완료'].includes(o.st)) return `<span class="chip">${o.n}${dot}<span class="s" style="background:#e9ecef;color:#5b6168">${o.st}</span></span>`;
+    return `<span class="chip">${o.n}${dot}</span>`; }).join('')+'</div>';
+  return `<div class="panel"><div class="ph"><h3>약국 서비스 목록</h3><div class="r"><button class="btn">서비스등록</button><button class="btn pri" data-open>서비스 수정</button></div></div>
+  <table><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금시작일</th><th class="num">과금액</th><th>서비스상태</th><th>계약서상태</th><th>등록자</th></tr></thead><tbody>
+  <tr><td><b>굿팜 솔루션 (NEW)</b></td>${['신청일','계약일','설치일','과금 시작일'].map(k=>`<td>${S.common[k]||'미정'}</td>`).join('')}<td class="num">${fmt(Math.round((paid-10000)*1.1))}</td><td>승인</td><td>서명 완료</td><td>이영업</td></tr></tbody></table>
+  <div class="optline">${opts}<div class="hint">옵션 ${S.opts.length}개 · 정기 과금액은 데모 · 해지 옵션 제외 · <span style="color:var(--org)">●</span> 개별 일정 있음 · 날짜 전체와 지난 변경은 서비스 수정 · 서비스 변경 이력에서</div></div></div>`;
+}
+function logPanel(){
+  const F=['전체','옵션','금액 할인','데모','결제 카드','일정 변경'];
+  const rows=S.log.filter(l=>S.flt==='전체'||l[2]===S.flt||(S.flt==='데모'&&l[2]==='데모'));
+  return `<div class="panel" id="logPanel"><div class="ph"><h3>서비스 변경 이력</h3><span class="mut">최신순</span></div>
+  <div class="flt">${F.map(f=>`<span class="${S.flt===f?'on':''}" data-f="${f}">${f}${f==='일정 변경'?' <b>'+S.log.filter(l=>l[2]==='일정 변경').length+'</b>':''}</span>`).join('')}</div>
+  <table><thead><tr><th>일시</th><th>등록자</th><th>내용</th><th>변경 전</th><th>변경 후</th><th>적용 시작월</th></tr></thead><tbody>
+  ${rows.length?rows.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td><span class="tg">${l[2]}</span><b>${l[3]}</b>${l[7]?`<div class="hint">메모: ${l[7]}</div>`:''}</td><td class="chg-b">${l[4]}</td><td class="chg-a">${l[5]}</td><td>${l[6]?(+l[6].slice(0,4))+'년 '+(+l[6].slice(5))+'월 청구분':'<span class="mut">−</span>'}</td></tr>`).join(''):'<tr><td colspan="6" class="mut">이 종류의 변경 이력이 없어요</td></tr>'}
+  </tbody></table><div class="hint" style="padding:6px 16px 12px">기능을 연 날부터 쌓여요. 그 전 변경일 · 등록자 · 이전 값은 채우지 않아요.</div></div>`;
+}
+function schCell(o){
+  const d=indiv(o); if(!d.length) return '<span class="mut">공통 일정</span>';
+  return d.map(k=>mode(o,k)==='u'?`${k} <b>미정</b>`:`${k} <b style="color:var(--org)">${md(eff(o,k))}</b>`).join(' · ')+(d.some(k=>mode(o,k)==='d')?' <span class="mut">(직접 지정)</span>':'');
+}
+function modal(){
+  const hl=S.log.filter(l=>l[2]==='일정 변경'||l[2]==='옵션');
+  return `<div class="dim" data-close></div><div class="mdl"><div class="mh"><h3>약국 서비스 수정</h3><button class="x" data-close>×</button></div><div class="mb">
+  <div class="sec"><div class="sec-h"><b>서비스</b><span>굿팜 솔루션 (NEW)</span></div></div>
+  <div class="sec"><div class="sec-h"><b>공통 일정</b><div class="r">${S.edit?'':'<button class="btn" data-edit>일정 수정</button>'}</div></div>
+    <div class="cgrid">${K.map(k=>`<div><span>${k}</span><b>${S.common[k]||'미정'}</b></div>`).join('')}</div>
+    <div class="hint">모든 옵션에 같이 적용되는 일정이에요. 한 옵션만 달라지면 그 옵션에서 직접 지정해요.</div>
+    <div style="margin-top:8px"><button class="hbtn" data-hist>옵션 · 일정 변경 이력 ${hl.length}건 ${S.hist?'▴':'▾'}</button><span class="ph2">2차</span>
+    ${S.hist?(hl.length?`<div style="overflow-x:auto;margin-top:8px"><table class="htbl"><thead><tr><th>일시</th><th>등록자</th><th>내용</th><th>항목</th><th>변경 전</th><th>변경 후</th><th>적용 시작월</th><th>메모</th></tr></thead><tbody>${hl.map(l=>{ const R=l[9]||[], n=R.length||1, sp=`rowspan="${n}"`;
+      return R.map((r,i)=>`<tr class="${i===0?'g0':''}">${i===0?`<td ${sp}>${l[0]}</td><td ${sp}>${l[1]}</td><td ${sp}><b>${l[3]}</b></td>`:''}<td>${r[0]}</td><td class="chg-b">${r[1]===''?'<span class="mut">−</span>':r[1]}</td><td class="chg-a">${r[2]}</td>${i===0?`<td ${sp}>${l[6]?(+l[6].slice(5))+'월 청구분':'<span class="mut">−</span>'}</td><td ${sp} class="cell-sm">${l[7]||''}</td>`:''}</tr>`).join(''); }).join('')}</tbody></table></div>`:'<div class="hint">아직 옵션 · 일정 변경이 없어요</div>'):''}</div></div>
+  ${S.edit?editBox():''}
+  <div class="sec"><table><thead><tr><th>옵션명</th><th class="num">금액</th><th class="num">수량</th><th class="num">할인</th><th class="num">총액</th><th>서비스 상태</th><th>일정</th></tr></thead><tbody>
+  ${S.opts.map(optRow).join('')}
+  </tbody></table>${addBox()}<div class="hint">옵션 총액은 데모 옵션 제외</div></div>
+  </div><div class="mf" style="flex-wrap:wrap">${optSummary()}<button class="btn" data-close>닫기</button></div></div>`;
+}
+// 옵션 추가 — 기존 서비스(굿팜 솔루션 (NEW))에 행 추가. 일정: 계약일은 공통(같은 계약), 신청일은 추가한 날, 설치 예정일 · 설치일 · 과금 시작일은 미정에서 시작해 확인 후 입력
+function addBox(){
+  if(!S.add) return `<div style="margin-top:8px"><button class="btn" data-addopen>+ 옵션 추가</button></div>`;
+  const a=S.add, used=new Set(S.opts.filter(o=>o.st!=='해지').map(o=>o.n)), list=CAT.filter(c=>!used.has(c[0]));
+  const row=(k,def)=>{ const f=a.s[k]||def; return `<tr><td>${k}</td><td><select class="fi" data-am="${k}">${[['c','공통 일정 사용'],['d','직접 지정'],['u','미정']].map(([v,t])=>`<option value="${v}" ${f.m===v?'selected':''}>${t}</option>`).join('')}</select>${f.m==='d'?` <input class="fi" type="date" data-av="${k}" value="${f.v||''}">`:''}${f.m==='c'?` <span class="mut">${S.common[k]||'미정'}</span>`:''}</td></tr>`; };
+  return `<div class="ebox" style="margin-top:10px"><div class="sec-h"><b>옵션 추가</b><span class="mut">굿팜 솔루션 (NEW)에 추가 — 새 서비스 행은 생기지 않아요 · 선택지 = 서비스 청구 통계에서 집계하는 서비스 전체</span></div>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">옵션 <select class="fi" data-aopt>${list.map(c=>`<option ${c[0]===a.n?'selected':''}>${c[0]}</option>`).join('')}</select>
+    금액 <b>${fmt((CAT.find(c=>c[0]===a.n)||[0,0])[1])}</b> <span class="mut">${(CAT.find(c=>c[0]===a.n)||[])[2]||''}</span> 수량 <input class="fi" style="width:54px" value="1"> 할인 <input class="fi" style="width:54px" value="0%" ${NODC.has(a.n)?'disabled title="할인 불가"':''}> 상태 <select class="fi" data-ast>${['신청','설치 예정','설치 완료','데모','승인'].map(x=>`<option ${x===a.st?'selected':''}>${x}</option>`).join('')}</select></div>
+   <table><thead><tr><th style="width:140px">일정 항목</th><th>값</th></tr></thead><tbody>${K.slice(0,5).map(k=>row(k,DEF_ADD[k])).join('')}</tbody></table>
+   <div class="hint">설치일 · 과금 시작일은 <b>미정</b>에서 시작해요. 공통 날짜가 자동으로 들어가지 않아요. 설치 후 [일정 수정]에서 확인해 입력해요.</div>
+   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn" data-addcancel>취소</button><button class="btn pri" data-addok>옵션 표에 추가</button></div></div>`;
+}
+const DEF_ADD={'신청일':{m:'d',v:TODAY},'설치 예정일':{m:'u'},'계약일':{m:'c'},'설치일':{m:'u'},'과금 시작일':{m:'u'}};
+// 옵션 행 — 수량 · 할인 · 상태를 바로 고치고, 이용 이력이 있는 옵션은 [해지](해지일 · 사유), 저장 전 추가한 옵션은 [삭제]
+const ST=['신청','설치 예정','설치 완료','데모','승인'], WHY=['계약 종료','폐업','타사 이전','기타'];
+const D=o=>S.dr[o.n]||(S.dr[o.n]={q:o.q,dc:o.dc,st:o.st,demo:o.demo?[...o.demo]:['2026-12','2027-01'],term:null});
+const nextYm=d=>{ const [y,m]=d.slice(0,7).split('-').map(Number); return m===12?`${y+1}-01`:`${y}-${String(m+1).padStart(2,'0')}`; };
+function optRow(o){
+  if(o.pend) return `<tr><td>${o.n} <span class="bd ind" style="background:#e6f7f4;color:#159b8d">추가 · 저장 전</span> <button class="lnk" data-del="${o.n}">삭제</button></td><td class="num">${fmt(o.p)}</td><td class="num">${o.q}</td><td class="num">${o.dc}%</td><td class="num">${fmt(o.p*o.q*(100-o.dc)/100)}</td><td>${o.st}</td><td class="cell-sm">${schCell(o)}</td></tr>`;
+  if(o.st==='해지') return `<tr style="color:#8a9099"><td>${o.n}</td><td class="num">${fmt(o.p)}</td><td class="num">${o.q}</td><td class="num">${o.dc}%</td><td class="num">−</td><td>해지 <span class="mut">${eff(o,'해지일')}</span></td><td class="cell-sm">${schCell(o)}</td></tr>`;
+  const d=D(o), t=d.term, ch=(a,b)=>a!==b?' style="border-color:#c2410c;color:#c2410c;font-weight:700"':'';
+  return `<tr><td>${o.n}${t?' <span class="bd end">해지 · 저장 전</span>':''}</td><td class="num">${fmt(o.p)}</td>
+   <td class="num"><input class="fi" type="number" min="1" style="width:52px;text-align:right" data-dq="${o.n}" value="${d.q}"${ch(d.q,o.q)}></td>
+   <td class="num">${NODC.has(o.n)?'<span class="mut">할인 불가</span>':`<input class="fi" type="number" min="0" max="100" style="width:56px;text-align:right" data-ddc="${o.n}" value="${d.dc}"${ch(d.dc,o.dc)}>%`}</td>
+   <td class="num">${fmt(o.p*d.q*(100-d.dc)/100)}</td>
+   <td><select class="fi" data-dst="${o.n}"${ch(d.st,o.st)}>${ST.map(x=>`<option ${x===d.st?'selected':''}>${x}</option>`).join('')}</select>${d.st==='데모'?` <select class="fi" data-dd0="${o.n}">${['2026-11','2026-12','2027-01'].map(m=>`<option ${m===d.demo[0]?'selected':''}>${m}</option>`).join('')}</select>~<select class="fi" data-dd1="${o.n}">${['2026-12','2027-01','2027-02'].map(m=>`<option ${m===d.demo[1]?'selected':''}>${m}</option>`).join('')}</select>`:''}
+    <div>${t?`<button class="lnk" data-untern="${o.n}">해지 취소</button>`:`<button class="lnk" style="color:#c2410c" data-term="${o.n}">해지</button>`}</div></td>
+   <td class="cell-sm">${schCell(o)}</td></tr>${S.termOpen===o.n||t?`<tr><td colspan="7" style="background:#fff8f3"><b style="color:#c2410c">${o.n} 해지</b> &nbsp; 해지일 <input class="fi" type="date" data-tat="${o.n}" value="${t?t.at:'2026-12-31'}"> 사유 <select class="fi" data-twhy="${o.n}">${WHY.map(w=>`<option ${t&&t.why===w?'selected':''}>${w}</option>`).join('')}</select> <span class="hint">이 옵션에만 반영 · 해지일 다음 달 청구분부터 빠짐 · 이용 기록은 그대로 남음</span>${t?'':` <button class="btn" data-tok="${o.n}">해지 표시</button>`}</td></tr>`:''}`;
+}
+// 저장하면 남는 옵션 이력 — 한 옵션 × 한 종류 = 한 줄
+function optChanges(){
+  const out=[];
+  S.opts.forEach(o=>{
+    if(o.pend){ const det=[`금액 ${fmt(o.p)} · 수량 ${o.q} · 할인 ${o.dc}% · 상태 ${o.st}`].concat(K.slice(0,5).map(k=>`${k} ${lab(o,k)}`));
+      out.push({o,t:'옵션 추가 · '+o.n,b:'없음',a:det.join('<br>'),ym:eff(o,'과금 시작일')?eff(o,'과금 시작일').slice(0,7):'',lines:['없음 → 추가'].concat(det),rows:[['금액','',fmt(o.p)],['수량','',o.q],['서비스별 할인','',o.dc+'%'],['상태','',o.st]].concat(K.slice(0,5).map(k=>[k,'',lab(o,k)])),ap:()=>{delete o.pend;}}); return; }
+    const d=S.dr[o.n]; if(!d||o.st==='해지') return;
+    const L=[]; if(d.q!==o.q) L.push(['수량',o.q,d.q]); if(d.dc!==o.dc) L.push(['서비스별 할인',o.dc+'%',d.dc+'%']);
+    if(L.length){ const b=fmt(o.p*o.q*(100-o.dc)/100), a=fmt(o.p*d.q*(100-d.dc)/100); L.push(['옵션 금액',b,a]);
+      out.push({o,t:'옵션 변경 · '+o.n,b:L.map(l=>`${l[0]} ${l[1]}`).join('<br>'),a:L.map(l=>`${l[0]} ${l[2]}`).join('<br>'),ym:'2026-12',lines:L.map(l=>`${l[0]} ${l[1]} → ${l[2]}`),rows:L,ap:()=>{o.q=d.q;o.dc=d.dc;}}); }
+    const sb=o.st+(o.st==='데모'?` (${o.demo[0]} ~ ${o.demo[1]})`:''), sa=d.st+(d.st==='데모'?` (${d.demo[0]} ~ ${d.demo[1]})`:'');
+    if(sb!==sa) out.push({o,t:'옵션 상태 변경 · '+o.n,b:sb,a:sa,ym:(o.st==='데모'||d.st==='데모'||d.st==='승인')?(d.st==='데모'?d.demo[0]:'2026-12'):'',lines:[`상태 ${sb} → ${sa}`],rows:[['상태',sb,sa]],ap:()=>{o.st=d.st; if(d.st==='데모') o.demo=[...d.demo];}});
+    if(d.term) out.push({o,t:'옵션 해지 · '+o.n,b:`${o.st} · 해지일 미정`,a:`해지 · 해지일 ${d.term.at}<br>사유 ${d.term.why}`,ym:nextYm(d.term.at),lines:[`상태 ${o.st} → 해지`,`해지일 미정 → ${d.term.at}`,`사유 ${d.term.why}`],rows:[['상태',o.st,'해지'],['해지일','미정',d.term.at],['해지 사유','',d.term.why]],ap:()=>{o.st='해지'; o.s['해지일']={m:'d',v:d.term.at};}});
+  });
+  return out;
+}
+function optSummary(){
+  const ch=optChanges(); if(!ch.length) return '';
+  return `<span class="mut" style="align-self:center">메모</span><input class="fi" id="addMemo" style="width:260px" value="${S.addMemo||''}" placeholder="예: 키오스크 추가 계약"><span class="mut" style="margin-right:auto;align-self:center">저장하면 옵션 변경이 변경 이력에 남아요</span><button class="btn pri" data-addsave>저장</button>`;
+}
+function editBox(){
+  const sc=S.scope, sel=S.opts.filter(o=>S.sel.has(o.n));
+  let body='';
+  if(sc==='common'){
+    body=`<table><thead><tr><th>항목</th><th>현재 공통 값</th><th>변경</th><th>함께 바뀌는 옵션</th></tr></thead><tbody>${K.map(k=>{ const fol=S.opts.filter(o=>mode(o,k)==='c').map(o=>o.n), own=S.opts.filter(o=>mode(o,k)!=='c').map(o=>o.n);
+      return `<tr><td>${k}</td><td>${S.common[k]||'미정'}</td><td><input class="fi" type="date" data-c="${k}" value="${S.cform[k]??(S.common[k]||'')}"></td><td class="cell-sm">${fol.join(' · ')||'<span class="mut">없음</span>'}${own.length?`<div class="hint">${own.join(' · ')}는 직접 지정 · 미정 값을 유지해요</div>`:''}</td></tr>`; }).join('')}</tbody></table>`;
+  } else {
+    body=`<div style="margin-bottom:8px">적용 옵션 ${S.opts.map(o=>`<label class="ck"><input type="checkbox" data-sel="${o.n}" ${S.sel.has(o.n)?'checked':''}>${o.n}</label>`).join('')}</div>
+    ${sel.length?`<table><thead><tr><th>항목</th><th>현재</th><th>변경</th></tr></thead><tbody>${K.map(k=>{ const labs=[...new Set(sel.map(o=>lab(o,k)))], f=S.form[k]||{m:'keep'};
+      const cur=labs.length>1?'<span class="diff">값이 서로 다름</span>':labs[0];
+      const anyD=sel.some(o=>mode(o,k)!=='c');
+      return `<tr><td>${k}</td><td class="cell-sm">${cur}${anyD&&f.m==='keep'?` <button class="lnk" data-revert="${k}">공통 일정으로 되돌리기</button>`:''}</td><td><select class="fi" data-m="${k}">${[['keep','그대로'],['c','공통 일정 사용'],['d','직접 지정'],['u','미정']].map(([v,t])=>`<option value="${v}" ${f.m===v?'selected':''}>${t}</option>`).join('')}</select>${f.m==='d'?` <input class="fi" type="date" data-v="${k}" value="${f.v||''}">`:''}</td></tr>`; }).join('')}</tbody></table>`:'<div class="mut">옵션을 하나 이상 고르세요</div>'}`;
+  }
+  const ch=changes();
+  return `<div class="sec ebox"><div class="sec-h"><b>일정 수정</b></div>
+   <div style="margin-bottom:10px">적용 범위 <label class="rad"><input type="radio" name="sc" value="common" ${sc==='common'?'checked':''}>공통 일정 수정</label><label class="rad"><input type="radio" name="sc" value="opt" ${sc==='opt'?'checked':''}>선택한 옵션만 수정</label></div>
+   ${body}
+   <div style="display:flex;gap:10px;margin-top:10px;align-items:center"><span>메모</span><input class="fi" style="flex:1" id="memo" value="${S.memo}"><span>등록자</span><select class="fi" id="who">${['김운영','이영업','박운영'].map(n=>`<option ${n===S.who?'selected':''}>${n}</option>`).join('')}</select></div>
+   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-cancel>수정 취소</button><button class="btn pri" data-save ${ch.length?'':'disabled'}>저장</button></div></div>`;
+}
+// 저장하면 바뀌는 것 — 비교 기준 = 저장 직전 그 옵션에 실제 적용되던 값(적용 방식 포함)
+function changes(){
+  const out=[];
+  if(S.scope==='common'){
+    K.forEach(k=>{ const nv=S.cform[k]; if(nv===undefined||nv===(S.common[k]||'')) return;
+      S.opts.filter(o=>mode(o,k)==='c').forEach(o=>out.push({o:o.n,k,b:lab(o,k),a:`${nv||'미정'} (공통)`,apply:()=>{}}));
+      out.push({o:'공통 일정',k,b:S.common[k]||'미정',a:nv||'미정',common:1,apply:()=>{S.common[k]=nv||null;}}); });
+  } else {
+    S.opts.filter(o=>S.sel.has(o.n)).forEach(o=>K.forEach(k=>{ const f=S.form[k]; if(!f||f.m==='keep') return; if(f.m==='d'&&!f.v) return;
+      const before=lab(o,k), nm=f.m, nv=nm==='d'?f.v:null, after=nm==='c'?`${S.common[k]||'미정'} (공통)`:nm==='u'?'미정':`${nv} (직접 지정)`;
+      if(before===after) return; out.push({o:o.n,k,b:before,a:after,apply:()=>{ o.s[k]=nm==='c'?{m:'c'}:nm==='u'?{m:'u'}:{m:'d',v:nv}; }}); }));
+  }
+  return out;
+}
+function save(){
+  const ch=changes(); if(!ch.length) return;
+  const at='2026-11-26 10:30', by=S.who==='김운영'?'김운영':S.who+' (입력 김운영)';
+  const groups={}; ch.filter(c=>!c.common).forEach(c=>(groups[c.o]=groups[c.o]||[]).push(c));
+  Object.entries(groups).reverse().forEach(([o,cs])=>{
+    const bill=cs.some(c=>BILL.has(c.k));
+    S.log.unshift([at,by,'일정 변경','일정 변경 · '+o,cs.map(c=>`${c.k} ${c.b}`).join('<br>'),cs.map(c=>`${c.k} ${c.a}`).join('<br>'),bill?'2026-12':'',S.memo,cs.map(c=>`${c.k} ${c.b} → ${c.a}`),cs.map(c=>[c.k,c.b,c.a])]);
+  });
+  ch.forEach(c=>c.apply());
+  S.edit=0; S.form={}; S.cform={}; S.flt='일정 변경'; S.hist=1; S.scn=3; toast('저장했어요 — 서비스 변경 이력에 남았어요');
+  render();
+}
+function toast(t){ const e=document.getElementById('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',1800); }
+function scene(n){
+  init();
+  if(n===2){ S.modal=1; S.edit=1; S.scope='opt'; S.form={'설치 예정일':{m:'d',v:'2026-12-08'},'계약일':{m:'d',v:'2024-04-22'}}; }
+  if(n===3){ S.scope='opt'; S.form={'설치 예정일':{m:'d',v:'2026-12-08'},'계약일':{m:'d',v:'2024-04-22'}}; save(); S.modal=0; S.hist=1; }
+  if(n===4){ S.modal=1; S.add={n:'키오스크',st:'신청',s:{}}; }
+  if(n===6||n===7){ S.modal=1; S.addMemo='POS 해지 · 2D 정식 전환 · OCR 할인 조정'; S.scn=6;
+    S.dr={'스마트 OCR':{q:1,dc:10,st:'승인',demo:['2026-12','2027-01'],term:null},'굿팜 POS':{q:1,dc:50,st:'승인',demo:['2026-12','2027-01'],term:{at:'2026-12-31',why:'계약 종료'}},'스마트2D':{q:1,dc:0,st:'승인',demo:['2026-11','2026-12'],term:null}};
+    if(n===7){ render(); document.querySelector('[data-addsave]').click(); return; } }
+  if(n===5){ S.modal=1; S.addMemo='키오스크 추가 계약'; S.opts.push({n:'키오스크',p:45000,q:1,dc:0,st:'신청',s:{'신청일':{m:'d',v:TODAY},'설치 예정일':{m:'u'},'설치일':{m:'u'},'과금 시작일':{m:'u'}},pend:1}); render(); document.querySelector('[data-addsave]').click(); return; }
+  if(S.scn!==6) S.scn=n; render();
+}
+function render(){
+  document.getElementById('scn').innerHTML=[[1,'① 기본 조회'],[2,'② POS 일정만 수정'],[3,'③ 저장 후 이력'],[4,'④ 옵션 추가'],[5,'⑤ 옵션 추가 저장 후'],[6,'⑥ 할인 · 상태 · 해지'],[7,'⑦ 그 저장 후 이력']].map(([n,t])=>`<button class="${S.scn===n?'on':''}" data-scn="${n}">${t}</button>`).join('')+'<button data-reset>처음으로</button>';
+  document.getElementById('app').innerHTML=`<div class="panel" style="padding:12px 16px"><b>샘플약국</b> <span class="mut">스토어 ID 2024047xxxx</span></div>`+listPanel()+logPanel()+(S.modal?modal():'');
+  bind();
+}
+function bind(){
+  const q=s=>document.querySelectorAll(s);
+  q('[data-scn]').forEach(b=>b.onclick=()=>scene(+b.dataset.scn));
+  q('[data-reset]').forEach(b=>b.onclick=()=>scene(1));
+  q('[data-open]').forEach(b=>b.onclick=()=>{S.modal=1;render();});
+  q('[data-close]').forEach(b=>b.onclick=()=>{S.modal=0;S.edit=0;render();});
+  q('[data-edit]').forEach(b=>b.onclick=()=>{S.edit=1;render();});
+  q('[data-cancel]').forEach(b=>b.onclick=()=>{S.edit=0;S.form={};S.cform={};render();});
+  q('[data-hist]').forEach(b=>b.onclick=()=>{S.hist=!S.hist;render();});
+  q('[data-f]').forEach(b=>b.onclick=()=>{S.flt=b.dataset.f;render();});
+  q('input[name=sc]').forEach(r=>r.onchange=()=>{S.scope=r.value;render();});
+  q('[data-sel]').forEach(c=>c.onchange=()=>{c.checked?S.sel.add(c.dataset.sel):S.sel.delete(c.dataset.sel);render();});
+  q('[data-m]').forEach(s=>s.onchange=()=>{const k=s.dataset.m; S.form[k]={m:s.value,v:(S.form[k]||{}).v};render();});
+  q('[data-v]').forEach(i=>i.onchange=()=>{S.form[i.dataset.v].v=i.value;render();});
+  q('[data-revert]').forEach(b=>b.onclick=()=>{S.form[b.dataset.revert]={m:'c'};render();});
+  q('[data-c]').forEach(i=>i.onchange=()=>{S.cform[i.dataset.c]=i.value;render();});
+  const m=document.getElementById('memo'); if(m) m.oninput=()=>{S.memo=m.value;};
+  const w=document.getElementById('who'); if(w) w.onchange=()=>{S.who=w.value;render();};
+  q('[data-save]').forEach(b=>b.onclick=save);
+  q('[data-addopen]').forEach(b=>b.onclick=()=>{ const used=new Set(S.opts.filter(o=>o.st!=='해지').map(o=>o.n)); S.add={n:(CAT.find(c=>!used.has(c[0]))||[''])[0],st:'신청',s:{}}; render(); });
+  q('[data-aopt]').forEach(x=>x.onchange=()=>{S.add.n=x.value;render();});
+  q('[data-ast]').forEach(x=>x.onchange=()=>{S.add.st=x.value;});
+  q('[data-am]').forEach(x=>x.onchange=()=>{S.add.s[x.dataset.am]={m:x.value};render();});
+  q('[data-av]').forEach(x=>x.onchange=()=>{S.add.s[x.dataset.av].v=x.value;});
+  q('[data-addcancel]').forEach(b=>b.onclick=()=>{S.add=null;render();});
+  q('[data-addok]').forEach(b=>b.onclick=()=>{ const a=S.add, sch={}; K.slice(0,5).forEach(k=>{ const f=a.s[k]||DEF_ADD[k]; if(f.m!=='c') sch[k]=f.m==='d'?{m:'d',v:f.v}:{m:'u'}; });
+    S.opts.push({n:a.n,p:CAT.find(c=>c[0]===a.n)[1],q:1,dc:0,st:a.st,s:sch,pend:1}); S.add=null; render(); });
+  q('[data-del]').forEach(b=>b.onclick=()=>{ S.opts=S.opts.filter(o=>o.n!==b.dataset.del); toast('저장 전이라 이력 없이 지웠어요'); render(); });
+  const am=document.getElementById('addMemo'); if(am) am.oninput=()=>{S.addMemo=am.value;};
+  q('[data-addsave]').forEach(b=>b.onclick=()=>{ const ch=optChanges(), by=S.who==='김운영'?'김운영':S.who+' (입력 김운영)';
+    ch.slice().reverse().forEach(c=>S.log.unshift(['2026-11-26 10:40',by,'옵션',c.t,c.b,c.a,c.ym,S.addMemo||'',c.lines,c.rows]));
+    ch.forEach(c=>c.ap()); S.dr={}; S.termOpen=null;
+    S.flt='옵션'; S.hist=1; S.scn=S.scn===6?7:5; toast('저장했어요 — 변경 이력에 남았어요'); render(); });
+  const v=x=>x; q('[data-dq]').forEach(i=>i.onchange=()=>{ D(S.opts.find(o=>o.n===i.dataset.dq)).q=+i.value; render(); });
+  q('[data-ddc]').forEach(i=>i.onchange=()=>{ D(S.opts.find(o=>o.n===i.dataset.ddc)).dc=+i.value; render(); });
+  q('[data-dst]').forEach(i=>i.onchange=()=>{ D(S.opts.find(o=>o.n===i.dataset.dst)).st=i.value; render(); });
+  q('[data-dd0]').forEach(i=>i.onchange=()=>{ D(S.opts.find(o=>o.n===i.dataset.dd0)).demo[0]=i.value; render(); });
+  q('[data-dd1]').forEach(i=>i.onchange=()=>{ D(S.opts.find(o=>o.n===i.dataset.dd1)).demo[1]=i.value; render(); });
+  q('[data-term]').forEach(b=>b.onclick=()=>{ S.termOpen=b.dataset.term; render(); });
+  q('[data-tok]').forEach(b=>b.onclick=()=>{ const n=b.dataset.tok; D(S.opts.find(o=>o.n===n)).term={at:document.querySelector(`[data-tat="${n}"]`).value,why:document.querySelector(`[data-twhy="${n}"]`).value}; S.termOpen=null; render(); });
+  q('[data-tat]').forEach(i=>i.onchange=()=>{ const d=S.dr[i.dataset.tat]; if(d&&d.term){d.term.at=i.value;render();} });
+  q('[data-twhy]').forEach(i=>i.onchange=()=>{ const d=S.dr[i.dataset.twhy]; if(d&&d.term){d.term.why=i.value;render();} });
+  q('[data-untern]').forEach(b=>b.onclick=()=>{ D(S.opts.find(o=>o.n===b.dataset.untern)).term=null; render(); });
+}
+scene(+new URLSearchParams(location.search).get("s")||1);
+</script></body></html>
