@@ -104,7 +104,7 @@ var APP=[
     ['시범 운영','홈 카드와 같은 배지. 1페이지에만 둔다.'],
     ['메인 카피',"<q>입고장 입력,<br>이제 AI가 먼저!</q>"],
     ['서브 카피',"<q>거래명세표를 촬영하면 AI가 품목 · 수량 · 금액을 읽어 입고장 초안을 작성합니다.</q>"],
-    ['그림','실제 화면 캡처 — 거래명세표 사진(굿팜 3.0 원본 칸) 위에 AI 입고장 초안 표(굿팜 3.0 AI 입고장 화면)를 크게 겹쳐, 사진이 입고장으로 바뀌는 것을 보여 준다. 모서리는 4로 작게.'],
+    ['그림','실제 화면 캡처 — 거래명세표 사진(굿팜 3.0 원본 칸) 위에 AI 입고장 초안 표(굿팜 3.0 AI 입고장 화면)를 크게 겹쳐, 사진이 입고장으로 바뀌는 것을 보여 준다. 모서리는 4로 작게, 사이에 화살표 · 반짝임 장식.'],
     ['혜택',"<q>번거로운 수기 입력을 줄여 보세요.</q> — 크게<span class=sl><q>굿팜 3.0에서 원본과 비교해 확인 후 반영합니다.</q> — 작게</span>"],
     ['[다음]','2페이지(APP-01-016)로 간다.']],
  nx:'[✕] → APP-01-001 · [다음] → APP-01-016',
@@ -1043,7 +1043,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261222p';
+var SBV='20261222q';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
