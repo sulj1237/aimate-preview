@@ -809,20 +809,17 @@
   .gp-info::before{content:"";flex:none;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg width='13.3334' height='13.3334' viewBox='0 0 13.3334 13.3334' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cg id='info'%3E %3Cpath id='Vector %28Stroke%29' d='M6.66667 1.02564C3.55121 1.02564 1.02564 3.55121 1.02564 6.66667C1.02564 9.78212 3.55121 12.3077 6.66667 12.3077C9.78212 12.3077 12.3077 9.78212 12.3077 6.66667C12.3077 3.55121 9.78212 1.02564 6.66667 1.02564ZM0 6.66667C0 2.98477 2.98477 0 6.66667 0C10.3486 0 13.3333 2.98477 13.3333 6.66667C13.3333 10.3486 10.3486 13.3333 6.66667 13.3333C2.98477 13.3333 0 10.3486 0 6.66667ZM5.64103 6.15385C5.64103 5.87062 5.87062 5.64103 6.15385 5.64103H6.66667C6.94989 5.64103 7.17949 5.87062 7.17949 6.15385V9.23077C7.46271 9.23077 7.69231 9.46037 7.69231 9.74359C7.69231 10.0268 7.46271 10.2564 7.17949 10.2564H6.66667C6.38344 10.2564 6.15385 10.0268 6.15385 9.74359V6.66667C5.87062 6.66667 5.64103 6.43707 5.64103 6.15385Z' fill-rule='evenodd' clip-rule='evenodd' fill='#17A7A1'/%3E %3Cpath id='Vector' d='M6.66667 4.61538C7.0915 4.61538 7.4359 4.27099 7.4359 3.84615C7.4359 3.42132 7.0915 3.07692 6.66667 3.07692C6.24183 3.07692 5.89744 3.42132 5.89744 3.84615C5.89744 4.27099 6.24183 4.61538 6.66667 4.61538Z' fill='#17A7A1'/%3E %3C/g%3E %3C/svg%3E ") center/13.33px no-repeat}
 
   .bf-done:empty{display:none}
-  #betaPop .bpwin{width:560px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto}
-  #betaPop .titlebar{height:46px;border-bottom:1px solid #e9ecef}
-  #betaPop .bp-body{padding:18px 24px 0;word-break:keep-all}
-  #betaPop .bp-t{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:20px;font-weight:700;line-height:1.35;color:#1f2328;letter-spacing:-0.02em}
-  #betaPop .bp-t span{color:#08756C}
-  #betaPop .bp-d{margin:6px 0 0;font-size:14px;line-height:1.5;color:#3d444b}
-  #betaPop .bp-s{display:grid;grid-template-columns:1fr 10px 1fr 10px 1fr;gap:8px;align-items:center;margin:16px 0 0;padding:16px 8px;border-radius:8px;background:#F3FAFA;list-style:none}
-  #betaPop .bp-s li{display:flex;flex-direction:column;align-items:center;gap:8px}
-  #betaPop .bp-s .ar{color:#adb5bd}
-  #betaPop .bp-s b{font-size:14px;font-weight:700;line-height:1.3;color:#1f2328;white-space:nowrap}
-  #betaPop .bp-fee{margin:12px 0 0;padding:12px 16px;background:#E6F7F6;border-radius:8px;font-size:13px;line-height:1.5;color:#33383E}
-  #betaPop .bp-fee b{display:block;font-size:14px;font-weight:700;color:#08756C}
-  #betaPop .bp-foot{display:flex;justify-content:flex-end;padding:16px 24px 20px}
-  #betaPop .bp-ok{min-width:120px;height:40px;font-size:15px;border-radius:8px}
+  #betaPop .bpwin{width:480px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto}
+  #betaPop .bp-body{padding:4px 20px 18px;word-break:keep-all}
+  #betaPop .bp-t{display:block;font-size:15px;line-height:1.4;color:#222}
+  #betaPop .bp-d{margin:4px 0 0;font-size:13px;line-height:1.6;color:#444}
+  #betaPop .bp-s{display:grid;grid-template-columns:1fr 12px 1fr 12px 1fr;align-items:center;margin:14px 0 0;padding:14px 6px;border:1px solid #e1e1e1;background:#fafafa;list-style:none}
+  #betaPop .bp-s li{display:flex;flex-direction:column;align-items:center;gap:6px}
+  #betaPop .bp-s .ar{color:#9a9a9a;font-size:18px;line-height:1}
+  #betaPop .bp-s b{font-size:13px;font-weight:700;color:#222;white-space:nowrap}
+  #betaPop .bp-fee{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:#666}
+  #betaPop .bp-fee b{display:block;font-size:13px;color:#08837E}
+  #betaPop .bp-foot{justify-content:flex-end}
   .cwin .tx-tabs .iictip{white-space:normal;font-size:12.5px;padding:10px 12px;color:#333;font-weight:400}
   /* [AI 입고장] 탭 건수 표시 시안 — tv1 괄호 숫자 · tv2 민트 배지 · tv3 점 */
   .cwin.tv1 .tx-tabs span.aitab .cnt{display:inline;background:none;color:#1fa395;font-weight:800;min-width:0;height:auto;padding:0;font-size:inherit;margin-left:-1px}
@@ -1098,7 +1095,7 @@
   <!-- ===================== 클라이언트 ===================== -->
   <div id="viewG" style="display:none">
     <div class="tvsw" id="tvSw"><b>[AI 입고장] 탭 건수 표시</b><button class="on" onclick="tabVar(0)">현재 · 빨간 배지</button><button onclick="tabVar(1)">시안 1 · 괄호 숫자</button><button onclick="tabVar(2)">시안 2 · 민트 배지</button><button onclick="tabVar(3)">시안 3 · 점</button></div>
-    <div class="hintbar">진입: 재고운영 탭 줄의 <b>[AI 입고장 n]</b> 탭(기존 자동 입고 자리, n = 검수가 필요한 명세표 수)을 누르면 재고운영 창 안에 AI 입고장 화면이 열립니다. 상태는 <b>AI 검수중 → 반영전 → 입고 확정</b>입니다. 원본과 대조해 확인한 뒤 <b>[반영]</b>하면 바로 입고 확정되어 사입 관리 목록에 거래 1건이 추가되고 사입가·재고가 검수한 수량으로 반영됩니다. 검수중인 건은 '검수 대기 n건' 오른쪽 <b>[새로고침]</b>으로 최신 처리 상태를 불러오고, 반영한 건은 AI 입고장 화면을 떠날 때까지 회색 ✓로 제자리에 남고, 다시 들어오면 목록에서 빠집니다(입고 내역은 사입 관리에서 확인).</div>
+    <div class="hintbar">진입: 재고운영 탭 줄의 <b>[AI 입고장 n]</b> 탭(기존 자동 입고 자리, n = 검수가 필요한 명세표 수)을 누르면 재고운영 창 안에 AI 입고장 화면이 열립니다. 상태는 <b>AI 검수중 → 검수 대기 → 입고 완료</b>입니다. 원본과 대조해 확인한 뒤 <b>[반영]</b>하면 바로 입고 완료되어 사입 관리 목록에 거래 1건이 추가되고 사입가·재고가 검수한 수량으로 반영됩니다. 검수중인 건은 '검수 대기 n건' 오른쪽 <b>[새로고침]</b>으로 최신 처리 상태를 불러오고, 반영한 건은 AI 입고장 화면을 떠날 때까지 회색 ✓로 제자리에 남고, 다시 들어오면 목록에서 빠집니다(입고 내역은 사입 관리에서 확인).</div>
     <div class="win txwin cwin">
       <div class="ctb"><span class="capp"><i></i></span><b>재고운영</b><span class="cbtns"><span>↻</span><span>⚙</span><span>−</span><span>✕</span></span></div>
       <div class="cpt">사입 관리</div>
@@ -1263,21 +1260,21 @@
 </div>
 <!-- 베타 안내 — 로그인 사용자마다 AI 입고장 화면을 처음 열 때 한 번(정책서 §17) -->
 <div class="overlay" id="betaPop">
-  <div class="srchwin dd bpwin">
-    <div class="titlebar"><b>AI 입고장 이용 안내</b><button class="x" style="margin-left:auto" onclick="betaOk()" aria-label="닫기">✕</button></div>
-    <div class="bp-body">
-      <div class="bp-t"><div>AI가 작성한 입고장을 <span>확인해 주세요</span></div></div>
-      <p class="bp-d">실제 거래와 다를 수 있으니, 원본과 비교한 뒤 <b>[반영]</b>해 주세요.</p>
+  <div class="srchwin bpwin">
+    <div class="titlebar">AI 입고장 이용 안내<button class="x" onclick="betaOk()" aria-label="닫기">✕</button></div>
+    <div class="sb bp-body">
+      <b class="bp-t">AI가 작성한 입고장을 확인해 주세요</b>
+      <p class="bp-d">AI가 읽은 내용은 실제 거래와 다를 수 있습니다. 원본과 비교한 뒤 [반영]해 주세요.</p>
       <ol class="bp-s">
-        <li><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h20a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" fill="#fff" stroke="#B4BEC7" stroke-width="1.8"/><path d="M12 13h14M12 19h14M12 25h7" stroke="#CDD5DB" stroke-width="1.8"/><path d="M2 9V4a3 3 0 0 1 3-3h4M29 1h4a3 3 0 0 1 3 3v5M2 31v5a3 3 0 0 0 3 3h4" stroke="#0AB4AD" stroke-width="2"/><rect x="22" y="25" width="20" height="16" rx="4" fill="#0AA39C"/><path d="M26 31h2.2l1.3-2h5l1.3 2H38v6.5H26Z" fill="#fff"/><circle cx="32" cy="34" r="2" fill="#0AA39C"/></svg><b>거래명세표 촬영</b></li>
-        <li class="ar" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6 6-6 6"/></svg></li>
-        <li><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h20a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" fill="#fff" stroke="#B4BEC7" stroke-width="1.8"/><path d="M12 13h14M12 19h14M12 25h7" stroke="#CDD5DB" stroke-width="1.8"/><path d="M35 1.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z" fill="#0AB4AD" stroke="#fff"/><rect x="22" y="25" width="20" height="16" rx="4" fill="#0AA39C"/><path d="M27 37l2.7-8 2.7 8M28 34.6h3.4M36.5 29v8" stroke="#fff" stroke-width="1.8"/></svg><b>AI가 입고장 작성</b></li>
-        <li class="ar" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l6 6-6 6"/></svg></li>
-        <li><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h20a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" fill="#fff" stroke="#B4BEC7" stroke-width="1.8"/><path d="M11 13l2 2 3-3.500M11 21l2 2 3-3.500" stroke="#0AB4AD" stroke-width="2"/><path d="M20 13.500h7M20 21.500h7M12 29h6" stroke="#CDD5DB" stroke-width="1.8"/><circle cx="32" cy="33" r="9" fill="#08837E"/><path d="M28 33l3 3 5-5.500" stroke="#fff" stroke-width="2.200"/></svg><b>확인 후 반영</b></li>
+        <li><img src="design/guide/cnt-guide-1-capture.svg" width="36" height="36" alt=""><b>거래명세표 촬영</b></li>
+        <li class="ar" aria-hidden="true">›</li>
+        <li><img src="design/guide/cnt-guide-2-ai.svg" width="36" height="36" alt=""><b>AI가 입고장 작성</b></li>
+        <li class="ar" aria-hidden="true">›</li>
+        <li><img src="design/guide/cnt-guide-3-confirm.svg" width="36" height="36" alt=""><b>확인 후 반영</b></li>
       </ol>
       <p class="bp-fee"><b>시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다.</b>요금과 적용 시점은 사전에 안내합니다.</p>
     </div>
-    <div class="bp-foot"><button class="btn bp-ok" onclick="betaOk()">확인</button></div>
+    <div class="foot bp-foot"><button class="btn bp-ok" onclick="betaOk()">확인</button></div>
   </div>
 </div>
 <div class="overlay" id="delDone">
@@ -1355,7 +1352,7 @@ DOCS.G={t:"2026-11-01 13:00", name:"○○약품(주)", biz:"123-45-67890", ceo:
   {code:"643605150", mk:"녹십자", raw:"다비듀오정", name:"다비듀오정", spec:"10/5/30T", qty:4, price:23500, nowP:24090, st:"ok", avgP:23500, avgQ:4, nH:5},
   {code:"670304500", mk:"코오롱", raw:"로미젯정", name:"로미젯정", spec:"10/5/30T", qty:2, price:16000, nowP:16500, st:"ok", avgP:16000, avgQ:2, nH:4},
   {code:"641606130", mk:"대웅제약", raw:"크레젯정(병)", name:"크레젯정(병)", spec:"10/10/30T", qty:3, price:24060, st:"ok", avgP:24060, avgQ:3, nH:8}]};
-// C AI 검수중 — 거래처 · 품목은 OCR이 끝나야 알 수 있다. [새로고침]하면 서버 처리 결과(next)를 받아 반영전으로 바뀐다
+// C AI 검수중 — 거래처 · 품목은 OCR이 끝나야 알 수 있다. [새로고침]하면 서버 처리 결과(next)를 받아 검수 대기으로 바뀐다
 DOCS.C={t:"2026-11-05 15:40", name:"", st:"wip", items:[], next:{name:"□□팜", biz:"678-90-12345", ceo:"한○○", date:"2026-11-05", no:"3307", sup:116528, tax:11652, tot:128180, items:[
   {code:"643605150", mk:"녹십자", raw:"다비듀오정", name:"다비듀오정", spec:"10/5/30T", qty:2, price:24090, st:"ok", avgP:24090, avgQ:2, nH:6},
   {code:"DA00012345", bc:"8806011401017", mk:"동아제약", raw:"박카스디", name:"박카스디", spec:"100ml×10병", qty:16, price:5000, st:"ok", avgP:5000, avgQ:8, nH:9}]}};
@@ -1587,7 +1584,7 @@ function paperRender(){ var n=srcPages(); srcPg=Math.max(1,Math.min(n,srcPg)); v
 function srcGo(s){ srcPg+=s; paperRender(); }
 document.addEventListener('keydown',function(e){ var p=document.getElementById('srcPop'); if(!p||!p.classList.contains('on')) return; if(e.key==='ArrowLeft') srcGo(-1); if(e.key==='ArrowRight') srcGo(1); if(e.key==='Escape') closeSrc(); });
 // 장 옮기기 — 이 장만 / 이 장부터 끝까지 / 명세표 전체를 다른 명세표(또는 새 명세표)로 옮긴다. 옮기면 두 명세표 모두 AI가 다시 읽는다(AI 검수중)
-function openPgMove(){ var D=DOCS[cur]; if(!D||D.st!=='chk'){ cMsg('반영전 명세표에서 장을 옮길 수 있습니다.'); return; } var n=srcPages();
+function openPgMove(){ var D=DOCS[cur]; if(!D||D.st!=='chk'){ cMsg('검수 대기 명세표에서 장을 옮길 수 있습니다.'); return; } var n=srcPages();
   document.getElementById('pgmCur').textContent=srcPg+' / '+n;
   var ks=Object.keys(DOCS).filter(function(k){ return k!==cur&&DOCS[k].st==='chk'&&!DOCS[k].gone; }).sort(function(a,b){ return DOCS[a].t<DOCS[b].t?1:-1; });
   document.getElementById('pgmTo').innerHTML=ks.map(function(k){ var x=DOCS[k]; return '<option value="'+k+'">'+x.name+' · '+x.t.slice(5,10).replace('-','/')+' · '+(x.pages||1)+'장</option>'; }).join('')+'<option value="new">새 명세표로 나누기</option>';
@@ -1648,7 +1645,7 @@ var CBK='beta-ack:ai-inbound-client:v1';
 /* [이용 안내] — 처음 이용 안내를 다시 본다 */
 function cGuide(){ document.getElementById('betaPop').classList.add('on'); }
 function betaOk(){ try{ localStorage.setItem(CBK,'1'); }catch(e){} document.getElementById('betaPop').classList.remove('on'); }
-var STL={wip:'AI 검수중', chk:'반영전', done:'입고 확정'};
+var STL={wip:'AI 검수중', chk:'검수 대기', done:'입고 완료'};
 function renderList(){
   // 반영한 건은 팝업을 닫을 때까지 회색 ✓로 제자리에 두고, 팝업을 다시 열면 목록에서 뺀다(gone) — 정렬은 올린 시각 기준만
   var v=document.getElementById('lSort').value, ks=Object.keys(DOCS).filter(function(k){ return !DOCS[k].gone; });
@@ -1664,10 +1661,10 @@ function refreshOcr(){ var w=Object.keys(DOCS).filter(function(k){ return DOCS[k
   if(!w.length){ renderList(); return; }
   w.forEach(function(k){ var D=DOCS[k]; if(!D.next) return; Object.keys(D.next).forEach(function(x){ D[x]=D.next[x]; }); delete D.next; D.st='chk'; initDoc(k); D.base=null; });
   setCnt(); if(w.indexOf(cur)>=0) pickDoc(cur); else renderList();
-  cMsg('최신 처리 상태를 불러왔습니다. · '+w.length+'건이 반영전으로 바뀌었습니다.'); }
+  cMsg('최신 처리 상태를 불러왔습니다. · '+w.length+'건이 검수 대기으로 바뀌었습니다.'); }
 function sortList(v,quiet){ renderList(); }
 function closePop(){ document.getElementById('aiPop').classList.remove('on'); aiTabMode(false); Object.keys(DOCS).forEach(function(k){ if(DOCS[k].st==='done') DOCS[k].gone=true; }); if(DOCS[cur]&&DOCS[cur].gone){ var n=nextChk(); if(n&&!DOCS[n].gone) pickDoc(n); else renderList(); } }
-// '검수 대기 n건'과 탭 배지 [AI 입고장 n]은 같은 수 — 지금 검수할 반영전 건만 센다(AI 검수중 건은 목록에만 보임)
+// '검수 대기 n건'과 탭 배지 [AI 입고장 n]은 같은 수 — 지금 검수할 검수 대기 건만 센다(AI 검수중 건은 목록에만 보임)
 function setCnt(){ var w=Object.keys(DOCS).filter(function(k){return DOCS[k].st==='chk';}).length; document.getElementById('waitCnt').textContent=w; var a=document.getElementById('aiCnt'); a.textContent=w; a.style.display=w?'':'none'; /* 0건이면 배지 없이 탭 이름만(Q77) */ }
 var TODAY='2026-11-05'; // 프로토타입 기준 오늘 — 일자 기본값은 오늘(Q18)
 function pickDoc(k){
@@ -1716,7 +1713,7 @@ function approve(force){
   document.getElementById('fCnt').textContent=n+'건';
   document.getElementById('fAmt').textContent=fmt(D.tot)+' 원';
   document.getElementById('txItems').innerHTML=items.map(function(it){ var q=it.qty||0, p=it.price||0, am=it.amt||q*p, vs=vatSplit(it,am); return '<tr><td class="c">'+typeOf(it)+'</td><td>'+(it.code||'')+'</td><td>'+it.name+'</td><td class="n">1</td><td class="n">'+fmt(p)+'.0</td><td class="n">'+q+'</td><td class="n">'+fmt(am)+'</td><td class="n">'+fmt(vs[0])+'</td><td class="n">'+fmt(vs[1])+'</td><td>'+(it.exp||'')+'</td></tr>'; }).join('');
-  document.getElementById('fMemo').textContent=(mm?mm+' · ':'')+'AI 입고장 · 원본 이미지 보관 · 입고 확정 · 사입가·재고 반영';
+  document.getElementById('fMemo').textContent=(mm?mm+' · ':'')+'AI 입고장 반영';
   D.dirty=false; setCnt();
   // 반영하면 팝업을 닫지 않고 목록 순서상 다음 검수 대기 건을 열어 이어서 검수한다. 남은 건이 없으면 완료 모달을 띄우고, 모달을 닫을 때 팝업도 닫는다
   var nx=nextWait(cur);
@@ -1726,10 +1723,10 @@ function approve(force){
 var pendingLeave=null;
 function guardLeave(fn){ var D=DOCS[cur]; if(D && D.st==='chk' && D.dirty){ pendingLeave=fn; document.getElementById('leavePop').classList.add('on'); return; } fn(); }
 function leaveStay(){ pendingLeave=null; document.getElementById('leavePop').classList.remove('on'); }
-function leaveGo(){ var D=DOCS[cur]; document.getElementById('leavePop').classList.remove('on'); if(D){ D.items=JSON.parse(D.base); D.name=D.name0; D.newVendor=D.nv0; D.cand=D.cand0; D.dirty=false; items=D.items; } var fn=pendingLeave; pendingLeave=null; if(fn) fn(); cMsg('수정한 내용을 반영하지 않고 나왔습니다. · 반영전으로 남아 있습니다.'); }
+function leaveGo(){ var D=DOCS[cur]; document.getElementById('leavePop').classList.remove('on'); if(D){ D.items=JSON.parse(D.base); D.name=D.name0; D.newVendor=D.nv0; D.cand=D.cand0; D.dirty=false; items=D.items; } var fn=pendingLeave; pendingLeave=null; if(fn) fn(); cMsg('수정한 내용을 반영하지 않고 나왔습니다. · 검수 대기으로 남아 있습니다.'); }
 function listPick(k){ if(k===cur) return; guardLeave(function(){ pickDoc(k); }); }
 function askClose(){ guardLeave(function(){ pickDoc(cur); closePop(); }); }
-// [다음] — 목록 정렬 순서상 다음 반영전 명세표를 연다(반영 · 삭제 뒤 이동과 같은 순서). 고친 값이 있으면 나가기 확인 창을 먼저 띄운다. 다른 반영전 명세표가 없으면 비활성
+// [다음] — 목록 정렬 순서상 다음 검수 대기 명세표를 연다(반영 · 삭제 뒤 이동과 같은 순서). 고친 값이 있으면 나가기 확인 창을 먼저 띄운다. 다른 검수 대기 명세표가 없으면 비활성
 function nextOther(){ var nx=nextWait(cur); return (nx&&nx!==cur)?nx:null; }
 function goNext(){ var nx=nextOther(); if(!nx) return; guardLeave(function(){ pickDoc(nx); }); }
 function nextState(){ var b=document.getElementById('nextBtn'); if(b) b.disabled=!nextOther(); }
@@ -1738,12 +1735,12 @@ function toggleTip(e){ e.stopPropagation(); document.getElementById('tipWrap').c
 document.addEventListener('click',function(e){ ['tipWrap','vatTip'].forEach(function(id){ var w=document.getElementById(id); if(w && !w.contains(e.target)) w.classList.remove('on'); }); });
 function forceNo(){ document.getElementById('forcePop').classList.remove('on'); }
 function forceOk(){ forceNo(); approve(true); }
-function rejAsk(){ if(DOCS[cur].st!=='chk'){ cMsg('반영전 명세표만 삭제할 수 있습니다.'); return; } document.getElementById('rejPop').classList.add('on'); }
+function rejAsk(){ if(DOCS[cur].st!=='chk'){ cMsg('검수 대기 명세표만 삭제할 수 있습니다.'); return; } document.getElementById('rejPop').classList.add('on'); }
 function rejNo(){ document.getElementById('rejPop').classList.remove('on'); }
 // [삭제] 확인 → 삭제 완료 모달 → [확인]하면 목록 순서상 다음 검수 대기 건으로 넘어간다. 남은 건이 없으면 팝업을 닫는다
 var delNext=null;
 function showMsg(h){ document.getElementById('msgBody').innerHTML=h; document.getElementById('msgPop').classList.add('on'); }
-// 마지막 반영전 건을 반영하면 AI 입고장 화면 위에 완료 모달을 띄우고, 모달을 닫을 때 AI 입고장 화면도 닫아 사입 관리 탭으로 돌아간다
+// 마지막 검수 대기 건을 반영하면 AI 입고장 화면 위에 완료 모달을 띄우고, 모달을 닫을 때 AI 입고장 화면도 닫아 사입 관리 탭으로 돌아간다
 var lastDone=false;
 function msgClose(){ document.getElementById('msgPop').classList.remove('on'); if(lastDone){ lastDone=false; closePop(); } }
 function rejOk(){ rejNo(); var nx=nextWait(cur); if(nx===cur) nx=null; delete DOCS[cur]; setCnt(); delNext=nx; document.getElementById('delDone').classList.add('on'); }
