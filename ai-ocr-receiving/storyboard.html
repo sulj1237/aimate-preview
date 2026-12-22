@@ -139,10 +139,11 @@ var APP=[
       ['정식 출시','서버 설정에서 베타를 끄면 1단계 시범 운영 배지 · 요금 안내가 사라진다. 유료 전환 전에는 요금과 적용 시점을 따로 공지한다.']]},
 
 {id:'APP-01-010',nm:'이미지 이용 동의',tg:'new',src:'design/home.html',
- marks:['#agreeAsk .bt','#agreeAsk .bdesc','#agreeAsk .bterm','#agreeAsk .bgr','#agreeAsk .bok'],
+ marks:['#agreeAsk .bt','#agreeAsk .bdesc','#agreeAsk .btab','#agreeAsk .bnote','#agreeAsk .bgr','#agreeAsk .bok'],
  d:[['제목',"<q>이미지 이용 동의</q> — 앱 기존 동의 모달(타인 처방전 정보 수신)과 같은 모양."],
     ['기능 설명','<q>AI 입고장 작성은 거래명세표 사진의 글자를 읽어, AI가 품목 · 수량 · 금액을 입고장으로 정리해 주는 기능입니다.</q>'],
-    ['내용','<q>거래명세표 사진은 AI 입고장 작성과 원본 확인에 사용합니다. 사진은 검수 전 최대 90일, 수정 후 반영한 경우 1년간 보관하며, 수정 없이 반영한 사진은 삭제합니다. 개인정보를 제외한 데이터만 AI 정확도 개선에 활용하며, 원본 사진은 학습에 사용하지 않습니다.</q>'],
+    ['동의 내용 표','<span class=sl>수집 항목 : <q>거래명세표 사진</q></span><span class=sl>수집 목적 : <q>AI 입고장 작성, 원본 확인</q></span><span class=sl>보관 기간 : <q>검수 전 최대 90일</q> · <q>수정 후 반영 1년</q> · <q>수정 없이 반영하면 삭제</q></span>'],
+    ['학습 안내','<q>* 개인정보를 제외한 데이터만 AI 정확도 개선에 활용하며, 원본 사진은 학습에 사용하지 않습니다.</q>'],
     ['[취소]','이용 안내 4단계(APP-01-013)로 돌아간다.'],
     ['[동의하고 시작하기]','동의를 기록하고 문서 스캐너(APP-01-002)를 연다.']],
  nx:'[취소] → APP-01-013 · [동의하고 시작하기] → APP-01-002',
@@ -1014,7 +1015,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261222c';
+var SBV='20261222d';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
