@@ -121,8 +121,6 @@
   .gd-bn{flex:none;margin:auto 0 8px;padding:12px 14px;border-radius:12px;background:#E6F7F6;font-size:17px;line-height:1.45;font-weight:700;color:#08756C;word-break:keep-all}
   .gd-bn .btx{font-size:17px;font-weight:700;color:#08756C}
   .gd-bn .btx span{display:block;margin-top:4px;font-size:14px;font-weight:500;color:#495057}
-  .gd-mc em{background:linear-gradient(transparent 58%,#C9F1EE 58%,#C9F1EE 92%,transparent 92%);padding:0 2px}
-  .gd-mc .hb{display:inline-block;vertical-align:top;margin:-6px 0 0 2px}
   .gd-sc u{text-decoration:none;background:linear-gradient(transparent 82%,#9FE3DE 82%);font-weight:600;color:#1F2328}
   .gd-bn{display:flex;align-items:center;gap:12px}
   .gd-bn .bi{flex:none;width:42px;height:42px;border-radius:11px;background:#0AB4AD;display:grid;place-items:center;box-shadow:0 6px 12px -6px rgba(8,117,108,.6)}
@@ -143,33 +141,35 @@
   .gd-s.i-l{animation:gdInL 400ms var(--gd-ease) both}
   .gd-s.o-l{animation:gdOutL 400ms var(--gd-ease) both}
   .gd-s.o-r{animation:gdOutR 400ms var(--gd-ease) both}
-  /* 1페이지 3D 촬영 그림(?hero=3d) — 손 · 폰 · 거래명세표(한 번에) → 플래시 → AI 입고장 초안 → PC → 혜택, 하나씩. 약 3.5초 */
+  /* 1페이지 3D 촬영 그림(?hero=3d) — 장면 1 손 · 폰 · 거래명세표 → 플래시 → 왼쪽으로 사라짐 / 장면 2 PC(오른쪽에서) → AI 입고장 초안 → 혜택. 약 4.2초 */
   .gd-3d{flex:none;position:relative;width:100%;margin:18px 0 18px;aspect-ratio:335/295;container-type:inline-size}
   .gd-3d[hidden],.gd-il[hidden]{display:none}
   .gd-3d .blob{position:absolute;inset:6% -4% -2% 0;border-radius:50%;background:radial-gradient(closest-side,#D6F4F1,rgba(214,244,241,0))}
-  .g3-hero{position:absolute;left:-2%;top:-3%;width:68%;aspect-ratio:1}
+  .g3-hero{position:absolute;left:13%;top:1%;width:74%;aspect-ratio:1;opacity:0}
   .g3-hero{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
   .g3-hero img{position:absolute;inset:0;width:100%;height:100%}
   .g3-paper{clip-path:polygon(63.2% 19%,100% 19%,100% 100%,68.5% 100%,67.8% 84%,65.6% 56%,63.3% 22%)}
   .g3-phone{position:absolute;inset:0;transform-origin:40% 90%}
   .g3-phone img{clip-path:polygon(0 0,100% 0,100% 19%,63.2% 19%,63.3% 22%,65.6% 56%,67.8% 84%,68.5% 100%,0 100%)}
   .g3-flash{position:absolute;left:26.5%;top:15.5%;width:37%;height:66%;border-radius:9%;background:#fff;opacity:0;transform:rotate(-3deg)}
-  .g3-pc{position:absolute;right:-1%;bottom:0;width:56%}
+  .g3-pc{position:absolute;left:7%;top:4%;width:86%}
   .g3-pc>img{display:block;width:100%}
-  .g3-lab{position:absolute;left:4.2%;top:5.8%;width:90.6%;height:9.5%;display:flex;align-items:center;justify-content:flex-end;gap:1.6cqw;padding:0 2.4cqw;background:#fff;border-bottom:1px solid #E9ECEF;font-size:2.9cqw;font-weight:700;color:#1F2328;letter-spacing:-0.02em;white-space:nowrap}
-  .g3-lab img{width:3.8cqw;height:3.8cqw;border-radius:1cqw}
-  .g3-card{position:absolute;left:50%;top:51%;width:38%;border-radius:6px;background:#fff;overflow:hidden;box-shadow:0 0 0 1.5px #0AB4AD,0 0 0 5px rgba(10,180,173,.12),0 14px 24px -10px rgba(8,117,108,.5)}
-  .g3-card b{display:flex;align-items:center;gap:1.2cqw;padding:1.6cqw 2.2cqw;background:#0AB4AD;color:#fff;font-size:3.2cqw;font-weight:700;white-space:nowrap}
-  .g3-card b svg{width:3cqw;height:3cqw}
-  .g3-card i{display:grid;grid-template-columns:1fr .35fr .55fr;gap:1.6cqw;padding:1.7cqw 2.2cqw;border-top:1px solid #F1F3F5}
+  .g3-lab{position:absolute;left:4.2%;top:5.8%;width:90.6%;height:9.5%;display:flex;align-items:center;gap:1.6cqw;padding:0 2.4cqw;background:#fff;border-bottom:1px solid #E9ECEF;font-size:3.4cqw;font-weight:700;color:#1F2328;letter-spacing:-0.02em;white-space:nowrap}
+  .g3-lab img{width:4.4cqw;height:4.4cqw;border-radius:1cqw}
+  .g3-card{position:absolute;left:29%;top:22%;width:58%;border-radius:6px;background:#fff;overflow:hidden;box-shadow:0 0 0 1.5px #0AB4AD,0 0 0 5px rgba(10,180,173,.12),0 14px 24px -10px rgba(8,117,108,.5)}
+  .g3-card b{display:flex;align-items:center;gap:1.2cqw;padding:2cqw 2.6cqw;background:#0AB4AD;color:#fff;font-size:3.8cqw;font-weight:700;white-space:nowrap}
+  .g3-card b svg{width:3.6cqw;height:3.6cqw}
+  .g3-card i{display:grid;grid-template-columns:1fr .35fr .55fr;gap:2cqw;padding:2.2cqw 2.6cqw;border-top:1px solid #F1F3F5}
   .g3-card i:first-of-type{border-top:0}
-  .g3-card i:before,.g3-card i:after,.g3-card i span{content:"";height:1.5cqw;border-radius:99px;background:#DEE2E6}
+  .g3-card i:before,.g3-card i:after,.g3-card i span{content:"";height:1.8cqw;border-radius:99px;background:#DEE2E6}
   .g3-card i span{background:#C9F1EE}
   @keyframes g3Flash{0%{opacity:0}30%{opacity:.95}100%{opacity:0}}
-    .gd-s.ent .g3-hero{animation:gdUp 500ms var(--gd-ease) 1000ms both}
+    @keyframes g3Scene1{0%{opacity:0;transform:translateY(16px)}29%{opacity:1;transform:none;animation-timing-function:linear}76%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.22,1,.36,1)}100%{opacity:0;transform:translateX(-30px)}}
+  @keyframes g3InR{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+  .gd-s.ent .g3-hero{animation:g3Scene1 1700ms var(--gd-ease) 1000ms both}
   .gd-s.ent .g3-flash{animation:g3Flash 150ms linear 1700ms both}
-  .gd-s.ent .g3-card{animation:gdUp 500ms var(--gd-ease) 2000ms both}
-  .gd-s.ent .g3-pc{animation:gdUp 500ms var(--gd-ease) 2500ms both}
+  .gd-s.ent .g3-card{animation:gdUp 500ms var(--gd-ease) 3200ms both}
+  .gd-s.ent .g3-pc{animation:g3InR 400ms var(--gd-ease) 2700ms both}
   .gd-s.ent .g3-card{z-index:3}
   @media (prefers-reduced-motion:reduce){ .gd-s.ent>*,.gd-s.ent .gd-3d *,.gd-s.i-r,.gd-s.i-l,.gd-s.o-l,.gd-s.o-r{animation:none!important} .gd-s.out{display:none} }
   .gd-k{margin:20px 0 12px;font-size:16px;line-height:1.45;font-weight:600;color:#1F2328;word-break:keep-all}
@@ -284,7 +284,7 @@
       <div class="gd-st">
       <section class="gd-s gd-hero">
         <span class="gp-beta">시범 운영</span>
-        <h2 class="gd-mc">입고장 입력,<br>이제 <em>AI가 먼저!</em><svg class="hb" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#0AB4AD" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 12V4M15 15l6-7M17 22l9-3"/></svg></h2>
+        <h2 class="gd-mc">입고장 입력,<br>이제 <em>AI가 먼저!</em></h2>
         <p class="gd-sc">거래명세표를 촬영하면 AI가 품목 · 수량 · 금액을 읽어 <u>입고장 초안</u>을 작성합니다.</p>
         <div class="gd-il" aria-hidden="true">
           <span class="blob"></span>
@@ -295,9 +295,8 @@
         </div>
         <div class="gd-3d" aria-hidden="true" hidden>
           <span class="blob"></span>
-          <div class="g3-pc"><img src="guide/pc-3d-monitor.webp" alt=""><span class="g3-lab"><img src="guide/pc-3.png" alt="">굿팜 3.0 · AI 입고장</span></div>
+          <div class="g3-pc"><img src="guide/pc-3d-monitor.webp" alt=""><span class="g3-lab"><img src="guide/pc-3.png" alt="">굿팜 3.0 · AI 입고장</span><div class="g3-card"><b><svg viewBox="0 0 24 24"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill="currentColor"/></svg>AI 입고장 초안</b><i><span></span></i><i><span></span></i><i><span></span></i></div></div>
           <div class="g3-hero"><img class="g3-paper" src="guide/e-hero-scan.webp" alt=""><div class="g3-phone"><img src="guide/e-hero-scan.webp" alt=""><span class="g3-flash"></span></div></div>
-          <div class="g3-card"><b><svg viewBox="0 0 24 24"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" fill="currentColor"/></svg>AI 입고장 초안</b><i><span></span></i><i><span></span></i><i><span></span></i></div>
         </div>
         <p class="gd-bn"><span class="bi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="btx">번거로운 수기 입력을 줄여 보세요.<span>굿팜 3.0에서 원본과 비교해 확인 후 반영합니다.</span></span></p>
       </section>
@@ -354,7 +353,7 @@
 var BK='first-use-agree:ai-inbound:v10', GD=0, GDR=false; /* GD: 지금 단계, GDR: 다시 보기(올리기 완료 모달) */
 function $m(id){ return document.getElementById(id); }
 var GDM=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); /* 동작 줄이기면 움직임 없이 바로 보인다 */
-function gdStag(el){ var k=0; [].forEach.call(el.children,function(c){ if(c.hidden) return; var d=c.classList.contains('gp-beta')?0:(k++)*500; if(c.classList.contains('gd-bn')&&!el.querySelector('.gd-3d[hidden]')&&el.querySelector('.gd-3d')) d=3000; c.style.setProperty('--d',d+'ms'); }); el.classList.add('ent'); }
+function gdStag(el){ var k=0; [].forEach.call(el.children,function(c){ if(c.hidden) return; var d=c.classList.contains('gp-beta')?0:(k++)*500; if(c.classList.contains('gd-bn')&&!el.querySelector('.gd-3d[hidden]')&&el.querySelector('.gd-3d')) d=3700; c.style.setProperty('--d',d+'ms'); }); el.classList.add('ent'); }
 function gdMove(n,d){ var s=document.querySelectorAll('.gd-s'), was=$m('guide').classList.contains('on'), prev=GD;
   [].forEach.call(s,function(x){ x.classList.remove('ent','out','i-r','i-l','o-l','o-r'); }); /* 이전 움직임은 바로 끝낸다 — 조작을 기다리게 하지 않는다 */
   gdShow(n); if(!GDM) return;
