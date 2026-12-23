@@ -128,7 +128,7 @@
   .gd-bn .bi{flex:none;width:42px;height:42px;border-radius:11px;background:#0AB4AD;display:grid;place-items:center;box-shadow:0 6px 12px -6px rgba(8,117,108,.6)}
   .gd-bn .btx{display:flex;flex-direction:column}
   /* 5페이지 — 버전 확인 */
-  /* 움직임 — 처음 열 때 차례로 등장(150ms 간격 · 16px · 380ms), 페이지 전환(30px · 300ms). 동작 줄이기 설정이면 끈다 */
+  /* 움직임 — 처음 열 때 하나씩 차례로 등장(500ms씩 · 16px), 페이지 전환(30px · 400ms). 동작 줄이기 설정이면 끈다 */
   .guide{--gd-ease:cubic-bezier(.22,1,.36,1)}
   .gd-st{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
   .gd-s.out{display:flex;position:absolute;inset:0;pointer-events:none}
@@ -137,13 +137,13 @@
   @keyframes gdInL{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
   @keyframes gdOutL{to{opacity:0;transform:translateX(-30px)}}
   @keyframes gdOutR{to{opacity:0;transform:translateX(30px)}}
-  .gd-s.ent>*{animation:gdUp 380ms var(--gd-ease) both;animation-delay:var(--d,0ms)}
+  .gd-s.ent>*{animation:gdUp 500ms var(--gd-ease) both;animation-delay:var(--d,0ms)}
   .gd-s.ent>.gd-3d{animation:none}
-  .gd-s.i-r{animation:gdInR 300ms var(--gd-ease) both}
-  .gd-s.i-l{animation:gdInL 300ms var(--gd-ease) both}
-  .gd-s.o-l{animation:gdOutL 300ms var(--gd-ease) both}
-  .gd-s.o-r{animation:gdOutR 300ms var(--gd-ease) both}
-  /* 1페이지 3D 촬영 그림(?hero=3d) — 거래명세표 → 폰 이동 → 플래시 → AI 입고장 초안 → PC. 약 2.3초 */
+  .gd-s.i-r{animation:gdInR 400ms var(--gd-ease) both}
+  .gd-s.i-l{animation:gdInL 400ms var(--gd-ease) both}
+  .gd-s.o-l{animation:gdOutL 400ms var(--gd-ease) both}
+  .gd-s.o-r{animation:gdOutR 400ms var(--gd-ease) both}
+  /* 1페이지 3D 촬영 그림(?hero=3d) — 거래명세표 → 폰 이동 → 플래시 → AI 입고장 초안 → PC → 혜택, 하나씩. 약 4초 */
   .gd-3d{flex:none;position:relative;width:100%;margin:18px 0 18px;aspect-ratio:335/295;container-type:inline-size}
   .gd-3d[hidden],.gd-il[hidden]{display:none}
   .gd-3d .blob{position:absolute;inset:6% -4% -2% 0;border-radius:50%;background:radial-gradient(closest-side,#D6F4F1,rgba(214,244,241,0))}
@@ -165,15 +165,13 @@
   .g3-card i:first-of-type{border-top:0}
   .g3-card i:before,.g3-card i:after,.g3-card i span{content:"";height:1.5cqw;border-radius:99px;background:#DEE2E6}
   .g3-card i span{background:#C9F1EE}
-  @keyframes g3Shoot{0%{opacity:0;transform:translate(-18px,14px) rotate(-5deg)}55%{opacity:1;transform:translate(2px,-1px) rotate(.6deg)}100%{opacity:1;transform:none}}
+  @keyframes g3Shoot{0%{opacity:0;transform:translate(-18px,14px)}40%{opacity:1}100%{opacity:1;transform:none}}
   @keyframes g3Flash{0%{opacity:0}30%{opacity:.95}100%{opacity:0}}
-  @keyframes g3Pop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
-  .gd-s.ent .g3-paper{animation:gdUp 380ms var(--gd-ease) 300ms both}
-  .gd-s.ent .g3-phone{animation:g3Shoot 650ms var(--gd-ease) 450ms both}
-  .gd-s.ent .g3-flash{animation:g3Flash 100ms linear 1150ms both}
-  .gd-s.ent .g3-card{animation:g3Pop 400ms var(--gd-ease) 1300ms both}
-  .gd-s.ent .g3-pc{animation:gdUp 400ms var(--gd-ease) 1650ms both}
-  .gd-s.ent .g3-lab{animation:gdUp 300ms var(--gd-ease) 1950ms both}
+    .gd-s.ent .g3-paper{animation:gdUp 500ms var(--gd-ease) 1000ms both}
+  .gd-s.ent .g3-phone{animation:g3Shoot 700ms var(--gd-ease) 1500ms both}
+  .gd-s.ent .g3-flash{animation:g3Flash 150ms linear 2300ms both}
+  .gd-s.ent .g3-card{animation:gdUp 500ms var(--gd-ease) 2600ms both}
+  .gd-s.ent .g3-pc{animation:gdUp 500ms var(--gd-ease) 3100ms both}
   .gd-s.ent .g3-card{z-index:3}
   @media (prefers-reduced-motion:reduce){ .gd-s.ent>*,.gd-s.ent .gd-3d *,.gd-s.i-r,.gd-s.i-l,.gd-s.o-l,.gd-s.o-r{animation:none!important} .gd-s.out{display:none} }
   .gd-k{margin:20px 0 12px;font-size:16px;line-height:1.45;font-weight:600;color:#1F2328;word-break:keep-all}
@@ -358,13 +356,13 @@
 var BK='first-use-agree:ai-inbound:v10', GD=0, GDR=false; /* GD: 지금 단계, GDR: 다시 보기(올리기 완료 모달) */
 function $m(id){ return document.getElementById(id); }
 var GDM=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); /* 동작 줄이기면 움직임 없이 바로 보인다 */
-function gdStag(el){ var k=0; [].forEach.call(el.children,function(c){ if(c.hidden) return; c.style.setProperty('--d',(c.classList.contains('gp-beta')?0:(k++)*150)+'ms'); }); el.classList.add('ent'); }
+function gdStag(el){ var k=0; [].forEach.call(el.children,function(c){ if(c.hidden) return; var d=c.classList.contains('gp-beta')?0:(k++)*500; if(c.classList.contains('gd-bn')&&!el.querySelector('.gd-3d[hidden]')&&el.querySelector('.gd-3d')) d=3600; c.style.setProperty('--d',d+'ms'); }); el.classList.add('ent'); }
 function gdMove(n,d){ var s=document.querySelectorAll('.gd-s'), was=$m('guide').classList.contains('on'), prev=GD;
   [].forEach.call(s,function(x){ x.classList.remove('ent','out','i-r','i-l','o-l','o-r'); }); /* 이전 움직임은 바로 끝낸다 — 조작을 기다리게 하지 않는다 */
   gdShow(n); if(!GDM) return;
   if(!was){ gdStag(s[n]); return; }
   if(d&&prev!==n&&s[prev]){ var o=s[prev]; o.classList.add('out',d>0?'o-l':'o-r'); s[n].classList.add(d>0?'i-r':'i-l');
-    setTimeout(function(){ o.classList.remove('out','o-l','o-r'); s[n].classList.remove('i-r','i-l'); },320); } }
+    setTimeout(function(){ o.classList.remove('out','o-l','o-r'); s[n].classList.remove('i-r','i-l'); },420); } }
 function gdShow(n){ GD=n; var s=document.querySelectorAll('.gd-s'); [].forEach.call(s,function(x,i){ x.classList.toggle('on',i===n); }); s[n].scrollTop=0;
   [].forEach.call(document.querySelectorAll('.gd-p i'),function(x,i){ x.classList.toggle('on',i<=n); });
   document.querySelector('.gd-back').hidden=n===0; $m('gdNext').textContent=n<s.length-1?'다음':(GDR?'확인':'시작하기'); $m('guide').classList.add('on'); }

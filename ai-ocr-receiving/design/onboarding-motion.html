@@ -56,31 +56,30 @@
   <div class="ph"><b>320 × 620</b><iframe id="f2" width="320" height="620" title="320 미리보기"></iframe></div>
   <div class="spec">
     <h2>1페이지 타임라인</h2>
-    <p>처음 열 때 기준 · 0초 = 화면이 뜬 순간 · 전체 약 2.3초</p>
+    <p>처음 열 때 기준 · 0초 = 화면이 뜬 순간 · 요소가 하나씩 차례로 나온다 · 전체 약 4.1초</p>
     <div class="tl" id="tl"></div>
     <h2>동작별 수치</h2>
     <table>
       <thead><tr><th>동작</th><th>시작</th><th>시간</th><th>이동</th><th>Easing</th></tr></thead>
       <tbody>
-        <tr><td>배지 · 제목</td><td class="n">0ms</td><td class="n">380ms</td><td>아래 16px → 제자리 · 투명 → 보임</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>설명</td><td class="n">150ms</td><td class="n">380ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>① 거래명세표</td><td class="n">300ms</td><td class="n">380ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>혜택 상자</td><td class="n">450ms</td><td class="n">380ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>② 손 · 폰 이동</td><td class="n">450ms</td><td class="n">650ms</td><td>왼쪽 아래 (−18, +14)px · −5° → 살짝 지나침 (+2, −1)px · +0.6° → 제자리 정착</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>③ 촬영 플래시</td><td class="n">1150ms</td><td class="n">100ms</td><td>폰 화면에 흰빛 0 → 95% → 0</td><td><code>linear</code></td></tr>
-        <tr><td>④ AI 입고장 초안 카드</td><td class="n">1300ms</td><td class="n">400ms</td><td>아래 16px · 96% 크기 → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>⑤ PC</td><td class="n">1650ms</td><td class="n">400ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>PC 화면 이름 <q>굿팜 3.0 · AI 입고장</q></td><td class="n">1950ms</td><td class="n">300ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>배지 · 제목</td><td class="n">0ms</td><td class="n">500ms</td><td>아래 16px → 제자리 · 투명 → 보임</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>설명</td><td class="n">500ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>① 거래명세표</td><td class="n">1000ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>② 손 · 폰 이동</td><td class="n">1500ms</td><td class="n">700ms</td><td>왼쪽 아래 (−18, +14)px → 거래명세표 쪽 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>③ 촬영 플래시</td><td class="n">2300ms</td><td class="n">150ms</td><td>폰 화면에 흰빛 0 → 95% → 0</td><td><code>linear</code></td></tr>
+        <tr><td>④ AI 입고장 초안 카드</td><td class="n">2600ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>⑤ PC(화면 이름 <q>굿팜 3.0 · AI 입고장</q> 포함)</td><td class="n">3100ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>혜택 상자</td><td class="n">3600ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
       </tbody>
     </table>
     <h2>페이지 2~5 · 페이지 전환</h2>
     <table>
       <thead><tr><th>동작</th><th>시간</th><th>이동</th><th>Easing</th></tr></thead>
       <tbody>
-        <tr><td>처음 열 때(다시 보기 포함) 요소 차례 등장</td><td class="n">각 380ms · 150ms 간격</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>[다음] — 지금 내용 나감</td><td class="n">300ms</td><td>왼쪽으로 30px · 사라짐</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>[다음] — 다음 내용 들어옴</td><td class="n">300ms</td><td>오른쪽 30px → 제자리 · 나타남</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>[←] 이전</td><td class="n">300ms</td><td>위와 반대 방향</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>처음 열 때(다시 보기 포함) 요소 하나씩 등장</td><td class="n">각 500ms · 500ms 간격</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>[다음] — 지금 내용 나감</td><td class="n">400ms</td><td>왼쪽으로 30px · 사라짐</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>[다음] — 다음 내용 들어옴</td><td class="n">400ms</td><td>오른쪽 30px → 제자리 · 나타남</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>[←] 이전</td><td class="n">400ms</td><td>위와 반대 방향</td><td><code>.22,1,.36,1</code></td></tr>
         <tr><td>고정 영역</td><td colspan="3">상단 제목 · 페이지 표시 · 하단 버튼은 그대로 두고 가운데 내용만 바뀝니다.</td></tr>
       </tbody>
     </table>
@@ -95,8 +94,8 @@
 </div>
 <script>
 var H='3d';
-var T=[['배지 · 제목',0,380],['설명',150,380],['① 거래명세표',300,380],['혜택 상자',450,380],['② 손 · 폰 이동',450,650],['③ 플래시',1150,100,1],['④ 초안 카드',1300,400],['⑤ PC',1650,400],['PC 화면 이름',1950,300]], MAX=2400;
-document.getElementById('tl').innerHTML=T.map(function(t){ return '<div class="row"><span>'+t[0]+'</span><div class="tr"><i class="'+(t[3]?'f':'')+'" style="left:'+(t[1]/MAX*100)+'%;width:'+Math.max(t[2]/MAX*100,1.2)+'%"></i></div></div>'; }).join('')+'<div class="ax"><span></span><div><span>0</span><span>0.6s</span><span>1.2s</span><span>1.8s</span><span>2.4s</span></div></div>';
+var T=[['배지 · 제목',0,500],['설명',500,500],['① 거래명세표',1000,500],['② 손 · 폰 이동',1500,700],['③ 플래시',2300,150,1],['④ 초안 카드',2600,500],['⑤ PC',3100,500],['혜택 상자',3600,500]], MAX=4200;
+document.getElementById('tl').innerHTML=T.map(function(t){ return '<div class="row"><span>'+t[0]+'</span><div class="tr"><i class="'+(t[3]?'f':'')+'" style="left:'+(t[1]/MAX*100)+'%;width:'+Math.max(t[2]/MAX*100,1.2)+'%"></i></div></div>'; }).join('')+'<div class="ax"><span></span><div><span>0</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span></div></div>';
 function load(){ var q='home.html?sb=APP-01-008'+(H?'&hero='+H:'')+'&t='+Date.now(); document.getElementById('f1').src=q; document.getElementById('f2').src=q; }
 [].forEach.call(document.querySelectorAll('.pic'),function(b){ b.onclick=function(){ H=b.dataset.h; [].forEach.call(document.querySelectorAll('.pic'),function(x){ x.classList.toggle('on',x===b); }); load(); }; });
 load();
