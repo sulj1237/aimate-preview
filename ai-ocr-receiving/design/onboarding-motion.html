@@ -56,7 +56,7 @@
   <div class="ph"><b>320 × 620</b><iframe id="f2" width="320" height="620" title="320 미리보기"></iframe></div>
   <div class="spec">
     <h2>1페이지 타임라인</h2>
-    <p>처음 열 때 기준 · 0초 = 화면이 뜬 순간 · 요소가 하나씩 차례로 나온다 · 전체 약 4.1초</p>
+    <p>처음 열 때 기준 · 0초 = 화면이 뜬 순간 · 요소가 하나씩 차례로 나온다 · 전체 약 3.5초</p>
     <div class="tl" id="tl"></div>
     <h2>동작별 수치</h2>
     <table>
@@ -64,12 +64,11 @@
       <tbody>
         <tr><td>배지 · 제목</td><td class="n">0ms</td><td class="n">500ms</td><td>아래 16px → 제자리 · 투명 → 보임</td><td><code>.22,1,.36,1</code></td></tr>
         <tr><td>설명</td><td class="n">500ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>① 거래명세표</td><td class="n">1000ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>② 손 · 폰 이동</td><td class="n">1500ms</td><td class="n">700ms</td><td>왼쪽 아래 (−18, +14)px → 거래명세표 쪽 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>③ 촬영 플래시</td><td class="n">2300ms</td><td class="n">150ms</td><td>폰 화면에 흰빛 0 → 95% → 0</td><td><code>linear</code></td></tr>
-        <tr><td>④ AI 입고장 초안 카드</td><td class="n">2600ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>⑤ PC(화면 이름 <q>굿팜 3.0 · AI 입고장</q> 포함)</td><td class="n">3100ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
-        <tr><td>혜택 상자</td><td class="n">3600ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>① 손 · 폰 · 거래명세표(한 번에)</td><td class="n">1000ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>② 촬영 플래시</td><td class="n">1700ms</td><td class="n">150ms</td><td>폰 화면에 흰빛 0 → 95% → 0</td><td><code>linear</code></td></tr>
+        <tr><td>③ AI 입고장 초안 카드</td><td class="n">2000ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>④ PC(화면 이름 <q>굿팜 3.0 · AI 입고장</q> 포함)</td><td class="n">2500ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>혜택 상자</td><td class="n">3000ms</td><td class="n">500ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
       </tbody>
     </table>
     <h2>페이지 2~5 · 페이지 전환</h2>
@@ -94,7 +93,7 @@
 </div>
 <script>
 var H='3d';
-var T=[['배지 · 제목',0,500],['설명',500,500],['① 거래명세표',1000,500],['② 손 · 폰 이동',1500,700],['③ 플래시',2300,150,1],['④ 초안 카드',2600,500],['⑤ PC',3100,500],['혜택 상자',3600,500]], MAX=4200;
+var T=[['배지 · 제목',0,500],['설명',500,500],['① 손 · 폰 · 명세표',1000,500],['② 플래시',1700,150,1],['③ 초안 카드',2000,500],['④ PC',2500,500],['혜택 상자',3000,500]], MAX=4000;
 document.getElementById('tl').innerHTML=T.map(function(t){ return '<div class="row"><span>'+t[0]+'</span><div class="tr"><i class="'+(t[3]?'f':'')+'" style="left:'+(t[1]/MAX*100)+'%;width:'+Math.max(t[2]/MAX*100,1.2)+'%"></i></div></div>'; }).join('')+'<div class="ax"><span></span><div><span>0</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span></div></div>';
 function load(){ var q='home.html?sb=APP-01-008'+(H?'&hero='+H:'')+'&t='+Date.now(); document.getElementById('f1').src=q; document.getElementById('f2').src=q; }
 [].forEach.call(document.querySelectorAll('.pic'),function(b){ b.onclick=function(){ H=b.dataset.h; [].forEach.call(document.querySelectorAll('.pic'),function(x){ x.classList.toggle('on',x===b); }); load(); }; });

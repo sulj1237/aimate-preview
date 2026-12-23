@@ -143,7 +143,7 @@
   .gd-s.i-l{animation:gdInL 400ms var(--gd-ease) both}
   .gd-s.o-l{animation:gdOutL 400ms var(--gd-ease) both}
   .gd-s.o-r{animation:gdOutR 400ms var(--gd-ease) both}
-  /* 1페이지 3D 촬영 그림(?hero=3d) — 거래명세표 → 폰 이동 → 플래시 → AI 입고장 초안 → PC → 혜택, 하나씩. 약 4초 */
+  /* 1페이지 3D 촬영 그림(?hero=3d) — 손 · 폰 · 거래명세표(한 번에) → 플래시 → AI 입고장 초안 → PC → 혜택, 하나씩. 약 3.5초 */
   .gd-3d{flex:none;position:relative;width:100%;margin:18px 0 18px;aspect-ratio:335/295;container-type:inline-size}
   .gd-3d[hidden],.gd-il[hidden]{display:none}
   .gd-3d .blob{position:absolute;inset:6% -4% -2% 0;border-radius:50%;background:radial-gradient(closest-side,#D6F4F1,rgba(214,244,241,0))}
@@ -165,13 +165,11 @@
   .g3-card i:first-of-type{border-top:0}
   .g3-card i:before,.g3-card i:after,.g3-card i span{content:"";height:1.5cqw;border-radius:99px;background:#DEE2E6}
   .g3-card i span{background:#C9F1EE}
-  @keyframes g3Shoot{0%{opacity:0;transform:translate(-18px,14px)}40%{opacity:1}100%{opacity:1;transform:none}}
   @keyframes g3Flash{0%{opacity:0}30%{opacity:.95}100%{opacity:0}}
-    .gd-s.ent .g3-paper{animation:gdUp 500ms var(--gd-ease) 1000ms both}
-  .gd-s.ent .g3-phone{animation:g3Shoot 700ms var(--gd-ease) 1500ms both}
-  .gd-s.ent .g3-flash{animation:g3Flash 150ms linear 2300ms both}
-  .gd-s.ent .g3-card{animation:gdUp 500ms var(--gd-ease) 2600ms both}
-  .gd-s.ent .g3-pc{animation:gdUp 500ms var(--gd-ease) 3100ms both}
+    .gd-s.ent .g3-hero{animation:gdUp 500ms var(--gd-ease) 1000ms both}
+  .gd-s.ent .g3-flash{animation:g3Flash 150ms linear 1700ms both}
+  .gd-s.ent .g3-card{animation:gdUp 500ms var(--gd-ease) 2000ms both}
+  .gd-s.ent .g3-pc{animation:gdUp 500ms var(--gd-ease) 2500ms both}
   .gd-s.ent .g3-card{z-index:3}
   @media (prefers-reduced-motion:reduce){ .gd-s.ent>*,.gd-s.ent .gd-3d *,.gd-s.i-r,.gd-s.i-l,.gd-s.o-l,.gd-s.o-r{animation:none!important} .gd-s.out{display:none} }
   .gd-k{margin:20px 0 12px;font-size:16px;line-height:1.45;font-weight:600;color:#1F2328;word-break:keep-all}
@@ -356,7 +354,7 @@
 var BK='first-use-agree:ai-inbound:v10', GD=0, GDR=false; /* GD: 지금 단계, GDR: 다시 보기(올리기 완료 모달) */
 function $m(id){ return document.getElementById(id); }
 var GDM=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); /* 동작 줄이기면 움직임 없이 바로 보인다 */
-function gdStag(el){ var k=0; [].forEach.call(el.children,function(c){ if(c.hidden) return; var d=c.classList.contains('gp-beta')?0:(k++)*500; if(c.classList.contains('gd-bn')&&!el.querySelector('.gd-3d[hidden]')&&el.querySelector('.gd-3d')) d=3600; c.style.setProperty('--d',d+'ms'); }); el.classList.add('ent'); }
+function gdStag(el){ var k=0; [].forEach.call(el.children,function(c){ if(c.hidden) return; var d=c.classList.contains('gp-beta')?0:(k++)*500; if(c.classList.contains('gd-bn')&&!el.querySelector('.gd-3d[hidden]')&&el.querySelector('.gd-3d')) d=3000; c.style.setProperty('--d',d+'ms'); }); el.classList.add('ent'); }
 function gdMove(n,d){ var s=document.querySelectorAll('.gd-s'), was=$m('guide').classList.contains('on'), prev=GD;
   [].forEach.call(s,function(x){ x.classList.remove('ent','out','i-r','i-l','o-l','o-r'); }); /* 이전 움직임은 바로 끝낸다 — 조작을 기다리게 하지 않는다 */
   gdShow(n); if(!GDM) return;
