@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 입고장 · 이용 안내 움직임</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#F1F3F5;font-family:Pretendard,sans-serif;color:#1F2328;word-break:keep-all}
+  header{padding:28px 32px 8px}
+  h1{margin:0 0 6px;font-size:22px;letter-spacing:-0.03em}
+  header p{margin:0;font-size:14px;color:#5F666D;line-height:1.55}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 32px}
+  .bar button{height:36px;padding:0 14px;border:1px solid #CED4DA;border-radius:8px;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#33383E;cursor:pointer}
+  .bar button.on{border-color:#0AB4AD;background:#E6F7F6;color:#08756C}
+  .bar .play{background:#0AB4AD;border-color:#0AB4AD;color:#fff}
+  .bar span{margin-left:8px;font-size:13px;color:#666D75}
+  .wrap{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;padding:8px 32px 40px}
+  .ph{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .ph b{font-size:13px;color:#5F666D}
+  .ph iframe{border:0;border-radius:28px;background:#fff;box-shadow:0 0 0 8px #212529,0 18px 40px -14px rgba(0,0,0,.45)}
+  .spec{flex:1;min-width:360px;max-width:640px}
+  .spec h2{margin:0 0 10px;font-size:17px}
+  .spec h2+p{margin:-4px 0 12px;font-size:13px;color:#5F666D}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:13px;margin-bottom:24px}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #F1F3F5;vertical-align:top;line-height:1.45}
+  th{background:#F8F9FA;font-weight:700;color:#495057;white-space:nowrap}
+  td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tl{position:relative;background:#fff;border-radius:10px;padding:12px 12px 8px;margin-bottom:24px}
+  .tl .row{display:grid;grid-template-columns:120px 1fr;align-items:center;height:24px;font-size:12px;color:#495057}
+  .tl .tr{position:relative;height:10px;background:#F1F3F5;border-radius:99px}
+  .tl .tr i{position:absolute;top:0;height:10px;border-radius:99px;background:#0AB4AD}
+  .tl .tr i.f{background:#FAB005}
+  .tl .ax{display:grid;grid-template-columns:120px 1fr;font-size:11px;color:#666D75;margin-top:6px}
+  .tl .ax div{display:flex;justify-content:space-between}
+  code{font-size:12px;background:#F1F3F5;padding:1px 5px;border-radius:4px}
+  .note{font-size:13px;line-height:1.6;color:#495057;background:#fff;border-radius:10px;padding:12px 14px}
+  .note li{margin:2px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>이용 안내 움직임 — 등장 · 촬영 · 페이지 전환</h1>
+  <p>실제 이용 안내(home.html)에 움직임을 넣은 미리보기입니다. 폰 안에서 [다음] · [←]을 누르면 페이지 전환을 볼 수 있습니다.<br>
+  처음 열 때 한 번만 재생합니다. 휴대폰의 '동작 줄이기'가 켜져 있으면 움직임 없이 바로 보입니다.</p>
+</header>
+<div class="bar">
+  <button class="pic on" data-h="3d">1페이지 그림: 3D 촬영</button>
+  <button class="pic" data-h="">1페이지 그림: 현재(실제 화면)</button>
+  <button class="play" onclick="load()">↻ 다시 재생</button>
+  <span>375 · 320 화면 동시 확인</span>
+</div>
+<div class="wrap">
+  <div class="ph"><b>375 × 740</b><iframe id="f1" width="375" height="740" title="375 미리보기"></iframe></div>
+  <div class="ph"><b>320 × 620</b><iframe id="f2" width="320" height="620" title="320 미리보기"></iframe></div>
+  <div class="spec">
+    <h2>1페이지 타임라인</h2>
+    <p>처음 열 때 기준 · 0초 = 화면이 뜬 순간 · 전체 약 2.3초</p>
+    <div class="tl" id="tl"></div>
+    <h2>동작별 수치</h2>
+    <table>
+      <thead><tr><th>동작</th><th>시작</th><th>시간</th><th>이동</th><th>Easing</th></tr></thead>
+      <tbody>
+        <tr><td>배지 · 제목</td><td class="n">0ms</td><td class="n">380ms</td><td>아래 16px → 제자리 · 투명 → 보임</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>설명</td><td class="n">150ms</td><td class="n">380ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>① 거래명세표</td><td class="n">300ms</td><td class="n">380ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>혜택 상자</td><td class="n">450ms</td><td class="n">380ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>② 손 · 폰 이동</td><td class="n">450ms</td><td class="n">650ms</td><td>왼쪽 아래 (−18, +14)px · −5° → 살짝 지나침 (+2, −1)px · +0.6° → 제자리 정착</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>③ 촬영 플래시</td><td class="n">1150ms</td><td class="n">100ms</td><td>폰 화면에 흰빛 0 → 95% → 0</td><td><code>linear</code></td></tr>
+        <tr><td>④ AI 입고장 초안 카드</td><td class="n">1300ms</td><td class="n">400ms</td><td>아래 16px · 96% 크기 → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>⑤ PC</td><td class="n">1650ms</td><td class="n">400ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>PC 화면 이름 <q>굿팜 3.0 · AI 입고장</q></td><td class="n">1950ms</td><td class="n">300ms</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+      </tbody>
+    </table>
+    <h2>페이지 2~5 · 페이지 전환</h2>
+    <table>
+      <thead><tr><th>동작</th><th>시간</th><th>이동</th><th>Easing</th></tr></thead>
+      <tbody>
+        <tr><td>처음 열 때(다시 보기 포함) 요소 차례 등장</td><td class="n">각 380ms · 150ms 간격</td><td>아래 16px → 제자리</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>[다음] — 지금 내용 나감</td><td class="n">300ms</td><td>왼쪽으로 30px · 사라짐</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>[다음] — 다음 내용 들어옴</td><td class="n">300ms</td><td>오른쪽 30px → 제자리 · 나타남</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>[←] 이전</td><td class="n">300ms</td><td>위와 반대 방향</td><td><code>.22,1,.36,1</code></td></tr>
+        <tr><td>고정 영역</td><td colspan="3">상단 제목 · 페이지 표시 · 하단 버튼은 그대로 두고 가운데 내용만 바뀝니다.</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><ul>
+      <li>움직이는 중에도 버튼은 바로 눌립니다. 누르면 하던 움직임은 끝난 상태로 넘어갑니다.</li>
+      <li>[←]로 1페이지에 돌아오면 촬영 그림은 다시 재생하지 않고 완성된 모습으로 보입니다.</li>
+      <li>'동작 줄이기'(<code>prefers-reduced-motion</code>)가 켜져 있으면 모든 움직임을 끕니다.</li>
+      <li>앱에서 촬영 플래시 순간에 짧은 진동을 함께 주는 것을 권장합니다(무음 모드에서도 느껴짐). 개발에는 Lottie 등으로 옮겨 구현합니다.</li>
+      <li>참고: 토스 기술 블로그 「통장 그래픽」 '3. 움직임'의 원리(요소를 시간차로 차례로 정착시키기, 딱딱한 회전 대신 스프링처럼 정착하는 움직임)만 참고했습니다. 위 수치는 굿팜용 초기값입니다.</li>
+    </ul></div>
+  </div>
+</div>
+<script>
+var H='3d';
+var T=[['배지 · 제목',0,380],['설명',150,380],['① 거래명세표',300,380],['혜택 상자',450,380],['② 손 · 폰 이동',450,650],['③ 플래시',1150,100,1],['④ 초안 카드',1300,400],['⑤ PC',1650,400],['PC 화면 이름',1950,300]], MAX=2400;
+document.getElementById('tl').innerHTML=T.map(function(t){ return '<div class="row"><span>'+t[0]+'</span><div class="tr"><i class="'+(t[3]?'f':'')+'" style="left:'+(t[1]/MAX*100)+'%;width:'+Math.max(t[2]/MAX*100,1.2)+'%"></i></div></div>'; }).join('')+'<div class="ax"><span></span><div><span>0</span><span>0.6s</span><span>1.2s</span><span>1.8s</span><span>2.4s</span></div></div>';
+function load(){ var q='home.html?sb=APP-01-008'+(H?'&hero='+H:'')+'&t='+Date.now(); document.getElementById('f1').src=q; document.getElementById('f2').src=q; }
+[].forEach.call(document.querySelectorAll('.pic'),function(b){ b.onclick=function(){ H=b.dataset.h; [].forEach.call(document.querySelectorAll('.pic'),function(x){ x.classList.toggle('on',x===b); }); load(); }; });
+load();
+</script>
+</body>
+</html>
