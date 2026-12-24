@@ -325,7 +325,7 @@ blockquote{margin:10px 0;padding:8px 14px;background:#fffaeb;border-left:3px sol
 <h2>§5. 서비스 등록 · 상태</h2>
 <h3>서비스 상태값</h3>
 <ul>
-<li>실서버 <code>서비스상태</code> 값에 <code>정지</code>를 더한다. <code>무료 승인</code> = 종료일 없는 0원 서비스 배지, 목록 필터는 <code>승인</code>으로 찾고 유/무료 여부로 나눈다.</li>
+<li>실서버 <code>서비스상태</code> 값에 <code>정지</code>를 더한다. 0원 서비스도 <code>승인</code>이고, 유료 · 무료는 약국 단위 유/무료 여부로 구분한다.</li>
 <li>설치를 다시 잡는 약국은 기존 <code>설치일자 조율</code> · <code>설치 예정</code>으로 관리한다.</li>
 </ul>
 <h3>서비스 상태별 기간 설정 (개편 · 약국 상세 › 서비스 등록)</h3>
@@ -384,13 +384,6 @@ blockquote{margin:10px 0;padding:8px 14px;background:#fffaeb;border-left:3px sol
 <td>지정 = 종료일까지, 미지정 = 무기한</td>
 <td>데모 종료일까지 0원</td>
 <td>설치한 뒤에 데모가 시작되고, 데모 시작일 · 종료일이 0원 기간과 첫 과금 시점을 정함</td>
-</tr>
-<tr>
-<td>무료 승인</td>
-<td>승인과 같음</td>
-<td>종료일 없는 0원 승인 서비스(0원 옵션 · 상시 무료 · 0원 굿팜 3.0) 저장 시 자동. 종료일 있는 0원 · 광동 VIP · DRS 지원은 승인</td>
-<td>0원</td>
-<td>승인과 같음</td>
 </tr>
 <tr>
 <td>승인</td>
@@ -478,7 +471,7 @@ blockquote{margin:10px 0;padding:8px 14px;background:#fffaeb;border-left:3px sol
 </ul>
 <h3>기존 약국 이관</h3>
 <ul>
-<li>굿팜 3.0 : 0원 기본 서비스, 상태 <code>무료 승인</code>. 유료 전부 해지해도 로그인 유지. 로그인용 스마트 OCR 데모는 이것으로 교체, 설정 값은 모두 이관.</li>
+<li>굿팜 3.0 : 0원 기본 서비스, 상태 <code>승인</code>. 유료 전부 해지해도 로그인 유지. 로그인용 스마트 OCR 데모는 이것으로 교체, 설정 값은 모두 이관.</li>
 <li>기존 요금 유지 : 실제 서비스 · 장비 수량대로 등록, 기존 이용료와의 차이는 약국 단위 할인 <code>기존 요금 유지</code>로 맞춤. 통계는 개별 서비스로 집계.</li>
 </ul>
 <h3>VAN 가맹점 (선택)</h3>
@@ -622,7 +615,7 @@ blockquote{margin:10px 0;padding:8px 14px;background:#fffaeb;border-left:3px sol
 <tr>
 <td>서비스 상태</td>
 <td>서비스 상태값</td>
-<td>고른 서비스가 모두 그 상태(서비스명 없으면 그 상태 서비스가 있는 약국). <code>승인</code>은 무료 승인 포함</td>
+<td>고른 서비스가 모두 그 상태(서비스명 없으면 그 상태 서비스가 있는 약국).</td>
 </tr>
 <tr>
 <td>유/무료 여부</td>
