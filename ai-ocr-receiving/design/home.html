@@ -23,8 +23,8 @@
   .tile{height:92px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;border-radius:16px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,30,40,.04);cursor:pointer}
   .grid2+.grid2{margin-top:12px}
   .tile .ic{width:34px;height:34px;display:grid;place-items:center}
-  .tile.ai-in{gap:4px}
-  .tile .gp-label-beta{--gp-beta-gap:2px;flex-direction:column-reverse;line-height:20px} /* 시범 운영 배지는 이름 위 */
+  .tile.ai-in{position:relative}
+  .tile.ai-in>.gp-beta{position:absolute;top:8px;right:8px} /* 시범 운영 배지는 카드 오른쪽 위 모서리 */
   .tile .nm{white-space:nowrap;font-size:16px;font-weight:500;color:#33383E;letter-spacing:-0.02em}
   .tabbar{position:absolute;left:20px;right:20px;bottom:22px;height:62px;padding:4px;border-radius:32px;background:rgba(255,255,255,.92);border:1px solid #E3E5E9;box-shadow:0 6px 20px -8px rgba(20,30,40,.18);display:grid;grid-template-columns:repeat(4,1fr);z-index:20}
   .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;color:#BCC0C7;font-size:12.5px;font-weight:500}
@@ -146,8 +146,7 @@
     .tile .ic{width:28px;height:28px}
     .tile .ic svg{width:28px;height:28px}
     .tile .nm{font-size:14px}
-    .tile.ai-in{gap:3px}
-    .tile .gp-label-beta{--gp-beta-gap:2px}
+    .tile.ai-in>.gp-beta{top:5px;right:5px}
     .gp-beta{--gp-beta-h:18px;--gp-beta-px:5px;--gp-beta-fs:11px}
     .tabbar{left:16px;right:16px;bottom:18px;height:56px}
     .tab{font-size:11px}
@@ -206,7 +205,7 @@
       <div class="sect">
         <h2 class="sect-t">매장관리</h2>
         <div class="grid2">
-          <div class="tile ai-in" onclick="betaOpen()"><span class="ic"><img src="guide/app-home-ai-inbound.svg" width="32" height="32" alt="" aria-hidden="true"></span><span class="nm gp-label-beta"><span class="gp-label">AI 입고장 작성</span><em class="gp-beta">시범 운영</em></span></div>
+          <div class="tile ai-in" onclick="betaOpen()"><span class="ic"><img src="guide/app-home-ai-inbound.svg" width="32" height="32" alt="" aria-hidden="true"></span><span class="nm">AI 입고장 작성</span><em class="gp-beta">시범 운영</em></div>
           <div class="tile"><span class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M7.75235 5.36267C8.2272 4.81477 8.91653 4.5 9.64157 4.5H18.5C19.8807 4.5 21 5.61929 21 7V17C21 18.3807 19.8807 19.5 18.5 19.5H9.64157C8.91653 19.5 8.2272 19.1852 7.75235 18.6373L3.41902 13.6373C2.60465 12.6977 2.60465 11.3023 3.41902 10.3627L7.75235 5.36267Z" fill="#E9ECEF"/><circle cx="6.6999" cy="12" r="1.3" fill="white"/><rect x="10.5" y="8" width="1.6" height="8" rx="0.4" fill="#23C5BE"/><rect x="13.1001" y="8" width="1.1" height="8" rx="0.4" fill="#23C5BE"/><rect x="15.2" y="8" width="2" height="8" rx="0.4" fill="#23C5BE"/><rect x="18.2" y="8" width="1.1" height="8" rx="0.4" fill="#23C5BE"/></svg></span><span class="nm">전자가격표 매핑</span></div>
         </div>
         <div class="grid2">
