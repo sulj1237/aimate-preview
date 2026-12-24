@@ -8,24 +8,25 @@
 <link href="../../pharmacist-product-scan/design/ds.css" rel="stylesheet" />
 <link href="beta-badge.css" rel="stylesheet" />
 <style>
-  /* 실제 약사님용앱 홈(2026-12-18 캡처) 기준 */
-  .device{background:#F7F8F9;position:relative}
-  .statusbar{background:#F7F8F9}
-  .hbar{height:60px;padding:0 18px;flex-shrink:0;display:flex;align-items:center;gap:8px;background:#F7F8F9}
+  /* 실제 약사님용앱 홈 규격(2026-12-24 캡처, 375 기준) — 흰 바탕 · 테두리 카드 165 × 91 · 간격 13 · 섹션 제목 18 */
+  .device{background:#fff;position:relative}
+  .statusbar{background:#fff}
+  .hbar{height:60px;padding:0 18px;flex-shrink:0;display:flex;align-items:center;gap:8px;background:#fff}
   .logo{display:inline-flex;align-items:center;gap:5px;font-size:25px;font-weight:900;letter-spacing:-0.05em;color:#23C5BE}
   .logo .mk{width:24px;height:22px}
   .logo .tag{display:inline-flex;align-items:center;gap:3px;margin-left:4px;padding:3px 6px;border-radius:5px;background:#23C5BE;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:-0.02em}
   .logo .tag i{width:12px;height:12px;border-radius:3px;background:#fff;display:inline-grid;place-items:center;color:#23C5BE;font-style:normal;font-size:11px;font-weight:900;line-height:1}
-  .scroll{background:#F7F8F9;padding-bottom:110px}
-  .sect{padding:18px 16px 4px}
-  .sect-t{font-size:21px;font-weight:800;color:#1F2328;letter-spacing:-0.03em;margin:0 0 14px}
-  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  .tile{height:92px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;border-radius:16px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,30,40,.04);cursor:pointer}
-  .grid2+.grid2{margin-top:12px}
-  .tile .ic{width:34px;height:34px;display:grid;place-items:center}
+  .scroll{background:#fff;padding-bottom:110px}
+  .sect{padding:20px 16px 9px}
+  .sect-t{font-size:18px;font-weight:800;color:#1F2328;letter-spacing:-0.03em;margin:0 0 18px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+  .tile{height:91px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;border-radius:12px;background:#FFFFFF;border:1px solid #EEF0F2;box-shadow:0 2px 6px rgba(20,30,40,.03);cursor:pointer}
+  .grid2+.grid2{margin-top:13px}
+  .tile .ic{width:28px;height:28px;display:grid;place-items:center}
+  .tile .ic svg,.tile .ic img{width:28px;height:28px}
   .tile.ai-in{position:relative}
   .tile.ai-in>.gp-beta{position:absolute;top:8px;right:8px} /* 시범 운영 배지는 카드 오른쪽 위 모서리 */
-  .tile .nm{white-space:nowrap;font-size:16px;font-weight:500;color:#33383E;letter-spacing:-0.02em}
+  .tile .nm{white-space:nowrap;font-size:15px;font-weight:500;color:#33383E;letter-spacing:-0.02em}
   .tabbar{position:absolute;left:20px;right:20px;bottom:22px;height:62px;padding:4px;border-radius:32px;background:rgba(255,255,255,.92);border:1px solid #E3E5E9;box-shadow:0 6px 20px -8px rgba(20,30,40,.18);display:grid;grid-template-columns:repeat(4,1fr);z-index:20}
   .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;color:#BCC0C7;font-size:12.5px;font-weight:500}
   .tab.active{background:#ECEDF0;color:#23C5BE;font-weight:600}
@@ -138,14 +139,13 @@
     .logo{font-size:21px}
     .logo .mk{width:20px;height:19px}
     .logo .tag{font-size:11px;padding:2px 5px}
-    .sect{padding:14px 14px 2px}
-    .sect-t{font-size:18px;margin-bottom:12px}
-    .grid2{gap:10px}
-    .grid2+.grid2{margin-top:10px}
-    .tile{height:78px;gap:6px;border-radius:14px}
-    .tile .ic{width:28px;height:28px}
-    .tile .ic svg{width:28px;height:28px}
-    .tile .nm{font-size:14px}
+    .sect{padding:17px 14px 8px}
+    .sect-t{font-size:16px;margin-bottom:15px}
+    .grid2{gap:11px}
+    .grid2+.grid2{margin-top:11px}
+    .tile{height:78px;gap:7px;border-radius:10px}
+    .tile .ic,.tile .ic svg,.tile .ic img{width:24px;height:24px}
+    .tile .nm{font-size:13px}
     .tile.ai-in>.gp-beta{top:5px;right:5px}
     .gp-beta{--gp-beta-h:18px;--gp-beta-px:5px;--gp-beta-fs:11px}
     .tabbar{left:16px;right:16px;bottom:18px;height:56px}

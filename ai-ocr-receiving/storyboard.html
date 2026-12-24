@@ -89,7 +89,7 @@ function sbScrollIn(el){ if(!el) return; var w=el.ownerDocument.defaultView; for
 function sbCToast(d,txt){ var p=txt.split(' · '), b=d.getElementById('msgBody'); if(!b) return; b.innerHTML='<b>'+p[0]+'</b>'+(p.length>1?'<br>'+p.slice(1).join('<br>'):''); d.getElementById('msgPop').classList.add('on'); }
 function sbSpin(d,el,txt){ if(!el) return; if(!d.getElementById('sbspin')){ var st=d.createElement('style'); st.id='sbspin'; st.textContent='.sbsp{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;margin-right:7px;vertical-align:-2px}'; d.head.appendChild(st); } el.innerHTML='<span class="sbsp"></span>'+txt; el.style.opacity='.8'; el.style.pointerEvents='none'; }
 var APP=[
-{id:'APP-01-001',nm:'홈 · AI 입고장 작성',tg:'new',src:'design/home.html',
+{id:'APP-01-001',nm:'홈 · AI 입고장 작성',tg:'new',src:'design/home.html',w:375,h:750,
  marks:['.ai-in','.ai-in .gp-beta'],
  d:[['AI 입고장 작성 카드','매장관리 섹션 2칸 격자의 첫 칸 — 전자가격표 매핑 · 상품관리 · 실재고 관리와 같은 크기로 2 × 2로 놓는다.<span class=sl>동의 전 : 안내 · 동의(APP-01-008)</span><span class=sl>동의한 뒤 : 문서 스캐너가 바로 열린다</span>'],
     ['시범 운영 배지','카드 오른쪽 위 모서리 <q>시범 운영</q> — 아이콘 · 이름은 다른 카드처럼 가운데 — GP 베타 배지(높이 20 · 글자 12 SemiBold · 연한 민트 바탕 · 모서리 4, 누를 수 없음). 베타 기간 동안 늘 보이고, 정식 출시 때 뺀다(정책서 §17 · Q80).']],
@@ -985,7 +985,7 @@ FLOWS.forEach(function(f){
   flows.appendChild(w);
 });
 function step(sc,kind){
-  var app=kind==='app', W=app?320:1060, H=sc.h||(app?640:980), k=app?0.92:0.6; /* sc.h : 내용이 긴 화면은 세로를 늘려 한 번에 보인다 */
+  var app=kind==='app', W=sc.w||(app?320:1060), H=sc.h||(app?640:980), k=(app?0.92:0.6)*(app?320:1060)/W; /* sc.w : 실제 규격(375)으로 그리고 같은 너비로 줄여 보인다 */ /* sc.h : 내용이 긴 화면은 세로를 늘려 한 번에 보인다 */
   var s=document.createElement('section'); s.className='step '+(app?'ap':'cl'); s.id=sc.id;
   s.innerHTML='<div class="sh"><span class="sid">'+sc.id+'</span><span class="nm">'+sc.nm+'</span><span class="tg '+sc.tg+'">'+TGN[sc.tg]+'</span></div>'
    +'<div class="sg"><div class="shot" style="width:'+Math.round(W*k)+'px;height:'+Math.round(H*k)+'px"><iframe tabindex="-1" scrolling="no" title="'+sc.id+'" style="width:'+W+'px;height:'+H+'px;transform:scale('+k+')"></iframe><div class="marks"></div></div>'
@@ -1030,7 +1030,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261224c';
+var SBV='20261224d';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
