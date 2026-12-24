@@ -169,7 +169,7 @@ var APP=[
  d:[['[←]','안내 · 동의(APP-01-008)로 돌아간다.'],
     ['동의 내용 표','구분 · 안내 내용 두 칸.<span class=sl>수집 · 이용 항목 : <q>거래명세표 사진</q></span><span class=sl>사진에 포함된 개인정보(해당 시) : <q>약국 대표자 및 공급사 대표자 · 담당자의 성명, 휴대전화번호</q></span><span class=sl>이용 목적 : <q>AI 입고장 작성 및 원본 확인</q></span><span class=sl>보관 기간 : <q>검수 전 최대 90일</q> · <q>수정 후 반영 시 1년</q> · <q>수정 없이 반영 시 즉시 삭제</q></span>'],
     ['학습 안내','<q>* 개인정보를 제외한 데이터만 AI 정확도 개선에 활용하며, 원본 사진은 학습에 사용하지 않습니다.</q>'],
-    ['동의 안내','<q>* 동의하지 않을 수 있으며, 동의해야 AI 입고장 작성을 이용할 수 있습니다.</q>']],
+    ['동의 안내','<span class=sl><q>* 귀하는 거래명세표 이미지 수집 · 이용에 대한 동의를 거부할 권리가 있습니다.</q></span><span class=sl><q>* 다만, 거래명세표 이미지 수집 · 이용에 동의하지 않을 경우 AI 입고장 작성 서비스 이용이 제한될 수 있습니다.</q></span>']],
  nx:'[←] → APP-01-008',
  pol:[['보관 · 자동 삭제','검수 전 : 올린 날부터 최대 90일. 그 안에 반영하지 않으면 명세표와 원본 사진을 자동 삭제한다.<span class=sl>수정 후 반영 : 고친 칸이 1개 이상인 건은 반영한 날부터 1년 보관 뒤 자동 삭제한다.</span><span class=sl>수정 없이 반영 : 반영하면 원본 사진을 바로 삭제한다. 사입 거래 · 재고 반영 이력은 남는다(정책서 §17).</span>'],
       ['학습 데이터','원본 사진을 제외하고 개인을 알아볼 수 없게 처리한 품목 값만 보낸다(정책서 §13).']]},
@@ -1030,7 +1030,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261224f';
+var SBV='20261224g';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
