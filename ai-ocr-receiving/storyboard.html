@@ -129,7 +129,7 @@ var APP=[
     ['[다음]','2페이지(APP-01-011)로 간다.']],
  nx:'[✕] → APP-01-008 · APP-01-007 · [다음] → APP-01-011',
  pol:[['이미지 파일','누르면 파일이 열린다(design/guide 폴더).<span class=sl><a href="design/guide/step-1-guide.png" target="_blank">step-1-guide.png</a> — 촬영 화면 · 테두리와 번호 포함(화면에 쓰는 이미지)</span><span class=sl><a href="design/guide/step-1.jpg" target="_blank">step-1.jpg</a> — 촬영 화면 원본</span>'],
-      ['화면 이미지','테두리 · 번호는 이미지에 들어 있다. 아래 설명의 번호 원(진한 민트 원 + 흰 숫자)만 화면에서 그린다. 앱 · 클라이언트 화면이 바뀌면 원본을 다시 캡처해 테두리 · 번호를 넣은 이미지를 새로 만든다.'],
+      ['화면 이미지','테두리 · 번호는 이미지에 들어 있다. 아래 설명의 번호 원(진한 민트 원 + 흰 숫자)만 화면에서 그린다. 앱 · 클라이언트 화면이 바뀌면 원본을 다시 캡처해 테두리 · 번호를 넣은 이미지를 새로 만든다(<a href="design/guide-annotate.html" target="_blank">테두리 · 번호 원본</a>을 3배 해상도로 캡처, 바깥 여백 투명). 테두리는 화면의 실제 선(스캐너 파란 테두리 등)과 문구를 가리지 않게 바깥쪽에 둔다.'],
       ['출력 시점','안내 · 동의 화면 [이용 방법 보러 가기]를 누를 때, 올리기 완료 모달 [이용 안내 보기](APP-01-007)를 누를 때(Q81). 늘 1페이지부터 연다.'],
       ['화면 규격','이미지 칸 최대 높이 420, 작은 화면에서는 최소 210까지 준다. 나머지 규격은 안내 · 동의(APP-01-008)와 같다.']]},
 
@@ -1030,7 +1030,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261224k';
+var SBV='20261224l';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
