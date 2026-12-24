@@ -94,11 +94,9 @@
   .gd-f img{display:block;width:100%;height:100%;border-radius:10px}
   .gd-f.app{aspect-ratio:280/450;height:100cqh;max-width:100%}
   .gd-f.pc{aspect-ratio:603/545;width:min(100cqw,calc(100cqh * 603 / 545))}
-  /* 가리키는 부분 — 테두리 + 설명 번호 */
-  .gd-m{position:absolute;border:3px solid #0AB4AD;border-radius:6px;box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(16,24,40,.35)} /* 회색 · 검정 화면 위에서도 보이게 흰 줄 + 어두운 바깥 줄 */
-  .gd-m:before{content:attr(data-n);position:absolute;left:-11px;top:-11px;width:20px;height:20px;border-radius:99px;background:#08756C;box-shadow:0 0 0 1.5px #fff;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
-  .gd-m.r:before{left:auto;right:-11px}
-  .gd-m.t:before{left:auto;right:-13px;top:-21px}
+  /* 이용 방법 이미지 — 테두리 · 번호를 넣어 저장한 이미지(step-N-guide.png, 바깥 여백 투명)를 그대로 쓴다 */
+  .gd-i{padding:4px}
+  .gd-g{display:block;width:100cqw;height:100cqh;object-fit:contain}
   .gd-l{flex:none;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
   .gd-l li{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:15px;line-height:1.45;color:#33383E;word-break:keep-all}
   .gd-l li i{width:20px;height:20px;margin-top:1px;border-radius:99px;background:#08756C;color:#fff;font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center}
@@ -237,9 +235,9 @@
         <p class="in-bx">촬영한 내용은<b><em>굿팜 3.0</em>에 입고장 초안으로 등록됩니다.</b></p>
         <button class="in-gd" onclick="gdShow(0)">이용 방법 보러 가기<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
         <div class="in-cf"><h3>이용 전 확인해 주세요</h3><ul>
-          <li>AI가 작성한 초안은 원본과 비교해 확인한 뒤 반영해 주세요.</li>
+          <li>AI가 작성한 초안은 PC 굿팜 3.0 프로그램에서 원본과 비교해 확인한 뒤 반영해 주세요.</li>
           <li>개인정보를 제외한 데이터만 AI 정확도 개선에 활용하며, 원본 사진은 학습에 사용하지 않습니다.</li>
-          <li>시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다.</li></ul></div>
+          <li>정식 출시 후 유료 서비스로 전환될 수 있습니다.(사전 공지 예정)</li></ul></div>
         <div class="in-lk"><button onclick="agreeInfo(1)">이미지 이용 및 보관 안내<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
       </div>
       <div class="in-bt"><button onclick="betaOk()">동의하고 이용하기</button></div>
@@ -255,17 +253,17 @@
       <div class="gd-p" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <section class="gd-s">
         <h3 class="gd-t"><em>1</em>거래명세표 촬영</h3>
-        <div class="gd-i"><div class="gd-f app"><img src="guide/step-1.jpg" alt="촬영 화면. 거래명세표 테두리와 촬영 버튼을 표시"><span class="gd-m" data-n="1" style="left:7%;top:10.5%;width:86%;height:56%"></span><span class="gd-m" data-n="2" style="left:36%;top:82%;width:28%;height:17%"></span></div></div>
+        <div class="gd-i"><img class="gd-g" src="guide/step-1-guide.png" alt="촬영 화면. 1 거래명세표 테두리, 2 촬영 버튼"></div>
         <ol class="gd-l"><li><i>1</i><span>명세표 전체가 화면 안에 들어오게 맞춥니다.</span></li><li><i>2</i><span>자동으로 찍힙니다. 버튼을 눌러 찍을 수도 있습니다.</span></li></ol>
       </section>
       <section class="gd-s">
         <h3 class="gd-t"><em>2</em>AI가 입고장 작성</h3>
-        <div class="gd-i"><div class="gd-f app"><img src="guide/step-2.jpg" alt="촬영사진 검수 화면. 찍은 사진과 올리기 버튼을 표시"><span class="gd-m" data-n="1" style="left:15%;top:1%;width:70%;height:46%"></span><span class="gd-m" data-n="2" style="left:3.5%;top:84%;width:93%;height:13.5%"></span></div></div>
+        <div class="gd-i"><img class="gd-g" src="guide/step-2-guide.png" alt="촬영사진 검수 화면. 1 찍은 사진, 2 올리기 버튼"></div>
         <ol class="gd-l"><li><i>1</i><span>사진이 잘 찍혔는지 확인합니다.</span></li><li><i>2</i><span><b>[올리기]</b>를 누르면 AI가 품목 · 수량 · 금액을 읽어 입고장 초안을 만듭니다. 최대 5분 걸립니다.</span></li></ol>
       </section>
       <section class="gd-s">
         <h3 class="gd-t"><em>3</em>굿팜 3.0에서 확인 후 반영</h3>
-        <div class="gd-i"><div class="gd-f pc"><img src="guide/step-3.jpg" alt="PC 굿팜 3.0 AI 입고장 화면. AI 입고장 탭, 원본, 반영 버튼을 표시"><span class="gd-m" data-n="1" style="left:1%;top:0.5%;width:43%;height:10.5%"></span><span class="gd-m r" data-n="2" style="left:61%;top:11.5%;width:38%;height:42.5%"></span><span class="gd-m t" data-n="3" style="left:88.5%;top:92%;width:10.5%;height:7.4%"></span></div></div>
+        <div class="gd-i"><img class="gd-g" src="guide/step-3-guide.png" alt="PC 굿팜 3.0 AI 입고장 화면. 1 AI 입고장 탭, 2 원본, 3 반영 버튼"></div>
         <ol class="gd-l"><li><i>1</i><span>PC에서 <b>굿팜 3.0 › 재고운영 › AI 입고장</b>을 엽니다.</span></li><li><i>2</i><span>원본과 비교해 확인합니다.</span></li><li><i>3</i><span><b>[반영]</b>을 누르면 사입 관리에 등록됩니다.</span></li></ol>
       </section>
       <section class="gd-s">
@@ -273,7 +271,7 @@
         <p class="gd-k">PC 굿팜 아이콘이 짙은 녹색이면 3.0입니다.</p>
         <ul class="gd-c"><li><img src="guide/pc-1.png" alt="">1.0 민트</li><li><img src="guide/pc-2.png" alt="">2.0 검정</li><li class=on><img src="guide/pc-3.png" alt="">3.0 짙은 녹색</li></ul>
         <p class="gd-q">3.0으로 전환하면 바로 이용할 수 있습니다.<br>버전 확인 · 전환은 고객센터 <strong>1600-3122</strong>로 문의해 주세요.</p>
-        <p class="gd-fee"><b>시범 운영 기간에는 무료로 제공되며, 정식 출시 후 유료로 전환될 수 있습니다.</b>※ 요금과 적용 시점은 사전에 안내합니다.</p>
+        <p class="gd-fee"><b>정식 출시 후 유료 서비스로 전환될 수 있습니다.(사전 공지 예정)</b></p>
       </section>
       <div class="gd-b"><button id="gdNext" onclick="gdNext()">다음</button></div>
     </div>
