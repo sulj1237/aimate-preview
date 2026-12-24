@@ -272,7 +272,7 @@ function setDlg(){
     return box(ed?'dlgSvcE':'dlgSvc',ed?'서비스 수정 · '+v.n:'서비스 추가',
     (use?'<div class="lock" style="margin:0 0 8px">이용 중인 약국이 있어 '+(eq==='없음'?'연결 장비는 추가만 할 수 있습니다.':'연결 장비는 변경할 수 없습니다.')+' '+'서비스 요금은 다음 정기 결제부터 모든 약국에 적용됩니다.'+'</div>':'')+
     row('서비스명',inp('예: 스마트 OCR','',ed?v.n:''),1)+
-    row('결합 할인',(ed&&v.rate>0?`<b>${v.rate}</b> % <span class="hint">변경 불가</span>`:inp('예: 50','80px','')+' %')+'<div class="hint" style="margin-top:6px">* 할인율을 입력한 서비스만 결합 할인 적용(2개 이상 이용 시 가장 비싼 1개는 정상가, 나머지는 서비스 요금에 할인율 적용)</div><div class="hint">* 저장 후에는 할인율을 변경할 수 없습니다</div>',0,'fSvcRate')+
+    row('결합 할인',(ed&&v.rate>0?`<b>${v.rate}</b> %`:inp('예: 50','80px','')+' %')+'<div class="hint" style="margin-top:6px">* 할인율을 입력한 서비스만 결합 할인 적용(2개 이상 이용 시 가장 비싼 1개는 정상가, 나머지는 서비스 요금에 할인율 적용)</div>',0,'fSvcRate')+
     row('서비스 요금',inp('0','120px',ed?fmt(v.svc):'')+' 원 <span class="hint">부가세 별도 · 장비비 제외</span>'+(use?'':''),1,'fSvcFee')+
     row('연결 장비',use&&eq!=='없음'?`<b>${eq}</b> ${lock} <span class="hint">사용 중 · 변경 불가</span>`:use?`<select class="fi" style="width:160px">${opt(['없음','키오스크','스캐너'],eq)}</select> `:`<select class="fi" style="width:160px">${opt(['없음','키오스크','스캐너'],eq)}</select> <span class="hint">장비 관리에서 불러옴</span>`,0,'fSvcEq')+
     row('지원',chk('광동 VIP',ed&&v.vip)+chk('DRS',ed&&v.drs),0,'fSvcPt')+
