@@ -95,7 +95,7 @@
   .gd-f.app{aspect-ratio:280/450;height:100cqh;max-width:100%}
   .gd-f.pc{aspect-ratio:603/545;width:min(100cqw,calc(100cqh * 603 / 545))}
   /* 가리키는 부분 — 테두리 + 설명 번호 */
-  .gd-m{position:absolute;border:2.5px solid #0AB4AD;border-radius:6px;box-shadow:0 0 0 1.5px #fff}
+  .gd-m{position:absolute;border:3px solid #0AB4AD;border-radius:6px;box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(16,24,40,.35)} /* 회색 · 검정 화면 위에서도 보이게 흰 줄 + 어두운 바깥 줄 */
   .gd-m:before{content:attr(data-n);position:absolute;left:-11px;top:-11px;width:20px;height:20px;border-radius:99px;background:#08756C;box-shadow:0 0 0 1.5px #fff;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
   .gd-m.r:before{left:auto;right:-11px}
   .gd-m.t:before{left:auto;right:-13px;top:-21px}
