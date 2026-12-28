@@ -111,11 +111,7 @@ var APP=[
     ['[동의하고 이용하기]','하단 고정 버튼. 동의를 기록하고 문서 스캐너(APP-01-002)를 연다.']],
  nx:'[←] → APP-01-001 · [이용 방법 보러 가기] → APP-01-016 · [이미지 이용 및 보관 안내] → APP-01-015 · [동의하고 이용하기] → APP-01-002',
  pol:[['이미지 파일','누르면 파일이 열린다(design/guide 폴더).<span class=sl><a href="design/guide/e-hero-scan.webp" target="_blank">e-hero-scan.webp</a> — 거래명세표 촬영 3D 그림</span>'],
-      ['구성','기능 소개 · 이용 전 확인 · 이미지 이용 동의를 한 화면에 둔다. 이용 방법은 [이용 방법 보러 가기]로 따로 본다.'],
-      ['문구 기준','AI는 입고장 초안을 작성하고, 검수 · 반영은 약사가 굿팜 3.0에서 한다.'],
       ['출력 시점','이미지 이용 동의 전인 약사 계정이 카드를 누를 때. 동의하면 다시 뜨지 않고, 다른 휴대폰으로 로그인해도 바로 스캐너가 열린다. 동의 내용(보관 기간 · 요금 등)이 바뀌면, 이미 동의한 약사에게도 바뀐 내용으로 한 번 더 뜬다(정책서 §17).'],
-      ['동의 기록','계정 · 동의 버전 · 동의 일시를 서버에 남긴다.'],
-      ['정식 출시','정식 출시 업데이트 때 시범 운영 배지 · 요금 안내 줄을 뺀다.'],
       ['화면 규격','<span class=sl>기준 : 375 × 812(9 : 19.5) — 그림은 화면 너비에 맞춰 줄어든다</span><span class=sl>작은 화면 : 375 × 667(iPhone SE) · 360 × 640dp(Android), 9 : 16 — 넘치면 내용만 스크롤된다</span><span class=sl>버튼 : 화면 크기와 글자 크기에 상관없이 늘 아래에 보인다</span>']]},
 
 {id:'APP-01-016',nm:'이용 방법 1 · 거래명세표 촬영',tg:'new',src:'design/home.html',
@@ -129,7 +125,7 @@ var APP=[
     ['[다음]','2페이지(APP-01-011)로 간다.']],
  nx:'[✕] → APP-01-008 · APP-01-007 · [다음] → APP-01-011',
  pol:[['이미지 파일','누르면 파일이 열린다(design/guide 폴더).<span class=sl><a href="design/guide/step-1-guide.png" target="_blank">step-1-guide.png</a> — 촬영 화면 · 테두리와 번호 포함(화면에 쓰는 이미지)</span><span class=sl><a href="design/guide/step-1.jpg" target="_blank">step-1.jpg</a> — 촬영 화면 원본</span>'],
-      ['화면 이미지','테두리 · 번호는 이미지에 들어 있다. 아래 설명의 번호 원(진한 민트 원 + 흰 숫자)만 화면에서 그린다. 앱 · 클라이언트 화면이 바뀌면 원본을 다시 캡처해 테두리 · 번호를 넣은 이미지를 새로 만든다(<a href="design/guide-annotate.html" target="_blank">테두리 · 번호 원본</a>을 3배 해상도로 캡처, 바깥 여백 투명). 테두리는 화면의 실제 선(스캐너 파란 테두리 등)과 문구를 가리지 않게 바깥쪽에 둔다.'],
+      ['화면 이미지','테두리 · 번호는 이미지에 들어 있다. 아래 설명의 번호 원(진한 민트 원 + 흰 숫자)만 화면에서 그린다.'],
       ['출력 시점','안내 · 동의 화면 [이용 방법 보러 가기]를 누를 때, 올리기 완료 모달 [이용 안내 보기](APP-01-007)를 누를 때(Q81). 늘 1페이지부터 연다.'],
       ['화면 규격','이미지 칸 최대 높이 420, 작은 화면에서는 최소 210까지 준다. 나머지 규격은 안내 · 동의(APP-01-008)와 같다.']]},
 
@@ -160,9 +156,7 @@ var APP=[
     ['요금 안내',"<q>정식 출시 후 유료 서비스로 전환될 수 있습니다.(사전 공지 예정)</q>"],
     ['[확인]','닫고 이용 방법을 연 화면으로 돌아간다.<span class=sl>처음 이용 : 안내 · 동의(APP-01-008)</span><span class=sl>다시 보기 : 올리기 완료 모달(APP-01-007)</span>']],
  nx:'[←] → APP-01-012 · [확인] → APP-01-008 · APP-01-007',
- pol:[['이미지 파일','누르면 파일이 열린다(design/guide 폴더).<span class=sl><a href="design/guide/pc-1.png" target="_blank">pc-1.png</a> — 굿팜 1.0 아이콘</span><span class=sl><a href="design/guide/pc-2.png" target="_blank">pc-2.png</a> — 굿팜 2.0 아이콘</span><span class=sl><a href="design/guide/pc-3.png" target="_blank">pc-3.png</a> — 굿팜 3.0 아이콘</span>'],
-      ['이용 대상','검수 · 반영은 굿팜 3.0에서만 할 수 있다. 약사가 PC 아이콘 색으로 버전을 확인하고, 버전을 모르거나 전환을 원하면 고객센터로 문의하게 한다.'],
-      ['정식 출시','정식 출시 업데이트 때 요금 안내를 뺀다. 유료 전환 전에는 요금과 적용 시점을 따로 공지한다.']]},
+ pol:[['이미지 파일','누르면 파일이 열린다(design/guide 폴더).<span class=sl><a href="design/guide/pc-1.png" target="_blank">pc-1.png</a> — 굿팜 1.0 아이콘</span><span class=sl><a href="design/guide/pc-2.png" target="_blank">pc-2.png</a> — 굿팜 2.0 아이콘</span><span class=sl><a href="design/guide/pc-3.png" target="_blank">pc-3.png</a> — 굿팜 3.0 아이콘</span>']]},
 
 {id:'APP-01-015',nm:'이미지 이용 및 보관 안내',tg:'new',src:'design/home.html',
  marks:['#agreeInfo .ai-back','#agreeInfo .btab','#agreeInfo .bnote:nth-of-type(1)','#agreeInfo .bnote:nth-of-type(2)'],
@@ -171,8 +165,7 @@ var APP=[
     ['학습 안내','<q>* 개인정보를 제외한 데이터만 AI 정확도 개선에 활용하며, 원본 사진은 학습에 사용하지 않습니다.</q>'],
     ['동의 안내','<span class=sl><q>* 귀하는 거래명세표 이미지 수집 · 이용에 대한 동의를 거부할 권리가 있습니다.</q></span><span class=sl><q>* 다만, 거래명세표 이미지 수집 · 이용에 동의하지 않을 경우 AI 입고장 작성 서비스 이용이 제한될 수 있습니다.</q></span>']],
  nx:'[←] → APP-01-008',
- pol:[['보관 · 자동 삭제','검수 전 : 올린 날부터 최대 90일. 그 안에 반영하지 않으면 명세표와 원본 사진을 자동 삭제한다.<span class=sl>수정 후 반영 : 고친 칸이 1개 이상인 건은 반영한 날부터 1년 보관 뒤 자동 삭제한다.</span><span class=sl>수정 없이 반영 : 반영하면 원본 사진을 바로 삭제한다. 사입 거래 · 재고 반영 이력은 남는다(정책서 §17).</span>'],
-      ['학습 데이터','원본 사진을 제외하고 개인을 알아볼 수 없게 처리한 품목 값만 보낸다(정책서 §13).']]},
+ pol:[['보관 · 학습 기준','보관 기간 · 자동 삭제 · 학습 데이터 범위는 <a href="/projects/invoice-ocr-receiving/policy" target="_blank">정책서 §17 · §13</a> 기준(서버 처리).']]},
 
 {id:'APP-01-002',nm:'문서 스캐너 · 촬영',tg:'sdk',cap:'①',
  marks:['.scn-top .cls','.scn-top .fl','.scn-msg','.scn-doc .edge','.scn-bot .gal','.scn-bot .shoot','.scn-bot .cntw','.scn-mode','.scn-foot'],
@@ -469,10 +462,7 @@ var CNT=[
  pol:[['이미지 파일','누르면 파일이 열린다(design/guide 폴더).<span class=sl><a href="design/guide/cnt-guide-1-capture.svg" target="_blank">cnt-guide-1-capture.svg</a> — 거래명세표 촬영</span><span class=sl><a href="design/guide/cnt-guide-2-ai.svg" target="_blank">cnt-guide-2-ai.svg</a> — AI가 입고장 작성</span><span class=sl><a href="design/guide/cnt-guide-3-confirm.svg" target="_blank">cnt-guide-3-confirm.svg</a> — 확인 후 반영</span>'],
       ['출력 시점','로그인 사용자마다 [AI 입고장] 탭을 처음 열 때 한 번 — 확인한 사용자는 PC를 다시 켜거나 다른 PC에서 로그인해도 다시 뜨지 않는다. 약사앱에서 안내 · 동의(APP-01-008)를 이미 마쳤더라도, 클라이언트에서 [AI 입고장] 탭을 처음 열 때는 이 안내가 기본으로 뜬다(정책서 §17).'],
       ['다시 보기','AI 입고장 화면의 [이용 안내](CNT-01-003)를 누르면 같은 안내가 열린다. [확인]으로 닫으면 검수하던 내용 그대로다(Q81).'],
-      ['다시 출력 시점','안내 내용이 크게 바뀌면 한 번 더 뜬다.'],
       ['정식 출시','정식 출시 업데이트 때 처음 뜨는 모달 · 탭 시범 운영 표시 · 요금 안내를 뺀다. [이용 안내] 버튼과 하단 검수 안내 줄(CNT-01-003)은 그대로 둔다(Q81 · Q82).'],
-      ['다른 사용자 로그인','같은 PC라도 안내를 확인하지 않은 사용자로 로그인하면 뜬다.'],
-      ['확인의 뜻','이용 안내를 읽었다는 기록이다. 명세표 검수는 [반영]으로 따로 한다.'],
       ['크기 · 글자','가로 480 · 제목 15 굵게 · 본문 13(행간 1.6) — 다른 클라이언트 창(제목줄 · 회색 버튼줄)과 같은 크기. Windows 배율 100 · 125 · 150%에서 스크롤 없이 모두 보인다.']]},
 
 {id:'CNT-01-002',nm:'AI 입고장 도움말 (ⓘ hover)',tg:'new',crop:['.tx-tabs','#aiTip .iictip'],setup:function(w,d){ d.getElementById('aiTip').classList.add('on'); },
