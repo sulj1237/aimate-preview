@@ -236,8 +236,8 @@
         <button class="in-gd" onclick="gdShow(0)">이용 방법 보러 가기<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
         <div class="in-cf"><h3>이용 전 확인해 주세요</h3><ul>
           <li>AI가 작성한 초안은 PC 굿팜 3.0 프로그램에서 원본과 비교해 확인한 뒤 반영해 주세요.</li>
-          <li>올린 날부터 7일 안에 반영하지 않은 입고장 초안은 사진과 함께 삭제됩니다.</li>
-          <li>수정 · 인식 오류 건의 사진은 AI 정확도 개선 학습에 활용합니다.</li>
+          <li>올린 날부터 30일 안에 반영하지 않은 입고장 초안은 사진과 함께 삭제됩니다.</li>
+          <li>인식 결과를 수정해 반영한 건은 AI 정확도 개선 학습에 활용합니다.</li>
           <li>정식 출시 후 유료 서비스로 전환될 수 있습니다.(사전 공지 예정)</li></ul></div>
         <div class="in-lk"><button onclick="agreeInfo(1)">이미지 이용 및 보관 안내<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
       </div>
@@ -286,9 +286,10 @@
       <div class="ai-body">
         <table class="btab"><colgroup><col style="width:30%"><col></colgroup><thead><tr><th>구분</th><th>내용</th></tr></thead>
           <tbody><tr><th>수집·이용 목적</th><td><span>- AI 입고장 작성 및 검수</span><span>- 인식 정확도 개선을 위한 학습</span></td></tr>
-            <tr><th>수집 항목</th><td><span><b>- 필수정보:</b> 거래명세표 사진, AI 인식 결과(품목·수량·금액 등)</span></td></tr>
-            <tr><th>보유·이용 기간</th><td><span>- 기본: 올린 날부터 7일 보관 후 파기(7일 안에 반영하지 않은 입고장 초안은 사진과 함께 파기)</span><span>- 학습에 필요한 경우: 인식 결과를 수정해 반영한 건과 인식 오류 건의 사진은 최대 1년 보관 후 파기</span><span>- 회원 탈퇴 시에도 위 보유 기간까지 보관 후 파기</span></td></tr>
+            <tr><th>수집 항목</th><td><span><b>- 필수정보:</b> 거래명세표 사진, AI 인식 결과(품목·수량·금액 등), 약사가 수정한 값</span></td></tr>
+            <tr><th>보유·이용 기간</th><td><span>- 반영하지 않은 거래명세표: 올린 날부터 30일 후 사진과 입고장 초안 파기</span><span>- 수정 없이 반영하거나 직접 삭제한 거래명세표: 즉시 사진 파기</span><span>- 인식 결과를 수정해 반영한 거래명세표: AI 인식 정확도 개선을 위해 사진을 최대 180일 보관 후 파기</span><span>- 회원 탈퇴 시에도 위 보유 기간까지 보관 후 파기</span></td></tr>
             <tr><th>동의 거부권 및 불이익</th><td><span>- 귀하는 거래명세표 이미지 수집·이용에 대한 동의를 거부할 권리가 있습니다.</span><span>- 다만, 필수정보 제공에 동의하지 않을 경우 AI 입고장 작성 서비스 이용이 제한될 수 있습니다.</span></td></tr></tbody></table>
+        <p class="bnote">※ 반영하지 않은 입고장과 원본 사진은 업로드 후 30일이 지나면 자동 삭제됩니다. 수정 없이 반영하거나 직접 삭제한 이미지는 즉시 삭제하며, 수정 후 반영한 이미지는 AI 인식 정확도 개선을 위해 최대 180일간 보관합니다.</p>
       </div>
     </div>
   </div>
