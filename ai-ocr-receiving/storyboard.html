@@ -42,7 +42,7 @@ body.nodesc .tgl i{background:#c3c9d0}body.nodesc .tgl i::after{left:2px}
 .tg{font-size:10.5px;font-weight:800;border-radius:4px;padding:1px 7px}.tg.new{background:#eef0fc;color:#5a6bd8}.tg.chg{background:#fdf4e1;color:#c98a12}.tg.sdk{background:#e8f0fe;color:#1a73e8}.tg.prop{background:#fdf4e1;color:#c98a12}.tg.adv{background:#FFD43B;color:#3d2e00;box-shadow:0 0 0 1px #E8B600}
 .sh .pf{margin-left:auto;font-size:11.5px;color:#9aa4af;font-weight:700}
 .sg{display:flex;gap:18px;align-items:flex-start}
-.shot{flex:none;overflow:hidden;border-radius:12px;background:#dfe2e6;position:relative}.shot iframe{border:0;transform-origin:0 0;display:block;background:#fff;pointer-events:none}
+.shot{flex:none;overflow:hidden;border-radius:12px;background:#dfe2e6;position:relative}.shot iframe{border:0;transform-origin:0 0;display:block;background:#fff;pointer-events:none;visibility:hidden}.shot.ready iframe{visibility:visible}
 .marks{position:absolute;inset:0;pointer-events:none}
 .mk{position:absolute;pointer-events:auto;cursor:pointer;width:22px;height:22px;border-radius:50%;background:var(--org);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px -1px rgba(0,0,0,.4);z-index:3}
 .bx{position:absolute;border:2px solid var(--org);border-radius:5px;pointer-events:none;z-index:2}
@@ -1017,8 +1017,8 @@ function mount(sec){
       mk.style.left=Math.max(2,((rt?r.right:r.left)-ox)*c.k-11)+'px'; mk.style.top=Math.max(2,((bt?r.bottom:r.top)-oy)*c.k-11)+'px'; box.appendChild(mk); bind(mk); items.push({n:n,el:el}); });
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
-  ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261229m';
+  ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(function(){ place(); sec.querySelector('.shot').classList.add('ready'); },500); setTimeout(place,1200); }); /* 케이스 상태로 맞추기 전에는 회색 바탕만 보인다 */
+var SBV='20261229n';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
