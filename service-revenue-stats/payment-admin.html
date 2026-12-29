@@ -171,7 +171,7 @@ const opt=(a,v)=>a.map(([t])=>`<option value="${t}" ${t===v?'selected':''}>${t}<
 const rsn=s=>{ const m=/^\[([^\]]+)\]\s*(.*)$/.exec(s||''); return m?'<span class="ctag">'+esc(m[1])+'</span>'+esc(m[2]):esc(s||''); };
 const hintOf=(a,v)=>(a.find(x=>x[0]===v)||a[0])[1];
 
-/* 예시 약국 — 스마트 OCR 단독(49,500) · 12월 말 파머시 퍼스트 해지 */
+/* 예시 약국 — 스마트 OCR 단독(2026-12 청구월까지 49,500 · 2027-01부터 55,000) · 12월 말 파머시 퍼스트 해지 */
 const PH={name:'샘플약국', store:'2024047xxxx', card:'신한카드 · 뒤 4자리 ****', method:'수기'};
 // 결제 내역: [id, 과금일, 청구월, 결제 상태, 결제액, 취소 금액, 실패 사유, 결제 이유, 취소 사유 · 메모] (+ [9] 취소 등록자 · [10] 결제 등록자 · [11] 취소일시 — CXAT)
 // 취소일시 — 한 줄에 결제와 취소를 같이 보여 주므로 취소 금액 칸 아래에 취소일(수기 취소는 입금일)을 따로 표시
@@ -179,8 +179,8 @@ const CXAT={6:'2027-01-06 11:15',2:'2026-10-05 14:30'};
 const cxAt=h=>h[11]||CXAT[h[0]]||'2027-01-06 11:15';
 const CXLB={cx:' ',rq:'요청',cf:'요청',bank:'취소금 입금'};   // 취소 완료는 날짜만
 const HIST=[
-  [7,'2027-01-06 11:20','2027-01','ok',49500,0,'','[취소 후 재결제] 1월분 · 파머시 퍼스트 해지 반영',''],
-  [6,'2027-01-05 10:02','2027-01','cx',71500,71500,'','1월 서비스 이용료','[과다 청구] 파머시 퍼스트 12월 해지 미반영'],
+  [7,'2027-01-06 11:20','2027-01','ok',55000,0,'','[취소 후 재결제] 1월분 · 파머시 퍼스트 해지 반영',''],
+  [6,'2027-01-05 10:02','2027-01','cx',77000,77000,'','1월 서비스 이용료','[과다 청구] 파머시 퍼스트 12월 해지 미반영'],
   [5,'2026-12-08 14:21','2026-12','ok',71500,0,'','[미납분 결제] 12월분 · 카드 한도 초과 후 결제',''],
   [4,'2026-12-05 10:02','2026-12','fail',71500,0,'기타오류(8326 : 사용 한도 초과)','12월 서비스 이용료',''],
   [3,'2026-11-05 10:03','2026-11','ok',71500,0,'','11월 서비스 이용료',''],
@@ -191,7 +191,7 @@ const HIST=[
 const BANKV=/[?&]bank\b/.test(location.search);
 // 결제 방식을 바꾸기 전 카드 결제 줄(9 ~ 11월)은 그대로 남고, 계좌이체로 바꾼 12월분부터 계좌이체 줄이 쌓임(12-17)
 if(BANKV){ PH.method='계좌이체'; PH.card='−'; HIST.splice(0,4); HIST.unshift(
-  [21,'','2027-01','unpaid',49500,0,'','',''],
+  [21,'','2027-01','unpaid',55000,0,'','',''],
   [23,'2027-01-12','2027-01','ok',22000,0,'','[계좌이체 입금] 청구 누락분 결제 · 파머시 퍼스트 가입',''],
   [22,'2026-12-20','2026-12','ok',110000,0,'','[계좌이체 입금] 서비스 외 결제 · 키오스크 설치비',''],
   [20,'2026-12-09','2026-12','ok',49500,0,'','[계좌이체 입금] 12월분','']); }
@@ -220,7 +220,7 @@ const DEMO={on:1, opt:'스마트2D', price:30000, from:'2027-01', to:'2027-02'};
 const DATE_K=['신청일','설치 예정일','계약일','설치일','과금 시작일','해지일','해지 사유'];
 // 옵션 = [옵션명, 금액, 수량, 결합 할인 %, 적용 회차, 개별 할인(부가세 별도), 개별 할인 사유, 메모] — 일정 값은 그 옵션에 적용된 회차의 값
 // 개별 할인 = 옵션마다 금액 + 사유, 옵션 총액에서 바로 뺌(12-01)
-const OPT0=[['스마트 OCR',45000,1,0,1,0,'',''],['굿팜 POS',20000,1,50,2,0,'',''],['스마트2D',30000,1,0,1,0,'','']];
+const OPT0=[['스마트 OCR',50000,1,0,1,0,'',''],['굿팜 POS',20000,1,50,2,0,'',''],['스마트2D',30000,1,0,1,0,'','']];
 const optNet=o=>o[1]*o[2]*(100-o[3])/100-(o[5]||0);
 const dcCell=o=>`<div class="dcw"><input class="fi sm dcAmt" value="${o[5]?fmt(o[5]):''}" placeholder="0"><select class="fi sm dcCat"><option value="">사유 선택</option>${DISC_CAT.map(([c])=>`<option ${c===o[6]?'selected':''}>${c}</option>`).join('')}</select><span class="dcm"><input class="fi sm dcMemo" maxlength="30" value="${esc(o[7]||'')}" placeholder="메모"><span class="req" style="display:${o[6]==='기타'?'inline':'none'}">*</span></span></div>`;
 // 개별 할인 사유 기타 → 메모 필수(빨간 *) — 금액 할인과 같은 규칙(12-01)
@@ -266,9 +266,9 @@ function svcList(){
   return phTop(PH.name, PH.store, '스마트 OCR · 굿팜 POS · 스마트2D')+`
   <div class="panel" id="svcPanel"><div class="ph"><h3>약국 서비스 목록</h3><div class="right"><button class="btn pri">서비스등록</button></div></div>
     <table class="tbl"><thead><tr><th>서비스명</th><th>신청일</th><th>계약일</th><th>설치일</th><th>과금 시작일</th><th class="num">과금액</th><th>서비스 상태</th><th>계약서상태</th><th>등록자</th></tr></thead>
-    <tbody><tr id="svcRow"><td><b>굿팜 솔루션 (NEW)</b></td><td>2024-06-22</td><td>2024-06-22</td><td>2024-07-02</td><td>2024-08-05</td><td class="num">49,500</td><td>승인</td><td>서명 완료</td><td>이영업 · 2024-06-22</td></tr></tbody></table>
+    <tbody><tr id="svcRow"><td><b>굿팜 솔루션 (NEW)</b></td><td>2024-06-22</td><td>2024-06-22</td><td>2024-07-02</td><td>2024-08-05</td><td class="num">55,000</td><td>승인</td><td>서명 완료</td><td>이영업 · 2024-06-22</td></tr></tbody></table>
     <div class="opt" style="display:flex;gap:8px;align-items:center"><span style="font-size:12.5px;color:#5b6168;font-weight:600">옵션:</span><div class="chips" id="optChips"><span class="chip" data-go="svc">스마트 OCR</span><span class="chip" data-go="svc">굿팜 POS<span class="ind" title="개별 일정"></span></span>${DEMO.on?demoCell():`<span class="chip" data-go="svc">${DEMO.opt}</span>`}</div></div>
-    <div class="kvg" id="svcSum" style="grid-template-columns:120px 1fr 120px 1fr 120px 1fr"><div class="k">서비스 수</div><div>1</div><div class="k">정기 과금액</div><div>${DEMO.on?'49,500':'82,500'}</div><div class="k">결제일</div><div>5일</div></div>
+    <div class="kvg" id="svcSum" style="grid-template-columns:120px 1fr 120px 1fr 120px 1fr"><div class="k">서비스 수</div><div>1</div><div class="k">정기 과금액</div><div>${DEMO.on?'55,000':'88,000'}</div><div class="k">결제일</div><div>5일</div></div>
     ${svcLog()}
     </div>`;
 }
@@ -472,8 +472,8 @@ const END_CAT=['','폐업','양도양수','타사 이전','기타'];
 let F;
 function fInit(){
   F={common:{'신청일':'2027-01-20','설치 예정일':'2027-02-05','계약일':'2027-01-24','설치일':null,'과금 시작일':'2027-02-05','해지일':null},
-     opts:[{n:'스마트 OCR',p:45000,q:1,dc:0,xd:5000,xc:'보상 · 테스트',xm:'스캐너 인식 오류 3개월 보상',st:'설치 예정',s:{}},{n:'굿팜 POS',p:0,q:1,dc:0,st:'설치 예정',s:{},free:1},{n:'스마트2D',p:30000,q:1,dc:50,st:'설치 예정',s:{},demo:['2027-02','2027-03']}],
-     log:[['2027-01-24 10:05','이영업','서비스','서비스 등록 · 굿팜 솔루션 (NEW)','없음','옵션 스마트 OCR · 굿팜 POS · 스마트2D<br>개별 할인 스마트 OCR −5,500 [보상 · 테스트]<br>월 청구액 60,500','2027-02']],
+     opts:[{n:'스마트 OCR',p:50000,q:1,dc:0,xd:5000,xc:'보상 · 테스트',xm:'스캐너 인식 오류 3개월 보상',st:'설치 예정',s:{}},{n:'굿팜 POS',p:0,q:1,dc:0,st:'설치 예정',s:{},free:1},{n:'스마트2D',p:30000,q:1,dc:50,st:'설치 예정',s:{},demo:['2027-02','2027-03']}],
+     log:[['2027-01-24 10:05','이영업','서비스','서비스 등록 · 굿팜 솔루션 (NEW)','없음','옵션 스마트 OCR · 굿팜 POS · 스마트2D<br>개별 할인 스마트 OCR −5,500 [보상 · 테스트]<br>월 청구액 66,000','2027-02']],
      pg:'list', edit:0, scope:'opt', sel:new Set(['굿팜 POS']), form:{}, cform:{}, memo:'', who:'김운영', hist:0, flt:'전체', dr:{} };
 }
 fInit();

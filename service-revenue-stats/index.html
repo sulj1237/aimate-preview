@@ -423,21 +423,23 @@ const SVC_NAME = Object.fromEntries(SERVICES.map(s=>[s.code,s.name]));
 
 // 요금표 (부가세 별도) — 서비스 비용 · 장비비. 결합 할인은 서비스 비용에만, 가장 높은 가격(임대료 포함) 1개 정상가 · 나머지 50%
 const FEE = {KIOSK:[30000,15000], SMART_OCR:[30000,15000], PHARMACY_FIRST:[40000,0], SMART2D:[30000,0], MOBILE_OCR:[15000,0]};
-const FE = i => FEE[i.c];   // 스마트 OCR 요금 변경(2027-01 55,000)은 추후 반영 — 지금은 이전 요금(12-01)
+// 스마트 OCR 요금 변경 — 2027-01 청구월부터 서비스 요금 35,000 + 장비비 15,000(월 50,000 · 부가세 포함 55,000), 2026-12 청구월까지는 30,000 + 15,000
+const FEE_27 = {...FEE, SMART_OCR:[35000,15000]};
+const FE = (i, ym) => (ym>='2027-01' ? FEE_27 : FEE)[i.c];
 const FEE_ORDER = ['KIOSK','SMART_OCR','PHARMACY_FIRST','SMART2D','MOBILE_OCR'];
 const FIXED = {ESL:180000, EDB:20000, SMART2D_KD:45000};   // 할인 불가 · 제휴가
 
 // 약국 × 월 이용 서비스 → 서비스별 청구 금액(부가세 포함) · 요금 기준 · 옵션명
-function bill(sub){
+function bill(sub, ym){
   const out = {};
   const comb = sub.filter(i=>i.c in FEE && !i.kd && !(i.c==='MOBILE_OCR' && sub.some(j=>j.c==='SMART_OCR')));
-  const top = comb.slice().sort((a,b)=>(FE(b)[0]+FE(b)[1])-(FE(a)[0]+FE(a)[1]) || FEE_ORDER.indexOf(a.c)-FEE_ORDER.indexOf(b.c))[0];
+  const top = comb.slice().sort((a,b)=>(FE(b,ym)[0]+FE(b,ym)[1])-(FE(a,ym)[0]+FE(a,ym)[1]) || FEE_ORDER.indexOf(a.c)-FEE_ORDER.indexOf(b.c))[0];
   sub.forEach(i=>{ const q=i.q||1; let amt, t='정상가', opt, why='', gross=null;
     if(i.c==='POS'){ amt=0; t='무료'; opt='굿팜 POS'; why='<b class="db">굿팜 POS 무료</b><br>결제 없음 · 함께 쓰는 서비스에만 청구'; }
     else if(i.c==='ESL' || i.c==='EDB'){ amt=FIXED[i.c]; t='할인 불가'; opt=i.c==='EDB'?'EDB 연동비':'ESL'; }
     else if(i.kd){ amt=FIXED.SMART2D_KD; t='제휴가'; opt='스마트2D (광동)'; }
     else if(i.c==='MOBILE_OCR' && sub.some(j=>j.c==='SMART_OCR')){ amt=0; t='스마트 OCR 기본 제공'; opt='모바일 OCR'; why='<b class="db">스마트 OCR 기본 제공</b><br>모바일 OCR 15,000 → 0원'; }
-    else { const [svc,eq]=FE(i), solo=comb.length<=1, isTop=i===top;
+    else { const [svc,eq]=FE(i,ym), solo=comb.length<=1, isTop=i===top;
       amt = (solo||isTop ? svc : svc/2) + eq + (q-1)*(svc/2+eq);
       gross = (svc+eq)*q;   // 할인 전 금액 = 옵션 금액 × 수량 (관리자 '금액')
       t = solo||isTop ? (q>1?'정상가 + 결합 할인 50%':'정상가') : '결합 할인 50%';
@@ -473,15 +475,15 @@ const discCat = why => /^기존 요금 유지/.test(why||'') ? '기존 요금 �
 const ctag = (cat, memo) => '<span class="ctag">'+cat+'</span>'+esc(memo||'');
 // 결제 이유 표시 — 수기 결제는 '[결제 사유 카테고리] 메모'로 저장 → 카테고리는 작은 네모(태그), 메모는 일반 글자. 정기 결제는 'N월 서비스 이용료'
 const rsnH = t => { const m=/^\[([^\]]+)\]\s*(.*)$/.exec(t||''); return m?ctag(m[1],m[2]):esc(t||''); };
-const LIST = i => i.c==='POS' ? 0 : i.c==='ESL'||i.c==='EDB' ? FIXED[i.c] : i.kd ? FIXED.SMART2D_KD : (FE(i)[0]+FE(i)[1])*(i.q||1);
+const LIST = (i, ym) => i.c==='POS' ? 0 : i.c==='ESL'||i.c==='EDB' ? FIXED[i.c] : i.kd ? FIXED.SMART2D_KD : (FE(i,ym)[0]+FE(i,ym)[1])*(i.q||1);
 function billX(p, bm){
-  const x=(bm==='2027-01'&&p.x27)||p.x, sub=p.sub[bm], canon=bill(sub), out={}, w=fmt, B=t=>'<b class="xb">'+t+'</b>';
+  const x=(bm==='2027-01'&&p.x27)||p.x, sub=p.sub[bm], canon=bill(sub,bm), out={}, w=fmt, B=t=>'<b class="xb">'+t+'</b>';
   const ct = x.ct.slice(), ct0 = x.ct.slice(), note = sub.map(()=>[]), cat = sub.map(()=>[]);
   // 계약 금액 할인 — 사유에 적힌 옵션에만 (옵션을 특정하지 않으면 금액 할인 행)
   let discEtc=0, discWhy='';
   (x.disc||[]).forEach(([c,d,why])=>{ const n=sub.findIndex(i=>i.c===c); if(n<0){ discEtc+=d; discWhy=why; return; }
     const take=Math.min(d,ct[n]); ct[n]-=take; discEtc+=d-take; const k=discCause(c,why); cat[n].push(k); note[n].push(CB(k)+'개별 할인 사유 `'+why+'` −'+w(VAT(take))+'원'); });
-  const noCt = x.k==='list', base = sub.map((i,n)=>VAT(noCt ? LIST(i) : ct[n]));
+  const noCt = x.k==='list', base = sub.map((i,n)=>VAT(noCt ? LIST(i,bm) : ct[n]));
   // 굿팜 POS — 계약 당시 유료 약국만 결제
   const pi = sub.findIndex(i=>i.c==='POS'), posPaid = pi>=0 && base[pi]>0 && x.billed>=base.reduce((a,v)=>a+v,0)-VAT(discEtc);
   if(pi>=0 && !posPaid) base[pi]=0;
@@ -490,11 +492,11 @@ function billX(p, bm){
   // 계약보다 많이 결제 — 결제 이유 · 할인 0원 계약으로 어느 서비스인지 확인
   if(diff>0){
     const edb = /EDB/.test(rs) && !sub.some(i=>i.c==='EDB') ? 22000 : 0;
-    const free = sub.map((i,n)=>n).filter(n=>x.ct[n]===0 && LIST(sub[n])>0);
-    let hit = free.find(n=>VAT(LIST(sub[n]))+edb===diff);
+    const free = sub.map((i,n)=>n).filter(n=>x.ct[n]===0 && LIST(sub[n],bm)>0);
+    let hit = free.find(n=>VAT(LIST(sub[n],bm))+edb===diff);
     if(hit===undefined && edb===diff) hit=-1;
     if(hit!==undefined){
-      if(hit>=0){ amt[hit]=VAT(LIST(sub[hit])); cat[hit].push('2'); note[hit].push(CB('2')+'등록 금액은 할인으로 0원 · 실제 결제 정가 '+w(amt[hit])+'원'); }
+      if(hit>=0){ amt[hit]=VAT(LIST(sub[hit],bm)); cat[hit].push('2'); note[hit].push(CB('2')+'등록 금액은 할인으로 0원 · 실제 결제 정가 '+w(amt[hit])+'원'); }
       if(edb) out.EDB={amt:edb, t:'edb', opt:'EDB 연동비', q:1, x:1, cat:['1-1'], why:CB('1-1')+'EDB 연동비가 약국 서비스에 없음 · 결제 이유 `'+rs+'`'};
       diff=0; }
     else if(diff===16500 && /바코드프리/.test(rs)){ out.MBF={amt:diff, t:'mbf', opt:'모바일 바코드프리', q:1, x:1, cat:['1-4'], why:CB('1-4')+'모바일 바코드프리 · 결제 이유 `'+rs+'`'}; diff=0; }
@@ -502,7 +504,7 @@ function billX(p, bm){
   // 실제 결제 = 계약 옵션 일부의 요금표 금액 → 나머지 옵션은 청구 안 됨
   if(diff<0 && !x.disc){
     const cand = sub.map((_,n)=>n).filter(n=>canon[sub[n].c].amt>0 && base[n]>0); const hits=[];
-    for(let m=1;m<(1<<cand.length)-1;m++){ const on=new Set(cand.filter((_,k)=>m>>k&1)), pick=sub.filter((_,n)=>on.has(n)||!cand.includes(n)), bb=bill(pick);
+    for(let m=1;m<(1<<cand.length)-1;m++){ const on=new Set(cand.filter((_,k)=>m>>k&1)), pick=sub.filter((_,n)=>on.has(n)||!cand.includes(n)), bb=bill(pick,bm);
       if(billTotal(bb)===x.billed) hits.push({on, bb}); }
     if(hits.length===1){ const {on,bb}=hits[0], names=sub.filter((i,n)=>on.has(n)).map(i=>SVC_NAME[i.c]).join(' + ');
       sub.forEach((i,n)=>{ out[i.c] = on.has(n)||!cand.includes(n) ? {...bb[i.c], x:0}
@@ -513,12 +515,12 @@ function billX(p, bm){
   // DRS 지원 — 지원 서비스(등록 0원) 1개, 약국당 월 50,000원(부가세 별도)까지 지원 · DRS 회원 약국(12-03)
   const drsN = x.drsS ? sub.findIndex((i,n)=>i.c in FEE && x.ct[n]===0) : -1;
   sub.forEach((i,n)=>{ const c=canon[i.c], L=note[n];
-    if(n===drsN){ const [sv,eq]=FE(i), q=i.q||1; out[i.c]={amt:0, gross:VAT((sv+eq)*q), ca:0, dsc:0, t:'drs', drs:1, opt:c.opt, q:c.q, x:0, cat:[],
+    if(n===drsN){ const [sv,eq]=FE(i,bm), q=i.q||1; out[i.c]={amt:0, gross:VAT((sv+eq)*q), ca:0, dsc:0, t:'drs', drs:1, opt:c.opt, q:c.q, x:0, cat:[],
       why:'<b class="db">DRS 지원</b><br>이용 금액 '+w((sv+eq)*q)+' (부가세 별도) · DRS 지원 월 50,000원까지 · 약국 결제 0원'}; return; }
     if(n===vipN){ out[i.c]={amt:0, gross:VIP_FEE, ca:0, dsc:0, t:'vip', vip:1, opt:c.opt, q:c.q, x:0, cat:[],
       why:'<b class="db">광동 VIP 지원</b><br>이용 금액 45,000 + 부가세 = '+w(VIP_FEE)+'원 (할인 불가) · 광동 청구 · 약국 결제 0원'}; return; }
     if(x.vip && x.vnd && n===0 && !L.length){ L.push(B('광동 VIP · 지원 서비스 없음')+'일반 약국과 같은 요금(서비스 등록 VIP 지원 칸 비움)'); }
-    if(x.vip && !x.vnd && i.c in FEE){ const [sv,eq]=FE(i), q=i.q||1, va=VAT((sv/2+eq)*q);
+    if(x.vip && !x.vnd && i.c in FEE){ const [sv,eq]=FE(i,bm), q=i.q||1, va=VAT((sv/2+eq)*q);
       out[i.c]={amt:amt[n], gross:VAT((sv+eq)*q), ca:va, dsc:ct0[n]>ct[n]?VAT(ct0[n])-VAT(ct[n]):0, t:'vip50', opt:c.opt, q, cat:cat[n], x:amt[n]!==va?1:0,
         why:'<b class="db">광동 VIP 50% 할인</b><br>서비스 비용 '+w(sv)+' × 50% = '+w(sv/2)+(eq?' + 장비비 '+w(eq)+' (할인 없음)':'')+(q>1?' × '+q+'대':'')+' + 부가세 = '+w(va)+'원'+(amt[n]!==va?'<br>등록 '+w(amt[n])+'원 (VIP 할인가와 다름)':'')}; return; }
     if(x.k==='term') { cat[n].push('1-3'); L.push(CB('1-3')+'서비스 해지 상태인데 결제 중'); }
@@ -542,9 +544,9 @@ const UN_FEE = {amt:49500, t:'un', opt:'미등록 청구', q:'', x:1, cat:['1-2'
 // 데모 기간 무료 — 달 중간에 서비스를 추가하면 그 달은 데모 기간으로 요금 없음, 다음 달부터 청구 (기존 서비스 금액은 추가 전 구성 그대로)
 const PREV_BM = {'2026-12':'2026-11', '2027-01':'2026-12'};
 function billFirstFree(p, bm){ const sub=p.sub[bm], prev=p.sub[PREV_BM[bm]];
-  if(!prev || !prev.length) return bill(sub);
-  const added=sub.filter(i=>!prev.some(j=>j.c===i.c)); if(!added.length) return bill(sub);
-  const full=bill(sub), out=bill(sub.filter(i=>!added.includes(i)));
+  if(!prev || !prev.length) return bill(sub,bm);
+  const added=sub.filter(i=>!prev.some(j=>j.c===i.c)); if(!added.length) return bill(sub,bm);
+  const full=bill(sub,bm), out=bill(sub.filter(i=>!added.includes(i)),bm);
   added.forEach(i=>{ out[i.c]={amt:0, gross:0, reg:full[i.c].amt, t:'데모 기간 무료', opt:full[i.c].opt, q:full[i.c].q, x:0, why:'<b class="db">데모 기간 무료</b><br>이번 달 추가 · 과금 시작일부터 '+fmt(full[i.c].amt)+'원 청구'}; });
   return out; }
 const billP = (p, bm) => p.un ? {UNALLOC:UN_FEE} : (p.x || (bm==='2027-01'&&p.x27)) ? billX(p, bm) : billFirstFree(p, bm);
@@ -620,6 +622,17 @@ const NAMES = makeNames(N_BASE+N_X+UN_N+N_EXTRA);
 const PH = [];   // {name, sub:{'2026-11':[...], '2026-12':[...], '2027-01':[...]}}
 { let k=0; MIX.forEach(([n,items])=>{ for(let i=0;i<n;i++){ const it=items.map(x=>({...x})); PH.push({name:NAMES[k++], sub:{'2026-11':it, '2026-12':it, '2027-01':it}}); } }); }
 { let k=N_BASE; XMIX.forEach(([n,k2,lines,billed,ex])=>{ for(let i=0;i<n;i++){ const it=lines.map(([x])=>({...x})); PH.push({name:NAMES[k++], sub:{'2026-11':it, '2026-12':it, '2027-01':it}, x:{k:k2, ct:lines.map(([,c])=>c), billed, ...(ex||{})}}); } }); }
+// 스마트 OCR 요금 변경(2027-01 청구월부터) — 요금표와 다르게 청구되는 약국도 등록 금액 · 실제 결제 금액에 인상분 반영
+//   등록 금액이 모두 요금표와 같던 약국 = 새 요금표 금액으로(스마트 OCR이 가장 비싼 서비스가 되면 정상가 · 키오스크 결합 할인)
+//   스마트 OCR 등록 금액이 요금표와 다르던 약국 = +5,000(광동 VIP 50% 등록 30,000은 +2,500), 지원(광동 VIP · DRS) 0원 = 0원 그대로, 0원 등록인데 정가로 결제하던 약국 = 결제 금액 +5,500
+PH.forEach(p=>{ if(!p.x) return; const sub=p.sub['2027-01'], n=sub.findIndex(i=>i.c==='SMART_OCR'); if(n<0) return;
+  const x=p.x, q=sub[n].q||1, c=x.ct[n], ct=x.ct.slice(), vipS=x.vip&&!x.vnd, sum=a=>a.reduce((t,v)=>t+v,0);
+  const b0=bill(sub,'2026-12'), b1=bill(sub,'2027-01'), std=!vipS && sub.every((i,k)=>!(i.c in FEE) || VAT(x.ct[k])===b0[i.c].amt);
+  let up=0;
+  if(std){ sub.forEach((i,k)=>{ if(i.c in FEE) ct[k]=Math.round(b1[i.c].amt/1.1); }); up=VAT(sum(ct)-sum(x.ct)); }
+  else if(c===0) up = x.k==='over' ? VAT(5000*q) : 0;
+  else { const d = vipS && c===30000*q ? 2500*q : 5000*q; ct[n]+=d; up=VAT(d); }
+  if(up) p.x27={...x, ct, billed:x.billed+up, ...(x.memo?{memo:x.memo.replace(fmt(x.billed)+'원', fmt(x.billed+up)+'원')}:{})}; });   // 비고에 적힌 결제 금액도 같이
 const UN_PH = NAMES.slice(N_BASE+N_X, N_BASE+N_X+UN_N);   // 미등록 청구(등록 서비스 없음) — 계약 · 옵션 정보 없이 결제되는 약국 (청구 설정 '미배분' 5곳, Q14)
 const EXTRA = NAMES.slice(N_BASE+N_X+UN_N);
 const byIdx = (mixIdx, nth) => { let k=0; for(let i=0;i<mixIdx;i++) k+=MIX[i][0]; return PH[k+nth]; };
@@ -645,8 +658,9 @@ setSub(byIdx(2,10), ['2027-01'], [K]);                                          
 // 기존 요금 유지(12-09) — 실제 서비스 · 장비 수량대로 개별 등록, 약국 단위 할인 '기존 요금 유지'로 이용료 10만 원(부가세 별도)에 맞춤
 { const fi=MIX.findIndex(m=>m[0]===3&&m[1].length===3&&m[1][0]===K&&m[1][1]===PF&&m[1][2]===MO), p=byIdx(fi,0);
   setSub(p,['2026-11','2026-12','2027-01'],[{c:'KIOSK',q:2},{c:'SMART_OCR'},{c:'SMART2D'},{c:'PHARMACY_FIRST'},{c:'MOBILE_OCR'}]);
-  const b=bill(p.sub['2027-01']), ct=p.sub['2027-01'].map(i=>Math.round(b[i.c].amt/1.1)), tot=ct.reduce((a,v)=>a+v,0);
-  p.x={k:'contract',ct,billed:VAT(100000),disc:[['',tot-100000,'기존 요금 유지 · 이용료 10만 원']]}; p.keepFee=1; }
+  const keep=ym=>{ const b=bill(p.sub[ym],ym), ct=p.sub[ym].map(i=>Math.round(b[i.c].amt/1.1)), tot=ct.reduce((a,v)=>a+v,0);
+    return {k:'contract',ct,billed:VAT(100000),disc:[['',tot-100000,'기존 요금 유지 · 이용료 10만 원']]}; };
+  p.x=keep('2026-12'); p.x27=keep('2027-01'); p.keepFee=1; }   // 스마트 OCR 요금이 오른 2027-01은 할인 금액이 그만큼 늘어 이용료 10만 원 유지
 
 // ───────── 결제 (약국 결제 관리 결제 행) ─────────
 // 결제 1건 = 약국 × 청구월, 금액 = 그 달 이용 서비스 합계. 정기 결제 = 매월 5일
@@ -728,7 +742,7 @@ function splitPay(x){
   // 계좌이체 입금 — 입금 금액이 예정과 달라도 그 청구월은 결제 완료. 입금액을 서비스 금액 비율로 나눔(12-17)
   if(x.bank && tot){ let rest=x.amt; const es=Object.entries(b); es.forEach(([c,v],i)=>{ const a=i===es.length-1?rest:Math.round(v.amt*x.amt/tot); o[c]=a; rest-=a; }); return o; }
   // 결제 금액이 서비스 합계와 다를 때 — 파머시 퍼스트를 뺀 구성 기준
-  const b0=bill(p.sub[x.bm].filter(i=>i.c!=='PHARMACY_FIRST')); Object.entries(b0).forEach(([c,v])=>o[c]=v.amt); return o;
+  const b0=bill(p.sub[x.bm].filter(i=>i.c!=='PHARMACY_FIRST'),x.bm); Object.entries(b0).forEach(([c,v])=>o[c]=v.amt); return o;
 }
 // 결제 취소 예시 — 통계 계산 전에 둠: 취소 완료 · 취소 요청 중 · 수기 취소는 결제 완료에서 빠지고, 취소 후 재결제는 그 청구월 결제 완료(수기)로 들어감
 const cxOut=x=>x.cx==='done'||x.cx==='man'||x.cx==='req';
@@ -1123,11 +1137,12 @@ const CASE_GROUPS=[
   ['전월 대비', [
     ['신규', '이번 달 처음 요금이 발생. 전월 0원 · 증감 +', 'paid', '2027-01', (n,by,s,ym,pm)=>s.paid>0 && by[n].some(r=>feeIn(r.fc,ym,n)>0 && !feeIn(r.fp,pm,n))],
     ['해지', '해지 후 이번 달 처음 청구가 중단. 해지 옵션 행은 빠지고 약국 행 비고 `서비스 변경`, 전월 대비 `금액 변동`, 계산 내역 전월 표에서 확인', 'paid', '2027-01', (n,by,s,ym,pm)=>by[n].some(r=>feeIn(r.fp,pm,n)>0 && !r.fc && r.qtyPrev) && by[n].some(r=>r.fc)],
-    ['금액 변동', '같은 서비스인데 금액이 바뀜. 비고에 바뀐 내용, 계산 아이콘에서 두 달 계산 내역', 'paid', '2027-01', (n,by,s,ym,pm)=>{ const p=phSum(n,by[n],pm,'prev'); return s.paid>0 && p.paid>0 && s.paid!==p.paid && by[n].every(r=>r.fc&&r.fp) && by[n].some(r=>(r.fc.q||0)!==(r.fp.q||0)||baseAmt(r.fc)!==baseAmt(r.fp)||(r.fc.dsc||0)!==(r.fp.dsc||0)); }] ]],
+    // 금액 변동 대표 예시 = 수량 · 할인이 바뀐 약국(스마트 OCR 요금 변경(2027-01)만 반영된 약국은 제외)
+    ['금액 변동', '같은 서비스인데 금액이 바뀜. 비고에 바뀐 내용, 계산 아이콘에서 두 달 계산 내역', 'paid', '2027-01', (n,by,s,ym,pm)=>{ const p=phSum(n,by[n],pm,'prev'); return s.paid>0 && p.paid>0 && s.paid!==p.paid && by[n].every(r=>r.fc&&r.fp) && !PH_BY[n].x && by[n].some(r=>(r.fc.q||0)!==(r.fp.q||0)||(r.fc.dsc||0)!==(r.fp.dsc||0)); }] ]],
   ['금액 할인', [
     ['금액 할인', '약국 단위 할인. 금액 할인 칸에 금액 + 사유 태그, 메모 전문은 계산 아이콘(계산 내역 금액 할인 줄). 할인 후 요금 = 결제 예정 금액', 'paid', '2027-01', (n,by,s)=>s.etc>0 && !s.diff && s.paid>0 && !catHas(by[n],'5')],
     ['금액 할인 사유 없음', '금액 할인 금액만 있고 사유가 비어 있음', 'paid', '2027-01', (n,by,s)=>catHas(by[n],'5') && s.paid>0],
-    ['금액 할인 변경', '전월과 금액 할인이 다름. 서비스 행 비고에 금액 할인 변경', 'paid', '2027-01', (n,by)=>by[n].some(r=>!!chgNote(r))] ]],
+    ['금액 할인 변경', '전월과 금액 할인이 다름. 서비스 행 비고에 금액 할인 변경', 'paid', '2027-01', (n,by)=>by[n].some(r=>/서비스 변경|수량 변경|금액 할인 변경/.test(chgNote(r)))] ]],
   ['계약 확인 필요', [
     ['EDB 연동비 누락', '결제 이유에 EDB 연동비가 있는데 약국 서비스에 없음. 결제 예정 금액이 더 큼', 'paid', '2027-01', (n,by,s)=>catHas(by[n],'1-1') && s.paid>0],
     ['미등록 청구 (등록 서비스 없음)', '등록 서비스 · 옵션 없이 결제만 됨. 미등록 청구 행, 할인 후 요금 0원 · 결제 예정 금액만 있음', 'paid', '2027-01', (n,by)=>by[n].some(r=>r.svc==='UNALLOC')],
