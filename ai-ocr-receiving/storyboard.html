@@ -165,7 +165,7 @@ var APP=[
     ['학습 · 탈퇴 안내','<span class=sl><q>* 수정 · 인식 오류 건의 사진은 AI 정확도 개선 학습에 활용합니다.</q></span><span class=sl><q>* 회원 탈퇴 후에도 위 보관 기간까지 보관한 뒤 삭제합니다.</q></span>'],
     ['동의 안내','<span class=sl><q>* 귀하는 거래명세표 이미지 수집 · 이용에 대한 동의를 거부할 권리가 있습니다.</q></span><span class=sl><q>* 다만, 거래명세표 이미지 수집 · 이용에 동의하지 않을 경우 AI 입고장 작성 서비스 이용이 제한될 수 있습니다.</q></span>']],
  nx:'[←] → APP-01-008',
- pol:[['보관 · 학습 기준','보관 기간 · 자동 삭제 · 학습 데이터 범위는 <a href="/projects/invoice-ocr-receiving/policy" target="_blank">정책서 §17 · §13</a> 기준(서버 처리).']]},
+ pol:[['보관 · 학습 기준','보관 기간 · 자동 삭제 · 학습 데이터 범위는 <a href="/projects/invoice-ocr-receiving/policy" target="_blank">정책서 §17 · §13</a> 기준(서버 처리).'],['동의 문구 등록','슈퍼어드민 [게시판 관리 › 약관 관리]에 등록한 문구를 불러온다.<span class=sl>타입 코드 : AI_RECEIVING_INVOICE_IMAGE_COLLECT_REQUIRED</span><span class=sl>약관명 : [필수] 거래명세표 이미지 수집·이용 동의 - AI 입고장 작성</span><span class=sl>등록 : 개발 서버(admin-dev) 12-29 · 원문은 <a href="/policy/invoice-image-consent" target="_blank">정책 문서</a></span>']]},
 
 {id:'APP-01-002',nm:'문서 스캐너 · 촬영',tg:'sdk',cap:'①',
  marks:['.scn-top .cls','.scn-top .fl','.scn-msg','.scn-doc .edge','.scn-bot .gal','.scn-bot .shoot','.scn-bot .cntw','.scn-mode','.scn-foot'],
@@ -1019,7 +1019,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261229b';
+var SBV='20261229c';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
