@@ -237,12 +237,13 @@ var APP=[
     ['[계속 올리기]','창을 닫고 촬영사진 검수에 머문다.']]},
 
 {id:'APP-01-007',nm:'올리기 완료 모달',tg:'new',cap:'③',
- marks:['.dmodal h4','.dmodal p','.m-path','.m-guide','.m-note','.m-list','.m-ok'],
+ marks:['.dmodal h4','.dmodal p','.m-path','.m-guide','.m-note:not(.m-note2)','.m-note2','.m-list','.m-ok'],
  d:[['제목',"<q>거래명세표 n장을 올렸습니다.</q> — 실재고 제출 완료 모달과 같은 형식."],
     ['안내',"<q>굿팜 3.0에서 확인한 뒤 반영해 주세요.</q>"],
     ['반영 경로 칩','굿팜 3.0 › 재고운영 › AI 입고장'],
     ['[이용 안내 보기]','반영 경로 아래 밑줄 링크. 누르면 이용 방법(APP-01-016)을 1페이지부터 다시 본다. [✕] · 마지막 페이지 [확인]은 이 모달로 돌아온다.'],
     ['소요 시간',"<q>* AI 검수는 최대 5분 걸립니다.</q> — AI 검수가 끝나야 클라이언트에서 검수할 수 있다."],
+    ['자동 삭제 안내',"<q>* 30일 안에 반영하지 않은 입고장 초안은 사진과 함께 삭제됩니다.</q> — 올린 날부터 30일 기준(정책서 §17)."],
     ['[목록 보기]','<span class="advk">추후 고도화</span>거래명세표 목록(2차)으로 간다. 1차는 [확인]만 쓴다.'],
     ['[확인]','모달을 닫고 홈(APP-01-001)으로 돌아간다(2차에는 들어온 화면 — 홈 · 거래명세표 목록).']],
  nx:'[이용 안내 보기] → APP-01-016 · [확인] → APP-01-001 · [목록 보기] → APP-02-001(2차)'},
@@ -1018,7 +1019,7 @@ function mount(sec){
   }
   sec._place=function(){ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete') place(); };
   ifr.addEventListener('load',function(){ try{ prep(ifr.contentWindow,ifr.contentDocument,sc,c.app); }catch(e){ console.error(sc.id,e); } setTimeout(place,500); setTimeout(place,1200); });
-var SBV='20261229j';
+var SBV='20261229k';
   ifr.src=(sc.src||'ocr.html')+'?sb='+sc.id+'&v='+SBV; /* SBV: 화면 파일을 고칠 때마다 올려 브라우저 캐시를 피한다 */
   sec.querySelectorAll('.desc li[data-n]').forEach(bind);
 }
