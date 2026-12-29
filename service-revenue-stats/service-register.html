@@ -268,13 +268,14 @@ function setDlg(){
   const others=Object.values(SV).filter(v=>v.g==='basic').map(v=>v.n);
   const ed=S.dlg.endsWith('E'), key=S.dlgKey;
   if(S.dlg==='svc'||S.dlg==='svcE'){ const dr=ed&&!SV[key]&&String(key).startsWith('D'), v=!ed?null:dr?SVD[+String(key).slice(1)]:SV[key], use=ed&&!dr&&!v.free, lk=ed&&!dr, eq=ed&&!dr?(EQ_OF[key]||'없음'):(dr&&v.eqn)||'없음';
-    return box(ed?'dlgSvcE':'dlgSvc',ed?'서비스 수정 · '+v.n:'서비스 추가',
+    return box(ed?'dlgSvcE':'dlgSvc',dr?'판매 전 서비스 · '+v.n:ed?'서비스 수정 · '+v.n:'서비스 추가',
+    (lk?'<div class="lock" id="fSvcNote" style="margin:0 0 8px">판매를 시작한 서비스는 판매 상태만 변경할 수 있습니다.</div>':'')+
     row('서비스명',lk?`<b>${v.n}</b>`:inp('예: 스마트 OCR','',ed?v.n:''),!lk)+
     row('결합 할인',(ed&&!dr?(v.rate>0?`<b>${v.rate}</b> %`:'<span class="hint">할인 제외</span>'):inp('예: 50','80px',ed&&v.rate?v.rate:'').replace('width:80px','width:80px;text-align:right').replace('<input','<input inputmode="numeric" maxlength="3" oninput="this.value=this.value.replace(/[^0-9]/g,\'\').replace(/^0+/,\'\');if(+this.value>100)this.value=\'100\'"')+' % <span class="hint">판매 시작 후 수정 불가</span>')+'<div class="hint" style="margin-top:6px">* 할인율 입력 시 결합 할인 서비스로 적용(2개 이상 이용 시 가장 비싼 1개는 정상가, 나머지는 서비스 요금에 할인율 적용)</div>',0,'fSvcRate')+
     row('서비스 요금',(lk?`<b>${fmt(v.svc)}</b>`:inp('0','120px',ed?fmt(v.svc):''))+' 원 <span class="hint">부가세 별도 · 장비비 제외'+(lk?'':' · 판매 시작 후 수정 불가')+'</span>',!lk,'fSvcFee')+
     row('연결 장비',lk?(eq==='없음'?'<span class="hint">없음</span>':`<b>${eq}</b>`):`<select class="fi" style="width:160px">${opt(['없음','키오스크','스캐너'],eq)}</select> <span class="hint">장비 관리에서 불러옴</span>`,0,'fSvcEq')+
-    row('지원',chk('광동 VIP',ed&&v.vip,lk)+chk('DRS',ed&&v.drs,lk),0,'fSvcPt')+
-    row('판매',rad('su',!ed||dr?['판매 전','판매 중']:['판매 중','신규 판매 중단'],!ed||dr?'판매 전':S.stopped.has(key)?'신규 판매 중단':'판매 중'),1,'fSvcUse')+(lk?'<div class="hint" id="fSvcNote" style="margin-top:10px">* 판매 시작 후에는 판매 상태만 변경할 수 있습니다</div>':'')+audit,dr); }
+    row('지원',lk?([v.vip?'<span class="tag vip" style="margin:0 4px 0 0">광동 VIP</span>':'',v.drs?'<span class="tag drs" style="margin:0 4px 0 0">DRS</span>':''].join('')||'<span class="hint">없음</span>'):chk('광동 VIP',ed&&v.vip)+chk('DRS',ed&&v.drs),0,'fSvcPt')+
+    row('판매',rad('su',!ed||dr?['판매 전','판매 중']:['판매 중','신규 판매 중단'],!ed||dr?'판매 전':S.stopped.has(key)?'신규 판매 중단':'판매 중'),1,'fSvcUse')+audit,dr); }
   if(S.dlg==='eq'||S.dlg==='eqE'){ const r=ed?EQS[key]:null, use=ed&&r[4], dr=ed&&r[5];
     return box(ed?'dlgEqE':'dlgEq',ed?'장비 수정 · '+r[0]:'장비 추가',
     (use?'<div class="lock" style="margin:0 0 8px">장비비는 새로 등록하는 약국부터 적용됩니다.</div>':'')+
