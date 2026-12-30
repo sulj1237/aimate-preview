@@ -270,10 +270,14 @@ button.pr-row:hover{background:var(--bg-2)}
 .sub-h{margin:18px 0 0;font-size:15px;font-weight:700}
 .sub-h small{font-size:12px;font-weight:500;color:var(--ink-2);margin-left:6px}
 .tm{overflow:hidden;position:relative;height:300px;margin-top:8px}
-.tm button{position:absolute;border:2px solid #fff;border-radius:4px;padding:6px 8px;text-align:left;overflow:hidden;font-size:12px;line-height:1.4}
+.tm button{position:absolute;border:2px solid #fff;border-radius:4px;padding:5px 6px;text-align:left;overflow:hidden;font-size:12px;line-height:1.4}
 .tm button b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm button.sel{outline:2px solid var(--ink);outline-offset:-2px}
+.tm button{container-type:size} /* 칸 크기에 맞춰 글자를 줄이거나 이름만 보여줌 */
+@container (max-width:92px){.tm button b,.tm button span{font-size:11px}}
+@container (max-height:44px){.tm button span{display:none}}
+@container (max-width:56px) or (max-height:24px){.tm button b,.tm button span{display:none}}
 .dcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0}
 .dcard{padding:18px 20px}
 .dcard dt{font-size:13px;color:var(--ink-2)}
@@ -981,8 +985,8 @@ function treeHtml(rows, sel) { // 판매 금액 지도 — 칸 넓이가 판매 
     if (w >= h) { lay(arr.slice(0, i), x, y, w * f, h); lay(arr.slice(i), x + w * f, y, w * (1 - f), h); } else { lay(arr.slice(0, i), x, y, w, h * f); lay(arr.slice(i), x, y + h * f, w, h * (1 - f)); }
   })(items, 0, 0, W, H);
   const col = ["#D5F0ED", "#A9E0DB", "#7ACFC8", "#0C857D", "#0B6F6A"];
-  return `<div class="tm" role="group" aria-label="판매 금액 지도">${out.map((o) => { const lv = Math.min(4, Math.floor((o.v / max) * 5)), big = o.w >= 88 && o.h >= 40;
-    return `<button data-sel="${o.r.id}" class="${sel && sel.id === o.r.id ? "sel" : ""}" title="${o.r.name} · ${won(o.v)} 원 · 판매 금액 비중 ${pct(o.r.as)}%" style="left:${(o.x / W) * 100}%;top:${(o.y / H) * 100}%;width:${(o.w / W) * 100}%;height:${(o.h / H) * 100}%;background:${col[lv]};color:${lv >= 3 ? "#fff" : "#1E2329"}">${big ? `<b>${o.r.name}</b><span class="num">${man(o.v)} · ${pct(o.r.as)}%</span>` : ""}</button>`; }).join("")}</div>`;
+  return `<div class="tm" role="group" aria-label="판매 금액 지도">${out.map((o) => { const lv = Math.min(4, Math.floor((o.v / max) * 5)); // 글자는 칸 크기에 따라 스타일에서 조절
+    return `<button data-sel="${o.r.id}" class="${sel && sel.id === o.r.id ? "sel" : ""}" title="${o.r.name} · ${won(o.v)} 원 · 판매 금액 비중 ${pct(o.r.as)}%" style="left:${(o.x / W) * 100}%;top:${(o.y / H) * 100}%;width:${(o.w / W) * 100}%;height:${(o.h / H) * 100}%;background:${col[lv]};color:${lv >= 3 ? "#fff" : "#1E2329"}"><b>${o.r.name}</b><span class="num">${man(o.v)} · ${pct(o.r.as)}%</span></button>`; }).join("")}</div>`;
 }
 const moveHtml = (r) => (r.st === "reg" ? '<span class="mv reg">신규 등록</span>' : r.st === "new" ? '<span class="mv new">신규 진입</span>' : r.move > 0 ? `<span class="mv up">▲${r.move}</span>` : r.move < 0 ? `<span class="mv down">▼${-r.move}</span>` : '<span class="mv">—</span>');
 const rateHtml = (r) => { const x = dl(r.qty, r.prevQty); return x.p === null ? "-" : !x.d ? "0.0%" : `<span class="${x.cls}">${x.sign}${pct(x.p)}%</span>`; };
