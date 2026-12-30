@@ -577,7 +577,7 @@ const IC = { g: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"
 const gtAll = () => `<div class="seg vt" role="group" aria-label="조회 방식"><button data-gv="g" class="${isG() ? "on" : ""}" aria-pressed="${isG()}">${IC.g}차트</button><button data-gv="t" class="${isG() ? "" : "on"}" aria-pressed="${!isG()}">${IC.t}데이터</button></div>`;
 const fbar = (left, right = "") => `<div class="fbar"><div class="ctl">${left}</div><div class="ctl">${right}${gtAll()}</div></div>`; // 조회 조건은 화면 맨 위 한 줄
 const kpiRow = (cells) => `<dl class="kpis" style="--n:${cells.length}">${cells.map((c) => `<div class="kpi${c.main ? " main" : ""}"><dt>${c.name}</dt><dd class="num">${c.val}<small>${c.unit || ""}</small></dd>${c.sub || ""}</div>`).join("")}</dl>`;
-const foot = () => '<p class="foot">* 화면의 값은 예시 데이터입니다.</p>';
+const foot = () => "";
 const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
 const man = (v) => (Math.abs(v) >= 1e8 ? (v / 1e8).toFixed(1) + "억" : won(v / 1e4) + "만");
 const insBox = (out, style = "") => (out.length ? `<div class="insight"${style}><h3>한눈에 보기</h3><ul>${out.map((o) => `<li>${o}</li>`).join("")}</ul></div>` : "");
