@@ -217,6 +217,8 @@ tr.sel .lk{color:var(--teal-d);font-weight:700}
 .detail h4{margin:14px 0 2px;font-size:13.5px;font-weight:700}
 .detail .chart{padding:4px 0 0}
 [hidden]{display:none!important}
+.bc{font-size:12px;color:#6B7785;margin-top:2px}
+@media (max-width:1320px){.ab{grid-template-columns:1fr}.ab .detail{position:static}.ab .detail .chart{max-width:560px}}
 </style>
 </head>
 <body>
@@ -640,8 +642,8 @@ function itemRows(kind, list) {
 const goodsRows = () => itemRows("g", days(S.from, S.to)).filter((r) => r.qty > 0).sort((a, b) => b.qty - a.qty);
 function ranked(kind) { // 순위 + 직전 같은 기간 대비 변동
   const c = ctx(), prev = itemRows(kind, c.prevList).sort((a, b) => b.qty - a.qty), pr = new Map(prev.map((r, i) => [r.id, { rank: i + 1, qty: r.qty }]));
-  return itemRows(kind, c.list).filter((r) => r.qty > 0).sort((a, b) => b.qty - a.qty).slice(0, TOP).map((r, i) => {
-    const p = pr.get(r.id), st = r.reg && !p.qty ? "reg" : !p.qty || p.rank > TOP ? "new" : "";
+  return itemRows(kind, c.list).filter((r) => r.qty > 0).sort((a, b) => b.qty - a.qty).slice(0, kind === "g" ? Infinity : TOP).map((r, i) => { // 상품은 판매한 품목 전체, 약품은 상위 12개
+    const p = pr.get(r.id), st = r.reg && !p.qty ? "reg" : !p.qty || (kind === "d" && p.rank > TOP) ? "new" : "";
     return { ...r, rank: i + 1, prevQty: p.qty, st, move: st ? 0 : p.rank - (i + 1) };
   });
 }
@@ -661,7 +663,7 @@ function itemDetail(kind, r, wide) { // 고른 품목 하나의 상세
   const pts = dayGroups(c.list).map((grp) => { const v = grp.reduce((a, d) => a + itemDay(kind, d)[r.id], 0); return { ...gName(grp, c.n), v: g ? v : useQty(r.id, v) }; });
   const peak = pts.reduce((a, p) => (p.v > a.v ? p : a)), unit = c.n <= 31 ? "날짜별" : c.n <= 92 ? "주별" : "월별";
   const rows = [["순위", `${r.rank}위 ${moveHtml(r)}`], [qn, won(r.qty)], [c.lbl + " " + qn, won(r.prevQty)], [c.lbl + " 대비", x.p === null ? "-" : !x.d ? "변동 없음" : `<span class="${x.cls}">${x.sign}${won(Math.abs(x.d))} (${x.sign}${pct(x.p)}%)</span>`],
-    [g ? "판매 건수" : "조제 건수", won(r.cnt) + " 건"], [g ? "판매가" : "단가", won(r.price) + " 원"], ...(g ? [["바코드", r.code]] : []), ...(c.n > 1 ? [[`최다 ${g ? "판매" : "사용"}${c.n <= 31 ? "일" : c.n <= 92 ? " 주" : " 달"}`, `${c.n <= 31 ? `${peak.label}(${peak.tip.slice(-2, -1)})` : peak.label} · ${won(peak.v)}`]] : [])];
+    [g ? "판매 건수" : "조제 건수", won(r.cnt) + " 건"], [g ? "판매가" : "단가", won(r.price) + " 원"], ...(c.n > 1 ? [[`최다 ${g ? "판매" : "사용"}${c.n <= 31 ? "일" : c.n <= 92 ? " 주" : " 달"}`, `${c.n <= 31 ? `${peak.label}(${peak.tip.slice(-2, -1)})` : peak.label} · ${won(peak.v)}`]] : [])];
   return `<aside class="box detail${wide ? " wide" : ""}" id="detail" aria-live="polite"><h3>${r.name}</h3><p class="sub">${periodText()} · ${c.lbl}과 비교</p>
     <dl>${rows.map(([a, b]) => `<div><dt>${a}</dt><dd class="num">${b}</dd></div>`).join("")}</dl>
     <h4>${unit} ${qn} 추이</h4>${c.n > 1 ? lineChart(pts, wide ? 1120 : 520, wide ? 250 : 240, `${r.name} ${unit} ${qn} 추이`) : '<p class="note">* 기간을 2일 이상으로 고르면 날짜별 추이가 나옵니다.</p>'}</aside>`;
@@ -669,24 +671,18 @@ function itemDetail(kind, r, wide) { // 고른 품목 하나의 상세
 function rankBody(kind) {
   const g = kind === "g", c = ctx(), rows = ranked(kind), sel = rows.find((r) => r.id === S.sel[kind]) || rows[0], A = S.lay === "A";
   const head = g ? ["상품명", "판매량", "판매 건수", "판매가"] : ["약품명", "사용량", "조제 건수", "단가"];
-  const table = `<div class="box scroll"><table><thead><tr><th class="c" style="width:56px">순위</th><th class="c" style="width:84px">변동</th><th class="l">${head[0]}</th><th>${head[1]}</th><th>${c.lbl} 대비</th><th>${head[2]}</th><th>${head[3]}</th></tr></thead>
-    <tbody>${rows.map((r) => `<tr class="${sel && r.id === sel.id ? "sel" : ""}"><td class="c">${r.rank}</td><td class="c">${moveHtml(r)}</td><td class="l"><button class="lk" data-sel="${r.id}" aria-pressed="${sel && r.id === sel.id}">${r.name}</button></td><td class="num hl">${won(r.qty)}</td><td class="num">${rateHtml(r)}</td><td class="num">${won(r.cnt)} 건</td><td class="num">${won(r.price)} 원</td></tr>`).join("")}</tbody></table></div>`;
-  const note = `<p class="note">* 변동과 증감률은 ${c.lbl}(${ymd(c.prevList[0])}${c.n > 1 ? " ~ " + ymd(c.prevList[c.n - 1]) : ""})과 비교한 값입니다. 신규 진입은 ${c.lbl}에 ${TOP}위 밖이던 ${g ? "상품" : "약품"}${g ? ", 신규 등록은 조회 기간에 새로 등록한 상품" : ""}입니다.</p>`;
+  const table = `<div class="box scroll"><table><thead><tr><th class="c" style="width:56px">순위</th><th class="c" style="width:84px">변동</th><th class="l">${head[0]}</th><th>${head[1]}</th><th>${c.lbl} 대비</th><th>${head[2]}</th><th>${head[3]}</th>${g ? "<th>판매 금액</th>" : ""}</tr></thead>
+    <tbody>${rows.map((r) => `<tr class="${sel && r.id === sel.id ? "sel" : ""}"><td class="c">${r.rank}</td><td class="c">${moveHtml(r)}</td><td class="l"><button class="lk" data-sel="${r.id}" aria-pressed="${sel && r.id === sel.id}">${r.name}</button>${g ? `<div class="bc num">${r.code}</div>` : ""}</td><td class="num hl">${won(r.qty)}</td><td class="num">${rateHtml(r)}</td><td class="num">${won(r.cnt)} 건</td><td class="num">${won(r.price)} 원</td>${g ? `<td class="num">${won(r.amt)} 원</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
+  const note = `<p class="note">* 변동과 증감률은 ${c.lbl}(${ymd(c.prevList[0])}${c.n > 1 ? " ~ " + ymd(c.prevList[c.n - 1]) : ""})과 비교한 값입니다. 신규 진입은 ${g ? `${c.lbl}에 판매가 없던 상품, 신규 등록은 조회 기간에 새로 등록한 상품` : `${c.lbl}에 ${TOP}위 밖이던 약품`}입니다.</p>${g ? '<p class="note">* 선택한 기간에 판매 완료된 품목 전체를 판매량 순으로 보여 주고, 엑셀 파일에는 바코드 · 상품명 · 판매 수량 · 판매 금액이 들어갑니다.</p>' : ""}`;
   const det = sel ? itemDetail(kind, sel, !A) : "";
-  return `<div class="sec-h"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>${g ? "판매 상품 순위" : "사용 약품 순위"}</h2><span class="demo">예시 데이터 · 변동 · 추이 집계 확인 중</span></div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="seg" role="group" aria-label="상세 배치 시안"><button data-lay="A" class="${A ? "on" : ""}">A안 · 오른쪽 패널</button><button data-lay="B" class="${A ? "" : "on"}">B안 · 아래 차트</button></div>${periodHtml()}</div></div>
+  return `<div class="sec-h"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>${g ? "판매 상품 순위" : "사용 약품 순위"}</h2>${g ? `<p>총 ${rows.length}개 품목</p>` : ""}<span class="demo">예시 데이터 · 변동 · 추이 집계 확인 중</span></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="seg" role="group" aria-label="상세 배치 시안"><button data-lay="A" class="${A ? "on" : ""}">A안 · 오른쪽 패널</button><button data-lay="B" class="${A ? "" : "on"}">B안 · 아래 차트</button></div>${periodHtml()}${g ? '<button class="btn" id="xls">엑셀 내려받기</button>' : ""}</div></div>
     ${A ? `<div class="ab"><div>${table}${note}</div>${det}</div>` : `${table}${note}<div style="margin-top:16px">${det}</div>`}`;
 }
 function goodsPage() {
-  const tabs = [["rank", "판매 상품 순위"], ["drug", "사용 약품 순위"], ["items", "품목별 판매 내역"]].map(([k, t]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}</button>`).join("");
-  let body;
-  if (S.tab === "rank") body = rankBody("g");
-  else if (S.tab === "drug") body = rankBody("d");
-  else { const rows = goodsRows(); body = `<div class="sec-h"><div style="display:flex;align-items:center;gap:12px"><h2>품목별 판매 내역</h2><p>총 ${rows.length}개 품목</p></div>
-      <div style="display:flex;align-items:center;gap:10px">${periodHtml()}<button class="btn" id="xls">엑셀 내려받기</button></div></div>
-    <div class="box"><table><thead><tr><th class="c" style="width:170px">바코드</th><th class="l">상품명</th><th>판매 수량</th><th>판매 금액</th></tr></thead>
-    <tbody>${rows.map((r) => `<tr><td class="c num">${r.code}</td><td class="l">${r.name}</td><td class="num hl">${won(r.qty)}</td><td class="num">${won(r.amt)} 원</td></tr>`).join("")}</tbody></table></div>
-    <p class="note">* 선택한 기간에 바코드로 찍혀 판매 완료된 품목을 품목별 한 줄로 보여 줍니다.</p>`; }
+  if (S.tab !== "drug") S.tab = "rank";
+  const tabs = [["rank", "판매 상품 순위"], ["drug", "사용 약품 순위"]].map(([k, t]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}</button>`).join("");
+  const body = rankBody(S.tab === "drug" ? "d" : "g");
   return `<div class="tabs" role="tablist">${tabs}</div><section class="sec">${body}</section>`;
 }
 function goodsAfter(root) {
@@ -698,8 +694,8 @@ function goodsAfter(root) {
   const x = $("#xls", root);
   if (x) x.onclick = () => {
     const csv = "\uFEFF바코드,상품명,판매 수량,판매 금액\n" + goodsRows().map((r) => [r.code, r.name, r.qty, r.amt].join(",")).join("\n");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `품목별_판매_내역_${ymd(S.from)}_${ymd(S.to)}.csv`; a.click();
-    toast("품목별 판매 내역을 내려받았습니다.");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `판매_상품_내역_${ymd(S.from)}_${ymd(S.to)}.csv`; a.click();
+    toast("판매 상품 내역을 내려받았습니다.");
   };
 }
 
