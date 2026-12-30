@@ -480,6 +480,7 @@ const periodText = () => (nDays() === 1 ? ymd(S.from) : `${ymd(S.from)} ~ ${ymd(
 
 /* ───────── 그래프(막대 누적 + 선) ───────── */
 const nice = (v) => { if (v <= 0) return 4; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 8 ? 8 : 10) * p; };
+const GRAYS = ["#9DA7B3", "#C9CFD7", "#E2E6EB"]; // 비교 기간 막대 — 쌓는 순서대로 진한 회색부터
 function drawChart(host, o) { // 누적 막대 + (선택) 선 + (선택) 비교 눈금
   const W = Math.max(320, Math.min(1120, Math.round(host.clientWidth) || 1120)), sm = W < 600, H = sm ? 250 : o.H || 340, L = sm ? 56 : 76, R = o.line ? (sm ? 66 : 92) : (sm ? 10 : 24), T = 34, B = 44, pw = W - L - R, ph = H - T - B, n = o.cats.length, mk = o.mark || [];
   const maxL = nice(Math.max(...o.cats.map((c) => o.stacks.reduce((s, k) => s + c.v[k.k], 0)), ...mk.filter((v) => v != null))), maxR = o.line ? nice(Math.max(...o.cats.map((c) => c.v[o.line.k]))) : 1;
@@ -496,7 +497,9 @@ function drawChart(host, o) { // 누적 막대 + (선택) 선 + (선택) 비교 
   o.cats.forEach((c, i) => {
     const cx = L + band * i + band / 2, bx = two ? cx - bw - gap / 2 : cx - bw / 2; let acc = 0;
     o.stacks.forEach((k) => { const v = c.v[k.k], y1 = yL(acc + v), y0 = yL(acc); acc += v; g += `<rect x="${bx}" y="${y1}" width="${bw}" height="${Math.max(0, y0 - y1)}" fill="${k.color}" opacity="${on(k.k)}"/>`; });
-    if (mk[i] != null) g += `<rect x="${cx + gap / 2}" y="${yL(mk[i])}" width="${bw}" height="${Math.max(0, yL(0) - yL(mk[i]))}" fill="#C3CAD3"/>`;
+    const pv = o.markV && o.markV[i];
+    if (pv) { let a2 = 0; o.stacks.forEach((k, j) => { const v = pv[k.k], y1 = yL(a2 + v), y0 = yL(a2); a2 += v; g += `<rect x="${cx + gap / 2}" y="${y1}" width="${bw}" height="${Math.max(0, y0 - y1)}" fill="${GRAYS[j]}"/>`; }); }
+    else if (mk[i] != null) g += `<rect x="${cx + gap / 2}" y="${yL(mk[i])}" width="${bw}" height="${Math.max(0, yL(0) - yL(mk[i]))}" fill="#C3CAD3"/>`;
     if (o.line) pts += `${cx},${yR(c.v[o.line.k])} `;
     if (i % step === 0) g += `<text x="${cx}" y="${T + ph + 20}" text-anchor="middle">${c.label}</text>`;
     g += `<rect data-i="${i}" x="${L + band * i}" y="${T}" width="${band}" height="${ph}" fill="transparent"/>`;
@@ -508,7 +511,7 @@ function drawChart(host, o) { // 누적 막대 + (선택) 선 + (선택) 비교 
   host.querySelectorAll("rect[data-i]").forEach((r) => {
     r.onmousemove = (e) => {
       const c = o.cats[+r.dataset.i], box = host.getBoundingClientRect();
-      tip.innerHTML = `<b>${c.tip}</b>` + (c.empty ? [["데이터 없음", ""]] : o.tipRows(c.v, mk[+r.dataset.i])).map(([t, v, s]) => `<div class="${s ? "s" : ""}"><span>${t}</span><span class="num">${v}</span></div>`).join("");
+      tip.innerHTML = `<b>${c.tip}</b>` + (c.empty ? [["데이터 없음", ""]] : o.tipRows(c.v, o.markV ? o.markV[+r.dataset.i] : mk[+r.dataset.i])).map(([t, v, s]) => `<div class="${s ? "s" : ""}"><span>${t}</span><span class="num">${v}</span></div>`).join("");
       tip.hidden = false;
       const x = e.clientX - box.left + 16;
       tip.style.left = (x + 230 > box.width ? x - 250 : x) + "px"; tip.style.top = Math.max(8, e.clientY - box.top - 40) + "px";
@@ -519,6 +522,7 @@ function drawChart(host, o) { // 누적 막대 + (선택) 선 + (선택) 비교 
 /* ───────── 매출 분석 ───────── */
 const ITEMS = [["all", "전체"], ["nonCov", "비급여", "--c-noncov"], ["fee", "조제료", "--c-fee"], ["saleMargin", "판매마진", "--c-margin"], ["saleRev", "판매 매출", "--c-rev", 1]];
 const ITEMS_REV = [["all", "전체"], ["saleRev", "판매 매출", "--teal"], ["rxRev", "조제 매출", "--c-rx"]];
+const TONE = { saleRev: 0, rxRev: 1, saleMargin: 0, fee: 1, nonCov: 2 }; // 비교 기간 막대의 회색 순서(쌓는 순서)
 const chipSet = () => (hourly() ? ITEMS.filter((x) => x[0] !== "nonCov" && x[0] !== "fee") : S.metric === "rev" ? ITEMS_REV : ITEMS);
 const itemName = () => [...ITEMS, ...ITEMS_REV].find((x) => x[0] === S.item)[1];
 // 집계 단위 : 자동이면 1일 = 시간, 2 ~ 14일 = 일, 15 ~ 90일 = 주(월 ~ 일), 91일 이상 = 월
@@ -591,8 +595,8 @@ function kpis(c) {
 function chartBox(c) {
   const cn = S.cmp === "yoy" ? "전년도 같은 기간" : c.lbl, dow = S.view === "dow";
   const chips = chipSet().map(([k, name, col, ln]) => `<button class="chip${S.item === k ? " on" : ""}" data-item="${k}" aria-pressed="${S.item === k}">${col ? `<i class="${ln ? "ln" : ""}" style="background:var(${col})"></i>` : ""}${name}</button>`).join("");
-  return `<div class="box"><div class="chart-top"><div class="chips" role="group" aria-label="그래프 항목 선택">${chips}${dow ? "" : `<span class="chip" style="border-style:dashed"><i style="background:#C3CAD3"></i>${cn}</span>`}</div></div>
-    <div class="chart" id="chart"></div><p class="hint">* 항목을 누르면 아래 항목별 데이터가 그 항목으로 바뀝니다.${dow ? "" : ` 회색 막대는 ${cn}의 같은 순서 값입니다.`}${hourly() ? " 1일 조회는 판매를 시간 단위로 보여 주고, 조제는 하루 합계로 보여줍니다." : ""}</p></div>`;
+  return `<div class="box"><div class="chart-top"><div class="chips" role="group" aria-label="그래프 항목 선택">${chips}${dow ? "" : chipSet().filter((x) => x[0] !== "all" && !x[3]).map((x) => `<span class="chip" style="border-style:dashed"><i style="background:${GRAYS[TONE[x[0]]]}"></i>${cn} ${x[1]}</span>`).join("")}</div></div>
+    <div class="chart" id="chart"></div><p class="hint">* 항목을 누르면 아래 항목별 데이터가 그 항목으로 바뀝니다.${dow ? "" : ` 회색 막대는 ${cn}의 같은 순서 값이고, 항목별로 나눠 쌓았습니다.`}${hourly() ? " 1일 조회는 판매를 시간 단위로 보여 주고, 조제는 하루 합계로 보여줍니다." : ""}</p></div>`;
 }
 const hourly = () => S.view !== "dow" && nDays() === 1; // 1일은 판매만 시간 단위
 const isSaleItem = () => S.item === "saleMargin" || S.item === "saleRev";
@@ -712,15 +716,15 @@ function salesAfter(root) {
   const host = $("#chart", root); if (!host) return;
   const c = ctx(), hr = hourly(), rev = S.metric === "rev" && !hr, cats = buckets(), cl = S.cmp === "yoy" ? c.yList : c.prevList, cn = S.cmp === "yoy" ? "전년도 같은 기간" : c.lbl;
   const val = (v) => (hr ? v.saleMargin : rev ? v.saleRev + v.rxRev : v.gross);
-  const mv = S.view === "dow" ? [] : (c.n === 1 ? hourData(cl[0]).map((x) => x.v) : dayGroups(cl).map(sum)).map(val);
+  const pvs = S.view === "dow" ? [] : c.n === 1 ? hourData(cl[0]).map((x) => x.v) : dayGroups(cl).map(sum), mv = pvs.map(val);
   drawChart(host, {
-    label: "매출 추이", cats, sel: S.item, mark: cats.map((_, i) => (i < mv.length ? mv[i] : null)), H: 360, maxLabels: 16,
+    label: "매출 추이", cats, sel: S.item, mark: cats.map((_, i) => (i < mv.length ? mv[i] : null)), markV: cats.map((_, i) => (i < pvs.length ? pvs[i] : null)), H: 360, maxLabels: 16,
     leftTitle: hr ? "판매마진" : rev ? "매출" : "매출 총이익", rightTitle: "판매 매출",
     stacks: hr ? [{ k: "saleMargin", color: "#5DD9D3" }] : rev ? [{ k: "saleRev", color: "#1FBFB8" }, { k: "rxRev", color: "#6C5CE0" }] : [{ k: "saleMargin", color: "#5DD9D3" }, { k: "fee", color: "#A78BFA" }, { k: "nonCov", color: "#5B7CFA" }],
     line: rev ? null : { k: "saleRev", color: "#F0465A" },
     tipRows: (v, m) => (hr ? [["판매 건수", won(v.sale) + " 건"], ["판매 매출", won(v.saleRev) + " 원"], ["할인 금액", won(v.discount) + " 원"], ["판매마진", won(v.saleMargin) + " 원"]]
       : rev ? [["판매 + 조제 매출", won(v.saleRev + v.rxRev) + " 원"], ["↳ 조제 매출", won(v.rxRev) + " 원", 1], ["↳ 판매 매출", won(v.saleRev) + " 원", 1], ["할인 금액", "−" + won(v.discount) + " 원"], ["총 매출액", won(v.total) + " 원"]]
-      : [["매출 총이익", won(v.gross) + " 원"], ["↳ 비급여", won(v.nonCov) + " 원", 1], ["↳ 조제료", won(v.fee) + " 원", 1], ["↳ 판매마진", won(v.saleMargin) + " 원", 1], ["판매 매출", won(v.saleRev) + " 원"]]).concat(m == null ? [] : [[cn, won(m) + " 원"]]),
+      : [["매출 총이익", won(v.gross) + " 원"], ["↳ 비급여", won(v.nonCov) + " 원", 1], ["↳ 조제료", won(v.fee) + " 원", 1], ["↳ 판매마진", won(v.saleMargin) + " 원", 1], ["판매 매출", won(v.saleRev) + " 원"]]).concat(!m ? [] : hr ? [[cn + " 판매마진", won(m.saleMargin) + " 원"]] : rev ? [[cn, won(m.saleRev + m.rxRev) + " 원"], ["↳ 조제 매출", won(m.rxRev) + " 원", 1], ["↳ 판매 매출", won(m.saleRev) + " 원", 1]] : [[cn, won(m.gross) + " 원"], ["↳ 비급여", won(m.nonCov) + " 원", 1], ["↳ 조제료", won(m.fee) + " 원", 1], ["↳ 판매마진", won(m.saleMargin) + " 원", 1]]),
   });
 }
 /* ───────── 시간대별 분석 ───────── */
@@ -995,7 +999,7 @@ function dashPage() { // 경영분석의 핵심 내용을 금월 기준으로 �
   return `<div class="fbar"><p class="fp"><b>금월</b> ${ymd(from)} ~ ${ymd(TODAY)} <span>· ${lbl}(${ymd(pf)} ~ ${ymd(pl[n - 1])})과 비교</span></p></div>
     <section class="sec">${cards}${ins}</section>
     <section class="sec"><div class="sec-h"><div class="ctl"><h2>금월 매출 추이</h2><p>판매 매출 + 조제 매출 · 일 단위</p></div>${more("sales", "매출 분석에서 자세히 보기")}</div>
-      <div class="box">${lg([["#1FBFB8", "판매 매출"], ["#6C5CE0", "조제 매출"], ["#C3CAD3", lbl]])}<div class="chart" id="dchart"></div></div></section>
+      <div class="box">${lg([["#1FBFB8", "판매 매출"], ["#6C5CE0", "조제 매출"], [GRAYS[0], lbl + " 판매 매출"], [GRAYS[1], lbl + " 조제 매출"]])}<div class="chart" id="dchart"></div></div></section>
     <section class="sec"><div class="grid2">
       <div class="sum"><div class="sec-h"><h3 style="margin:0">붐비는 시간대 <small>하루 평균 객수 · 가장 붐비는 시간 ${pk.tip}</small></h3>${more("time", "자세히 보기")}</div><div class="box"><div class="chart" id="dchart2" style="padding-top:14px"></div></div></div>
       <div class="sum"><div class="sec-h"><h3 style="margin:0">판매 상품 TOP 5 <small>판매량 순</small></h3>${more("goods", "자세히 보기")}</div>${top5}</div></div></section>
@@ -1005,8 +1009,8 @@ function dashAfter(root) {
   const { list, pl } = dashCtx(), lbl = "전월 같은 기간";
   drawChart($("#dchart", root), {
     label: "금월 매출 추이", cats: list.map((d) => ({ label: md(d), tip: `${ymd(d)} (${DOW[d.getDay()]})`, v: dayData(d) })), sel: "all", leftTitle: "매출", H: 300, maxLabels: 16,
-    stacks: [{ k: "saleRev", color: "#1FBFB8" }, { k: "rxRev", color: "#6C5CE0" }], mark: pl.map((d) => { const v = dayData(d); return v.saleRev + v.rxRev; }),
-    tipRows: (v, m) => [["판매 + 조제 매출", won(v.saleRev + v.rxRev) + " 원"], ["↳ 조제 매출", won(v.rxRev) + " 원", 1], ["↳ 판매 매출", won(v.saleRev) + " 원", 1], ["총 매출액", won(v.total) + " 원"], [lbl, won(m) + " 원"]],
+    stacks: [{ k: "saleRev", color: "#1FBFB8" }, { k: "rxRev", color: "#6C5CE0" }], mark: pl.map((d) => { const v = dayData(d); return v.saleRev + v.rxRev; }), markV: pl.map(dayData),
+    tipRows: (v, m) => [["판매 + 조제 매출", won(v.saleRev + v.rxRev) + " 원"], ["↳ 조제 매출", won(v.rxRev) + " 원", 1], ["↳ 판매 매출", won(v.saleRev) + " 원", 1], ["총 매출액", won(v.total) + " 원"], [lbl, won(m.saleRev + m.rxRev) + " 원"], ["↳ 조제 매출", won(m.rxRev) + " 원", 1], ["↳ 판매 매출", won(m.saleRev) + " 원", 1]],
   });
   drawChart($("#dchart2", root), { label: "시간대별 하루 평균 객수", cats: dashHours(list), sel: "all", leftTitle: "객수", H: 260, stacks: [{ k: "avg", color: "#5DD9D3" }], tipRows: (v) => [["하루 평균 객수", f1(v.avg) + " 건"]] });
 }
