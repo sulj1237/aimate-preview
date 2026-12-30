@@ -646,12 +646,17 @@ function buckets() {
   const list = days(S.from, S.to), n = list.length;
   if (S.view === "dow") return DOW.map((t, i) => { const a = avg(list.filter((d) => d.getDay() === i)); return { label: t + "요일", tip: t + "요일 평균", v: a, empty: a.empty }; });
   if (n === 1) return hourData(list[0]); // 1일은 시간대별
-  return dayGroups(list).map((g) => ({ ...gName(g), v: sum(g) }));
+  const out = dayGroups(list).map((g) => ({ ...gName(g), v: sum(g) }));
+  if (S.quick && aggUnit() === "day") { // 주별은 월 ~ 일 7칸, 월별은 1일 ~ 말일 칸을 항상 그림. 아직 오지 않은 날은 빈 칸
+    const end = S.quick === "week" ? day(S.from, 6) : new Date(S.from.getFullYear(), S.from.getMonth() + 1, 0);
+    for (let d = day(S.to, 1); d <= end; d = day(d, 1)) out.push({ ...gName([d]), v: sum([]), empty: true });
+  }
+  return out;
 }
 const unitText = () => (S.view === "dow" ? "요일별 평균" : { hour: "시간 단위", day: "일 단위", week: "주 단위(월 ~ 일)", month: "월 단위" }[aggUnit()]);
 const lastYear = (d) => new Date(d.getFullYear() - 1, d.getMonth(), d.getDate());
 function ctx() {
-  const list = days(S.from, S.to), n = list.length, yList = list.map(lastYear);
+  const list = days(S.from, S.to), n = list.length, yList = list.map(S.quick === "day" || S.quick === "week" ? (d) => day(d, -364) : lastYear); // 일별 · 주별의 전년도 동기는 52주 전 같은 요일
   let prevList = days(day(S.from, -n), day(S.from, -1)); // 주별 = 지난주 같은 요일까지, 월별 = 지난달 1일부터 같은 일수
   if (S.quick === "week") prevList = days(day(S.from, -7), day(S.from, n - 8));
   if (S.quick === "month") { const a = new Date(S.from.getFullYear(), S.from.getMonth() - 1, 1), m = new Date(S.from.getFullYear(), S.from.getMonth(), 0).getDate(); prevList = days(a, day(a, Math.min(n, m) - 1)); }
@@ -789,7 +794,7 @@ function salesPage() {
   return head + trend + items + week +
     `<section class="sec" id="sec-cmp"><div class="sec-h"><div class="ctl"><h2>기간별 실적 비교</h2>${seg("cmp", S.cmp, [["yoy", "전년도 동기"], ["prev", S.quick ? c.lbl : "직전 기간"]])}</div>
       <p>${yoy ? "전년도 " + c.yText : `${c.lbl} ${ymd(c.prevList[0])}${c.n > 1 ? " ~ " + ymd(c.prevList.at(-1)) : ""}`}와 비교</p></div>${body}
-      <p class="note">* ${yoy ? "전년도 동기는 1년 전 같은 날짜입니다." : S.quick === "week" ? "지난주는 지난주 월요일부터 같은 요일까지입니다." : S.quick === "month" ? "지난달은 지난달 1일부터 같은 일수입니다." : S.quick ? "전날은 조회한 날의 하루 전입니다." : `직전 기간은 조회 기간 바로 앞의 같은 일수(${c.n}일)입니다.`}${G ? " 기여도 막대의 길이는 증감액에 비례합니다." : ""} 총 매출액 = 조제 매출 + 판매 매출 − 할인 금액입니다.</p>${weekSec(c)}</section>` + foot();
+      <p class="note">* ${yoy ? (S.quick === "day" || S.quick === "week" ? "전년도 동기는 52주 전 같은 요일입니다." : "전년도 동기는 1년 전 같은 날짜입니다.") : S.quick === "week" ? "지난주는 지난주 월요일부터 같은 요일까지입니다." : S.quick === "month" ? "지난달은 지난달 1일부터 같은 일수입니다." : S.quick ? "전날은 조회한 날의 하루 전입니다." : `직전 기간은 조회 기간 바로 앞의 같은 일수(${c.n}일)입니다.`}${G ? " 기여도 막대의 길이는 증감액에 비례합니다." : ""} 총 매출액 = 조제 매출 + 판매 매출 − 할인 금액입니다.</p>${weekSec(c)}</section>` + foot();
 }
 function salesAfter(root) {
   bindPeriod(root);
