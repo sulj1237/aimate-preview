@@ -471,14 +471,17 @@ function avg(list) { const o = sum(list); if (o.n) KEYS.forEach((k) => (o[k] = o
 const S = { page: "sales", from: TODAY, to: TODAY, quick: "week", off: 0, cmp: "yoy", unit: 60, tview: "split", view: "date", item: "all", pc: "all", tab: "rank", cal: null, hbase: "all", sel: { g: null, d: null }, agg: "auto", metric: "rev", gv: "g", tm: "cnt", gs: "qty", tv: "day", ta: "sum" };
 /* 기간 버튼 : 일별 = 하루, 주별 = 월요일 ~ 일요일, 월별 = 1일 ~ 말일. 진행 중인 주 · 달은 마지막 업데이트 날짜까지 */
 const QN = { day: ["일별", "날", "전날"], week: ["주별", "주", "지난주"], month: ["월별", "달", "지난달"] };
-function qRange(k, off = 0) {
+function qRange(k, base = TODAY) { // base가 든 하루 · 주 · 달
+  if (base > TODAY) base = TODAY;
   let a, z;
-  if (k === "day") a = z = day(TODAY, off);
-  else if (k === "week") { a = day(TODAY, -((TODAY.getDay() + 6) % 7) + off * 7); z = day(a, 6); }
-  else { a = new Date(TODAY.getFullYear(), TODAY.getMonth() + off, 1); z = new Date(a.getFullYear(), a.getMonth() + 1, 0); }
+  if (k === "day") a = z = day(base);
+  else if (k === "week") { a = day(base, -((base.getDay() + 6) % 7)); z = day(a, 6); }
+  else { a = new Date(base.getFullYear(), base.getMonth(), 1); z = new Date(a.getFullYear(), a.getMonth() + 1, 0); }
   return [a, z > TODAY ? TODAY : z];
 }
-function setQ(k, off = 0) { S.quick = k; S.off = off; [S.from, S.to] = qRange(k, off); S.cal = null; S.tv = k === "day" ? "hour" : "day"; }
+// 버튼을 누르면 보고 있던 기간의 종료일이 든 하루 · 주 · 달로 바뀜(달력에서 고른 기간도 같음)
+function setQ(k, base = S.to) { S.quick = k; [S.from, S.to] = qRange(k, base); S.cal = null; S.tv = k === "day" ? "hour" : "day"; }
+const qMove = (k, from, n) => (k === "day" ? day(from, n) : k === "week" ? day(from, 7 * n) : new Date(from.getFullYear(), from.getMonth() + n, 1));
 [S.from, S.to] = qRange("week");
 const isG = () => S.gv === "g"; // 차트 · 데이터는 화면 맨 위 버튼 하나로 화면 전체를 바꾸고, 메뉴를 옮겨도 그대로
 const TITLES = { dash: "대시보드", sales: "매출 분석", time: "기간별 분석", goods: "상품 · 약품 분석" };
@@ -491,7 +494,7 @@ function periodHtml() {
   const q = Object.entries(QN).map(([k, x]) => `<button data-q="${k}" class="${S.quick === k ? "on" : ""}">${x[0]}</button>`).join("");
   const w = S.quick ? QN[S.quick][1] : "", pn = (d, t, off) => (S.quick ? `<button class="pn" data-pn="${d}" aria-label="${d < 0 ? "이전" : "다음"} ${w}" ${off ? "disabled" : ""}>${t}</button>` : "");
   return `<div class="period"><div class="seg" role="group" aria-label="빠른 기간 선택">${q}</div>
-    ${pn(-1, "‹")}<button class="range num" id="rangeBtn" aria-haspopup="dialog">${CAL_ICON}${periodText()}</button>${pn(1, "›", S.off >= 0)}
+    ${pn(-1, "‹")}<button class="range num" id="rangeBtn" aria-haspopup="dialog">${CAL_ICON}${periodText()}</button>${pn(1, "›", diff(S.to, TODAY) <= 0)}
     ${S.cal ? calHtml() : ""}</div>`;
 }
 function calHtml() {
@@ -510,7 +513,7 @@ function calHtml() {
 }
 function bindPeriod(root) {
   root.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { setQ(b.dataset.q); render(); }));
-  root.querySelectorAll("[data-pn]").forEach((b) => (b.onclick = () => { const k = S.quick, tv = S.tv; setQ(k, S.off + +b.dataset.pn); S.tv = tv; render(); }));
+  root.querySelectorAll("[data-pn]").forEach((b) => (b.onclick = () => { const k = S.quick, tv = S.tv; setQ(k, qMove(k, S.from, +b.dataset.pn)); S.tv = tv; render(); }));
   $("#rangeBtn", root).onclick = () => { S.cal = S.cal ? null : { y: S.to.getFullYear(), m: S.to.getMonth(), start: null, end: null }; render(); };
   root.querySelectorAll("[data-nav]").forEach((b) => (b.onclick = () => { const d = new Date(S.cal.y, S.cal.m + +b.dataset.nav, 1); S.cal.y = d.getFullYear(); S.cal.m = d.getMonth(); render(); }));
   root.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
@@ -1183,7 +1186,7 @@ function render() {
   const view = $("#view"), pg = { dash: [dashPage, dashAfter], sales: [salesPage, salesAfter], time: [timePage, timeAfter], goods: [goodsPage, goodsAfter] }[S.page];
   view.innerHTML = pg[0](); pg[1](view);
   view.querySelectorAll("[data-gv]").forEach((b) => (b.onclick = () => { S.gv = b.dataset.gv; render(); })); // 그래프 · 표 전환(기간 · 비교 기준 · 선택 항목은 그대로)
-  view.querySelectorAll("[data-page]").forEach((b) => (b.onclick = () => { if (b.dataset.month) { const tv = S.tv; setQ("month"); if (b.dataset.page === "time") S.tv = "hour"; } go(b.dataset.page); }));
+  view.querySelectorAll("[data-page]").forEach((b) => (b.onclick = () => { if (b.dataset.month) { setQ("month", TODAY); if (b.dataset.page === "time") S.tv = "hour"; } go(b.dataset.page); }));
   window.scrollTo(0, keep);
   if (q.get("sb")) { // 캡처용 : only=보일 영역 순서(0부터), mk=선택자@번호|선택자@번호
     const kids = [...view.children], only = (q.get("only") || "").split(",").filter(Boolean).map(Number);
@@ -1201,7 +1204,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.cal) {
 const q = new URLSearchParams(location.search); // 캡처용 : ?days=1&item=saleRev&view=dow&tab=items
 if (TITLES[location.hash.slice(1)]) S.page = location.hash.slice(1);
 if (q.get("days")) { const n = +q.get("days"); S.from = day(TODAY, -(n - 1)); S.to = TODAY; S.quick = null; S.tv = "hour"; }
-if (q.get("p")) setQ(q.get("p"), +(q.get("off") || 0)); // 예 : ?p=week&off=-1
+if (q.get("p")) setQ(q.get("p"), qMove(q.get("p"), qRange(q.get("p"))[0], +(q.get("off") || 0))); // 예 : ?p=week&off=-1
 if (q.get("unit")) S.unit = +q.get("unit");
 if (q.get("sel")) S.sel = { g: +q.get("sel"), d: +q.get("sel") };
 ["item", "view", "tab", "pc", "cmp", "tview", "hbase", "agg", "metric", "tm", "gs", "tv", "ta"].forEach((k) => q.get(k) && (S[k] = q.get(k)));
