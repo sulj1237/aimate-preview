@@ -18,7 +18,7 @@ body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--teal-d);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
-.app{display:flex;min-height:100%;min-width:1240px}
+.app{display:flex;min-height:100%}
 
 /* 왼쪽 메뉴 */
 .lnb{width:240px;flex:none;border-right:1px solid var(--line);padding:22px 0 40px;position:sticky;top:0;height:100vh;overflow:auto}
@@ -287,6 +287,67 @@ button.pr-row:hover{background:var(--bg-2)}
 .dlink:hover{border-color:var(--teal);background:var(--teal-bg)}
 .dlink b{display:block;font-size:15px;color:var(--teal-d)}
 .dlink span{display:block;margin-top:4px;font-size:12.5px;color:var(--ink-2)}
+
+/* 공통 : 조회 조건 줄 · 차트/데이터 전환 · 핵심 지표 · 증감 기여도 · 반응형 */
+.fbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 24px;background:#fff;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line)}
+.fbar .fp{margin:0;font-size:13.5px}.fbar .fp span{color:var(--ink-2)}
+.seg.vt button{display:inline-flex;align-items:center;gap:6px}
+.seg.vt svg{width:15px;height:15px;flex:none}
+.kpis{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.kpi{padding:16px 20px;border-left:1px solid var(--line-2)}
+.kpi:first-child{border-left:0}
+.kpi.main{background:var(--teal-bg)}
+.kpi dd{white-space:nowrap}
+.insight{border-left:3px solid var(--teal);border-radius:0 4px 4px 0}
+.foot{margin:0;padding:6px 24px 28px;font-size:12px;color:var(--ink-3)}
+.ct-h{margin:10px 0 2px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.ct-h:first-child{margin-top:0}
+.ct-row{display:grid;grid-template-columns:96px 1fr 128px;gap:12px;align-items:center;padding:7px 0;font-size:13px}
+.ct-row.tot{margin-top:4px;padding-top:10px;border-top:1px solid var(--line);font-weight:700}
+.ct-b{position:relative;height:14px;background:linear-gradient(#C9D0D8,#C9D0D8) center/1px 100% no-repeat}
+.ct-b i{position:absolute;top:0;bottom:0;min-width:2px;border-radius:2px}
+.ct-b i.p{left:50%;background:var(--up)}
+.ct-b i.n{right:50%;background:var(--down)}
+.box:has(>table){overflow-x:auto}
+@media (max-width:900px){
+  .app{display:block}
+  .lnb{position:static;width:auto;height:auto;display:flex;align-items:center;gap:4px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+  .lnb .logo{padding:0 8px 0 0;font-size:18px}
+  .lnb .logo small,.lnb h6,.lnb .m.static,.lnb #grp{display:none}
+  .lnb .m,.lnb .sub button{width:auto;padding:8px 12px;border-radius:999px;font-size:13px}
+  .lnb .sub{display:flex;gap:4px}
+  .lnb .sub button::before{display:none}
+  .lnb .sub button.on,.lnb button.m.on{box-shadow:none}
+  .top{padding:14px 16px 8px;flex-wrap:wrap;gap:4px}
+  .top h1{font-size:19px}
+  .user{display:none}
+  .upd{margin:0;width:100%}
+  .fbar{position:static;padding:10px 16px}
+  .sec{padding:16px}
+  .foot{padding:6px 16px 24px}
+  .tabs{padding:0 16px;gap:20px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi{padding:12px 14px;border-left:0;border-top:1px solid var(--line-2)}
+  .kpi.main{grid-column:1/-1;border-top:0}
+  .kpi dd,.kpi.main dd{font-size:21px;line-height:30px}
+  .grid2,.grid3,.ab,.dcards{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats div{border-left:0;border-top:1px solid var(--line-2)}
+  .panel.wide .pbs{grid-template-columns:1fr}
+  .panel.wide .pb dl,.pb dl,.detail.wide dl{grid-template-columns:1fr 1fr}
+  .pr-row{grid-template-columns:74px 1fr 104px 54px;gap:8px;font-size:12.5px}
+  .rb{grid-template-columns:20px minmax(0,1.2fr) 1fr 46px 56px;gap:8px;padding:9px 10px}
+  .rb>:last-child{display:none}
+  .age-row{grid-template-columns:60px 1fr 46px 54px;gap:8px}
+  .age-row>:nth-child(4){display:none}
+  .ct-row{grid-template-columns:74px 1fr 108px;gap:8px}
+  .dn{flex-direction:column;align-items:stretch}
+  .dn svg{align-self:center}
+  .cal{right:auto;left:0;max-width:calc(100vw - 32px)}
+  .chart-top{padding:12px 12px 0}
+  .hint{padding:0 12px 12px}
+  .tm{height:360px}
+}
 </style>
 </head>
 <body>
@@ -370,8 +431,8 @@ function sum(list) { const o = Object.fromEntries(KEYS.map((k) => [k, 0])); list
 function avg(list) { const o = sum(list); if (o.n) KEYS.forEach((k) => (o[k] = o[k] / o.n)); o.empty = !o.n; return o; } // empty = 그 조건의 날짜가 없음(0과 구분)
 
 /* ───────── 상태 ───────── */
-const S = { page: "sales", from: day(TODAY, -6), to: TODAY, quick: 7, cmp: "yoy", unit: 60, tview: "split", view: "date", item: "all", pc: "all", tab: "rank", cal: null, hbase: "all", lay: "A", sel: { g: null, d: null }, agg: "auto", metric: "rev", gv: { dash: "g", sales: "g", time: "g", goods: "t" } };
-const isG = () => S.gv[S.page] === "g"; // 그래프 · 표는 화면 맨 위 버튼 하나로 화면 전체를 바꿈
+const S = { page: "sales", from: day(TODAY, -6), to: TODAY, quick: 7, cmp: "yoy", unit: 60, tview: "split", view: "date", item: "all", pc: "all", tab: "rank", cal: null, hbase: "all", lay: "A", sel: { g: null, d: null }, agg: "auto", metric: "rev", gv: "g" };
+const isG = () => S.gv === "g"; // 차트 · 데이터는 화면 맨 위 버튼 하나로 화면 전체를 바꾸고, 메뉴를 옮겨도 그대로
 const TITLES = { dash: "대시보드", sales: "매출 분석", time: "시간대별 분석", goods: "상품 · 약품 분석" };
 const $ = (s, el = document) => el.querySelector(s);
 const h = (s) => { const t = document.createElement("template"); t.innerHTML = s.trim(); return t.content; };
@@ -416,17 +477,17 @@ const periodText = () => (nDays() === 1 ? ymd(S.from) : `${ymd(S.from)} ~ ${ymd(
 /* ───────── 그래프(막대 누적 + 선) ───────── */
 const nice = (v) => { if (v <= 0) return 4; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 8 ? 8 : 10) * p; };
 function drawChart(host, o) { // 누적 막대 + (선택) 선 + (선택) 비교 눈금
-  const W = o.W || 1120, H = o.H || 340, L = 76, R = o.line ? 92 : 24, T = 34, B = 44, pw = W - L - R, ph = H - T - B, n = o.cats.length, mk = o.mark || [];
+  const W = Math.max(320, Math.min(1120, Math.round(host.clientWidth) || 1120)), sm = W < 600, H = sm ? 250 : o.H || 340, L = sm ? 56 : 76, R = o.line ? (sm ? 66 : 92) : (sm ? 10 : 24), T = 34, B = 44, pw = W - L - R, ph = H - T - B, n = o.cats.length, mk = o.mark || [];
   const maxL = nice(Math.max(...o.cats.map((c) => o.stacks.reduce((s, k) => s + c.v[k.k], 0)), ...mk.filter((v) => v != null))), maxR = o.line ? nice(Math.max(...o.cats.map((c) => c.v[o.line.k]))) : 1;
   const band = pw / n, two = mk.some((v) => v != null), bw = two ? Math.max(2, Math.min(26, band * 0.34)) : Math.max(3, Math.min(44, band * 0.58)), gap = two ? Math.min(3, bw / 4) : 0, yL = (v) => T + ph - (v / maxL) * ph, yR = (v) => T + ph - (v / maxR) * ph;
-  const on = (k) => (o.sel === "all" || o.sel === k ? 1 : 0.2);
-  let g = `<text class="ax-t" x="${L}" y="16" text-anchor="end">${o.leftTitle}</text>${o.line ? `<text class="ax-t" x="${W - R}" y="16">${o.rightTitle}</text>` : ""}`;
+  const on = (k) => (o.sel === "all" || o.sel === k ? 1 : 0.2), fa = (v) => (maxL < 8 ? f1(v) : sm && v >= 1e4 ? man(v) : won(v)), fr = (v) => (sm && v >= 1e4 ? man(v) : won(v));
+  let g = `<text class="ax-t" x="${sm ? 4 : L}" y="16" text-anchor="${sm ? "start" : "end"}">${o.leftTitle}</text>${o.line ? `<text class="ax-t" x="${sm ? W - 4 : W - R}" y="16" ${sm ? 'text-anchor="end"' : ""}>${o.rightTitle}</text>` : ""}`;
   for (let i = 0; i <= 4; i++) {
     const y = T + ph - (ph * i) / 4;
     g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${i ? "#E3E7EC" : "#C9D0D8"}" stroke-dasharray="${i ? "3 3" : ""}"/>`;
-    g += `<text x="${L - 10}" y="${y + 4}" text-anchor="end">${won((maxL * i) / 4)}</text>${o.line ? `<text x="${W - R + 10}" y="${y + 4}">${won((maxR * i) / 4)}</text>` : ""}`;
+    g += `<text x="${L - 10}" y="${y + 4}" text-anchor="end">${fa((maxL * i) / 4)}</text>${o.line ? `<text x="${W - R + 10}" y="${y + 4}">${fr((maxR * i) / 4)}</text>` : ""}`;
   }
-  const step = Math.ceil(n / (o.maxLabels || 18));
+  const step = Math.ceil(n / Math.max(2, Math.min(o.maxLabels || 18, Math.floor(pw / 52))));
   let pts = "";
   o.cats.forEach((c, i) => {
     const cx = L + band * i + band / 2, bx = two ? cx - bw - gap / 2 : cx - bw / 2; let acc = 0;
@@ -460,7 +521,12 @@ const itemName = () => [...ITEMS, ...ITEMS_REV].find((x) => x[0] === S.item)[1];
 const aggUnit = (n = nDays()) => (n === 1 ? "hour" : S.agg !== "auto" ? S.agg : n <= 14 ? "day" : n <= 90 ? "week" : "month");
 const aggHtml = () => { const one = nDays() === 1, cur = one ? "hour" : S.view === "dow" ? "dow" : S.agg; // 집계 단위(요일별 평균 포함)
   return `<select id="agg" aria-label="집계 단위" ${one ? "disabled" : ""}>${(one ? [["hour", "집계 단위 : 시간"]] : [["auto", "집계 단위 : 자동"], ["day", "일별"], ["week", "주별"], ["month", "월별"], ["dow", "요일별 평균"]]).map(([k, t]) => `<option value="${k}" ${cur === k ? "selected" : ""}>${t}</option>`).join("")}</select>`; };
-const gtAll = () => `<div class="seg" role="group" aria-label="그래프 · 표 전환"><button data-gv="g" class="${isG() ? "on" : ""}">그래프</button><button data-gv="t" class="${isG() ? "" : "on"}">표</button></div>`;
+const IC = { g: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="8" width="3" height="6.5" rx=".5"/><rect x="6.5" y="4" width="3" height="10.5" rx=".5"/><rect x="11.5" y="1.5" width="3" height="13" rx=".5"/></svg>', t: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M1.5 10h13M6 2.5v11"/></svg>' };
+const gtAll = () => `<div class="seg vt" role="group" aria-label="조회 방식"><button data-gv="g" class="${isG() ? "on" : ""}" aria-pressed="${isG()}">${IC.g}차트</button><button data-gv="t" class="${isG() ? "" : "on"}" aria-pressed="${!isG()}">${IC.t}데이터</button></div>`;
+const fbar = (left, right = "") => `<div class="fbar"><div class="ctl">${left}</div><div class="ctl">${right}${gtAll()}</div></div>`; // 조회 조건은 화면 맨 위 한 줄
+const kpiRow = (cells) => `<dl class="kpis" style="--n:${cells.length}">${cells.map((c) => `<div class="kpi${c.main ? " main" : ""}"><dt>${c.name}</dt><dd class="num">${c.val}<small>${c.unit || ""}</small></dd>${c.sub || ""}</div>`).join("")}</dl>`;
+const foot = () => '<p class="foot">* 화면의 값은 예시 데이터입니다.</p>';
+const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
 const man = (v) => (Math.abs(v) >= 1e8 ? (v / 1e8).toFixed(1) + "억" : won(v / 1e4) + "만");
 const insBox = (out, style = "") => (out.length ? `<div class="insight"${style}><h3>한눈에 보기</h3><ul>${out.map((o) => `<li>${o}</li>`).join("")}</ul></div>` : "");
 function donut(parts, center, sub, label) {
@@ -515,8 +581,8 @@ function chg(cur, prev, label) {
   return x.d === 0 ? `<p>${label}와 같음</p>` : `<p>${label}보다 <span class="${x.cls} num">${pct(x.p)}% ${x.word}</span></p>`;
 }
 function kpis(c) {
-  return `<dl class="kpis">${[["총 매출액", "total", 1], ["조제 매출", "rxRev"], ["판매 매출", "saleRev", 0, 1], ["매출 총이익", "gross", 0, 1]].map(([name, k, main, daily]) =>
-    `<div class="box kpi${main ? " main" : ""}"><dt>${name}</dt><dd class="num">${won(c.t[k])}<small>원</small></dd>${chg(c.t[k], c.prev[k], c.lbl)}${main ? chg(c.t.total, c.y.total, "전년도 같은 기간") : ""}${daily && c.n > 1 ? `<p>하루 평균 <span class="num">${won(c.t[k] / c.n)} 원</span></p>` : ""}</div>`).join("")}</dl>`;
+  return kpiRow([["총 매출액", "total", 1], ["조제 매출", "rxRev"], ["판매 매출", "saleRev", 0, 1], ["매출 총이익", "gross", 0, 1]].map(([name, k, main, daily]) => ({ name, main, val: won(c.t[k]), unit: "원",
+    sub: chg(c.t[k], c.prev[k], c.lbl) + (main ? chg(c.t.total, c.y.total, "전년도 같은 기간") : "") + (daily && c.n > 1 ? `<p>하루 평균 <span class="num">${won(c.t[k] / c.n)} 원</span></p>` : "") })));
 }
 function chartBox(c) {
   const cn = S.cmp === "yoy" ? "전년도 같은 기간" : c.lbl, dow = S.view === "dow";
@@ -590,9 +656,19 @@ function weekdaySec(c) {
   const rows = DOW.map((t, i) => ({ t, a: avg(c.list.filter((d) => d.getDay() === i)) })), tot = rows.reduce((s, r) => s + (r.a.empty ? 0 : r.a.saleRev), 0) || 1;
   const share = rows.map((r) => ({ label: r.t, v: r.a.empty ? null : (r.a.saleRev / tot) * 100, txt: pct((r.a.saleRev / tot) * 100) + "%", tip: r.a.empty ? `${r.t}요일 데이터 없음` : `${r.t}요일 평균 판매 매출 ${won(r.a.saleRev)} 원 · 평균 판매 건수 ${won(r.a.sale)} 건` }));
   const unit = rows.map((r) => { const u = r.a.sale ? r.a.saleRev / r.a.sale : 0; return { label: r.t, v: r.a.empty ? null : u, txt: won(u), tip: r.a.empty ? `${r.t}요일 데이터 없음` : `${r.t}요일 객단가 ${won(u)} 원` }; });
-  return `<section class="sec"><div class="sec-h"><h2>요일별 판매 분석</h2><p>${periodText()} · 요일별 평균</p></div><div class="grid2">
+  const body = isG() ? `<div class="grid2">
     <div class="sum"><h3>요일별 판매 매출 기여도</h3>${miniBars(share, "#1FBFB8", "요일별 판매 매출 기여도")}</div>
-    <div class="sum"><h3>요일별 객단가 <small>(원)</small></h3>${miniBars(unit, "#A78BFA", "요일별 객단가")}</div></div></section>`;
+    <div class="sum"><h3>요일별 객단가 <small>(원)</small></h3>${miniBars(unit, "#A78BFA", "요일별 객단가")}</div></div>`
+    : `<div class="box"><table><thead><tr><th class="c">요일</th><th>평균 판매 매출</th><th>판매 매출 기여도</th><th>평균 판매 건수</th><th>객단가</th></tr></thead><tbody>${rows.map((r) => `<tr><td class="c hl">${r.t}요일</td>${r.a.empty ? '<td class="num">-</td>'.repeat(4) : `<td class="num">${won(r.a.saleRev)} 원</td><td class="num">${pct((r.a.saleRev / tot) * 100)} %</td><td class="num">${won(r.a.sale)} 건</td><td class="num">${won(r.a.sale ? r.a.saleRev / r.a.sale : 0)} 원</td>`}</tr>`).join("")}</tbody></table></div>`;
+  return `<section class="sec"><div class="sec-h"><h2>요일별 판매 분석</h2><p>${periodText()} · 요일별 평균</p></div>${body}</section>`;
+}
+const keyRows = (a, b) => [["총 매출액", a.total, b.total], ["조제 매출", a.rxRev, b.rxRev], ["판매 매출", a.saleRev, b.saleRev], ["매출 총이익", a.gross, b.gross], ["사입 금액", a.purchase, b.purchase], ["사입 차감 금액", a.total - a.purchase + a.returns, b.total - b.purchase + b.returns]];
+function contrib(c, o) { // 매출 증감 기여도 — 막대 길이는 증감액에 비례하고 모든 줄이 같은 눈금
+  const t = c.t, d = (k) => t[k] - o[k];
+  const A = [["조제 매출", d("rxRev")], ["판매 매출", d("saleRev")], ["할인 금액", -d("discount")]], B = [["조제료", d("fee")], ["판매마진", d("saleMargin")], ["비급여마진", d("nonMargin")], ["비급여할증", d("nonExtra")]];
+  const max = Math.max(1, ...[...A, ...B].map((x) => Math.abs(x[1])));
+  const row = ([l, v], tot) => `<div class="ct-row${tot ? " tot" : ""}"><span>${l}</span><div class="ct-b">${tot || !v ? "" : `<i class="${v > 0 ? "p" : "n"}" style="width:${(Math.abs(v) / max) * 50}%"></i>`}</div><b class="num ${v > 0 ? "up" : v < 0 ? "down" : ""}" style="text-align:right">${v > 0 ? "+" : v < 0 ? "−" : ""}${won(Math.abs(v))} 원</b></div>`;
+  return `<div class="box cb"><p class="ct-h">총 매출액이 달라진 이유</p>${A.map((x) => row(x)).join("")}${row(["총 매출액", d("total")], 1)}<p class="ct-h" style="margin-top:16px">매출 총이익이 달라진 이유</p>${B.map((x) => row(x)).join("")}${row(["매출 총이익", d("gross")], 1)}</div>`;
 }
 const totalRows = (a, b) => [["총 매출액", a.total, b.total], ["조제 매출", a.rxRev, b.rxRev], ["판매 매출", a.saleRev, b.saleRev], ["할인 금액", a.discount, b.discount], ["사입 금액", a.purchase, b.purchase], ["반품 금액", a.returns, b.returns], ["사입 차감 금액", a.total - a.purchase + a.returns, b.total - b.purchase + b.returns]];
 const grossRows = (a, b) => [["매출 총이익", a.gross, b.gross], ["비급여마진", a.nonMargin, b.nonMargin], ["비급여할증", a.nonExtra, b.nonExtra], ["조제료", a.fee, b.fee], ["판매마진", a.saleMargin, b.saleMargin]];
@@ -607,24 +683,23 @@ function tableBox(c) { // 매출 추이 — 표 보기(그래프와 같은 집�
     <p class="note">* 단위 : 원, 건${S.view === "dow" ? ' · 고른 기간에 들어 있는 요일만 값이 나오고, 기간에 없는 요일은 "-"로 표시합니다.' : ""}</p>`;
 }
 function salesPage() {
-  if (!chipSet().some((x) => x[0] === S.item)) S.item = "all";
   if (nDays() === 1) S.view = "date";
-  const c = ctx(), t = c.t, G = () => isG(), hr = hourly(), u = aggUnit();
-  const head = `<section class="sec"><div class="sec-h"><h2>기간 선택</h2><div class="ctl">${gtAll()}${aggHtml()}${periodHtml()}</div></div>${kpis(c)}${insights(c)}</section>`;
+  if (!chipSet().some((x) => x[0] === S.item)) S.item = "all";
+  const c = ctx(), t = c.t, G = isG(), hr = hourly(), u = aggUnit();
   const seg = (k, v, opts) => `<div class="seg" role="group">${opts.map(([a, b]) => `<button data-${k}="${a}" class="${v === a ? "on" : ""}">${b}</button>`).join("")}</div>`;
   const part = S.view !== "dow" && (u === "week" || u === "month") && dayGroups(c.list).some((g) => gName(g).part);
-  const trend = `<section class="sec" id="sec-trend"><div class="sec-h"><div class="ctl"><h2>매출 추이</h2>${hr ? "" : seg("metric", S.metric, [["rev", "매출"], ["gross", "매출 총이익"]])}</div>
-      <p>${periodText()} · ${unitText()}</p></div>${G("trend") ? chartBox(c) : tableBox(c)}
-      ${part ? '<p class="note">* 조회 기간에 일부만 들어간 주 · 달은 조회한 날짜만 더한 값이고, 그래프 말풍선과 표에 실제 범위를 적습니다.</p>' : ""}</section>`;
-  const items = `<section class="sec" id="sec-items"><div class="sec-h"><div class="ctl"><h2>항목별 데이터</h2><p>선택한 항목 : ${itemName()}</p></div></div>${G("items") ? itemsGraph(c) : panel(c, true)}</section>`;
+  const head = fbar(periodHtml() + aggHtml()) + `<section class="sec">${kpis(c)}${insights(c)}</section>`;
+  const trend = `<section class="sec" id="sec-trend"><div class="sec-h"><div class="ctl"><h2>매출 추이</h2>${hr ? "" : seg("metric", S.metric, [["rev", "매출"], ["gross", "매출 총이익"]])}</div><p>${periodText()} · ${unitText()}</p></div>${G ? chartBox(c) : tableBox(c)}
+      ${part ? '<p class="note">* 조회 기간에 일부만 들어간 주 · 달은 조회한 날짜만 더한 값입니다.</p>' : ""}</section>`;
+  const items = `<section class="sec" id="sec-items"><div class="sec-h"><h2>항목별 데이터</h2><p>선택한 항목 : ${itemName()}</p></div>${G ? itemsGraph(c) : panel(c, true)}</section>`;
   const week = isSaleItem() && c.n >= 7 ? weekdaySec(c) : "";
-  const yoy = S.cmp === "yoy", o = yoy ? c.y : c.prev, names = ["선택 기간", yoy ? "전년도 같은 기간" : c.lbl], cmp = G("cmp") ? pairs : cmpRows;
+  const yoy = S.cmp === "yoy", o = yoy ? c.y : c.prev, names = ["선택 기간", yoy ? "전년도 같은 기간" : c.lbl];
+  const body = G ? `<div class="grid2"><div class="sum"><h3>주요 지표 비교</h3>${pairs(names, keyRows(t, o))}</div><div class="sum"><h3>매출 증감 기여도 <small>${names[1]}보다 늘거나 줄어든 금액</small></h3>${contrib(c, o)}</div></div>`
+    : `<div class="grid2"><div class="sum"><h3>매출 총계 비교</h3>${cmpRows(names, totalRows(t, o))}</div><div class="sum"><h3>매출 총이익 비교</h3>${cmpRows(names, grossRows(t, o))}</div></div>`;
   return head + trend + items + week +
     `<section class="sec" id="sec-cmp"><div class="sec-h"><div class="ctl"><h2>기간별 실적 비교</h2>${seg("cmp", S.cmp, [["yoy", "전년도 동기"], ["prev", "직전 기간"]])}</div>
-      <div class="ctl"><p>${periodText()} · ${yoy ? "전년도 " + c.yText : `${c.lbl} ${ymd(c.prevList[0])}${c.n > 1 ? " ~ " + ymd(c.prevList[c.n - 1]) : ""}`}</p></div></div><div class="grid2">
-      <div class="sum"><h3>매출 총계 비교</h3>${cmp(names, totalRows(t, o))}</div>
-      <div class="sum"><h3>매출 총이익 비교</h3>${cmp(names, grossRows(t, o))}</div></div>
-      <p class="note">* ${yoy ? "전년도 동기는 1년 전 같은 날짜입니다." : `직전 기간은 조회 기간 바로 앞의 같은 일수(${c.n}일)입니다.`}</p>${weekSec(c)}</section>`;
+      <p>${yoy ? "전년도 " + c.yText : `${c.lbl} ${ymd(c.prevList[0])}${c.n > 1 ? " ~ " + ymd(c.prevList[c.n - 1]) : ""}`}와 비교</p></div>${body}
+      <p class="note">* ${yoy ? "전년도 동기는 1년 전 같은 날짜입니다." : `직전 기간은 조회 기간 바로 앞의 같은 일수(${c.n}일)입니다.`}${G ? " 기여도 막대의 길이는 증감액에 비례합니다." : ""}</p>${weekSec(c)}</section>` + foot();
 }
 function salesAfter(root) {
   bindPeriod(root);
@@ -635,7 +710,7 @@ function salesAfter(root) {
   const val = (v) => (hr ? v.saleMargin : rev ? v.saleRev + v.rxRev : v.gross);
   const mv = S.view === "dow" ? [] : (c.n === 1 ? hourData(cl[0]).map((x) => x.v) : dayGroups(cl).map(sum)).map(val);
   drawChart(host, {
-    label: "매출 추이", cats, sel: S.item, mark: cats.map((_, i) => (i < mv.length ? mv[i] : null)), W: 1120, H: 360, maxLabels: 16,
+    label: "매출 추이", cats, sel: S.item, mark: cats.map((_, i) => (i < mv.length ? mv[i] : null)), H: 360, maxLabels: 16,
     leftTitle: hr ? "판매마진" : rev ? "매출" : "매출 총이익", rightTitle: "판매 매출",
     stacks: hr ? [{ k: "saleMargin", color: "#5DD9D3" }] : rev ? [{ k: "saleRev", color: "#1FBFB8" }, { k: "rxRev", color: "#6C5CE0" }] : [{ k: "saleMargin", color: "#5DD9D3" }, { k: "fee", color: "#A78BFA" }, { k: "nonCov", color: "#5B7CFA" }],
     line: rev ? null : { k: "saleRev", color: "#F0465A" },
@@ -693,7 +768,7 @@ function timeInsights() { // 집계 값으로만 만드는 요약(2개)
   const p = top(base), l = low(av(list)), lk = () => "";
   out.push(`${both ? "평일은 " : ""}<b>${p.tip}</b>에 판매 건수가 가장 많고(${day1}${f(p.v)}건, 하루 판매 건수의 ${Math.round((p.v / t) * 100)}%), 가장 적은 시간대는 <b>${l.tip}</b>입니다(${day1}${f(l.v)}건).` + lk("sec-heat", "시간대 객수 보기"));
   if (both) { const w = av(we), wp = top(w), wt = tot(w); if (wt) out.push(`주말(토 · 일)은 <b>${wp.tip}</b>에 판매 건수가 가장 많고, 하루 판매 건수는 평일의 ${Math.round((wt / t) * 100)}%입니다.` + lk("sec-heat", "요일별로 보기")); }
-  return insBox(out.slice(0, 2), ' style="margin:0"');
+  return insBox(out.slice(0, 2));
 }
 function pcSec() { // PC별 판매 현황
   const a = PCS.map(() => ({ cnt: 0, rev: 0, mar: 0 }));
@@ -701,7 +776,18 @@ function pcSec() { // PC별 판매 현황
   const tr = a.reduce((s, x) => s + x.rev, 0) || 1, sh = (x) => pct((x.rev / tr) * 100);
   const graph = `<div class="box cb">${a.map((x, i) => `<button class="pr-row" data-pc="${i}" aria-label="${PCS[i]}만 보기"><b>${PCS[i]}</b><div class="pr-b"><i style="width:${(x.rev / tr) * 100}%"></i></div><div class="pr-v num"><b>${won(x.rev)} 원</b><small>${won(x.cnt)} 건</small></div><b class="num" style="text-align:right">${sh(x)}%</b></button>`).join("")}</div>`;
   const table = `<div class="box"><table><thead><tr><th class="c">PC</th><th>객수</th><th>매출</th><th>객단가</th><th>마진율</th><th>매출 비중</th></tr></thead><tbody>${a.map((x, i) => `<tr><td class="c hl"><button class="lk" data-pc="${i}">${PCS[i]}</button></td><td class="num">${won(x.cnt)} 건</td><td class="num hl">${won(x.rev)} 원</td><td class="num">${won(x.cnt ? x.rev / x.cnt : 0)} 원</td><td class="num">${pct(x.rev ? (x.mar / x.rev) * 100 : 0)} %</td><td class="num">${sh(x)} %</td></tr>`).join("")}</tbody></table></div>`;
-  return `<section class="sec" id="sec-pc"><div class="sec-h"><h2>PC별 판매 현황</h2><div class="ctl"><p>${periodText()} · 매출 비중</p></div></div>${isG() ? graph : table}<p class="note">* PC를 누르면 화면 전체가 그 PC 값으로 바뀝니다.</p></section>`;
+  return `<div class="sum"><h3>PC별 판매 현황 <small>매출 비중 · PC를 누르면 그 PC 값으로 바뀝니다</small></h3>${isG() ? graph : table}</div>`;
+}
+function wdwe() { // 평일 · 주말의 하루 평균(1시간 단위). 기간에 평일과 주말이 모두 있을 때만
+  const list = days(S.from, S.to), wd = list.filter((d) => d.getDay() % 6), we = list.filter((d) => !(d.getDay() % 6));
+  if (!wd.length || !we.length) return null;
+  const keep = S.unit; S.unit = 60; const a = timeData(wd), b = timeData(we); S.unit = keep;
+  return a.map((r, i) => ({ label: r.label, tip: r.tip, v: { wd: r.v.cnt / wd.length, we: b[i].v.cnt / we.length, wdRev: r.v.rev / wd.length, weRev: b[i].v.rev / we.length } }));
+}
+function wdSec(w) {
+  const chart = `<div class="box"><div class="chart-top"><div class="chips"><span class="chip"><i style="background:var(--teal)"></i>평일</span><span class="chip"><i style="background:#C3CAD3"></i>주말(토 · 일)</span></div></div><div class="chart" id="chart2"></div></div>`;
+  const table = `<div class="box scroll" style="max-height:360px"><table><thead><tr><th class="c">시간대</th><th>평일 객수</th><th>주말 객수</th><th>평일 매출</th><th>주말 매출</th></tr></thead><tbody>${w.map((r) => `<tr><td class="c hl num">${r.tip}</td><td class="num">${f1(r.v.wd)} 건</td><td class="num">${f1(r.v.we)} 건</td><td class="num">${won(r.v.wdRev)} 원</td><td class="num">${won(r.v.weRev)} 원</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="sum"><h3>평일 · 주말 비교 <small>하루 평균 객수 · 1시간 단위</small></h3>${isG() ? chart : table}</div>`;
 }
 function heatSec(rows) { // 날짜별은 그날 객수, 요일별은 같은 요일의 하루 평균 객수. 색은 5단계
   const byDate = splitByDate(), by = byDate ? "날짜별" : "요일별", nd = nDays(), f = (x) => (byDate ? won(x) : (Math.round(x * 10) / 10).toFixed(1));
@@ -710,41 +796,48 @@ function heatSec(rows) { // 날짜별은 그날 객수, 요일별은 같은 요�
   const avg = rows.map((r) => r.v.cnt / (byDate ? 1 : nd)), tot = (v) => v.reduce((a, x) => a + x, 0);
   const lg = HEAT.map((c, i) => `<span><i style="background:${c}"></i>${all ? (byDate ? `${i ? Math.ceil((gmax * i) / 5) : 0} ~ ${i === 4 ? gmax : Math.ceil((gmax * (i + 1)) / 5) - 1}건` : `${f((gmax * i) / 5)} ~ ${f((gmax * (i + 1)) / 5)}건`) : i === 4 ? "80% 이상" : `${i * 20} ~ ${i * 20 + 20}%`}</span>`).join("");
   return `<section class="sec" id="sec-heat"><div class="sec-h"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2>${by} 시간대 객수</h2>
-      <div class="seg" role="group" aria-label="색 기준"><button data-hbase="all" class="${all ? "on" : ""}">전체 기준</button><button data-hbase="col" class="${all ? "" : "on"}">${by} 기준</button></div></div>
+      ${isG() ? `<div class="seg" role="group" aria-label="색 기준"><button data-hbase="all" class="${all ? "on" : ""}">전체 기준</button><button data-hbase="col" class="${all ? "" : "on"}">${by} 기준</button></div>` : ""}</div>
       <p>객수 = 판매 건수${byDate ? "" : " · 같은 요일의 하루 평균"} · 단위 : 건</p></div>
-    <div class="hl-lg"><span>${all ? "표 전체에서 같은 기준" : `${byDate ? "그 날짜" : "그 요일"}에서 가장 많은 시간 대비`}</span>${lg}</div>
+    ${isG() ? `<div class="hl-lg"><span>${all ? "표 전체에서 같은 기준" : `${byDate ? "그 날짜" : "그 요일"}에서 가장 많은 시간 대비`}</span>${lg}</div>` : ""}
     <div class="box scroll"><table class="heat"><thead><tr><th class="c">시간대</th>${cols.map((c) => `<th class="c">${c.name}</th>`).join("")}<th>${byDate ? "합계" : "하루 평균"}</th></tr></thead>
-    <tbody>${rows.map((r, i) => `<tr><td class="c hl num">${r.tip}</td>${cols.map((c) => `<td class="c num" style="background:${HEAT[lvl(c.vals[i], all ? gmax : c.max)]}">${f(c.vals[i])}</td>`).join("")}<td class="num">${f(avg[i])}</td></tr>`).join("")}</tbody>
+    <tbody>${rows.map((r, i) => `<tr><td class="c hl num">${r.tip}</td>${cols.map((c) => `<td class="c num" style="background:${isG() ? HEAT[lvl(c.vals[i], all ? gmax : c.max)] : "none"}">${f(c.vals[i])}</td>`).join("")}<td class="num">${f(avg[i])}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td class="c">합계</td>${cols.map((c) => `<td class="c num">${f(tot(c.vals))}</td>`).join("")}<td class="num">${f(tot(avg))}</td></tr>
       <tr><td class="c">가장 붐비는 시간</td>${cols.map((c) => `<td class="c num">${c.max ? rows[c.vals.indexOf(c.max)].tip : "-"}</td>`).join("")}<td></td></tr></tfoot></table></div>
     ${byDate ? "" : '<p class="note">* 기간이 8일 이상이면 같은 요일의 하루 평균 객수로 보여줍니다.</p>'}</section>`;
 }
 function timePage() {
-  const rows = timeData(), tc = rows.reduce((s, r) => s + r.v.cnt, 0), tr = rows.reduce((s, r) => s + r.v.rev, 0), tm = rows.reduce((s, r) => s + r.v.mar, 0);
+  const rows = timeData(), tc = rows.reduce((s, r) => s + r.v.cnt, 0), tr = rows.reduce((s, r) => s + r.v.rev, 0), tm = rows.reduce((s, r) => s + r.v.mar, 0), G = isG();
+  const peak = rows.reduce((a, r) => (r.v.cnt > a.v.cnt ? r : a)), w = wdwe(), U = timeUnit();
+  const kp = kpiRow([{ name: "객수(판매 건수)", main: 1, val: won(tc), unit: "건" }, { name: "매출", val: won(tr), unit: "원" }, { name: "객단가", val: won(tc ? tr / tc : 0), unit: "원" },
+    { name: "가장 붐비는 시간대", val: tc ? peak.tip : "-", sub: tc ? `<p>${won(peak.v.cnt)} 건 · 전체 객수의 ${Math.round((peak.v.cnt / tc) * 100)}%</p>` : "" }]);
   const table = `<div class="box scroll"><table><thead><tr><th class="c">시간대</th><th>객수</th><th>매출</th><th>객단가</th><th>마진율</th></tr></thead>
     <tbody>${rows.map((r) => `<tr><td class="c hl num">${r.tip}</td><td class="num">${won(r.v.cnt)} 건</td><td class="num hl">${won(r.v.rev)} 원</td><td class="num">${r.v.cnt ? won(r.v.rev / r.v.cnt) + " 원" : "0 원"}</td><td class="num">${pct(r.v.rev ? (r.v.mar / r.v.rev) * 100 : 0)} %</td></tr>`).join("")}</tbody>
     <tfoot><tr><td class="c">합계</td><td class="num">${won(tc)} 건</td><td class="num">${won(tr)} 원</td><td class="num">${won(tc ? tr / tc : 0)} 원</td><td class="num">${pct(tr ? (tm / tr) * 100 : 0)} %</td></tr></tfoot></table></div>`;
-  const chart = `<div class="box"><div class="chart-top"><div class="chips"><span class="chip"><i style="background:var(--c-margin)"></i>객수</span><span class="chip"><i class="ln" style="background:var(--c-rev)"></i>매출</span></div></div><div class="chart" id="chart"></div><p class="hint">* 기간 안의 같은 시간대 값을 모두 더한 값입니다. 막대에 올리면 객단가 · 마진율이 함께 나옵니다.</p></div>`;
-  return `
-  <section class="sec"><div class="sec-h"><div class="ctl"><h2>조회 조건</h2><span class="demo">예시 데이터 · 시간대별 집계 확인 중</span>${gtAll()}
-      <select id="pc" aria-label="PC 선택"><option value="all">전체 PC</option>${PCS.map((p, i) => `<option value="${i}" ${S.pc === String(i) ? "selected" : ""}>${p}</option>`).join("")}</select>
-      <div class="seg" role="group" aria-label="시간 단위">${[[60, "1시간"], [30, "30분"], [10, "10분"]].map(([n, t]) => `<button data-unit="${n}" class="${timeUnit() === n ? "on" : ""}">${t}</button>`).join("")}</div></div>${periodHtml()}</div>
-    ${timeInsights()}</section>
+  const chart = `<div class="box"><div class="chart-top"><div class="chips"><span class="chip"><i style="background:var(--c-margin)"></i>객수</span><span class="chip"><i class="ln" style="background:var(--c-rev)"></i>매출</span></div></div><div class="chart" id="chart"></div><p class="hint">* 기간 안의 같은 시간대 값을 모두 더한 값입니다.</p></div>`;
+  const filters = `<select id="pc" aria-label="PC 선택"><option value="all">전체 PC</option>${PCS.map((p, i) => `<option value="${i}" ${S.pc === String(i) ? "selected" : ""}>${p}</option>`).join("")}</select>
+    <select id="tu" aria-label="시간 단위">${[[60, "1시간"], [30, "30분"], [10, "10분"]].map(([n, t]) => `<option value="${n}" ${U === n ? "selected" : ""}>시간 단위 : ${t}</option>`).join("")}</select>`;
+  const extra = [w ? wdSec(w) : "", S.pc === "all" ? pcSec() : ""].filter(Boolean);
+  return fbar(periodHtml() + filters) + `<section class="sec">${kp}${timeInsights()}</section>
   ${heatSec(rows)}
-  <section class="sec" id="sec-thr"><div class="sec-h"><h2>시간대별 객수 · 매출</h2><div class="ctl"><p>${periodText()} 누적 · ${timeUnit() === 60 ? "1시간" : timeUnit() + "분"} 단위 · ${S.pc === "all" ? "전체 PC" : PCS[+S.pc]} · 객단가 = 매출 ÷ 객수 · 마진율 = 판매 마진 ÷ 매출</p></div></div>${isG() ? chart : table}</section>
-  ${S.pc === "all" ? pcSec() : ""}`;
+  <section class="sec" id="sec-thr"><div class="sec-h"><h2>시간대별 객수 · 매출</h2><p>${periodText()} 누적 · ${U === 60 ? "1시간" : U + "분"} 단위 · ${S.pc === "all" ? "전체 PC" : PCS[+S.pc]}</p></div>${G ? chart : table}</section>
+  ${extra.length ? `<section class="sec" id="sec-pc"><div class="${extra.length > 1 ? "grid2" : ""}">${extra.join("")}</div></section>` : ""}` + foot();
 }
 function timeAfter(root) {
   bindPeriod(root);
   $("#pc", root).onchange = (e) => { S.pc = e.target.value; render(); };
+  $("#tu", root).onchange = (e) => { S.unit = +e.target.value; render(); };
   root.querySelectorAll("[data-pc]").forEach((b) => (b.onclick = () => { S.pc = b.dataset.pc; render(); window.scrollTo(0, 0); }));
-  root.querySelectorAll("[data-unit]").forEach((b) => (b.onclick = () => { S.unit = +b.dataset.unit; render(); }));
   root.querySelectorAll("[data-hbase]").forEach((b) => (b.onclick = () => { S.hbase = b.dataset.hbase; render(); }));
   const host = $("#chart", root);
   if (host) drawChart(host, {
     label: "시간대별 그래프", cats: timeData(), sel: "all", leftTitle: "객수", rightTitle: "매출",
     stacks: [{ k: "cnt", color: "#5DD9D3" }], line: { k: "rev", color: "#F0465A" },
     tipRows: (v) => [["객수", won(v.cnt) + " 건"], ["매출", won(v.rev) + " 원"], ["객단가", won(v.cnt ? v.rev / v.cnt : 0) + " 원"], ["마진율", pct(v.rev ? (v.mar / v.rev) * 100 : 0) + " %"]],
+  });
+  const h2 = $("#chart2", root), w = h2 && wdwe();
+  if (w) drawChart(h2, {
+    label: "평일 · 주말 하루 평균 객수", cats: w, sel: "all", leftTitle: "하루 평균 객수", H: 300, stacks: [{ k: "wd", color: "#1FBFB8" }], mark: w.map((x) => x.v.we),
+    tipRows: (v) => [["평일 객수", f1(v.wd) + " 건"], ["주말 객수", f1(v.we) + " 건"], ["평일 매출", won(v.wdRev) + " 원"], ["주말 매출", won(v.weRev) + " 원"]],
   });
 }
 /* ───────── 상품 · 약품 분석 ───────── */
@@ -784,10 +877,10 @@ function goodsInsights(kind, rows, c) { // 직전 기간과 비교해 눈에 띄
     if (up.length) out.push(`${c.lbl}보다 사용량이 20% 이상 늘어난 약품은 ${up.slice(0, 3).map((x) => `${lk(x.r)}(<b class="up">+${pct(x.p)}%</b>)`).join(", ")}입니다. 재고를 점검할 때 참고해 보세요.`);
     if (dn.length) out.push(`사용량이 20% 이상 줄어든 약품은 ${dn.slice(0, 3).map((x) => `${lk(x.r)}(<b class="down">−${pct(-x.p)}%</b>)`).join(", ")}입니다.`);
   }
-  return insBox(out.slice(0, 2), ' style="margin:0 0 14px"');
+  return insBox(out.slice(0, 2), ' style="margin:0 0 16px"');
 }
 function rankBars(kind, rows, sel) { // 순위 그래프 — 위 막대는 수량, 아래 회색 막대는 직전 기간 수량
-  const top = rows.slice(0, TOP), max = Math.max(1, ...top.flatMap((r) => [r.qty, r.prevQty]));
+  const top = rows, max = Math.max(1, ...top.flatMap((r) => [r.qty, r.prevQty]));
   return top.map((r) => `<button class="rb${sel && r.id === sel.id ? " sel" : ""}" data-sel="${r.id}" aria-pressed="${!!sel && r.id === sel.id}"><b class="num">${r.rank}</b><span class="nm">${r.name}</span>
     <span class="pr-b"><i style="width:${(r.qty / max) * 100}%"></i><i class="b" style="width:${(r.prevQty / max) * 100}%"></i></span><b class="num r">${won(r.qty)}</b><span class="num r">${rateHtml(r)}</span><span class="r">${moveHtml(r)}</span></button>`).join("");
 }
@@ -826,26 +919,26 @@ function itemDetail(kind, r, wide) { // 고른 품목 하나의 상세
     [g ? "판매 건수" : "조제 건수", won(r.cnt) + " 건"], [g ? "판매가" : "단가", won(r.price) + " 원"], ...(g ? [["총 판매 금액", won(r.amt) + " 원"], ["판매 금액 비중", pct(r.as) + " %"]] : []), ...(c.n > 1 ? [[`최다 ${g ? "판매" : "사용"}일`, `${md(peak.d)}(${DOW[peak.d.getDay()]}) · ${won(peak.v)}`]] : [])];
   return `<aside class="box detail${wide ? " wide" : ""}" id="detail" aria-live="polite"><h3>${r.name}</h3><p class="sub">${periodText()} · ${c.lbl}과 비교</p>
     <dl>${rows.map(([a, b]) => `<div><dt>${a}</dt><dd class="num">${b}</dd></div>`).join("")}</dl>
-    <h4>${title}</h4>${c.n > 1 ? trendBars(pts, wide ? 1120 : 520, wide ? 250 : 240, `${r.name} ${title}`, r.prevQty / c.n, c.lbl) : '<p class="note">* 기간을 2일 이상으로 고르면 날짜별 추이가 나옵니다.</p>'}</aside>`;
+    <h4>${title}</h4>${c.n > 1 ? (isG() ? trendBars(pts, Math.min(wide ? 1120 : 520, Math.max(320, window.innerWidth - 70)), wide ? 250 : 240, `${r.name} ${title}`, r.prevQty / c.n, c.lbl)
+      : `<div class="box scroll" style="max-height:260px;margin-top:6px"><table><thead><tr><th class="c">${u === "day" ? "날짜" : u === "week" ? "주" : "월"}</th><th>${u === "day" ? qn : "하루 평균 " + qn}</th></tr></thead><tbody>${pts.map((p) => `<tr><td class="c">${p.tip}</td><td class="num">${Number.isInteger(p.v) ? won(p.v) : f1(p.v)}</td></tr>`).join("")}</tbody></table></div>`) : '<p class="note">* 기간을 2일 이상으로 고르면 날짜별 추이가 나옵니다.</p>'}</aside>`;
 }
 function rankBody(kind) {
-  const g = kind === "g", c = ctx(), rows = ranked(kind), sel = rows.find((r) => r.id === S.sel[kind]) || rows[0], A = S.lay === "A";
+  const g = kind === "g", c = ctx(), rows = ranked(kind), sel = rows.find((r) => r.id === S.sel[kind]) || rows[0], A = S.lay === "A", G = isG(), qn = g ? "판매량" : "사용량";
   const head = g ? ["상품명", "판매량", "판매 건수", "판매가"] : ["약품명", "사용량", "조제 건수", "단가"];
-  const table = `<div class="box scroll"><table><thead><tr><th class="c" style="width:56px">순위</th><th class="c" style="width:84px">변동</th><th class="l">${head[0]}</th><th>${head[1]}</th><th>${c.lbl} 대비</th><th>${head[2]}</th><th>${head[3]}</th>${g ? "<th>총 판매 금액</th>" : ""}</tr></thead>
-    <tbody>${rows.map((r) => `<tr class="${sel && r.id === sel.id ? "sel" : ""}"><td class="c">${r.rank}</td><td class="c">${moveHtml(r)}</td><td class="l"><button class="lk" data-sel="${r.id}" aria-pressed="${sel && r.id === sel.id}">${r.name}</button>${g ? `<div class="bc num">${r.code}</div>` : ""}</td><td class="num hl">${won(r.qty)}</td><td class="num">${rateHtml(r)}</td><td class="num">${won(r.cnt)} 건</td><td class="num">${won(r.price)} 원</td>${g ? `<td class="num">${won(r.amt)} 원</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
-  const note = `<p class="note">* 변동과 증감률은 ${c.lbl}(${ymd(c.prevList[0])}${c.n > 1 ? " ~ " + ymd(c.prevList[c.n - 1]) : ""})과 비교한 값입니다. 신규 진입은 ${g ? `${c.lbl}에 판매가 없던 상품, 신규 등록은 조회 기간에 새로 등록한 상품` : `${c.lbl}에 ${TOP}위 밖이던 약품`}입니다.</p>${g ? '<p class="note">* 선택한 기간에 판매 완료된 품목 전체를 판매량 순으로 보여 주고, 엑셀 파일에는 바코드 · 상품명 · 판매 수량 · 총 판매 금액이 들어갑니다. 총 판매 금액은 조회 기간에 그 상품이 팔린 금액의 합계입니다.</p>' : ""}`;
-  const det = sel ? itemDetail(kind, sel, !A) : "", G = isG();
-  const graph = `<div class="box">${rankBars(kind, rows, sel)}</div><p class="note">* 그래프는 상위 ${TOP}개입니다. 위 막대는 ${g ? "판매량" : "사용량"}, 아래 회색 막대는 ${c.lbl} ${g ? "판매량" : "사용량"}입니다.</p>${g ? `<h3 class="sub-h">판매 금액 지도<small>칸이 넓을수록 판매 금액이 큰 상품 · 판매한 품목 전체</small></h3>${treeHtml(rows, sel)}` : ""}`;
+  const table = `<div class="box scroll"><table><thead><tr><th class="c" style="width:56px">순위</th><th class="c" style="width:84px">변동</th><th class="l">${head[0]}</th><th>${head[1]}</th><th>${c.lbl} 대비</th><th>${head[2]}</th><th>${head[3]}</th>${g ? "<th>총 판매 금액</th><th>금액 비중</th>" : ""}</tr></thead>
+    <tbody>${rows.map((r) => `<tr class="${sel && r.id === sel.id ? "sel" : ""}"><td class="c">${r.rank}</td><td class="c">${moveHtml(r)}</td><td class="l"><button class="lk" data-sel="${r.id}" aria-pressed="${sel && r.id === sel.id}">${r.name}</button>${g ? `<div class="bc num">${r.code}</div>` : ""}</td><td class="num hl">${won(r.qty)}</td><td class="num">${rateHtml(r)}</td><td class="num">${won(r.cnt)} 건</td><td class="num">${won(r.price)} 원</td>${g ? `<td class="num">${won(r.amt)} 원</td><td class="num">${pct(r.as)} %</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
+  const note = `<p class="note">* 변동과 증감률은 ${c.lbl}(${ymd(c.prevList[0])}${c.n > 1 ? " ~ " + ymd(c.prevList[c.n - 1]) : ""})과 비교한 값입니다. 신규 진입은 ${g ? `${c.lbl}에 판매가 없던 상품, 신규 등록은 조회 기간에 새로 등록한 상품` : `${c.lbl}에 ${TOP}위 밖이던 약품`}입니다.${g ? " 총 판매 금액은 조회 기간에 그 상품이 팔린 금액의 합계입니다." : ""}</p>`;
+  const det = sel ? itemDetail(kind, sel, !A) : "";
+  const tree = g ? `<h3 class="sub-h" style="margin-top:0">판매 금액 지도<small>칸이 넓을수록 총 판매 금액이 큰 상품</small></h3>${treeHtml(rows, sel)}<h3 class="sub-h">${qn} 순위</h3>` : "";
+  const graph = `${tree}<div class="box" style="margin-top:8px">${rankBars(kind, rows, sel)}</div><p class="note">* 위 막대는 ${qn}, 아래 회색 막대는 ${c.lbl} ${qn}입니다.</p>`;
   const left = G ? graph : table + note;
-  return `<div class="sec-h"><div class="ctl"><h2>${g ? "판매 상품(OTC) 순위" : "사용 약품(ETC) 순위"}</h2>${g ? `<p>총 ${rows.length}개 품목</p>` : ""}<span class="demo">예시 데이터 · 변동 · 추이 집계 확인 중</span></div>
-      <div class="ctl">${gtAll()}<div class="seg" role="group" aria-label="상세 배치 시안"><button data-lay="A" class="${A ? "on" : ""}">A안 · 오른쪽 패널</button><button data-lay="B" class="${A ? "" : "on"}">B안 · 아래 차트</button></div>${periodHtml()}${g ? '<button class="btn" id="xls">엑셀 내려받기</button>' : ""}</div></div>
-    ${goodsInsights(kind, rows, c)}${A ? `<div class="ab"><div>${left}</div>${det}</div>` : `${left}<div style="margin-top:16px">${det}</div>`}`;
+  return `${goodsInsights(kind, rows, c)}<div class="sec-h"><h2>${g ? "판매 상품(OTC) 순위" : "사용 약품(ETC) 순위"}</h2><p>${periodText()} · ${c.lbl}과 비교 · ${g ? `총 ${rows.length}개 품목` : `상위 ${TOP}개 약품`}</p></div>
+    ${A ? `<div class="ab"><div>${left}</div>${det}</div>` : `${left}<div style="margin-top:16px">${det}</div>`}`;
 }
 function goodsPage() {
   if (S.tab !== "drug") S.tab = "rank";
   const tabs = [["rank", "판매 상품(OTC)"], ["drug", "사용 약품(ETC)"]].map(([k, t]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}</button>`).join("");
-  const body = rankBody(S.tab === "drug" ? "d" : "g");
-  return `<div class="tabs" role="tablist">${tabs}</div><section class="sec">${body}</section>`;
+  return `<div class="tabs" role="tablist">${tabs}</div>` + fbar(periodHtml(), S.tab === "drug" ? "" : '<button class="btn" id="xls">엑셀 내려받기</button>') + `<section class="sec">${rankBody(S.tab === "drug" ? "d" : "g")}</section>` + foot();
 }
 function goodsAfter(root) {
   bindPeriod(root);
@@ -867,8 +960,7 @@ const ageSplit = (tot, seed) => split(tot, [4, 3, 5, 8, 13, 15, 19, 19, 14].map(
 function dashPage() { // 금월(1일 ~ 마지막 업데이트 날짜)과 전월 같은 기간을 비교
   const from = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), list = days(from, TODAY), n = list.length, pf = new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1), pl = days(pf, day(pf, n - 1));
   const t = sum(list), p = sum(pl), lbl = "전월 같은 기간", age = ageSplit(t.cust, 3), pa = ageSplit(p.cust, 8), s = age.map((v) => (v / (t.cust || 1)) * 100), ps = pa.map((v) => (v / (p.cust || 1)) * 100);
-  const cards = [["금월 고객수", "cust", "명"], ["금월 조제 건수", "rx", "건"], ["금월 판매 건수", "sale", "건"]].map(([nm, k, u]) =>
-    `<div class="box dcard"><dt>${nm}</dt><dd class="num">${won(t[k])}<small>${u}</small></dd><div class="dsub"><span>하루 평균</span><b class="num">${won(t[k] / n)} ${u}</b></div>${chg(t[k], p[k], lbl)}</div>`).join("");
+  const cards = kpiRow([["금월 고객수", "cust", "명"], ["금월 조제 건수", "rx", "건"], ["금월 판매 건수", "sale", "건"]].map(([name, k, unit]) => ({ name, val: won(t[k]), unit, sub: `<p>하루 평균 <b class="num" style="color:var(--ink)">${won(t[k] / n)} ${unit}</b></p>` + chg(t[k], p[k], lbl) })));
   // 인사이트 — 변화가 큰 것 2개
   const cand = [], x = dl(t.cust, p.cust), a = dl(t.rx, p.rx), b = dl(t.sale, p.sale), jump = () => "";
   if (x.p !== null && x.p >= 3) cand.push([x.p + 10, `고객수가 ${lbl}보다 <b class="${x.cls}">${pct(x.p)}% ${x.word}</b>했습니다.`]);
@@ -877,7 +969,7 @@ function dashPage() { // 금월(1일 ~ 마지막 업데이트 날짜)과 전월 
   const top = grp.reduce((q, g) => (g.s > q.s ? g : q)), mv = grp.map((g) => ({ ...g, d: g.s - g.ps })).sort((q, g) => Math.abs(g.d) - Math.abs(q.d))[0];
   if (top.s >= 40) cand.push([top.s / 4, `전체 고객 중 ${top.nm} 고객이 <b>${Math.round(top.s)}%</b>를 차지합니다.` + jump("sec-age", "연령대별 고객 보기")]);
   if (Math.abs(mv.d) >= 1) cand.push([Math.abs(mv.d) * 6, `전월보다 ${mv.nm} 고객 비중이 <b class="${mv.d > 0 ? "up" : "down"}">${pct(Math.abs(mv.d))}%p ${mv.d > 0 ? "늘었습니다" : "줄었습니다"}</b>.` + jump("sec-age", "연령대별 고객 보기")]);
-  const ins = insBox(cand.sort((q, g) => g[0] - q[0]).slice(0, 2).map((o) => o[1]), ' style="margin:0 0 14px"');
+  const ins = insBox(cand.sort((q, g) => g[0] - q[0]).slice(0, 2).map((o) => o[1]));
   const mx = Math.max(...s, ...ps), dd = (d) => `<span class="num ${d > 0.05 ? "up" : d < -0.05 ? "down" : ""}">${d > 0.05 ? "+" : d < -0.05 ? "−" : ""}${pct(Math.abs(d))}%p</span>`;
   const graph = `<div class="box cb"><div class="cb-lg"><span><i style="background:var(--teal-d)"></i>금월 비율</span><span><i class="b"></i>${lbl} 비율</span><span>오른쪽 끝 : ${lbl} 대비 변화</span></div>${AGES.map((nm, i) =>
     `<div class="age-row"><span>${nm}</span><span class="pr-b"><i style="width:${(s[i] / mx) * 100}%"></i><i class="b" style="width:${(ps[i] / mx) * 100}%"></i></span><b class="num">${pct(s[i])}%</b><span class="num">${won(age[i])} 명</span>${dd(s[i] - ps[i])}</div>`).join("")}</div>`;
@@ -885,11 +977,10 @@ function dashPage() { // 금월(1일 ~ 마지막 업데이트 날짜)과 전월 
     <tbody>${AGES.map((nm, i) => `<tr><td class="c hl">${nm}</td><td class="num">${won(age[i])} 명</td><td class="num hl">${pct(s[i])} %</td><td class="num">${won(pa[i])} 명</td><td class="num">${pct(ps[i])} %</td><td>${dd(s[i] - ps[i])}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td class="c">합계</td><td class="num">${won(t.cust)} 명</td><td class="num">100.0 %</td><td class="num">${won(p.cust)} 명</td><td class="num">100.0 %</td><td></td></tr></tfoot></table></div>`;
   const links = [["sales", "매출 분석", "매출 · 매출 총이익 · 기간별 실적 비교"], ["time", "시간대별 분석", "시간대별 객수 · 매출 · PC별 판매 현황"], ["goods", "상품 · 약품 분석", "판매 상품(OTC) · 사용 약품(ETC) 순위"]];
-  return `<section class="sec"><div class="sec-h"><div class="ctl"><h2>금월 운영 현황</h2><span class="demo">예시 데이터 · 고객수 · 하루 평균 기준 확인 중</span>${gtAll()}</div>
-      <p>${ymd(from)} ~ ${ymd(TODAY)} · ${lbl} ${ymd(pf)} ~ ${ymd(pl[n - 1])}</p></div>${ins}<dl class="dcards">${cards}</dl>
-      <p class="note">* 하루 평균은 금월 합계를 1일부터 마지막 업데이트 날짜까지의 날짜 수(${n}일)로 나눈 값입니다.</p></section>
-    <section class="sec" id="sec-age"><div class="sec-h"><div class="ctl"><h2>금월 연령대별 고객 비율</h2><p>총 고객수 ${won(t.cust)} 명</p></div></div>${isG() ? graph : table}</section>
-    <section class="sec"><div class="sec-h"><h2>경영분석 바로가기</h2><p>매출 · 시간대 · 상품의 자세한 분석</p></div><div class="dcards">${links.map(([k, a, d]) => `<button class="box dlink" data-page="${k}"><b>${a}</b><span>${d}</span></button>`).join("")}</div></section>`;
+  return fbar(`<p class="fp"><b>금월</b> ${ymd(from)} ~ ${ymd(TODAY)} <span>· ${lbl}(${ymd(pf)} ~ ${ymd(pl[n - 1])})과 비교</span></p>`) +
+    `<section class="sec">${cards}${ins}<p class="note">* 하루 평균은 금월 합계를 1일부터 마지막 업데이트 날짜까지의 날짜 수(${n}일)로 나눈 값입니다.</p></section>
+    <section class="sec" id="sec-age"><div class="sec-h"><h2>금월 연령대별 고객 비율</h2><p>총 고객수 ${won(t.cust)} 명</p></div>${isG() ? graph : table}</section>
+    <section class="sec"><div class="sec-h"><h2>경영분석 바로가기</h2></div><div class="dcards">${links.map(([k, a, d]) => `<button class="box dlink" data-page="${k}"><b>${a}</b><span>${d}</span></button>`).join("")}</div></section>` + foot();
 }
 function dashAfter() {}
 /* ───────── 화면 그리기 ───────── */
@@ -902,7 +993,7 @@ function render() {
   $("#grp").classList.toggle("open", S.page !== "dash");
   const view = $("#view"), pg = { dash: [dashPage, dashAfter], sales: [salesPage, salesAfter], time: [timePage, timeAfter], goods: [goodsPage, goodsAfter] }[S.page];
   view.innerHTML = pg[0](); pg[1](view);
-  view.querySelectorAll("[data-gv]").forEach((b) => (b.onclick = () => { S.gv[S.page] = b.dataset.gv; render(); })); // 그래프 · 표 전환(기간 · 비교 기준 · 선택 항목은 그대로)
+  view.querySelectorAll("[data-gv]").forEach((b) => (b.onclick = () => { S.gv = b.dataset.gv; render(); })); // 그래프 · 표 전환(기간 · 비교 기준 · 선택 항목은 그대로)
   view.querySelectorAll("[data-page]").forEach((b) => (b.onclick = () => go(b.dataset.page)));
   window.scrollTo(0, keep);
 }
@@ -916,9 +1007,11 @@ if (q.get("days")) { const n = +q.get("days"); S.from = day(TODAY, -(n - 1)); S.
 if (q.get("unit")) S.unit = +q.get("unit");
 if (q.get("sel")) S.sel = { g: +q.get("sel"), d: +q.get("sel") };
 ["item", "view", "tab", "pc", "cmp", "tview", "hbase", "lay", "agg", "metric"].forEach((k) => q.get(k) && (S[k] = q.get(k)));
-if (q.get("gv")) S.gv[S.page] = q.get("gv"); // 예 : ?gv=t
+if (q.get("gv")) S.gv = q.get("gv"); // 예 : ?gv=t
 if (q.get("cal")) S.cal = { y: TODAY.getFullYear(), m: TODAY.getMonth(), start: day(TODAY, -9), end: null };
 render();
+let rz, lastW = window.innerWidth; // 창 너비가 바뀌면 그래프를 그 너비에 맞춰 다시 그림
+window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rz); rz = setTimeout(render, 150); });
 </script>
 </body>
 </html>
