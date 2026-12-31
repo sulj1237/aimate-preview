@@ -500,8 +500,8 @@ function avg(list) { const o = sum(list); if (o.n) KEYS.forEach((k) => (o[k] = o
 
 /* ───────── 상태 ───────── */
 const S = { page: "sales", from: TODAY, to: TODAY, quick: "week", off: 0, cmp: "yoy", unit: 60, tview: "split", view: "date", item: "all", pc: "all", tab: "rank", cal: null, hbase: "all", sel: { g: null, d: null }, agg: "auto", metric: "rev", gv: "g", tm: "cnt", gs: "qty", tv: "week", ta: "sum", tadj: "", csel: "" };
-/* 기간 버튼 : 일별 = 하루, 주별 = 월요일 ~ 일요일, 월별 = 1일 ~ 말일. 진행 중인 주 · 달은 마지막 업데이트 날짜까지 */
-const QN = { day: ["일별", "날", "전날"], week: ["주별", "주", "지난주"], month: ["월별", "달", "지난달"] };
+/* 기간 버튼 : 1일 = 하루, 1주 = 월요일 ~ 일요일, 1개월 = 1일 ~ 말일. 진행 중인 주 · 달은 마지막 업데이트 날짜까지 */
+const QN = { day: ["1일", "날", "전날"], week: ["1주", "주", "지난주"], month: ["1개월", "달", "지난달"] };
 function qRange(k, base = TODAY) { // base가 든 하루 · 주 · 달
   if (base > TODAY) base = TODAY;
   let a, z;
@@ -683,7 +683,7 @@ const itemName = () => [...ITEMS, ...ITEMS_REV].find((x) => x[0] === S.item)[1];
 // 집계 단위 : 자동이면 1일 = 시간, 2 ~ 14일 = 일, 15 ~ 90일 = 주(월 ~ 일), 91일 이상 = 월
 const aggUnit = (n = nDays()) => (n === 1 ? "hour" : S.agg !== "auto" ? S.agg : n <= 14 || S.quick === "month" ? "day" : n <= 90 ? "week" : "month");
 const aggHtml = () => { const one = nDays() === 1, cur = one ? "hour" : S.view === "dow" ? "dow" : S.agg; // 집계 단위(요일별 평균 포함)
-  return `<select id="agg" aria-label="집계 단위" ${one ? "disabled" : ""}>${(one ? [["hour", "집계 단위 : 시간"]] : [["auto", "집계 단위 : 자동"], ["day", "일별"], ["week", "주별"], ["month", "월별"], ["dow", "요일별 평균"]]).map(([k, t]) => `<option value="${k}" ${cur === k ? "selected" : ""}>${t}</option>`).join("")}</select>`; };
+  return `<select id="agg" aria-label="집계 단위" ${one ? "disabled" : ""}>${(one ? [["hour", "집계 단위 : 시간"]] : [["auto", "집계 단위 : 자동"], ["day", "집계 단위 : 일"], ["week", "집계 단위 : 주"], ["month", "집계 단위 : 월"], ["dow", "집계 단위 : 요일별 평균"]]).map(([k, t]) => `<option value="${k}" ${cur === k ? "selected" : ""}>${t}</option>`).join("")}</select>`; };
 const IC = { g: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="8" width="3" height="6.5" rx=".5"/><rect x="6.5" y="4" width="3" height="10.5" rx=".5"/><rect x="11.5" y="1.5" width="3" height="13" rx=".5"/></svg>', t: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M1.5 10h13M6 2.5v11"/></svg>' };
 const gtAll = () => `<div class="seg vt" role="group" aria-label="조회 방식"><button data-gv="g" class="${isG() ? "on" : ""}" aria-pressed="${isG()}">${IC.g}차트</button><button data-gv="t" class="${isG() ? "" : "on"}" aria-pressed="${!isG()}">${IC.t}데이터</button></div>`;
 const fbar = (left, right = "") => `<div class="fbar"><div class="ctl">${left}</div><div class="ctl">${right}${gtAll()}</div></div>`; // 조회 조건은 화면 맨 위 한 줄
