@@ -501,7 +501,7 @@ function sum(list) { const o = Object.fromEntries(KEYS.map((k) => [k, 0])); list
 function avg(list) { const o = sum(list); if (o.n) KEYS.forEach((k) => (o[k] = o[k] / o.n)); o.empty = !o.n; return o; } // empty = 그 조건의 날짜가 없음(0과 구분)
 
 /* ───────── 상태 ───────── */
-const S = { page: "sales", from: TODAY, to: TODAY, quick: "week", off: 0, cmp: "yoy", unit: 60, tview: "split", view: "date", item: "all", pc: "all", tab: "rank", cal: null, hbase: "all", sel: { g: null, d: null }, agg: "auto", metric: "rev", gv: "g", tm: "cnt", gs: "qty", tv: "week", ta: "sum", tadj: "", csel: "" };
+const S = { page: "sales", from: TODAY, to: TODAY, quick: "week", off: 0, cmp: "yoy", unit: 60, tview: "split", view: "date", item: "all", pc: "all", tab: "rank", cal: null, hbase: "all", sel: { g: null, d: null }, agg: "auto", metric: "rev", gv: "g", tm: "cnt", gs: "qty", tv: "week", ta: "sum", tadj: "", csel: "", da: "rx" };
 /* 기간 버튼 : 1일 = 하루, 1주 = 월요일 ~ 일요일, 1개월 = 1일 ~ 말일. 진행 중인 주 · 달은 마지막 업데이트 날짜까지 */
 const QN = { day: ["1일", "날", "전날"], week: ["1주", "주", "지난주"], month: ["1개월", "달", "지난달"] };
 function qRange(k, base = TODAY) { // base가 든 하루 · 주 · 달
@@ -1274,6 +1274,11 @@ function goodsAfter(root) {
 
 /* ───────── 대시보드 ───────── */
 const AGES = ["0~9세", "10~19세", "20~29세", "30~39세", "40~49세", "50~59세", "60~69세", "70~79세", "80세 이상"];
+const ageSaleSplit = (tot, seed) => split(tot, [1, 2, 4, 7, 12, 16, 22, 21, 15].map((x, i) => x * (0.86 + 0.3 * rnd(i * 19 + seed))));
+const ageCtx = (t, p) => { // 대시보드 연령대 영역 : 조제 건수 / 판매 건수 전환
+  if (S.da === "sale") { const m = Math.round(t.sale * 0.38), pm = Math.round(p.sale * 0.36); return { sale: true, nm: "판매 건수", tot: m, ptot: pm, all: t.sale, age: ageSaleSplit(m, 5), pa: ageSaleSplit(pm, 9) }; }
+  return { sale: false, nm: "조제 건수", tot: t.rx, ptot: p.rx, age: ageSplit(t.rx, 3), pa: ageSplit(p.rx, 8) };
+};
 const ageSplit = (tot, seed) => split(tot, [4, 3, 5, 8, 13, 15, 19, 19, 14].map((x, i) => x * (0.86 + 0.3 * rnd(i * 17 + seed))));
 function dashCtx() { // 금월(1일 ~ 마지막 업데이트 날짜)과 전월 같은 기간
   const from = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), list = days(from, TODAY), n = list.length, pf = new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1), pl = days(pf, day(pf, n - 1));
@@ -1285,7 +1290,7 @@ function dashHours(list) { // 시간대별 하루 평균 판매 건수(전체 PC
 }
 function dashPage() { // 경영분석의 핵심 내용을 금월 기준으로 요약
   const { from, list, n, pf, pl, t, p } = dashCtx(), lbl = "전월 같은 기간";
-  const age = ageSplit(t.rx, 3), pa = ageSplit(p.rx, 8); // 연령대는 조제 결제 건 기준
+  const A = ageCtx(t, p); // 연령대 : 조제 결제 건 / 고객을 선택하고 계산한 판매 건
   const up = t.sale ? t.saleRev / t.sale : 0, pup = p.sale ? p.saleRev / p.sale : 0;
   const cards = kpiRow([...[["총 매출액", "total", "원", 1], ["매출 총이익", "gross", "원"], ["조제 건수", "rx", "건"], ["판매 건수", "sale", "건"]].map(([name, k, unit, main]) => ({ name, main, val: won(t[k]), unit,
     sub: chg(t[k], p[k], lbl) + `<p>하루 평균 <span class="num">${won(t[k] / n)} ${unit}</span></p>` + (k === "gross" && t.total ? `<p>이익률 <span class="num">${pct((t.gross / t.total) * 100)}%</span></p>` : "") })),
@@ -1311,7 +1316,10 @@ function dashPage() { // 경영분석의 핵심 내용을 금월 기준으로 �
     <section class="sec"><div class="grid2">
       <div class="sum"><div class="sec-h"><h3 style="margin:0">판매 집중 시간대 <small>하루 평균 판매 건수 · 가장 집중되는 시간 ${pk.tip}</small></h3>${more("time")}</div><div class="box"><div class="chart" id="dchart2" style="padding-top:14px"></div></div></div>
       <div class="sum"><div class="sec-h"><h3 style="margin:0">판매 상품 TOP 5 <small>판매량 순</small></h3>${more("goods")}</div>${top5}</div></div></section>
-    ${t.rx ? `<section class="sec" id="sec-age"><div class="sec-h"><h2>금월 연령대별 조제 건수 비율</h2><p>조제 결제 건 기준 · 총 조제 건수 ${won(t.rx)} 건</p></div>${ageBox}</section>` : ""}` + foot();
+    ${t.rx || t.sale ? `<section class="sec" id="sec-age"><div class="sec-h"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2>금월 연령대별 ${A.nm} 비율</h2>
+      <div class="seg" role="group" aria-label="연령대 기준"><button data-da="rx" class="${A.sale ? "" : "on"}" aria-pressed="${!A.sale}">조제 건수</button><button data-da="sale" class="${A.sale ? "on" : ""}" aria-pressed="${A.sale}">판매 건수</button></div></div>
+      <p>${A.sale ? `고객을 선택하고 계산한 판매 ${won(A.tot)} 건 · 전체 판매 건수 ${won(A.all)} 건의 ${pct(A.all ? (A.tot / A.all) * 100 : 0)}%` : `조제 결제 건 기준 · 총 조제 건수 ${won(A.tot)} 건`}</p></div>${ageBox}
+      ${A.sale ? '<p class="note">* 고객을 선택하고 계산한 판매 건만 연령대에 집계합니다. 정확한 통계를 위해 POS에서 판매 상품을 계산할 때 고객을 먼저 선택해 주세요.</p>' : ""}</section>` : ""}` + foot();
 }
 function dashAfter(root) {
   const { list, pl } = dashCtx(), lbl = "전월 같은 기간";
@@ -1321,10 +1329,11 @@ function dashAfter(root) {
     tipRows: (v, m) => [["판매 + 조제 매출", won(v.saleRev + v.rxRev) + " 원"], ["↳ 조제 매출", won(v.rxRev) + " 원", 1], ["↳ 판매 매출", won(v.saleRev) + " 원", 1], ["총 매출액", won(v.total) + " 원"], [lbl, won(m.saleRev + m.rxRev) + " 원"], ["↳ 조제 매출", won(m.rxRev) + " 원", 1], ["↳ 판매 매출", won(m.saleRev) + " 원", 1]],
   });
   drawLines($("#dchart2", root), { label: "시간대별 하루 평균 판매 건수", title: "하루 평균 판매 건수", cats: dashHours(list), H: 280, series: [{ k: "avg", color: "#1FBFB8", area: 1 }], peak: (c) => `${c.tip} · ${f1(c.v.avg)}건`, tipRows: (v) => [["하루 평균 판매 건수", f1(v.avg) + " 건"]] });
-  const { t, p } = dashCtx(), age = ageSplit(t.rx, 3), pa = ageSplit(p.rx, 8), h3 = $("#dchart3", root);
-  if (h3) drawChart(h3, { label: "금월 연령대별 조제 건수 비율", sel: "all", leftTitle: "비율(%)", H: 300, stacks: [{ k: "s", color: "#0B7F7A" }],
-    cats: AGES.map((nm, i) => ({ label: nm, tip: nm, v: { s: (age[i] / (t.rx || 1)) * 100, n: age[i], ps: (pa[i] / (p.rx || 1)) * 100, pn: pa[i] } })), mark: AGES.map((_, i) => (pa[i] / (p.rx || 1)) * 100), val: (v) => pct(v.s) + "%",
-    tipRows: (v) => [["금월 비율", pct(v.s) + " %"], ["금월 조제 건수", won(v.n) + " 건"], [lbl + " 비율", pct(v.ps) + " %"], [lbl + " 조제 건수", won(v.pn) + " 건"], ["변화", (v.s - v.ps > 0 ? "+" : v.s - v.ps < 0 ? "−" : "") + pct(Math.abs(v.s - v.ps)) + " %p"]] });
+  const { t, p } = dashCtx(), A = ageCtx(t, p), age = A.age, pa = A.pa, h3 = $("#dchart3", root);
+  root.querySelectorAll("[data-da]").forEach((b) => (b.onclick = () => { S.da = b.dataset.da; render(); }));
+  if (h3) drawChart(h3, { label: `금월 연령대별 ${A.nm} 비율`, sel: "all", leftTitle: "비율(%)", H: 300, stacks: [{ k: "s", color: "#0B7F7A" }],
+    cats: AGES.map((nm, i) => ({ label: nm, tip: nm, v: { s: (age[i] / (A.tot || 1)) * 100, n: age[i], ps: (pa[i] / (A.ptot || 1)) * 100, pn: pa[i] } })), mark: AGES.map((_, i) => (pa[i] / (A.ptot || 1)) * 100), val: (v) => pct(v.s) + "%",
+    tipRows: (v) => [["금월 비율", pct(v.s) + " %"], ["금월 " + A.nm, won(v.n) + " 건"], [lbl + " 비율", pct(v.ps) + " %"], [lbl + " " + A.nm, won(v.pn) + " 건"], ["변화", (v.s - v.ps > 0 ? "+" : v.s - v.ps < 0 ? "−" : "") + pct(Math.abs(v.s - v.ps)) + " %p"]] });
 }
 /* ───────── 화면 그리기 ───────── */
 let tt;
@@ -1362,7 +1371,7 @@ if (q.get("from") && q.get("to")) { S.from = pd(q.get("from")); S.to = pd(q.get(
 if (q.get("p") && S.page !== "time") setQ(q.get("p"), qMove(q.get("p"), qRange(q.get("p"))[0], +(q.get("off") || 0))); // 예 : ?p=week&off=-1
 if (q.get("unit")) S.unit = +q.get("unit");
 if (q.get("sel")) S.sel = { g: +q.get("sel"), d: +q.get("sel") };
-["item", "view", "tab", "pc", "cmp", "tview", "hbase", "agg", "metric", "tm", "gs", "tv", "ta"].forEach((k) => q.get(k) && (S[k] = q.get(k)));
+["item", "view", "tab", "pc", "cmp", "tview", "hbase", "agg", "metric", "tm", "gs", "tv", "ta", "da"].forEach((k) => q.get(k) && (S[k] = q.get(k)));
 if (q.get("gv")) S.gv = q.get("gv"); // 예 : ?gv=t
 if (q.get("sb")) { document.body.classList.add("sbm"); document.fonts.ready.then(() => render()); }
 if (q.get("cal")) S.cal = { y: TODAY.getFullYear(), m: TODAY.getMonth(), start: day(TODAY, -9), end: null };
