@@ -471,16 +471,19 @@ function dayData(d) {
   const feeNon = r10(rx * 0.08 * (3000 + 2000 * r(3)));  // 비급여 조제료
   const drugCov = r10(rx * (9000 + 3000 * r(4)));        // 급여 약가
   const drugNon = r10(rx * 0.08 * (12000 + 6000 * r(5)));// 비급여 약가
-  const sale = st ? 0 : Math.round((150 + 90 * r(6)) * w);
-  const saleRev = r10(sale * (6200 + 1800 * r(7)));
+  // 판매 값은 실제 약국 한 곳의 한 달 일별 값 분포에 맞춤 : 평일 43 ~ 70건 · 주말 25 ~ 44건, 객단가 7천 ~ 2만 2천원(주말이 낮음), 마진율 평균 30% 안팎에 날마다 ±10%p(주말이 높고 가끔 크게 낮은 날)
+  const we = d.getDay() % 6 === 0, grow = (1 + (d.getFullYear() - 2026) * 0.07) * (1 + 0.06 * Math.sin(d.getMonth()));
+  const sale = st ? 0 : Math.round((we ? 25 + 19 * r(6) : (43 + 27 * r(6)) * [1, 1.08, 1, 0.97, 0.92, 0.95][d.getDay()]) * grow);
+  const saleRev = r10(sale * (we ? 7400 + 6200 * r(7) : 10400 + 12000 * Math.pow(r(7), 1.15)));
+  const mRate = r(11) < 0.06 ? -0.02 + 0.12 * r(12) : (we ? 0.39 : 0.29) + 0.11 * (r(8) + r(12) - 1);
   const v = {
     rx, feeCov, feeNon, drugCov, drugNon, sale, saleRev,
     paid: r10((feeCov + drugCov) * 0.3 + feeNon + drugNon),  // 수납 금액
     rxRev: feeCov + feeNon + drugCov + drugNon,              // 조제 매출
     nonMargin: Math.round(drugNon * 0.25), nonExtra: Math.round(feeNon * 0.1),
     fee: feeCov + feeNon,
-    saleMargin: Math.round(saleRev * (0.27 + 0.06 * r(8))),
-    discount: r10(saleRev * 0.012 * r(9)),
+    saleMargin: Math.round(saleRev * mRate),
+    discount: r10(saleRev * (r(9) < 0.45 ? 0 : 0.14 * r(9) * r(13))),
     purchase: Math.round((saleRev * 0.6 + drugCov * 0.9) * (0.6 + 0.8 * r(10)) / 100) * 100,
     cust: Math.round(rx * 0.95 + sale * 0.85),
   };
@@ -568,15 +571,21 @@ const periodText = () => (nDays() === 1 ? ymd(S.from) : `${ymd(S.from)} ~ ${ymd(
 /* ───────── 그래프(막대 누적 + 선) ───────── */
 const nice = (v) => { if (v <= 0) return 4; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 8 ? 8 : 10) * p; };
 const lgd = (items) => `<div class="lgd">${items.map(([c, nm, ln]) => `<span><i class="${ln ? "ln" : ""}" style="background:${c}"></i>${nm}</span>`).join("")}</div>`;
+function zoomAxis(vals) { // 단가 · 비율 축 : 값이 모인 범위로 좁혀 차이가 보이게 함. [아래, 위]
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = Math.max(hi - lo, hi * 0.02, 1e-9), a = Math.max(0, lo - span * 0.45), b = hi + span * 0.45;
+  const p10 = Math.pow(10, Math.floor(Math.log10((b - a) / 4))), st = [1, 2, 2.5, 5, 10].map((m) => m * p10).find((q) => Math.floor(a / q) * q + q * 4 >= b) || p10 * 10, min = Math.max(0, Math.floor(a / st) * st);
+  return [min, min + st * 4];
+}
 function drawLines(host, o) { // 시간 흐름을 보는 선 그래프 — 첫 계열은 면을 채우고 가장 높은 곳을 표시
   const W = Math.max(320, Math.min(1120, Math.round(host.clientWidth) || 560)), H = o.H || 260, L = o.L || 40, R = 16, T = 30, B = 30, pw = W - L - R, ph = H - T - B, n = o.cats.length;
-  const max = nice(Math.max(1, ...o.cats.flatMap((c) => o.series.map((q) => c.v[q.k])))), x = (i) => L + (pw * (i + 0.5)) / n, y = (v) => T + ph - (v / max) * ph, fa = (v) => (max < 8 ? f1(v) : won(v));
+  const all = o.cats.flatMap((c) => o.series.map((q) => c.v[q.k])), zv = all.filter((v) => v > 0), [min, max] = o.zoom && zv.length ? zoomAxis(zv) : [0, nice(Math.max(1, ...all))];
+  const x = (i) => L + (pw * (i + 0.5)) / n, y = (v) => T + ph - ((Math.max(min, v) - min) / (max - min)) * ph, fa = (v) => (max < 8 || (o.zoom && max < 100) ? f1(v) : won(v));
   let g = `<text class="ax-t" x="4" y="14">${o.title}</text>`;
-  for (let i = 0; i <= 4; i++) { const yy = T + ph - (ph * i) / 4; g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${i ? "#E3E7EC" : "#C9D0D8"}" stroke-dasharray="${i ? "3 3" : ""}"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end">${fa((max * i) / 4)}</text>`; }
+  for (let i = 0; i <= 4; i++) { const yy = T + ph - (ph * i) / 4; g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${i ? "#E3E7EC" : "#C9D0D8"}" stroke-dasharray="${i ? "3 3" : ""}"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end">${fa(min + ((max - min) * i) / 4)}</text>`; }
   const step = Math.ceil(n / Math.max(2, Math.floor(pw / 48)));
   o.cats.forEach((c, i) => { if (i % step === 0) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${c.label}</text>`; });
   o.series.forEach((q, j) => { const pts = o.cats.map((c, i) => `${x(i)},${y(c.v[q.k])}`).join(" ");
-    if (q.area) g += `<polygon points="${x(0)},${y(0)} ${pts} ${x(n - 1)},${y(0)}" fill="${q.color}" opacity=".16"/>`;
+    if (q.area && !o.zoom) g += `<polygon points="${x(0)},${y(0)} ${pts} ${x(n - 1)},${y(0)}" fill="${q.color}" opacity=".16"/>`;
     g += `<polyline points="${pts}" fill="none" stroke="${q.color}" stroke-width="${j ? 2 : 2.5}" stroke-linejoin="round" stroke-linecap="round"/>`; });
   const k0 = o.series[0], pi = o.cats.reduce((a, c, i) => (c.v[k0.k] > o.cats[a].v[k0.k] ? i : a), 0), pk = o.cats[pi];
   g += `<circle cx="${x(pi)}" cy="${y(pk.v[k0.k])}" r="5" fill="#fff" stroke="${k0.color}" stroke-width="2.5"/><text x="${x(pi)}" y="${y(pk.v[k0.k]) - 11}" text-anchor="${pi > n * 0.75 ? "end" : pi < n * 0.25 ? "start" : "middle"}" style="font-weight:700;fill:var(--ink)">${o.peak(pk)}</text>`;
@@ -635,24 +644,26 @@ const UPC = "#1FBFB8", DNC = "#B4BEC9", REFC = "#39424E";
 function drawCmp(host, o) { // 평균 기준선과 견주는 그래프 — 건수 · 금액은 막대, 단가 · 비율은 선. 누른 칸의 값은 그래프 아래에 보여줌
   const W = Math.max(320, Math.min(1120, Math.round(host.clientWidth) || 1120)), sm = W < 600, H = sm ? 220 : 260, L = sm ? 50 : 66, R = sm ? 18 : 92, T = 30, B = 28, pw = W - L - R, ph = H - T - B, n = o.cats.length, band = pw / n;
   const ok = (c) => !c.flag && !(o.line && !c.v.cnt), ref = o.ref, vals = o.cats.filter(ok).map((c) => c.v.m);
-  const max = nice(Math.max(1e-9, ref, ...vals) * 1.12), y = (v) => T + ph - (v / max) * ph, x = (i) => L + band * i + band / 2, bw = Math.max(3, Math.min(40, band * 0.6));
+  const [min, max] = o.line && vals.length ? zoomAxis([ref, ...vals]) : [0, nice(Math.max(1e-9, ref, ...vals) * 1.12)];
+  const y = (v) => T + ph - ((v - min) / (max - min)) * ph, x = (i) => L + band * i + band / 2, bw = Math.max(3, Math.min(40, band * 0.6));
   const cand = o.cats.map((c, i) => [c, i]).filter(([c]) => ok(c) && !c.dim), hi = cand.reduce((a, b) => (b[0].v.m > a[0].v.m ? b : a), cand[0]), lo = cand.reduce((a, b) => (b[0].v.m < a[0].v.m ? b : a), cand[0]);
   const col = (c) => (c.v.m >= ref ? UPC : DNC), fa = (v) => (o.line ? o.axis(v) : max < 8 ? f1(v) : v >= 1e5 ? man(v) : won(v));
   let si = o.cats.findIndex((c) => c.tip === o.sel); if (si < 0) si = hi ? hi[1] : 0;
   let g = `<text class="ax-t" x="4" y="14">${o.title}</text>`;
   o.cats.forEach((c, i) => { if (c.wk) g += `<rect x="${L + band * i}" y="${T}" width="${band}" height="${ph}" fill="#F1F4F7"/>`; }); // 주말
   g += `<rect x="${L + band * si}" y="${T}" width="${band}" height="${ph}" fill="rgba(31,191,184,.14)"/>`; // 고른 칸
-  for (let i = 0; i <= 4; i++) { const yy = T + ph - (ph * i) / 4; g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${i ? "#E3E7EC" : "#C9D0D8"}" stroke-dasharray="${i ? "3 3" : ""}"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end">${fa((max * i) / 4)}</text>`; }
+  for (let i = 0; i <= 4; i++) { const yy = T + ph - (ph * i) / 4; g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${i ? "#E3E7EC" : "#C9D0D8"}" stroke-dasharray="${i ? "3 3" : ""}"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end">${fa(min + ((max - min) * i) / 4)}</text>`; }
   const step = Math.ceil(n / Math.max(2, Math.min(18, Math.floor(pw / 52))));
   o.cats.forEach((c, i) => { if (i % step === 0) g += `<text x="${x(i)}" y="${T + ph + 18}" text-anchor="middle">${c.label}</text>`; });
   if (o.line) { // 값이 있는 칸끼리 선으로 잇고 점 색으로 평균 이상 · 미만을 구분
     let seg = [];
     const flush = () => { if (seg.length > 1) g += `<polyline points="${seg.join(" ")}" fill="none" stroke="#8FA0AE" stroke-width="1.8" stroke-linejoin="round"/>`; seg = []; };
+    o.cats.forEach((c, i) => { if (ok(c)) g += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(ref)}" y2="${y(c.v.m)}" stroke="${col(c)}" stroke-width="${Math.max(3, Math.min(14, band * 0.22))}" stroke-linecap="round" opacity="${c.dim ? 0.3 : 0.55}"/>`; }); // 평균선에서 뻗는 막대 : 평균보다 얼마나 높고 낮은지
     o.cats.forEach((c, i) => { if (ok(c)) seg.push(`${x(i)},${y(c.v.m)}`); else flush(); }); flush();
     o.cats.forEach((c, i) => { if (ok(c)) g += `<circle cx="${x(i)}" cy="${y(c.v.m)}" r="${n > 40 ? 3 : 4}" fill="${col(c)}" stroke="#fff" stroke-width="1.2" opacity="${c.dim ? 0.5 : 1}"/>`; });
   } else o.cats.forEach((c, i) => {
     if (c.flag) g += `<text x="${x(i)}" y="${T + ph - 6}" dy="4" transform="rotate(-90 ${x(i)} ${T + ph - 6})" style="fill:var(--ink-2);font-size:11px">${c.flag}</text>`;
-    else g += `<rect x="${x(i) - bw / 2}" y="${y(c.v.m)}" width="${bw}" height="${Math.max(0, y(0) - y(c.v.m))}" rx="2" fill="${col(c)}" opacity="${c.dim ? 0.45 : 1}"/>`;
+    else g += `<rect x="${x(i) - bw / 2}" y="${y(c.v.m)}" width="${bw}" height="${Math.max(0, y(min) - y(c.v.m))}" rx="2" fill="${col(c)}" opacity="${c.dim ? 0.45 : 1}"/>`;
   });
   g += `<line x1="${L}" x2="${W - R}" y1="${y(ref)}" y2="${y(ref)}" stroke="${REFC}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${sm ? W - R : W - R + 6}" y="${sm ? y(ref) - 6 : y(ref) + 4}" text-anchor="${sm ? "end" : "start"}" style="font-weight:700;fill:${REFC};paint-order:stroke;stroke:#fff;stroke-width:3px">평균 ${o.fmt(ref)}</text>`; // 넓은 화면에서는 그래프 오른쪽 바깥에 적음
   const tag = (p, nm, fill) => { if (!p) return; const [c, i] = p, a = i > n * 0.8 ? "end" : i < n * 0.2 ? "start" : "middle"; g += `<text x="${x(i)}" y="${y(c.v.m) - (o.line ? 10 : 6)}" text-anchor="${a}" style="font-weight:700;fill:${fill};paint-order:stroke;stroke:#fff;stroke-width:3px">${nm} ${o.fmt(c.v.m)}</text>`; };
@@ -942,8 +953,10 @@ function dayTime(d) { // 하루 판매 값을 PC 3대 × 10분 칸으로 나눔(
   const ws = w.reduce((a, b) => a + b, 0), cum = []; let run = 0; w.forEach((x) => cum.push((run += x / ws)));
   const cnt = new Array(w.length).fill(0);
   for (let k = 0; k < t.sale; k++) { const u = rnd(seed * 31 + k * 7 + 5); let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < u) lo = m + 1; else hi = m; } cnt[lo]++; }
-  const rev = split(t.saleRev / 10, cnt.map((x, i) => x * (0.85 + 0.3 * rnd(i + 900 + seed)))).map((x) => x * 10); // 판매가 있는 칸에만 매출
-  const o = { cnt, rev, mar: split(t.saleMargin, rev.map((x, i) => x * (0.9 + 0.2 * rnd(i + 1900 + seed)))) };
+  const hf = (i) => { const hr = T0 / 60 + (i % SLOTS) / 6; return 0.82 + 0.3 * Math.exp(-((hr - 18.5) ** 2) / 6) + 0.12 * Math.exp(-((hr - 12) ** 2) / 3); }; // 시간대별 객단가 흐름(실제 시간대 값은 서버에 없어 가정한 모양)
+  const rev = split(t.saleRev / 10, cnt.map((x, i) => x * hf(i) * (0.45 + 1.3 * Math.pow(rnd(i + 900 + seed), 1.4)))).map((x) => x * 10); // 판매가 있는 칸에만 매출
+  const neg = t.saleMargin < 0, mw = rev.map((x, i) => x * (0.55 + 0.9 * rnd(i + 1900 + seed)) * (1.12 - 0.2 * ((i % SLOTS) / SLOTS)));
+  const o = { cnt, rev, mar: neg ? split(-t.saleMargin, mw).map((x) => -x) : split(t.saleMargin, mw) };
   tCache.set(key, o); return o;
 }
 function timeData(list = days(S.from, S.to)) { // 기간 안의 같은 시간대 값을 더해 고른 단위(10분 · 30분 · 1시간)로 묶음
@@ -1000,18 +1013,19 @@ function wdSec(w) {
 }
 function heatSec(rows) { // 날짜별은 그날 값, 요일별은 같은 요일끼리 모은 값. 색은 5단계
   const byDate = splitByDate(), by = byDate ? "날짜별" : "요일별", nd = wDays(), [mn, mu] = TM[S.tm], rt = ratio(), f = (x) => tf(x, !byDate);
-  const cols = timeCols().map((c) => { const n = byDate ? 1 : c.n || 1, vals = c.rows.map((r) => tv(r.v, n)); return { name: c.name, st: c.st, rows: c.rows, vals, max: Math.max(...vals), all: tv(addV(c.rows), n) }; });
+  const cols = timeCols().map((c) => { const n = byDate ? 1 : c.n || 1, vals = c.rows.map((r) => tv(r.v, n)); const live = rt ? vals.filter((v, i) => c.rows[i].v.cnt) : vals; return { name: c.name, st: c.st, rows: c.rows, vals, max: Math.max(...vals), min: rt && live.length ? Math.min(...live) : 0, all: tv(addV(c.rows), n) }; });
   const cell = (c, i) => (c.st || (rt && !c.rows[i].v.cnt) ? "-" : f(c.vals[i])); // 휴무 · 데이터 없음, 판매 0건의 객단가 · 마진율은 값 없이 표시
-  const gmax = Math.max(...cols.map((c) => c.max)), all = S.hbase === "all", lvl = (v, m) => (m ? Math.min(4, Math.floor((v / m) * 5)) : 0);
+  const gmax = Math.max(...cols.map((c) => c.max)), all = S.hbase === "all", gmin = rt ? Math.min(...cols.filter((c) => !c.st && c.max).map((c) => c.min), gmax) : 0;
+  const lvl = (v, m, lo) => (m > lo ? Math.max(0, Math.min(4, Math.floor(((v - lo) / (m - lo)) * 5))) : 0); // 단가 · 비율은 가장 낮은 값 ~ 가장 높은 값 사이를 5단계로 나눔
   const side = rows.map((r) => tv(r.v, byDate ? 1 : nd));
-  const rng = (i) => (S.tm === "cnt" && byDate ? `${i ? Math.ceil((gmax * i) / 5) : 0} ~ ${i === 4 ? gmax : Math.ceil((gmax * (i + 1)) / 5) - 1}${mu}` : `${f((gmax * i) / 5)} ~ ${f((gmax * (i + 1)) / 5)}${mu}`);
-  const lg = HEAT.map((c, i) => `<span><i style="background:${c}"></i>${all ? rng(i) : i === 4 ? "80% 이상" : `${i * 20} ~ ${i * 20 + 20}%`}</span>`).join("");
+  const rng = (i) => (S.tm === "cnt" && byDate ? `${i ? Math.ceil((gmax * i) / 5) : 0} ~ ${i === 4 ? gmax : Math.ceil((gmax * (i + 1)) / 5) - 1}${mu}` : `${f(gmin + ((gmax - gmin) * i) / 5)} ~ ${f(gmin + ((gmax - gmin) * (i + 1)) / 5)}${mu}`);
+  const lg = HEAT.map((c, i) => `<span><i style="background:${c}"></i>${all ? rng(i) : rt ? ["가장 낮음", "", "", "", "가장 높음"][i] : i === 4 ? "80% 이상" : `${i * 20} ~ ${i * 20 + 20}%`}</span>`).join("");
   return `<section class="sec" id="sec-heat"><div class="sec-h"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2>${by} 시간대 ${mn}</h2>
       ${isG() ? `<div class="seg" role="group" aria-label="색 기준"><button data-hbase="all" class="${all ? "on" : ""}">전체 기준</button><button data-hbase="col" class="${all ? "" : "on"}">${by} 기준</button></div>` : ""}</div>
       <p>${byDate ? "" : rt ? "같은 요일을 모은 값 · " : "같은 요일의 하루 평균 · "}단위 : ${mu}</p></div>
-    ${isG() ? `<div class="hl-lg"><span>${all ? "표 전체에서 같은 기준" : `${byDate ? "그 날짜" : "그 요일"}에서 가장 높은 시간 대비`}</span>${lg}</div>` : ""}
+    ${isG() ? `<div class="hl-lg"><span>${all ? "표 전체에서 같은 기준" : rt ? `${byDate ? "그 날짜" : "그 요일"}의 가장 낮은 시간 ~ 가장 높은 시간 사이` : `${byDate ? "그 날짜" : "그 요일"}에서 가장 높은 시간 대비`}</span>${lg}</div>` : ""}
     <div class="box scroll"><table class="heat"><thead><tr><th class="c">시간대</th>${cols.map((c) => `<th class="c">${c.name}${c.st ? `<br><span class="st">${c.st}</span>` : ""}</th>`).join("")}<th>${rt ? "전체" : byDate ? "합계" : "하루 평균"}</th></tr></thead>
-    <tbody>${rows.map((r, i) => `<tr><td class="c hl num">${r.tip}</td>${cols.map((c) => `<td class="c num" style="background:${isG() && !c.st ? HEAT[lvl(c.vals[i], all ? gmax : c.max)] : "none"}">${cell(c, i)}</td>`).join("")}<td class="num">${f(side[i])}</td></tr>`).join("")}</tbody>
+    <tbody>${rows.map((r, i) => `<tr><td class="c hl num">${r.tip}</td>${cols.map((c) => `<td class="c num" style="background:${isG() && !c.st ? HEAT[lvl(c.vals[i], all ? gmax : c.max, all ? gmin : c.min)] : "none"}">${cell(c, i)}</td>`).join("")}<td class="num">${f(side[i])}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td class="c">${rt ? "전체" : "합계"}</td>${cols.map((c) => `<td class="c num">${c.st ? "-" : f(c.all)}</td>`).join("")}<td class="num">${f(tv(addV(rows), byDate ? 1 : nd))}</td></tr>
       <tr><td class="c">가장 높은 시간대</td>${cols.map((c) => `<td class="c num">${c.max ? rows[c.vals.indexOf(c.max)].tip : "-"}</td>`).join("")}<td></td></tr></tfoot></table></div>
     ${byDate ? "" : '<p class="note">* 기간이 8일 이상이면 같은 요일끼리 모아 보여줍니다.</p>'}</section>`;
@@ -1132,7 +1146,7 @@ function timeAfter(root) {
     drawCmp(host, { ...common, label: "시간대별 " + mn, cats, ref, detail: base });
   }
   const h2 = $("#chart2", root), w = h2 && wdwe(), ttl = ratio() ? mn : "하루 평균 " + mn;
-  if (w) drawLines(h2, { label: "평일 · 주말 " + ttl, title: ttl, cats: w, H: 300, L: 60, series: [{ k: "wd", color: "#1FBFB8", area: 1 }, { k: "we", color: "#9DA7B3" }],
+  if (w) drawLines(h2, { label: "평일 · 주말 " + ttl, title: ttl, cats: w, H: 300, L: 60, zoom: ratio(), series: [{ k: "wd", color: "#1FBFB8", area: 1 }, { k: "we", color: "#9DA7B3" }],
     peak: (c) => `평일 ${c.tip} · ${tf(c.v.wd, 1)}${mu}`, tipRows: (v) => [["평일", tf(v.wd, 1) + " " + mu], ["주말(토 · 일)", tf(v.we, 1) + " " + mu]] });
 }
 /* ───────── 상품 · 약품 분석 ───────── */
